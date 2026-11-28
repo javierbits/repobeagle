@@ -7,8 +7,9 @@
 
 *Sniffs out malicious repos before you trust them.* Run `repobeagle scan <url>`. Want it shorter? Add `alias beagle=repobeagle` to your shell; the installer does not create `beagle` because PackageBeagle already uses that name. The wrapper adds every Docker hardening flag for you (`--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user $(id -u):$(id -g) --tmpfs /tmp`, target mounted `:ro`), so you never type docker flags.
 
-A static safety check for untrusted repos, such as LLM-generated skills, plugins, MCP servers and "guides".
+A static safety check for untrusted repos, such as LLM-generated skills, plugins, MCP servers, model repos and "guides".
 You give it a git URL or a local folder and get a **GREEN / YELLOW / RED** verdict, with `file:line` evidence for each finding.
+It also audits **model weights** without downloading them: GGUF, safetensors and ONNX headers are read from a bounded byte prefix, so chat templates and embedded metadata are checked before `hf download` pulls multi-gigabyte payloads.
 
 **RepoBeagle never runs repo code.** It never runs installs or builds, and it never extracts archives.
 
@@ -30,8 +31,17 @@ git clone https://github.com/javierbits/repobeagle && cd repobeagle
 If Docker isn't available, it installs the host tools automatically, and scans run with `--no-docker`.
 
 How a scan is split up:
-- **Clone (host, network-enabled):** a filtered, hooks-disabled git fetch that never executes anything.
-- **Scan (container):** `docker run --rm --network none --read-only --cap-drop ALL`, non-root, with the clone mounted read-only.
+```mermaid
+flowchart LR
+  A["repobeagle scan &lt;url&gt;"] --> B["host temp dir<br/>tempfile.mkdtemp, chmod 0700"]
+  B --> C["&lt;work&gt;/src: blobless shallow clone<br/>+ sparse checkout (archives/binaries listed only)<br/>hooks disabled, no repo code executed"]
+  C --> D{"Docker image available<br/>and no --no-docker?"}
+  D -->|yes| E["docker run --rm --network none --read-only<br/>-v src:/src:ro -v out:/out:rw<br/>--cap-drop ALL, non-root, pids/mem limits"]
+  D -->|no| F["local fallback: scanners run on the host<br/>against &lt;work&gt;/src"]
+  E --> G["&lt;work&gt;/out/inner.json"]
+  F --> G
+  B --> H["removed on exit<br/>unless --keep"]
+```
 - **OSV (host):** lockfiles only.
 
 Set `BEAGLE_IMAGE` to use a different tag (e.g. `ghcr.io/javierbits/repobeagle:latest` for the newest main build).
@@ -700,11 +710,12 @@ Scope: the guarantee covers the offline scanner stages on one commit and one ima
 **Comparability and the image caveat.** Two reports are comparable when `meta.commit` (or the pinned `meta.ref`→`meta.commit`) and the image digest/`meta.tools` are the same; that is what makes `verify --rescan` meaningful. `--rescan` re-scans `meta.scanned_sha` with the report's own `meta.image_ref` when the workflow recorded it — and warns if the locally resolved digest differs from `meta.image_digest` — otherwise it uses this install's image and says so explicitly. A tag can be republished to a different digest, so the digest is the anchor: reports record `meta.image_digest`, and `image_digest: unavailable` (local builds) means the tag is all you have.
 
 ## What it catches, and what it doesn't
-**Catches**: obvious install-time payloads, credential theft patterns, hidden or invisible agent instructions, MCP tool poisoning, over-privileged agent configs, committed secrets, known-vulnerable or known-malicious dependencies, obfuscated loaders, dangerous C APIs, and weak Go crypto or injectable SQL built by concatenation. Also flags **telemetry and trackers** (analytics, session replay, ad pixels, crash reporting, APM/OTEL, dev-tool and transitive dependency telemetry) and **privacy signals** (device fingerprinting, Android/browser-extension/macOS permissions, plaintext endpoints, cookie flags, IP logging, PII in logs/source, tracking parameters, consent managers, Do-Not-Track handling, iOS/macOS privacy manifests, missing privacy policy) so you know what a repo reports, to whom, and whether it documents an opt-out.
+**Catches**: obvious install-time payloads, credential theft patterns, hidden or invisible agent instructions, MCP tool poisoning, over-privileged agent configs, committed secrets, known-vulnerable or known-malicious dependencies, obfuscated loaders, dangerous C APIs, weak Go crypto or injectable SQL built by concatenation, and **model-weight metadata**: chat templates and embedded metadata inside GGUF/safetensors/ONNX headers (system-message injection, hidden Unicode, or a shell command the model is told to print), read without downloading the weights. Also flags **telemetry and trackers** (analytics, session replay, ad pixels, crash reporting, APM/OTEL, dev-tool and transitive dependency telemetry) and **privacy signals** (device fingerprinting, Android/browser-extension/macOS permissions, plaintext endpoints, cookie flags, IP logging, PII in logs/source, tracking parameters, consent managers, Do-Not-Track handling, iOS/macOS privacy manifests, missing privacy policy) so you know what a repo reports, to whom, and whether it documents an opt-out.
 
 **Misses**:
 - Well-obfuscated or novel logic, and payloads fetched at runtime from innocent-looking URLs.
 - Malicious code inside binaries, and inside archives that sit *in* a repo (flagged, not expanded; pass the archive as the target or use `--release-assets` to inspect it). Anything in git history older than the shallow clone.
+- The tensor payloads inside model weights: only the bounded header/metadata prefix is read, so a header can be audited but a weight file cannot be diffed or proven bit-exact from the scan.
 - Submodule *content*, which is not fetched: only `.gitmodules` is inspected (branch refs, host, uninspected count), so their code is not scanned.
 - Clever natural-language injection that avoids the keywords (the optional AI review helps here).
 
