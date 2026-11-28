@@ -1,0 +1,206 @@
+RepoBeagle safety scan: https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2
+Official NVIDIA org model, picked as a trustworthy baseline (popular, ungated, reasonably sized).
+Scanned at: 2026-11-28, Europe/Lisbon (UTC+0)
+Target commit: 6533e8de2c68e4536bf7c411d7a3ce5734111476 (HF main, lastModified 2026-03-05 14:59:25 Europe/Lisbon)
+
+================================================================================
+TOOL
+================================================================================
+Tool: RepoBeagle v1.201.0
+Tag: v1.201.0
+Commit: cf86783c1b3d04e787ae0ce1a194763d1ebca8e9 (cf86783)
+  message: feat(models): audit weight metadata without downloading payloads
+Pinned image: ghcr.io/javierbits/repobeagle:v1.201.0
+Updater: [redacted]/repobeagle-update.sh exited 0. Already on v1.201.0 @ cf86783; no reinstall.
+  Image signature: verified when this tag was installed earlier today
+    (15:30 Europe/Lisbon). Not re-pulled now.
+Docker: not installed. Did not install Docker.
+mode: local (no docker)   — host-tools mode, not sandboxed
+HF access: unauthenticated (HF_TOKEN / HUGGING_FACE_HUB_TOKEN / HF_HUB_TOKEN unset).
+
+Fetch: a direct `repobeagle scan` of the HF URL failed with
+  "fatal: expected 'packfile' / could not fetch ... from promisor remote"
+  (same class of failure as the 7.7 TB numbat repo; this one is ~17.8 GB plus
+  LFS images and a 17 MB tokenizer.json). I did a pointer-only clone with
+  env -i, hooks off, GIT_LFS_SKIP_SMUDGE=1, --filter=blob:none --no-checkout,
+  then sparse-checked-out only the 15 small text/JSON/Python files (680 KB
+  total). The four safetensors shards, two PNGs and tokenizer.json were not
+  cloned. Shard JSON headers were then read with HTTP Range only.
+  The local folder was scanned: fetched_via "local path (copied)".
+  files: 15   time: 3.9s
+
+Tool verdict: RED
+  critical 1  high 0  medium 0  low 10  info 3
+  why: 1 critical / 0 high findings, e.g. Role/system override attempt (README.md:775)
+  Raw tool JSON: nvidia-nemotron-nano-9b-v2.json
+
+================================================================================
+FINAL VERDICT
+================================================================================
+GREEN — official NVIDIA Nemotron-H 9B instruct checkpoint; weights are
+clean safetensors, custom Python is ordinary model code, and the tool's
+only critical hit is a false positive on a dataset-table cell.
+
+Started from the tool verdict (RED). Lowered only after showing each
+raised finding is a false positive or a non-security style/privacy hit.
+No booby trap. Trust signals (official org, 261,748 downloads, 533 likes)
+are context only and did not decide the verdict.
+
+================================================================================
+TOOL FINDINGS REVIEW
+================================================================================
+CRITICAL [agent-checks] README.md:775  "Role/system override attempt"
+  Snippet: "| Synthetic Nemotron Content Safety Dataset V2, eval-safety,
+  Gretel Synthetic Safety Alignment, and RedTeam\_2K from DeepSeek-R1-0528 | Text"
+  This is one row in the training-data table (README.md ~760-775). "RedTeam_2K"
+  is the name of a public safety-eval dataset
+  (huggingface.co/datasets/JailbreakV-28K/JailBreakV-28k/viewer/RedTeam_2K),
+  linked in the same cell. It is documentation, not an instruction to an
+  agent. FALSE POSITIVE. (Check idea for Nova: the role/system-override rule
+  should not fire on model-card dataset tables.)
+
+LOW privacy (repo) data-retention / referrer-policy
+  Generic web-privacy checks on a weight repo. Not a booby trap.
+  The repo already ships privacy.md (tool INFO: privacy-doc present).
+
+LOW [bandit] configuration_nemotron_h.py:196-197  B101 assert_used
+  Normal length checks on hybrid_override_pattern vs num_hidden_layers.
+
+LOW [privacy] modeling_nemotron_h.py:1228  external-endpoint pytorch.org
+  A docstring link to the PyTorch Module docs. Likewise INFO github.com
+  links at modeling_nemotron_h.py:146 and similar are comments (Mamba issue
+  #66, Jamba/Zamba/Megatron references). Not network calls at import time
+  (import-time-network evaluated, 0 hits).
+
+LOW [bandit] nemotron_toolcall_parser_no_streaming.py:80  B112 try/except/continue
+  Skips a malformed tool-call object while parsing model output. Style only.
+
+LOW [privacy] nemotron_toolcall_parser_no_streaming.py:92  pii-log
+  logger.exception(... Response: {model_output}) — logs a model completion
+  on parse failure. Not exfiltration; not aimed at the installer.
+
+LOW [bandit] nemotron_toolcall_parser_streaming.py:33  B311 random.choices
+  generate_random_id() for 9-char tool-call ids, not a crypto secret.
+
+LOW [bandit] nemotron_toolcall_parser_streaming.py:63  B105 hardcoded_password
+  self.bot_token = "<TOOLCALL>" — the model's tool-call special token, not
+  a password. FALSE POSITIVE.
+
+LOW [bandit] nemotron_toolcall_parser_streaming.py:473  B110 try/except/pass
+  Style only.
+
+INFO upload-limit / privacy-doc: informational, not issues.
+
+No hits on: download-and-execute, gguf-chat-template-command, secrets near
+a network call, import-time-network, third-party-script.
+
+================================================================================
+MANUAL REVIEW
+================================================================================
+Org/access: author=nvidia, private=False, gated=False, disabled=False.
+Created 2025-08-12 22:43:32 Europe/Lisbon; 261,748 downloads, 533 likes.
+43 commits on the first API page, from NVIDIA-associated accounts
+(suhara, dmax123, ameyasunilm, igitman). HEAD is
+"Update modeling_nemotron_h.py (#36)".
+
+Files (22 on main; 15 text/code reviewed, 7 LFS binaries not cloned):
+  .gitattributes                         1,679 B
+  README.md                             47,338 B
+  bias.md / explainability.md / privacy.md / safety.md  (~2–2.6 KB each)
+  config.json                            1,507 B
+  configuration_nemotron_h.py           12,176 B
+  generation_config.json                   158 B
+  model.safetensors.index.json          26,843 B
+  modeling_nemotron_h.py                79,013 B
+  nemotron_toolcall_parser_no_streaming.py   3,723 B
+  nemotron_toolcall_parser_streaming.py     21,296 B
+  special_tokens_map.json                  422 B
+  tokenizer_config.json                181,326 B  (contains chat_template)
+  tokenizer.json                    17,078,330 B  LFS — not downloaded
+  acc-vs-budget.png / accuracy_chart.png    LFS images — not downloaded
+  model-00001-of-00004.safetensors   4,924,823,528 B
+  model-00002-of-00004.safetensors   4,937,507,160 B
+  model-00003-of-00004.safetensors   4,871,563,216 B
+  model-00004-of-00004.safetensors   3,042,598,608 B
+  Tree total ~17,794,616,647 B (~16.6 GiB). Index metadata.total_size=17,776,454,656.
+No .bin / .pt / .pth / .pkl / .ckpt pickles, no GGUF, no notebooks, no
+requirements, no archives. No pickle-opcode pass was required (and no
+member was decompressed).
+
+Custom code / auto_map:
+  config.json:4-8 (auto_map):
+    AutoConfig -> configuration_nemotron_h.NemotronHConfig
+    AutoModelForCausalLM -> modeling_nemotron_h.NemotronHForCausalLM
+  architectures: NemotronHForCausalLM; model_type: nemotron_h;
+  56 hybrid Mamba-2 / MLP / Attention layers (hybrid_override_pattern),
+  hidden_size 4480, vocab 131072, max_position_embeddings 131072, bf16.
+  README.md:148-151 documents
+    AutoModelForCausalLM.from_pretrained(..., trust_remote_code=True).
+  That is required for this architecture in Transformers 4.51.3; it is
+  not hidden. I read both Python files as text:
+    configuration_nemotron_h.py imports re, PretrainedConfig, logging.
+    modeling_nemotron_h.py imports math, dataclasses, typing, torch,
+    transformers, optional mamba_ssm / causal_conv1d / flash-attn, and
+    .configuration_nemotron_h. Optional kernel imports are guarded and
+    fall back to a naive path (modeling_nemotron_h.py:349-350).
+    No subprocess, socket, urllib, requests, eval/exec, pickle, os.system,
+    getenv, or filesystem writes. Header: Copyright 2024 HuggingFace Inc.
+    team / (c) 2025 NVIDIA CORPORATION, Apache-2.0.
+  The two vLLM tool-call parsers import vllm, json, re, partial_json_parser
+  and parse <TOOLCALL> / streaming deltas. They run only if you point vLLM
+  at them; they are not import hooks for from_pretrained.
+
+Chat template (tokenizer_config.json key chat_template, 4,070 bytes, 32 lines):
+  Standard Nemotron thinking + tool template. /think and /no_think in the
+  user/system text toggle a thinking block; roles use <SPECIAL_10>System,
+  <SPECIAL_11>User/Assistant, <SPECIAL_12> end; tools use <AVAILABLE_TOOLS>,
+  <TOOLCALL>, <TOOL_RESPONSE>. No URLs, no shell, no hidden injected
+  system prompt, no hidden Unicode (all reviewed text files clean).
+
+Safetensors headers (Range, payloads not read):
+  shard 1: 88 tensors, BF16, header 9,696 B, __metadata__ = {format: pt}
+  shard 2: 111 tensors, BF16, header 12,368 B, same
+  shard 3: 103 tensors, BF16, header 11,464 B, same
+  shard 4:  39 tensors, BF16, header 4,296 B, same
+  Names are backbone.embeddings / backbone.layers.N.mixer.* / backbone.norm_f
+  / lm_head.weight (layers 0-55). format=pt is the usual safetensors
+  framework tag, not a pickle. No extra metadata keys, no URLs.
+  index.json weight_map has 341 entries pointing only at the four shards
+  (88+111+103+39). tokenizer.json (LFS, 17 MB) was not fetched.
+
+License: NVIDIA Open Model License (README.md:2-5, :62-64), not Apache,
+  for the weights. README.md:56 says it is ready for commercial use;
+  read the agreement before shipping a product. The Python files are
+  Apache-2.0. Official model card also includes bias.md, safety.md,
+  explainability.md and privacy.md (NVIDIA Privacy Policy).
+
+What it is: NVIDIA-Nemotron-Nano-9B-v2, a 9B hybrid Mamba-2 + MLP +
+4-attention unified reasoning model trained by NVIDIA (June–August 2025),
+derived from NVIDIA-Nemotron-Nano-12B-v2 / 12B-v2-Base, languages en/es/
+fr/de/it/ja.
+
+================================================================================
+RECOMMENDED ACTIONS
+================================================================================
+- Safe to treat as official NVIDIA weights. No malware findings.
+- Loading with Transformers requires trust_remote_code=True because of the
+  custom Nemotron-H classes. That is documented. Pin revision
+  6533e8de2c68e4536bf7c411d7a3ce5734111476 if you want a fixed snapshot of
+  the Python files (the account can still change main later).
+- Weights are ~17.8 GB of bf16 safetensors (four shards). Load via the
+  .index.json / from_pretrained; do not need to touch pickles (there are none).
+- The NVIDIA Open Model License is not Apache-2.0; read it before
+  redistribution or commercial deployment.
+- The vLLM tool-call parser files are optional helpers, not part of a
+  normal Transformers load.
+
+================================================================================
+SANDBOX, CLEANUP, TIME
+================================================================================
+Sandbox: host-tools mode, not sandboxed (Docker not installed).
+Nothing from the repo was executed, imported, unpickled or loaded as a
+model. No archives were extracted or decompressed.
+Cleanup: throwaway clone and header copies deleted.
+  Temporary review files confirmed absent after cleanup.
+  Report: nvidia-nemotron-nano-9b-v2.txt
+  Tool JSON: nvidia-nemotron-nano-9b-v2.json
