@@ -1,12 +1,12 @@
 {
   "version": "1.170.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 110 high, 104 medium, 682 low findings worth a look",
+  "why": "No critical issues; 110 high, 104 medium, 687 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 110,
     "medium": 104,
-    "low": 682,
+    "low": 687,
     "info": 182
   },
   "meta": {
@@ -16,8 +16,8 @@
     "fetched_via": "local path (copied)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
-    "files": 245,
-    "seconds": 87.1,
+    "files": 256,
+    "seconds": 24.7,
     "tools": {
       "gitleaks": {
         "findings": 0,
@@ -27,7 +27,7 @@
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 2.5,
+        "seconds": 2.6,
         "ok": true,
         "version": "1.187.0"
       },
@@ -44,14 +44,14 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 436,
-        "seconds": 8.9,
+        "findings": 441,
+        "seconds": 9.6,
         "ok": true,
-        "files": 245
+        "files": 256
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 66.5,
+        "seconds": 3.6,
         "ok": true,
         "version": "2.7.0"
       }
@@ -112,15 +112,25 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "capabilities": {
-      "files": 245,
+      "files": 256,
       "network": [
         {
           "value": "github.com",
           "file": "pyproject.toml",
           "line": 21,
-          "count": 64,
+          "count": 66,
           "doc": false,
           "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "huggingface.co",
+          "file": "tests/test_run.py",
+          "line": 36,
+          "count": 16,
+          "doc": false,
+          "test": true,
           "verified": false,
           "source": "static"
         },
@@ -130,16 +140,6 @@
           "line": 3,
           "count": 14,
           "doc": true,
-          "test": true,
-          "verified": false,
-          "source": "static"
-        },
-        {
-          "value": "huggingface.co",
-          "file": "tests/test_run.py",
-          "line": 36,
-          "count": 12,
-          "doc": false,
           "test": true,
           "verified": false,
           "source": "static"
@@ -465,6 +465,26 @@
           "source": "static"
         },
         {
+          "value": "x.com",
+          "file": "examples/burner22-numbat.txt",
+          "line": 2,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "ai.google.dev",
+          "file": "examples/google-gemma-4-e4b-it.txt",
+          "line": 119,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
           "value": "api.unknown-analytics.dev",
           "file": "tests/fixtures/trap-privacy/web/index.html",
           "line": 4,
@@ -693,26 +713,6 @@
           "test": true,
           "verified": false,
           "source": "static"
-        },
-        {
-          "value": "pypi.example.com",
-          "file": "tests/test_supply_chain.py",
-          "line": 114,
-          "count": 2,
-          "doc": false,
-          "test": true,
-          "verified": false,
-          "source": "static"
-        },
-        {
-          "value": "retina.unknown-cdn.dev",
-          "file": "tests/fixtures/trap-privacy/web/index.html",
-          "line": 47,
-          "count": 2,
-          "doc": true,
-          "test": true,
-          "verified": false,
-          "source": "static"
         }
       ],
       "filesystem": [
@@ -720,7 +720,7 @@
           "value": ".env",
           "file": "FEATURES.md",
           "line": 1050,
-          "count": 28,
+          "count": 29,
           "doc": true,
           "test": false,
           "verified": false,
@@ -800,7 +800,7 @@
           "value": "~/.ssh",
           "file": "README.md",
           "line": 276,
-          "count": 4,
+          "count": 5,
           "doc": true,
           "test": false,
           "verified": false,
@@ -862,7 +862,7 @@
           "value": "exec(",
           "file": "rules/custom.yml",
           "line": 7,
-          "count": 9,
+          "count": 12,
           "doc": false,
           "test": false,
           "verified": false,
@@ -902,7 +902,7 @@
           "value": "os.system",
           "file": "README.md",
           "line": 598,
-          "count": 2,
+          "count": 3,
           "doc": true,
           "test": false,
           "verified": false,
@@ -1505,11 +1505,11 @@
       ]
     },
     "coverage": {
-      "files_total": 245,
-      "files_scanned": 210,
-      "bytes_total": 5457257,
-      "bytes_scanned": 2065228,
-      "bytes_scanned_pct": 37.8,
+      "files_total": 256,
+      "files_scanned": 221,
+      "bytes_total": 5545224,
+      "bytes_scanned": 2153195,
+      "bytes_scanned_pct": 38.8,
       "skipped": {
         "archive": 3,
         "binary": 1,
@@ -1659,10 +1659,14 @@
       "pii": [
         "logged object likely containing PII",
         "flask@2.0.0",
+        "lm-eval-harness@v0.4.13",
         "o***@datadoghq.com",
         "yarn@4.18.1",
         "(415****132",
         "51 Franklin Street",
+        "10690",
+        "10838",
+        "14101",
         "IP address in logs/data",
         "docs: 1 address(es) in FEATURES.md",
         "docs: 1 address(es) in README.md",
@@ -1760,6 +1764,7 @@
         "cyclonedx.org",
         "api.github.com",
         "json.schemastore.org",
+        "pytorch.org",
         "camframe.other.dev",
         "perm.multiline.dev",
         "www.youtube.com",
@@ -1853,13 +1858,13 @@
         "masking option referenced"
       ]
     },
-    "privacy_profile": "Privacy profile: 70 tracker vendor(s), 67 third-party host(s), 25 PII item(s), 2 vendor config(s), 23 permission scope(s), 21 consent signal(s), 4 identity-sharing call(s)",
+    "privacy_profile": "Privacy profile: 70 tracker vendor(s), 68 third-party host(s), 29 PII item(s), 2 vendor config(s), 23 permission scope(s), 21 consent signal(s), 4 identity-sharing call(s)",
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.170.1",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:cb348a1fe418f376ce193f0ada133aee40a1b9a9b45d217e898ebfeec4f555f2",
     "toolchain_ref": "v1.170.1",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/46192274703",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/46202753675",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "eaf332d0811e12415374d482cd252d23487ca1df"
+    "scanned_sha": "04f82ec71d015553ded9820310a570b48325884d"
   },
   "privacy_summary": {
     "trackers": {
@@ -1949,10 +1954,14 @@
     "pii": [
       "logged object likely containing PII",
       "flask@2.0.0",
+      "lm-eval-harness@v0.4.13",
       "o***@datadoghq.com",
       "yarn@4.18.1",
       "(415****132",
       "51 Franklin Street",
+      "10690",
+      "10838",
+      "14101",
       "IP address in logs/data",
       "docs: 1 address(es) in FEATURES.md",
       "docs: 1 address(es) in README.md",
@@ -2050,6 +2059,7 @@
       "cyclonedx.org",
       "api.github.com",
       "json.schemastore.org",
+      "pytorch.org",
       "camframe.other.dev",
       "perm.multiline.dev",
       "www.youtube.com",
@@ -11634,7 +11644,7 @@
       "line": 26,
       "title": "telemetry-devtool: Scarf package analytics",
       "snippet": "meaning='build/CLI tools that report usage: Next.js, Nuxt, Astro, Gatsby, Turbo, Angular CLI, .NET CLI, Homebrew, HashiCorp checkpoint, Scarf',",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Opt-out handled in code: ASTRO_TELEMETRY_DISABLED, CHECKPOINT_DISABLE, DISABLE_TELEMETRY, DOTNET_CLI_TELEMETRY_OPTOUT.",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 6 times; first at repobeagle/rules/registry.py:26. Opt-out handled in code: ASTRO_TELEMETRY_DISABLED, CHECKPOINT_DISABLE, DISABLE_TELEMETRY, DOTNET_CLI_TELEMETRY_OPTOUT.",
       "rule": "telemetry-devtool",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out"
     },
@@ -11656,7 +11666,7 @@
       "line": 251,
       "title": "pii-log: logged object likely containing PII",
       "snippet": "print(f\"mode: {meta['mode']} profile: {meta['profile']}\" + (f\" persona: {persona}\" if persona else \"\")",
-      "meaning": "The logged argument name suggests personal data (user/account/profile/\u2026); verify the destination and retention. Seen 2 times.",
+      "meaning": "The logged argument name suggests personal data (user/account/profile/\u2026); verify the destination and retention. Seen 4 times.",
       "rule": "pii-log",
       "remediation": "log an id instead of the object; truncate/hash the address before logging"
     },
@@ -11668,6 +11678,17 @@
       "title": "pii-email: flask@2.0.0",
       "snippet": "print(\"PASS deterministic OSV scan (flask@2.0.0 from the offline DB)\" if ok",
       "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "rule": "pii-email",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "file": "examples/burner22-numbat.txt",
+      "line": 15,
+      "title": "pii-email: lm-eval-harness@v0.4.13",
+      "snippet": "critical 0 high 0 medium 0 low 3 (all privacy: ckpt_metadata.json:12 \"lm-eval-harness@v0.4.13\" looks like an email; repo-level retention/privacy-doc) -- false p",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public. Seen 5 times.",
       "rule": "pii-email",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
     },
@@ -11713,6 +11734,39 @@
       "snippet": "51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA",
       "meaning": "Postal address in source/config (personal data); check it is intended to be public. Seen 2 times.",
       "rule": "pii-address",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "file": "examples/dyingc-huggingface-model-with-reverse-shell.json",
+      "line": 267,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"title\": \"pii-postcode: 10690\",",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 2 times.",
+      "rule": "pii-postcode",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "file": "examples/dyingc-huggingface-model-with-reverse-shell.txt",
+      "line": 17,
+      "title": "pii-postcode: 10838",
+      "snippet": "LOW privacy/telemetry hits on tokenizer.json:10838 (\"postal\": 10690), tokenizer.json:14249 (\"zip\": 14101), tokenizer.json:19130 (\"scarf\": 18982), plus repo-leve",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "rule": "pii-postcode",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "file": "examples/dyingc-huggingface-model-with-reverse-shell.json",
+      "line": 278,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"title\": \"pii-postcode: 14101\",",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 2 times.",
+      "rule": "pii-postcode",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
     },
     {
@@ -11810,6 +11864,16 @@
       "title": "external-endpoint: json.schemastore.org",
       "snippet": "SARIF_SCHEMA = \"https://json.schemastore.org/sarif-2.1.0.json\"",
       "meaning": "Unknown third-party host json.schemastore.org: verify what it receives and whether it sets cookies/tracks.",
+      "rule": "external-endpoint"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "file": "examples/nvidia-nemotron-nano-9b-v2.json",
+      "line": 679,
+      "title": "external-endpoint: pytorch.org",
+      "snippet": "\"snippet\": \"This model is also a PyTorch [torch.nn.Module](https://pytorch.org/docs/stable/nn.html#torch.nn.Module) subclass.\",",
+      "meaning": "Unknown third-party host pytorch.org: verify what it receives and whether it sets cookies/tracks.",
       "rule": "external-endpoint"
     },
     {
@@ -11971,8 +12035,8 @@
       "severity": "low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 37.8% of source bytes were inspected",
-      "snippet": "210/245 files",
+      "title": "Coverage-low: only 38.8% of source bytes were inspected",
+      "snippet": "221/256 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "rule": "Coverage-low",
       "remediation": "inspect the large or unsupported files manually; the verdict does not cover them"
@@ -12391,7 +12455,7 @@
       "line": 1326,
       "title": "upload-surface: file upload",
       "snippet": "elif rule.startswith(\"upload-\"):",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service. Seen 38 times.",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service. Seen 50 times.",
       "rule": "upload-surface",
       "remediation": "check where the uploaded file is stored and who can read it"
     },
@@ -12402,7 +12466,7 @@
       "line": 97,
       "title": "upload-limit: size cap",
       "snippet": "def examples_from(report, repo, sha, limit=3):",
-      "meaning": "A request/upload size cap is set (data-minimization guard). Seen 34 times.",
+      "meaning": "A request/upload size cap is set (data-minimization guard). Seen 37 times.",
       "rule": "upload-limit",
       "remediation": "state and enforce the upload size/type limit"
     },
@@ -12688,7 +12752,7 @@
       "line": 21,
       "title": "external-endpoint: github.com",
       "snippet": "Homepage = \"https://github.com/javierbits/repobeagle\"",
-      "meaning": "Network destination github.com (known platform/infrastructure). Seen 58 times.",
+      "meaning": "Network destination github.com (known platform/infrastructure). Seen 59 times.",
       "rule": "external-endpoint"
     },
     {
@@ -13773,7 +13837,7 @@
       "line": 73,
       "title": "referrer-policy: policy",
       "snippet": "\"referrer-policy\": 12,",
-      "meaning": "Referrer policy present: third parties see a reduced URL instead of the full one. Seen 55 times.",
+      "meaning": "Referrer policy present: third parties see a reduced URL instead of the full one. Seen 62 times.",
       "rule": "referrer-policy",
       "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)"
     },
@@ -14303,7 +14367,7 @@
       }
     }
   ],
-  "raw_findings_count": 1102,
+  "raw_findings_count": 1107,
   "notes": [
     "suppressed 21 finding(s) via .repobeagleignore: Asks the agent to act silently / without consent, Code reads secrets/credentials near a network call, Instructions to read and send secrets/credentials to a URL, Invisible Unicode TAG characters (75) hiding text, MCP tool poisoning, Zero-width characters (85) spliced inside words, npm lifecycle script 'postinstall' runs automatically on install",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)"
