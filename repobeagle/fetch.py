@@ -246,15 +246,28 @@ def _lfs_base_url(target):
     return urllib.parse.urlunsplit((u.scheme, u.netloc, "/" + repo, "", ""))
 
 
+def _lfs_token(host, scheme):
+    """The token for a host, sent only over https and never to a lookalike suffix host."""
+    if scheme != "https":
+        return None
+    h = (host or "").lower().rstrip(".")
+    if h == "huggingface.co" or h.endswith(".huggingface.co"):
+        return os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    if h == "github.com" or h.endswith(".github.com"):
+        return os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    return None
+
+
 def _lfs_download(base, oid, size, timeout=30):
     """(href, headers) for one LFS object from the Git LFS batch API."""
+    parts = urllib.parse.urlsplit(base)
+    if parts.scheme not in ("https", "http"):
+        raise ValueError(f"LFS batch URL must be http(s): {base!r}")
     body = json.dumps({"operation": "download", "transfers": ["basic"],
                        "objects": [{"oid": oid, "size": size}]}).encode()
     headers = {"Accept": "application/vnd.git-lfs+json", "Content-Type": "application/vnd.git-lfs+json",
                "User-Agent": f"repobeagle/{VERSION}"}
-    host = (urllib.parse.urlsplit(base).hostname or "").lower()
-    token = ((os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")) if host.endswith("huggingface.co")
-             else (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")))
+    token = _lfs_token(parts.hostname, parts.scheme)
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(base + ".git/info/lfs/objects/batch", data=body, headers=headers)
@@ -264,12 +277,17 @@ def _lfs_download(base, oid, size, timeout=30):
     if obj.get("error"):
         raise ValueError(str(obj["error"].get("message") or obj["error"]))
     action = (obj.get("actions") or {}).get("download") or {}
-    if not action.get("href"):
+    href = action.get("href")
+    if not href:
         raise ValueError("LFS batch returned no download action")
-    return action["href"], action.get("header") or {}
+    if urllib.parse.urlsplit(href).scheme not in ("https", "http"):
+        raise ValueError(f"LFS download href must be http(s): {href!r}")
+    return href, action.get("header") or {}
 
 
 def _lfs_prefix(href, headers, n, timeout=30):
+    if urllib.parse.urlsplit(href).scheme not in ("https", "http"):
+        raise ValueError(f"LFS download href must be http(s): {href!r}")
     h = dict(headers or {})
     h.setdefault("User-Agent", f"repobeagle/{VERSION}")
     h["Range"] = f"bytes=0-{max(0, n - 1)}"
