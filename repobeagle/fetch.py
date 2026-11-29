@@ -13,6 +13,18 @@ from .core import ARCHIVE_EXT, BINARY_EXT, IMAGE, VERSION, _atomic_write, iter_f
 from .modelmeta import GGUF_MAX_BYTES, WEIGHT_EXT, lfs_pointer, parse_header
 
 
+# --- revisions: a caller-supplied value must never be parsed by git as an option ---------------
+REV_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@^~+-]*$")
+
+
+def check_rev(rev, flag):
+    """Validate a branch/tag/commit before it reaches git (no leading `-`, no whitespace)."""
+    if not isinstance(rev, str) or not REV_RE.match(rev):
+        raise SystemExit(f"invalid {flag} {rev!r}: must start with a letter or digit and use only "
+                         f"A-Za-z0-9._/@^~+-")
+    return rev
+
+
 
 
 
@@ -356,6 +368,8 @@ def fetch_repo(target, work, ref=None, since=None):
         return dest, "local path (copied)", None
     if not re.match(r"^(https?://|git@|ssh://|file://)", target):
         raise SystemExit(f"refusing target {target!r}: use an https/ssh/file git URL or an existing local directory")
+    ref = check_rev(ref, "--ref") if ref else None
+    since = check_rev(since, "--since") if since else None
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1", GIT_ALLOW_PROTOCOL="https:http:ssh:file",
                GIT_CONFIG_NOSYSTEM="1", GIT_ASKPASS="/bin/false", SSH_ASKPASS="/bin/false")
     G = ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.symlinks=false", "-c", "core.fsmonitor=false",
@@ -374,7 +388,7 @@ def fetch_repo(target, work, ref=None, since=None):
             raise SystemExit("git failed: " + err[-500:])
         return r.stdout
     def resolve(rev):
-        git(["fetch", "--depth", "1", "--filter=blob:none", "--no-tags", "origin", rev], cwd=dest)
+        git(["fetch", "--depth", "1", "--filter=blob:none", "--no-tags", "--end-of-options", "origin", rev], cwd=dest)
         return git(["rev-parse", "--verify", "FETCH_HEAD^{commit}"], cwd=dest).strip()
     # 1) blobless shallow clone: commits + trees only, no file contents yet
     git(["clone", "--depth", "1", "--filter=blob:none", "--no-checkout", "--no-recurse-submodules",
