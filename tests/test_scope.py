@@ -108,8 +108,8 @@ with tempfile.TemporaryDirectory() as td:
     check("scan.yml offers the PR diff inputs",
           re.search(r"(?m)^      scan-ref:$", (ROOT / ".github/workflows/scan.yml").read_text())
           and re.search(r"(?m)^      changed-since:$", (ROOT / ".github/workflows/scan.yml").read_text())
-          and "--ref $SCAN_REF" in (ROOT / ".github/workflows/scan.yml").read_text()
-          and "--since $CHANGED_SINCE" in (ROOT / ".github/workflows/scan.yml").read_text())
+          and 'S+=(--ref "$SCAN_REF")' in (ROOT / ".github/workflows/scan.yml").read_text()
+          and 'S+=(--since "$CHANGED_SINCE")' in (ROOT / ".github/workflows/scan.yml").read_text())
 
     # MCP scan_repo exposes the same scope, with the ref/since arguments in its schema
     schema = next(t for t in rb.MCP_TOOLS if t["name"] == "scan_repo")["inputSchema"]["properties"]
