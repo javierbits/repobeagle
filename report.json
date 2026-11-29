@@ -17,7 +17,7 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 256,
-    "seconds": 24.7,
+    "seconds": 29.9,
     "tools": {
       "gitleaks": {
         "findings": 0,
@@ -27,13 +27,13 @@
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 2.6,
+        "seconds": 2.5,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 22,
-        "seconds": 1.1,
+        "seconds": 1.2,
         "ok": true,
         "version": "3.2.0"
       },
@@ -45,13 +45,13 @@
       },
       "agent-checks": {
         "findings": 441,
-        "seconds": 9.6,
+        "seconds": 9.5,
         "ok": true,
         "files": 256
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 3.6,
+        "seconds": 8.6,
         "ok": true,
         "version": "2.7.0"
       }
@@ -1862,9 +1862,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.170.1",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:cb348a1fe418f376ce193f0ada133aee40a1b9a9b45d217e898ebfeec4f555f2",
     "toolchain_ref": "v1.170.1",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/46202753675",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/46282836172",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "04f82ec71d015553ded9820310a570b48325884d"
+    "scanned_sha": "19ac4141036b728487f26502349db105faf21593"
   },
   "privacy_summary": {
     "trackers": {
@@ -13686,7 +13686,7 @@
       "line": 32,
       "title": "cookie-lifetime: short-lived cookie",
       "snippet": "document.cookie = \"iso=1; expires=2027-01-01T00:00:00Z\";",
-      "meaning": "Cookie expires in 33 days (under a year).",
+      "meaning": "Cookie expires in 32 days (under a year).",
       "rule": "cookie-lifetime"
     },
     {
