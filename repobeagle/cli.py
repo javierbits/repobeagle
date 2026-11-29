@@ -35,6 +35,10 @@ from .service import cmd_serve
 # --- Feedback loop: prefilled, re-redacted GitHub issue ------------------------------
 FEEDBACK_REPO = "javierbits/repobeagle"
 
+# A signed report must name the release tag that produced it: the caller picks that ref,
+# so accept only `v<major>.<minor>.<patch>` and optional pre-release suffix.
+RELEASE_TAG_RE = re.compile(r"v\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.]+)?")
+
 
 FEEDBACK_URL_MAX = 7500   # GitHub rejects very long issue URLs; keep the body inside this budget
 
@@ -2572,6 +2576,11 @@ def cmd_verify(a):
             print(f"verify: unreadable report: {ex}", file=sys.stderr)
             return 1
         v, c, meta = d.get("verdict"), d.get("counts", {}), d.get("meta", {})
+        tref = str(meta.get("toolchain_ref") or "")
+        if tref and not RELEASE_TAG_RE.fullmatch(tref):
+            print(f"verify: REJECTED - report was produced by toolchain {tref!r}, not a release tag",
+                  file=sys.stderr)
+            return 1
         scanned_repo = str(meta.get("scanned_repo", ""))
         if a.target and scanned_repo and scanned_repo != slug:
             print(f"verify: REJECTED - report was produced for {scanned_repo}, not {slug}", file=sys.stderr)
