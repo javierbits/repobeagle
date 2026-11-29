@@ -114,6 +114,11 @@ def test_policy_and_passthrough():
 
     r = run("--repo", "tests/fixtures/control-clean", *wrapped("import sys; sys.exit(7)"))
     assert r.returncode == 7, (r.returncode, r.stderr)
+
+    # Flags after `--` belong to the wrapped command, including ones the top-level parser also has.
+    for flag in ("--version", "-V", "--list-personas"):
+        r = run("--repo", "tests/fixtures/control-clean", *wrapped("import sys; print('GOT', sys.argv[1])"), flag)
+        assert r.returncode == 0 and f"GOT {flag}" in r.stdout and "RepoBeagle" not in r.stdout, (flag, r.stdout, r.stderr)
     print("PASS GREEN runs, RED refuses/--force, YELLOW needs --yes, --dry-run, exit code passthrough")
 
 
