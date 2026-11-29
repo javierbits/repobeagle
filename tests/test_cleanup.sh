@@ -2,7 +2,7 @@
 # Temp clone dirs must not leak on failure or signals. Uses an isolated TMPDIR.
 cd "$(dirname "$0")/.." || exit 1
 fail=0; T=$(mktemp -d); export TMPDIR=$T
-left(){ ls -d "$T"/repobeagle-* 2>/dev/null | wc -l; }
+left(){ ls -d "$T"/repobeagle-* 2>/dev/null | wc -l | tr -d ' '; }   # BSD wc pads the count with spaces
 python3 repobeagle.py scan https://github.com/javierbits/this-repo-does-not-exist-404 --no-docker --no-osv --no-trust >/dev/null 2>&1
 [[ $(left) == 0 ]] && echo "PASS cleanup after failing fetch" || { echo "FAIL $(left) temp dir(s) left after failing fetch"; fail=1; }
 python3 repobeagle.py scan refusing:bad-target --no-docker >/dev/null 2>&1
