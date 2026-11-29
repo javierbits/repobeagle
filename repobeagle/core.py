@@ -704,6 +704,10 @@ def parse_rule_pack(path):
         if not isinstance(paths, list) or not paths or not all(isinstance(x, str) and x.strip() for x in paths):
             errors.append(f"{rw}.paths must be a non-empty list of globs")
             paths = []
+        for glob in paths:
+            problem = _glob_pattern_problem(glob)
+            if problem:
+                errors.append(f"{rw}.paths glob {glob!r} {problem}; globs must stay inside the scanned repository")
         pattern = rule.get("regex")
         compiled = None
         if not isinstance(pattern, str) or not pattern:
@@ -760,7 +764,7 @@ def run_rule_packs(root, packs):
         for rule in pack["rules"]:
             matched = 0
             for glob in rule["paths"]:
-                for p in sorted(root.glob(glob)):
+                for p in safe_glob(root, glob):
                     if not p.is_file():
                         continue
                     text = read_text(p)
@@ -1119,6 +1123,11 @@ def load_repo_config(root):
             paths = [paths]
         if not isinstance(paths, list) or not paths or not all(isinstance(x, str) and x.strip() for x in paths):
             raise ConfigError(f"{where}.paths must be a non-empty list of globs")
+        for glob in paths:
+            problem = _glob_pattern_problem(glob)
+            if problem:
+                raise ConfigError(f"{where}.paths glob {glob!r} {problem}; "
+                                  f"globs must stay inside the scanned repository")
         pattern = chk.get("pattern")
         if not isinstance(pattern, str) or not pattern:
             raise ConfigError(f"{where}.pattern must be a non-empty regex")
@@ -1140,6 +1149,35 @@ def load_repo_config(root):
     return cfg
 
 
+def _glob_pattern_problem(pattern):
+    """Why a repository-supplied glob cannot climb out of the scanned tree, or None when it is safe."""
+    p = Path(pattern)
+    if p.is_absolute():
+        return "is absolute"
+    if ".." in p.parts:
+        return "contains '..'"
+    return None
+
+
+def safe_glob(root, pattern):
+    """Files matching a repository-supplied glob: never an absolute pattern, never outside root.
+
+    Containment is re-checked after resolving because a pattern with no `..` can still match a
+    symlink that points out of the tree.
+    """
+    if _glob_pattern_problem(pattern):
+        return
+    root = Path(root)
+    base = root.resolve()
+    for p in sorted(root.glob(pattern)):
+        try:
+            p.resolve().relative_to(base)
+        except ValueError:
+            continue                      # symlink (or mount) escaping the scanned tree
+        if p.is_file():
+            yield p
+
+
 def run_custom_checks(root, checks):
     """Findings from `custom_checks` (paths + regex + severity + meaning), capped per check, path-sorted."""
     findings: list[dict] = []
@@ -1147,7 +1185,7 @@ def run_custom_checks(root, checks):
     for chk in checks:
         matched = 0
         for glob in chk["paths"]:
-            for p in sorted(root.glob(glob)):
+            for p in safe_glob(root, glob):
                 if not p.is_file():
                     continue
                 text = read_text(p)
