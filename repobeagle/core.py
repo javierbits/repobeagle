@@ -18,11 +18,17 @@ RULES_DIR = HERE / "rules"
 
 
 def entry_command():
-    """argv prefix that re-enters this scanner: the checkout shim when present, else the package."""
+    """argv prefix that re-enters this scanner: the checkout shim when present, else the package.
+
+    A wheel install falls back to `python -m repobeagle`, which normally prepends the current
+    working directory to sys.path. When the process was started inside an untrusted checkout,
+    that directory can shadow stdlib modules, so the interpreter runs isolated: `-P` where it
+    exists (3.11+) and `-I` otherwise (which never adds the script/cwd entry).
+    """
     shim = Path(__file__).resolve().parent.parent / "repobeagle.py"
     if shim.is_file():
         return [sys.executable, str(shim)]
-    return [sys.executable, "-m", "repobeagle"]
+    return [sys.executable, "-P" if sys.version_info >= (3, 11) else "-I", "-m", "repobeagle"]
 
 def _read_version(here=None):
     """Single source of truth: the VERSION file (also read by install.sh).
