@@ -514,7 +514,7 @@ Then add the badge; after a tag push, a per-tag badge also exists:
 ![RepoBeagle v1.166.0](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/OWNER/REPO/repobeagle/badge-v1.166.0.json)
 ```
 
-The workflow publishes a `repobeagle` branch containing `badge.json` (shields.io endpoint), a self-hosted `badge.svg` fallback and the full `report.json` (plus `report-<sha>.json` per commit and per-tag copies), so every finding is one click away from the badge. Inputs: `profile`, `fail-on-red`, `baseline` + `baseline-min-severity` (gate on new findings, see below), `privacy-only`, `badge-branch` (empty string disables publishing), `set-status` (default true), `upload-sarif` and `tools-ref` (toolchain ref, default `main`; the `VERSION` file there pins the scanned image). `upload-sarif: true` needs `security-events: write` in the caller job and publishes the findings to GitHub code scanning with stable `partialFingerprints`, so repeat scans dedupe instead of piling up.
+The workflow publishes a `repobeagle` branch containing `badge.json` (shields.io endpoint), a self-hosted `badge.svg` fallback and the full `report.json` (plus `report-<sha>.json` per commit and per-tag copies), so every finding is one click away from the badge. Inputs: `profile`, `fail-on-red`, `baseline` + `baseline-min-severity` (gate on new findings, see below), `privacy-only`, `badge-branch` (empty string disables publishing), `set-status` (default true), `upload-sarif` and `tools-ref` (toolchain ref, default `v1.201.1`; the `VERSION` file there pins the scanned image). `upload-sarif: true` needs `security-events: write` in the caller job and publishes the findings to GitHub code scanning with stable `partialFingerprints`, so repeat scans dedupe instead of piling up.
 
 Manual upload (any CI, no workflow input needed):
 
@@ -627,6 +627,20 @@ repobeagle 1.152.0  |  tests/fixtures/trap-npm
 Recommended actions:
   - Do NOT install, build, run, or point an AI agent at this repo. ...
 ```
+
+## Security
+
+Report vulnerabilities privately through [GitHub private vulnerability
+reporting](https://github.com/javierbits/repobeagle/security/advisories/new), not in a public issue.
+The policy is in [SECURITY.md](SECURITY.md).
+
+Five advisories were reported by [@joeynyc](https://github.com/joeynyc) and fixed in
+v1.201.1 ([GHSA-5599-579j-7qqg](https://github.com/javierbits/repobeagle/security/advisories/GHSA-5599-579j-7qqg),
+[GHSA-qrgm-9w22-c7jm](https://github.com/javierbits/repobeagle/security/advisories/GHSA-qrgm-9w22-c7jm),
+[GHSA-vc5r-3hx8-49rp](https://github.com/javierbits/repobeagle/security/advisories/GHSA-vc5r-3hx8-49rp),
+[GHSA-x3m8-xxcx-5hrv](https://github.com/javierbits/repobeagle/security/advisories/GHSA-x3m8-xxcx-5hrv),
+[GHSA-57g2-6j24-99mw](https://github.com/javierbits/repobeagle/security/advisories/GHSA-57g2-6j24-99mw)).
+Signed reports now name a release tag as their toolchain, and `verify` rejects any other ref.
 
 ## Tests
 Run `tests/run_tests.sh`, or `tests/run_tests.sh --offline` for the fixtures only.
