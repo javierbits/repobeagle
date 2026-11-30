@@ -14,10 +14,10 @@ It also audits **model weights** without downloading them: GGUF, safetensors and
 **RepoBeagle never runs repo code.** It never runs installs or builds, and it never extracts archives.
 
 ## Install (DGX Spark / any Linux, arm64 or x86_64)
-The scanners ship as a prebuilt **public** multi-arch image (no login needed), `ghcr.io/javierbits/repobeagle` (linux/amd64 + linux/arm64). It's built by `.github/workflows/image.yml` on every push to main, on `v*` release tags, weekly, and on manual dispatch. Release tags get `v1.166.0`-style and `stable` tags; main also gets `latest`, `sha-<commit>` and the ISO week (e.g. `2026-W42`). `install.sh` and `repobeagle` default to the image matching the `VERSION` file (currently `v1.201.0`).
+The scanners ship as a prebuilt **public** multi-arch image (no login needed), `ghcr.io/javierbits/repobeagle` (linux/amd64 + linux/arm64). It's built by `.github/workflows/image.yml` on every push to main, on `v*` release tags, weekly, and on manual dispatch. Release tags get `v1.166.0`-style and `stable` tags; main also gets `latest`, `sha-<commit>` and the ISO week (e.g. `2026-W42`). `install.sh` and `repobeagle` default to the image matching the `VERSION` file (currently `v1.201.1`).
 ```bash
 git clone https://github.com/javierbits/repobeagle && cd repobeagle
-./install.sh                   # docker pull ghcr.io/javierbits/repobeagle:v1.166.0 + install the repobeagle wrapper
+./install.sh                   # docker pull ghcr.io/javierbits/repobeagle:<VERSION tag> + install the repobeagle wrapper
 ./install.sh --build-local     # fallback: build the same image locally from the Dockerfile
 ./install.sh --local-tools     # also install gitleaks/semgrep/guarddog/bandit on the host for --no-docker
 ```
@@ -215,8 +215,8 @@ planner:
 `repobeagle serve` exposes the attestation API over HTTP: `GET /v1/scan/<owner>/<repo>[/<ref>]` returns the report for a 7–40 character commit (omitted ref = HEAD), `/v1/scan/<owner>/<repo>/<ref>/bundle` returns the Sigstore bundle, `/o/<owner>/<repo>` renders the self-contained HTML report and `/healthz` is the unauthenticated liveness check. A scan runs once per resolved commit and the bytes are then immutable on disk under `--cache` (a corrupt cache entry is re-scanned, never served). Budgets are sliding windows: `--ip-budget` requests per hour per address and `--repo-budget` scans per hour per repository; over budget the answer is `429` with `Retry-After`, never a wrong verdict. `--sign` signs each report with cosign keyless signing under GitHub OIDC (the `service.yml` identity) or with `--key`; an unsigned report is labeled in `meta.service.signed`, `X-Repobeagle-Signed: false` and `/bundle` answers 404. The service uses the pinned image when Docker is available and scans in-process otherwise (`--no-docker` forces the latter). Budgets and locks are per process, so a restart resets them.
 
 ```bash
-docker run --rm -p 8080:8080 -v beagle-cache:/tmp/.cache ghcr.io/javierbits/repobeagle:v1.191.0 \
-  serve --host 0.0.0.0 --port 8080
+docker run --rm -p 8080:8080 -v beagle-cache:/tmp --entrypoint python3 ghcr.io/javierbits/repobeagle:v1.201.1 \
+  /opt/repobeagle/repobeagle.py serve --host 0.0.0.0 --port 8080
 curl -s localhost:8080/v1/scan/javierbits/repobeagle | jq .verdict
 ```
 
@@ -229,9 +229,11 @@ App permissions: `contents: read`, `metadata: read`, `pull_requests: write`, `is
 ```bash
 docker run --rm -p 8080:8080 \
   -e BEAGLE_APP_ID=123456 -e BEAGLE_APP_PRIVATE_KEY=/keys/app.pem -e BEAGLE_APP_WEBHOOK_SECRET=... \
-  -v "$PWD/app.pem:/keys/app.pem:ro" ghcr.io/javierbits/repobeagle:v1.192.0 \
-  app --host 0.0.0.0 --port 8080
+  -v "$PWD/app.pem:/keys/app.pem:ro" --entrypoint python3 ghcr.io/javierbits/repobeagle:v1.201.1 \
+  /opt/repobeagle/repobeagle.py app --host 0.0.0.0 --port 8080
 ```
+
+The image's entrypoint is the in-container scanner (`repobeagle.py _inner`), so `serve` and `app` need `--entrypoint python3` and the script path, as above. The image runs as uid 10001; the cache volume is mounted at `/tmp` because a new named volume takes the permissions of the directory it is mounted over, and `/tmp/.cache` does not exist in the image (a volume there is root-owned and `serve` exits with `Permission denied`).
 
 `repobeagle index` builds the public precomputed index (published at https://javierbits.com/repobeagle/ by the `index.yml` workflow): it resolves each curated entry's HEAD (`tools/index-repos.txt`), skips a repository whose current SHA already has a signed result, scans in the pinned image with up to `--jobs` parallel workers, and writes `results/<owner>/<repo>@<sha>.json` plus a self-contained searchable `index.html` and one HTML page per repository. The result history accumulates, so a later run only processes changed SHAs; `--cap` bounds a run (the workflow uses 1000, which fits the workflow's 4 h timeout at `--jobs 20`).
 
