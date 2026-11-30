@@ -34,6 +34,8 @@ FIXTURES = [
 ]
 BUILTIN_TOOLS = {"agent-checks", "privacy", "telemetry"}
 VOLATILE_META = {"seconds", "scanned_at", "run_url", "cache", "tools"}
+# The goldens contain day counts ("Cookie expires in 32 days"); they are relative to this date.
+SNAPSHOT_TODAY = "2026-12-06"
 fail = 0
 
 
@@ -119,7 +121,7 @@ def scan(fixture):
                 PATH=work,
                 XDG_CACHE_HOME=work,
                 BEAGLE_NO_UPDATE_CHECK="1",
-                BEAGLE_TODAY="2026-12-06",
+                BEAGLE_TODAY=SNAPSHOT_TODAY,
             ),
         )
         assert out.exists() and out.stat().st_size, (r.returncode, (r.stderr or r.stdout)[-500:])

@@ -885,14 +885,9 @@ def _expiry_days(value):
         return None
     if when.tzinfo is None:
         when = when.replace(tzinfo=dt.timezone.utc)
-    now = dt.datetime.now(dt.timezone.utc)
-    pinned = os.environ.get("BEAGLE_TODAY")
-    if pinned:
-        try:
-            now = dt.datetime.combine(date.fromisoformat(pinned), dt.time(0), dt.timezone.utc)
-        except ValueError:
-            pass
-    return (when - now).days
+    # Whole days from the start of _today() (UTC), not from the wall clock: the count is part of the
+    # finding text, so BEAGLE_TODAY has to pin it and two scans on the same day have to agree.
+    return (when - dt.datetime.combine(_today(), dt.time(), dt.timezone.utc)).days
 
 
 FORM_RE = re.compile(r"(?i)<form[^>]+action\s*=\s*[\"']((?:https?:)?//[^\"']+)")
