@@ -497,7 +497,9 @@ def _expiry_days(value):
         return None
     if when.tzinfo is None:
         when = when.replace(tzinfo=dt.timezone.utc)
-    return (when - dt.datetime.now(dt.timezone.utc)).days
+    # Whole days from the start of _today() (UTC), not from the wall clock: the count is part of the
+    # finding text, so BEAGLE_TODAY has to pin it and two scans on the same day have to agree.
+    return (when - dt.datetime.combine(_today(), dt.time(), dt.timezone.utc)).days
 
 
 FORM_RE = re.compile(r"(?i)<form[^>]+action\s*=\s*[\"']((?:https?:)?//[^\"']+)")
