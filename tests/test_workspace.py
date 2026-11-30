@@ -71,6 +71,26 @@ def test_detection_kinds():
     print("PASS npm/pnpm/Cargo/go.work/Python workspace detection and the package cap")
 
 
+def test_root_and_unusual_workspace_patterns():
+    # pnpm-workspace.yaml commonly lists "." for the root package; Path.glob(".") raised
+    # IndexError on Python 3.12 and failed the whole scan.
+    with tempfile.TemporaryDirectory() as td:
+        write(td, {
+            "pnpm-workspace.yaml": "packages:\n  - \".\"\n  - \"./\"\n  - \"\"\n  - \"./sdk\"\n  - \"tools/\"\n"
+                                   "  - \"!**/test/**\"\n  - \"../outside\"\n  - \"/abs\"\n",
+            "package.json": '{"name": "root", "workspaces": [".", "./apps/*"]}',
+            "sdk/package.json": '{"name": "sdk"}',
+            "tools/package.json": '{"name": "tools"}',
+            "apps/web/package.json": '{"name": "web"}',
+        })
+        packages, _ = rb.workspace_packages(td)
+        got = sorted((p["path"], p["kind"]) for p in packages)
+        assert got == [("apps/web", "npm"), ("sdk", "npm"), ("tools", "npm")], got
+        findings, n = rb.run_agent_checks(td)
+        assert isinstance(findings, list) and n > 0, (findings[:2], n)
+    print("PASS root, negated, out-of-tree and ./-prefixed workspace patterns")
+
+
 def test_per_package_inference_and_attribution():
     doc, r = scan(FIXTURE)
     assert doc is not None, r.stderr[-400:]
@@ -114,6 +134,7 @@ def test_single_project_has_no_workspace_meta():
 
 if __name__ == "__main__":
     test_detection_kinds()
+    test_root_and_unusual_workspace_patterns()
     test_per_package_inference_and_attribution()
     test_root_domains_do_not_leak_into_packages()
     test_single_project_has_no_workspace_meta()
