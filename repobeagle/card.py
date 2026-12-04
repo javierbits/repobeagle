@@ -21,6 +21,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from .core import HERE, SEV_ORDER, VERSION
 
@@ -49,9 +50,9 @@ def asset_dir() -> Path | None:
 
 def find_browser(explicit: str | None = None) -> str | None:
     """A Chromium binary able to render the card offline, or None."""
-    for cand in ([explicit] if explicit else []) + [os.environ.get("BEAGLE_CARD_CHROME")] + [None]:
-        if cand and Path(cand).exists():
-            return cand
+    for given in ([explicit] if explicit else []) + [os.environ.get("BEAGLE_CARD_CHROME")] + [None]:
+        if given and Path(given).exists():
+            return given
     for name in BROWSERS:
         found = shutil.which(name)
         if found:
@@ -103,7 +104,8 @@ def auto_recommendations(d: dict) -> list[str]:
     "review the findings". A report with no finding above the threshold says so.
     """
     findings = [f for f in (d.get("findings") or []) if isinstance(f, dict)]
-    meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
+    meta_obj = d.get("meta")
+    meta: dict[str, Any] = meta_obj if isinstance(meta_obj, dict) else {}
     profile = meta.get("profile") or "scan"
     verdict = str(d.get("verdict") or "").upper()
     if verdict == "GREEN":
@@ -133,7 +135,8 @@ def auto_recommendations(d: dict) -> list[str]:
 def build_card(report: dict, *, source=None, repo=None, commit=None, scanned_at=None,
                recs=None, kind=None, tool_version=None) -> dict:
     """Report + overrides -> the card fields, validated. Raises ValueError with a usable reason."""
-    meta = report.get("meta") if isinstance(report.get("meta"), dict) else {}
+    meta_obj = report.get("meta")
+    meta: dict[str, Any] = meta_obj if isinstance(meta_obj, dict) else {}
     src_guess, repo_guess = target_parts(meta.get("target") or "")
     src = str(source or src_guess or "").lower()
     if src not in SOURCES:
@@ -256,7 +259,7 @@ def render(c: dict, out: Path, *, browser=None, html_only=None) -> Path:
         if not shot.is_file():
             raise RuntimeError(f"{Path(exe).name} failed to render: {(r.stderr or r.stdout)[-400:].strip()}")
         try:  # 2x then downsample keeps the hairlines crisp; without Pillow, render at 1x instead
-            from PIL import Image  # noqa: PLC0415  (optional dependency, stdlib-only wheel)
+            from PIL import Image  # type: ignore[import-not-found]  # optional; the wheel is stdlib-only
             im = Image.open(shot).convert("RGB")
             if im.size != (SIZE, SIZE):
                 im = im.crop((0, 0, SIZE * scale, SIZE * scale))
