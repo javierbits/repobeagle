@@ -17,12 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 269,
-    "seconds": 26.3,
-    "scanned_at": "2026-12-04T15:48:01Z",
+    "seconds": 18.5,
+    "scanned_at": "2026-12-04T15:50:15Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.9,
+        "seconds": 1.7,
         "ok": true,
         "version": "8.30.1"
       },
@@ -34,25 +34,25 @@
       },
       "guarddog": {
         "findings": 22,
-        "seconds": 1.7,
+        "seconds": 1.4,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 652,
-        "seconds": 3.6,
+        "seconds": 3.2,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 449,
-        "seconds": 7.5,
+        "seconds": 6.1,
         "ok": true,
         "files": 269
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 9.1,
+        "seconds": 5.0,
         "ok": true,
         "version": "2.7.0"
       }
@@ -892,7 +892,7 @@
         {
           "value": "subprocess.run",
           "file": "repobeagle/card.py",
-          "line": 247,
+          "line": 250,
           "count": 107,
           "doc": false,
           "test": false,
@@ -1174,7 +1174,7 @@
         {
           "value": "BEAGLE_CARD_CHROME",
           "file": "repobeagle/card.py",
-          "line": 52,
+          "line": 53,
           "count": 1,
           "doc": false,
           "test": false,
@@ -1558,8 +1558,8 @@
     "coverage": {
       "files_total": 269,
       "files_scanned": 230,
-      "bytes_total": 5898890,
-      "bytes_scanned": 2197150,
+      "bytes_total": 5898995,
+      "bytes_scanned": 2197255,
       "bytes_scanned_pct": 37.2,
       "skipped": {
         "archive": 3,
@@ -2019,9 +2019,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.201.1",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:76ce4b74a9937bcf950c1a18030db4ab68bf61226926d8fc5be61c088db0d3e7",
     "toolchain_ref": "v1.201.1",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47368658786",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47369079257",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "6b6595063540a5cdcb62b3907472088f60aa2327"
+    "scanned_sha": "0bd0486b150939fba21fe192d678a69abb9c7c83"
   },
   "privacy_summary": {
     "trackers": {
@@ -4897,7 +4897,7 @@
       "severity": "low",
       "rule": "GuardDog pypi package",
       "file": "repobeagle/card.py",
-      "line": 247,
+      "line": 250,
       "title": "GuardDog pypi package: capability-process-spawn",
       "snippet": "# copy is too long for the card, so say which element rather than shipping it. dom = subprocess.run(_chrome_args(exe, 1) + [\"--dump-dom\", page.as_uri()], captur",
       "meaning": "Detects process execution and spawning",
@@ -5513,9 +5513,9 @@
       "severity": "low",
       "rule": "Bandit B603",
       "file": "repobeagle/card.py",
-      "line": 247,
+      "line": 250,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
-      "snippet": "246 # copy is too long for the card, so say which element rather than shipping it. 247 dom = subprocess.run(_chrome_args(exe, 1) + [\"--dump-dom\", page.as_uri()]",
+      "snippet": "249 # copy is too long for the card, so say which element rather than shipping it. 250 dom = subprocess.run(_chrome_args(exe, 1) + [\"--dump-dom\", page.as_uri()]",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
     },
@@ -5524,9 +5524,9 @@
       "severity": "low",
       "rule": "Bandit B603",
       "file": "repobeagle/card.py",
-      "line": 254,
+      "line": 257,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
-      "snippet": "253 scale = 2 254 r = subprocess.run(_chrome_args(exe, scale) + [f\"--screenshot={shot}\", page.as_uri()], 255 capture_output=True, text=True, timeout=120) 256 if",
+      "snippet": "256 scale = 2 257 r = subprocess.run(_chrome_args(exe, scale) + [f\"--screenshot={shot}\", page.as_uri()], 258 capture_output=True, text=True, timeout=120) 259 if",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
     },
@@ -5535,9 +5535,9 @@
       "severity": "low",
       "rule": "Bandit B603",
       "file": "repobeagle/card.py",
-      "line": 267,
+      "line": 270,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
-      "snippet": "266 pass 267 r = subprocess.run(_chrome_args(exe, 1) + [f\"--screenshot={out}\", page.as_uri()], 268 capture_output=True, text=True, timeout=120) 269 if not out.i",
+      "snippet": "269 pass 270 r = subprocess.run(_chrome_args(exe, 1) + [f\"--screenshot={out}\", page.as_uri()], 271 capture_output=True, text=True, timeout=120) 272 if not out.i",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
     },
