@@ -40,3 +40,7 @@ version = {attr = "repobeagle.VERSION"}
 # The agent skill ships with the wheel too; agents can point at <prefix>/share/repobeagle/skill/SKILL.md
 # (or the checkout's skill/ directory) and register the MCP server from skill/mcp.json.
 "share/repobeagle/skill" = ["skill/SKILL.md", "skill/mcp.json"]
+# The 1:1 scan-verdict card template, so 'repobeagle card' works from a wheel install.
+"share/repobeagle/cards" = ["cards/card.html", "cards/style.css"]
+"share/repobeagle/cards/assets" = ["cards/assets/official-circuit-beagle-512.png"]
+"share/repobeagle/cards/logos" = ["cards/logos/github.svg", "cards/logos/huggingface.svg"]

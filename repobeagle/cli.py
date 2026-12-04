@@ -11,6 +11,7 @@ from pathlib import Path
 # --- cross-module imports ---
 
 from .app import cmd_app
+from .card import SOURCES as CARD_SOURCES, cmd_card
 from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, apply_persona, apply_suppressions, cmd_rules, entry_command, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
 from .evidence import build_ledger
 from .freshness import age_seconds, human_age, parse_max_age, stale
@@ -3005,6 +3006,20 @@ def main():
     rl.add_argument("--tarball", metavar="FILE", help="local registry artifact instead of downloading it")
     rl.add_argument("--registry-json", metavar="FILE", help="local registry metadata instead of fetching it")
     rl.add_argument("--json", metavar="FILE", help="write the comparison as JSON")
+    cd_ = sp.add_parser("card", help="render a stored report as a 1600x1600 scan-verdict PNG for social posts")
+    cd_.add_argument("report", help="report.json produced by 'scan --json'")
+    cd_.add_argument("-o", "--out", metavar="FILE", help="write the PNG to FILE")
+    cd_.add_argument("--out-dir", metavar="DIR", default=".", help="directory for the default <repo>-<verdict>.png name")
+    cd_.add_argument("--rec", action="append", metavar="LINE",
+                     help="a 'how to proceed' line; give it twice to replace both derived lines")
+    cd_.add_argument("--source", choices=sorted(CARD_SOURCES), help="override the source parsed from the report")
+    cd_.add_argument("--repo", metavar="OWNER/NAME", help="override the repository the report was made for")
+    cd_.add_argument("--commit", metavar="SHA", help="override the checked commit")
+    cd_.add_argument("--scanned-at", metavar="TEXT", help="override the scanned timestamp (UTC display string)")
+    cd_.add_argument("--kind", metavar="WORD", help="kicker word (default: model for Hugging Face, repo for GitHub)")
+    cd_.add_argument("--tool-version", metavar="TAG", help="version line (default: this build; empty string removes it)")
+    cd_.add_argument("--html-only", metavar="FILE", help="write the HTML and skip the browser render")
+    cd_.add_argument("--chrome", metavar="PATH", help="Chromium binary to render with (default: $BEAGLE_CARD_CHROME, then PATH)")
     xp = sp.add_parser("export", help="convert a stored report to SARIF (code scanning), Markdown or JSON")
     xp.add_argument("report", help="report.json produced by 'scan --json'")
     xp.add_argument("--format", choices=["sarif", "markdown", "html", "json"], default="sarif")
@@ -3135,6 +3150,8 @@ def main():
         return cmd_release(a)
     if a.cmd == "export":
         return cmd_export(a)
+    if a.cmd == "card":
+        return cmd_card(a)
     if a.cmd == "mcp":
         return mcp_server(a)
     if a.cmd == "map":

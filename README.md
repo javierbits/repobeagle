@@ -183,6 +183,7 @@ repobeagle batch <targets-file> [--jobs N] [--json DIR] [--strict|--relaxed] [--
 repobeagle ignore [RULE [--reason TEXT] [--until YYYY-MM-DD]] [--file FILE] [--list] [--report r.json] [--json out.json]
 repobeagle init [dir] [--profile strict|balanced|relaxed] [--badge-branch BRANCH] [--repo OWNER/NAME] [--tools-ref REF] [--dry-run] [--force]
 repobeagle export <report.json> [--format sarif|markdown|html|json] [-o out]
+repobeagle card <report.json> [-o card.png] [--rec LINE --rec LINE] [--html-only FILE]
 repobeagle feedback <report.json> (--false-positive|--miss) [--rule RULE] [--file FILE[:LINE]] [--attach] [--no-open] [--repo OWNER/NAME]
 repobeagle scan <archive.zip|archive.tar.gz> [scan flags]
 repobeagle rules lint|test <pack-file-or-dir>...
@@ -687,6 +688,7 @@ The rule-pair check is automatic: `tests/test_rule_fixtures.py` parses the `RULE
 | tests/test_refs.py (tag/branch/commit refs, unknown ref, ref+since, map --ref, rescan image choice) | pass |
 | tests/test_scope.py (deleted-only diff, renames, context files, empty diff, badge/MCP scope surfacing) | pass |
 | tests/test_remediation.py (rule-id lookup, coverage audit, wording rules, Markdown/SARIF surfacing) | pass |
+| tests/test_card.py (card field derivation from a report, auto recommendations, no-browser degradation, render) | pass |
 | tests/test_osv.py (missing DB note, freshness policy, corrupt zip, verify warning) | pass |
 | tests/test_packaging.py (console script, wheel data files, packaged rules/version fallback, installer OS support) | pass |
 | tests/test_fix.py (dry-run immutability, action pinning, write-all rewrite, idempotence, re-scan improvement) | pass |
