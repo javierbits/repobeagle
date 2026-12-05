@@ -11,6 +11,7 @@ from pathlib import Path
 # --- cross-module imports ---
 
 from .app import cmd_app
+from .audit import ECOSYSTEMS as AUDIT_ECOSYSTEMS, cmd_audit
 from .attest import ingest as attest_ingest, normalize_slug as attest_slug
 from .card import SOURCES as CARD_SOURCES, cmd_card
 from .compliance import cmd_compliance
@@ -1550,18 +1551,21 @@ def registry_repo(ecosystem, package):
         pass
     repo = None
     if ecosystem == "npm":
-        data = _registry_fetch("https://registry.npmjs.org/" + urllib.parse.quote(package, safe="@"))
+        base = os.environ.get("BEAGLE_NPM_REGISTRY", "https://registry.npmjs.org").rstrip("/")
+        data = _registry_fetch(base + "/" + urllib.parse.quote(package, safe="@"))
         value = data.get("repository")
         if isinstance(value, dict):
             value = value.get("url")
         repo = _repo_url(value) or _repo_url(data.get("homepage"))
     elif ecosystem == "pypi":
-        data = _registry_fetch("https://pypi.org/pypi/" + urllib.parse.quote(package) + "/json")
+        base = os.environ.get("BEAGLE_PYPI_API", "https://pypi.org").rstrip("/")
+        data = _registry_fetch(base + "/pypi/" + urllib.parse.quote(package) + "/json")
         info = data.get("info") or {}
         candidates = list((info.get("project_urls") or {}).values()) + [info.get("home_page")]
         repo = next((r for u in candidates if (r := _repo_url(u or ""))), None)
     elif ecosystem == "crates":
-        data = _registry_fetch("https://crates.io/api/v1/crates/" + urllib.parse.quote(package))
+        base = os.environ.get("BEAGLE_CRATES_API", "https://crates.io").rstrip("/")
+        data = _registry_fetch(base + "/api/v1/crates/" + urllib.parse.quote(package))
         repo = _repo_url((data.get("crate") or {}).get("repository"))
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -3302,6 +3306,26 @@ def main():
     hc.add_argument("--max-seconds", type=float, default=300)
     hc.add_argument("--no-docker", action="store_true"); hc.add_argument("--fast", action="store_true")
     hc.add_argument("--with-network", action="store_true")
+    ad = sp.add_parser("audit", help="audit packages already installed on this machine (--installed)")
+    ad.add_argument("--installed", action="store_true",
+                    help="enumerate installed npm/pip/cargo packages (the only audit mode implemented)")
+    ad.add_argument("--root", default=".", help="project root for npm node_modules/cargo metadata (default: .)")
+    ad.add_argument("--ecosystem", action="append", choices=list(AUDIT_ECOSYSTEMS),
+                    help="limit to one or more ecosystems (default: all)")
+    ad.add_argument("--npm-root", metavar="DIR", help="read only this node_modules root (project/global override)")
+    ad.add_argument("--pip-json", metavar="FILE", help="use `pip list --format=json` output from this file")
+    ad.add_argument("--cargo-json", metavar="FILE", help="use `cargo metadata` output from this file")
+    ad.add_argument("--max-packages", type=int, default=100, help="cap enumerated packages (default 100)")
+    ad.add_argument("--max-repos", type=int, default=10, help="cap source repositories scanned (default 10)")
+    ad.add_argument("--no-scan", action="store_true", help="enumerate/vulnerabilities only; no source-repo scans")
+    ad.add_argument("--local-repo-root", metavar="DIR",
+                    help="scan DIR/<owner>/<repo> for GitHub source repos instead of cloning")
+    ad.add_argument("--stale", action="store_true", help="check the registry for a newer release")
+    ad.add_argument("--no-osv", action="store_true", help="skip the OSV name@version vulnerability query")
+    ad.add_argument("--no-docker", action="store_true"); ad.add_argument("--fast", action="store_true")
+    ad.add_argument("--jobs", type=int, default=2, metavar="N", help="source repos scanned concurrently")
+    ad.add_argument("--max-seconds", type=float, metavar="SECONDS")
+    ad.add_argument("--json", metavar="FILE"); ad.add_argument("--no-color", action="store_true")
     og = sp.add_parser("org", help="scan and rank every repository of a GitHub owner (token for private repos)")
     og.add_argument("owner", help="GitHub owner/org name")
     og.add_argument("--local-root", metavar="DIR",
@@ -3388,6 +3412,8 @@ def main():
         return cmd_batch(a)
     if a.cmd == "org":
         return cmd_org(a)
+    if a.cmd == "audit":
+        return cmd_audit(a)
     if a.cmd == "hook":
         return cmd_hook(a)
     if a.cmd == "rules":
