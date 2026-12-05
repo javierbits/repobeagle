@@ -20,6 +20,7 @@ from .freshness import age_seconds, human_age, parse_max_age, stale
 from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, docker_ok, fetch_repo, rescan_image, run_in_docker
 from .index import cmd_index
 from .org import cmd_org
+from .owners import load_codeowners, matches as owner_matches, route as route_owners, summary as owners_summary
 from .release import cmd_release
 from .report import ACTIONS, _WORKDIRS, _install_cleanup, banner, collapse, color_enabled, dedupe, fast_badge_problem, html_report, markdown_report, render_capabilities, render_report, sarif_report, sbom_report
 from .rules.agent import run_agent_checks, run_model_checks, trust_signals
@@ -2349,6 +2350,9 @@ def cmd_scan(a):
             rem = remediation_for(f)
             if rem:
                 f["remediation"] = rem
+        owner_rules, owner_warnings, owner_path = load_codeowners(src)
+        route_owners(findings, owner_rules)
+        notes.extend(owner_warnings)
         entries = load_suppressions(src)
         active, suppressed, expired = apply_suppressions(findings, entries) if entries else (findings, [], [])
         if workspace.get("packages"):
@@ -2393,8 +2397,17 @@ def cmd_scan(a):
                     att_notes = [f"attest: ingestion failed ({type(ex).__name__})"]
                 notes.extend(att_notes)
                 if att_findings:
+                    route_owners(att_findings, owner_rules)
                     active += att_findings        # all info: never raises the local verdict
                     v, why, counts = verdict(active, profile, ai)
+        owner_filter = getattr(a, "only_owner", None)
+        if owner_filter:
+            before = len(active) + len(suppressed)
+            active = [f for f in active if owner_matches(f, owner_filter)]
+            suppressed = [f for f in suppressed if owner_matches(f, owner_filter)]
+            v, why, counts = verdict(active, profile, ai)
+            notes.append(f"owner filter {owner_filter!r}: {before} -> {len(active) + len(suppressed)} finding(s); "
+                         "verdict/counts cover only this owner")
         complete = analysis_complete and bool(res.get("complete", True))
         if not complete:
             if v == "GREEN":
@@ -2412,12 +2425,23 @@ def cmd_scan(a):
                 "tools": tools, "suppressed": len(suppressed), "suppressions": suppression_meta(entries),
                 "pii_redacted": not a.no_redact, "privacy_mode": privacy_mode, "ruleset": RULESET, "ruleset_version": RULESET_VERSION,
                 "complete": complete, "cache": cache_state}
+        meta["owners"] = owners_summary(active)
+        if owner_path:
+            unowned = sum(1 for f in active if (f.get("owner") or "unowned") == "unowned")
+            routed = len(active) - unowned
+            notes.append(f"owners: {routed} finding(s) routed via {owner_path}, {unowned} unowned")
+        else:
+            notes.append("owners: no CODEOWNERS found; every finding is unowned")
+        if owner_filter:
+            meta["owner_filter"] = owner_filter
         if fast_skipped:
             meta["tiers"] = {"mode": "fast", "skipped": fast_skipped}
         if attest_summary is not None:
             meta["attestation"] = attest_summary
         if getattr(a, "ai_demote", False):
-            meta["ai_demoted"] = {"findings": ai_demoted}
+            # The count must match the findings actually published (an owner filter may have
+            # scoped them); verify recomputes it from the signed report.
+            meta["ai_demoted"] = {"findings": sum(1 for f in active if f.get("ai_demoted"))}
         if workspace_counts:
             meta["workspace"] = {"packages": [{"name": p["name"], "path": p["path"], "kind": p["kind"]}
                                               for p in workspace["packages"]],
@@ -2491,7 +2515,8 @@ def cmd_scan(a):
         meta["checks"] = build_ledger(active, suppressed,
                                       (tools.get("agent-checks") or {}).get("files") or 0, complete)
         render_report(meta, active, v, why, counts, notes, ai, color_enabled() and not a.no_color,
-               10**6 if a.all else 40, getattr(a, "min_severity", "info"))
+               10**6 if a.all else 40, getattr(a, "min_severity", "info"),
+               group_by=getattr(a, "group_by", None))
         report_data = {"version": VERSION, "verdict": v, "why": why, "counts": counts, "meta": meta,
                        "privacy_summary": summary, "ai_review": ai, "findings": active + suppressed,
                        "raw_findings_count": raw_count, "notes": notes, "recommended_actions": ACTIONS[v]}
@@ -3020,6 +3045,9 @@ def main():
                             "(advisory; never changes the local verdict)")
         s.add_argument("--attest-repo", metavar="OWNER/REPO",
                        help="GitHub repo whose attestations to fetch when the scan target is a local directory")
+        s.add_argument("--group-by", choices=["owner"], help="group printed findings by CODEOWNERS owner")
+        s.add_argument("--only-owner", metavar="OWNER",
+                       help="only report findings routed to this CODEOWNERS owner (@ optional; 'unowned' is valid)")
         s.add_argument("--all", action="store_true", help="print all findings")
         s.add_argument("--min-severity", choices=list(SEV_ORDER), default="info",
                        help="only print findings at/above this severity (JSON keeps all)")

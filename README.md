@@ -180,7 +180,7 @@ repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [
                 [--no-docker] [--no-osv] [--offline-vulnerabilities] [--verify-deps] [--all] [--min-severity info|low|medium|high|critical] [--no-color]
                 [--no-cache] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote]
                 [--require-evidence static|manifest|dependency|api|trace]
-                [--attest [--attest-repo OWNER/REPO]]
+                [--attest [--attest-repo OWNER/REPO]] [--group-by owner] [--only-owner OWNER]
                 [--baseline old.json [--baseline-min-severity medium]] [--privacy-only | --no-privacy] [--no-redact]
                 [--html out.html] [--sbom sbom.json] [--max-seconds SECONDS] [--jobs N]
 repobeagle privacy <git-url | local-dir> [same scan options]
@@ -363,6 +363,14 @@ Per-tool examples (raw calls; a client SDK hides the transport):
 **Blocking, timeouts and cancellation.** Requests are handled one at a time and in order. `scan_repo` returns only when the scan finishes: the default budget is 1800 s and `timeout_seconds` (5–1800) bounds it — on expiry the scan process is killed and the call comes back with `isError`, naming the timeout. `notifications/cancelled` is accepted but cannot interrupt an in-flight scan (it is read between messages), so a client that gives up should kill the process; no progress notifications are sent yet. `scan_repo` with `network: false` and `explain_report` are offline apart from the clone of a URL target; `verify_badge` needs the network.
 
 **Tool schema stability.** The `inputSchema` of the three tools is part of the contract: the interop test asserts the wire schemas equal `MCP_TOOLS`, so removing or renaming an argument is a breaking change (document it with the ruleset/version note); adding an optional argument is fine.
+
+### Owner routing (CODEOWNERS)
+
+Findings whose path matches the repository's `CODEOWNERS` (`.github/CODEOWNERS`, `CODEOWNERS` or `docs/CODEOWNERS`, in GitHub's precedence) carry `owner` (the first listed owner, `@` included) and, when several are listed, `owners`. GitHub's last-match-wins rule is implemented for the documented subset: comments/blank lines, `/`-anchored patterns, `*` (not crossing `/`), `**`, `?`, character classes and directory patterns. Escaped spaces and `!` negation are not supported; matching is case-sensitive.
+- Unmatched findings are explicitly `owner: "unowned"`; the scanner never guesses an owner from git blame (the clone is shallow).
+- `meta.owners` is the per-owner severity summary for the active findings, so a report can be consumed as a ticket queue.
+- `--group-by owner` groups the printed findings by owner; `--only-owner @team` (or `team`, `unowned`) scopes the report **and** recomputes verdict/counts for that owner, recording `meta.owner_filter` and a note so a scoped GREEN is never mistaken for the whole repo.
+- A malformed line is a note, not a crash: its findings stay unowned and every other line keeps routing.
 
 `repobeagle privacy <target>` is the same as `scan --privacy-only`: a privacy audit that only reports privacy/telemetry findings. OSV vulnerability scanning and GitHub trust signals are skipped automatically in this mode (their findings would be filtered anyway), and the report notes that. Reports record `meta.privacy_mode` (`full`, `only` or `excluded`), and a privacy-only badge carries `"privacy_only": true` so consumers know the verdict basis. Each `--json` finding carries a stable `rule` id (the title prefix, e.g. `telemetry-analytics`, `pii-email`) for filtering/automation. `--privacy-only` does it inline, `--no-privacy` drops those findings, `--no-redact` shows raw PII in snippets instead of the default masking. `--min-severity` filters only the printed findings (verdict/counts and `--json` still cover everything). `--version`/`version` print the installed version and image tag. `repobeagle update --check` reports installed vs latest (exit 10 when an update exists); `repobeagle update` pulls the latest release image (refreshing it even when the code is current), runs `git pull --ff-only` in a checkout and then `install.sh`, and retargets a stale wrapper (e.g. one still pointing at `jvr0x` or an old tag). A `BEAGLE_IMAGE` exported by the shell still overrides the wrapper default; `--version` flags that case. Scans check GitHub's release API at most once a day (cached under `~/.cache/repobeagle`) and print an update notice to stderr; set `BEAGLE_NO_UPDATE_CHECK=1` to disable or `BEAGLE_UPDATE_INTERVAL` (seconds) to change the cadence. The check never contacts the scanned repo.
 
