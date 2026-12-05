@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Ruleset versioning policy (R19): generate the version manifest and its docs, or check them.
+
+The rule registry (`repobeagle/rules/registry.py`, generated from README.md) is the
+behavioral source. This tool turns it into:
+
+  - repobeagle/rules/version.py   machine-readable version/history shipped with the scanner
+  - RULES.md                      id, severity, since, changed for every rule
+  - CHANGELOG-rules.md            what changed in each ruleset version
+
+and enforces the compatibility policy:
+
+  major  a rule id was renamed/removed or a rule's severity changed
+  minor  a rule's meaning changed, or rules were added
+  patch  no consumer-visible rule change
+
+`--check` is the CI lint: it fails when the registry moved without a new version, when the
+declared bump is smaller than the diff requires, or when the generated files are stale.
+
+Usage:
+  python3 tools/ruleset.py --check
+  python3 tools/ruleset.py --write --bump major|minor|patch [--release vX.Y.Z] [--date YYYY-MM-DD]
+
+Initial creation (no manifest yet):
+  python3 tools/ruleset.py --write --init
+"""
+import hashlib
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+VERSION_PY = ROOT / "repobeagle" / "rules" / "version.py"
+RULES_MD = ROOT / "RULES.md"
+CHANGELOG = ROOT / "CHANGELOG-rules.md"
+VERSION_FILE = ROOT / "VERSION"
+SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+BUMPS = ("major", "minor", "patch")
+
+
+def fingerprint(meaning):
+    return hashlib.sha256(str(meaning).strip().encode("utf-8")).hexdigest()[:12]
+
+
+def registry_rules():
+    """{id: {severity, meaning_sha}} from the generated Rule registry."""
+    from repobeagle.rules import RULES
+    return {rid: {"severity": str(r.severity), "meaning_sha": fingerprint(r.meaning)}
+            for rid, r in RULES.items()}
+
+
+def parse_version(text):
+    m = SEMVER_RE.fullmatch(str(text or ""))
+    if not m:
+        raise ValueError(f"not a semantic version: {text!r}")
+    return tuple(int(x) for x in m.groups())
+
+
+def bump_version(version, kind):
+    major, minor, patch = parse_version(version)
+    if kind == "major":
+        return f"{major + 1}.0.0"
+    if kind == "minor":
+        return f"{major}.{minor + 1}.0"
+    if kind == "patch":
+        return f"{major}.{minor}.{patch + 1}"
+    raise ValueError(f"unknown bump {kind!r}")
+
+
+def bump_rank(kind):
+    return {"none": 0, "patch": 1, "minor": 2, "major": 3}[kind]
+
+
+def diff_rules(old, new):
+    """(required_bump, human changes) for two {id: {severity, meaning_sha}} maps."""
+    old, new = old or {}, new or {}
+    removed, added = sorted(set(old) - set(new)), sorted(set(new) - set(old))
+    changes = []
+    # A rename keeps the meaning but changes the id: name it instead of "removed + added".
+    by_sha = {old[r]["meaning_sha"]: r for r in removed}
+    renames = {r: by_sha[new[r]["meaning_sha"]] for r in added if new[r]["meaning_sha"] in by_sha}
+    for new_id, old_id in sorted(renames.items()):
+        changes.append(f"renamed rule `{old_id}` to `{new_id}`")
+    for rid in removed:
+        if rid not in set(renames.values()):
+            changes.append(f"removed rule `{rid}`")
+    for rid in added:
+        if rid not in renames:
+            changes.append(f"added rule `{rid}`")
+    severity_changes, meaning_changes = [], []
+    for rid in sorted(set(old) & set(new)):
+        if old[rid].get("severity") != new[rid].get("severity"):
+            severity_changes.append(f"changed severity of `{rid}`: {old[rid].get('severity')} -> {new[rid].get('severity')}")
+        if old[rid].get("meaning_sha") != new[rid].get("meaning_sha"):
+            meaning_changes.append(f"reworded the meaning of `{rid}`")
+    changes += severity_changes + meaning_changes
+    removed_only = [r for r in removed if r not in set(renames.values())]
+    if removed_only or renames or severity_changes:
+        return "major", changes
+    if added or meaning_changes:
+        return "minor", changes
+    return "none", changes
+
+
+def load_manifest():
+    if not VERSION_PY.is_file():
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_repobeagle_ruleset_version", VERSION_PY)
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return {
+        "version": str(mod.RULESET_VERSION),
+        "released": str(mod.RULESET_RELEASED),
+        "rules": dict(mod.RULESET_RULES),
+        "previous": mod.RULESET_PREVIOUS,
+        "history": list(mod.RULESET_HISTORY),
+    }
+
+
+def render_version_py(m):
+    import pprint
+    def lit(value, indent):
+        return pprint.pformat(value, width=110, sort_dicts=True).replace("\n", "\n" + " " * indent)
+    return (
+        '"""Ruleset version and compatibility history (generated by tools/ruleset.py --write).\n\n'
+        'Do not edit by hand. Bump the version when the rule registry changes:\n'
+        'major = renamed/removed rule id or changed severity, minor = reworded meaning or added\n'
+        'rule, patch = no consumer-visible change. `python3 tools/ruleset.py --check` enforces it.\n'
+        '"""\n\n'
+        f'RULESET_VERSION = {m["version"]!r}\n'
+        f'RULESET_RELEASED = {m["released"]!r}\n\n'
+        f'RULESET_RULES: dict[str, dict[str, str]] = {lit(m["rules"], 0)}\n\n'
+        f'RULESET_PREVIOUS: dict | None = {lit(m["previous"], 0)}\n\n'
+        f'RULESET_HISTORY: list[dict] = {lit(m["history"], 0)}\n'
+    )
+
+
+def render_rules_md(m):
+    out = ["# RepoBeagle rules", "",
+           f"Ruleset version **{m['version']}** (released with {m['released']}). "
+           "Generated by `tools/ruleset.py --write`; do not edit by hand. "
+           "The compatibility policy is in `CHANGELOG-rules.md` and enforced in CI.", "",
+           "| Rule id | Severity | Since | Changed |", "|---|---|---|---|"]
+    for rid in sorted(m["rules"]):
+        r = m["rules"][rid]
+        out.append(f"| `{rid}` | {r.get('severity', '?')} | {r.get('since', '?')} | {r.get('changed', '?')} |")
+    out += ["", "Meanings and evidence for each rule are in the README rule table.", ""]
+    return "\n".join(out)
+
+
+def render_changelog(m):
+    out = ["# Ruleset changelog", "",
+           "Each entry is a semver ruleset version. A major version means rule ids or "
+           "severities changed incompatibly (reports from another major are rejected by "
+           "`verify`); minor means new/reworded rules; patch means no consumer-visible change.", ""]
+    for entry in sorted(m["history"], key=lambda e: parse_version(e["version"]), reverse=True):
+        out += [f"## {entry['version']} — {entry.get('date', '?')}", ""]
+        for change in entry.get("changes") or []:
+            out.append(f"- {change}")
+        out.append("")
+    return "\n".join(out)
+
+
+def write_all(m):
+    VERSION_PY.write_text(render_version_py(m), encoding="utf-8")
+    RULES_MD.write_text(render_rules_md(m), encoding="utf-8")
+    CHANGELOG.write_text(render_changelog(m), encoding="utf-8")
+
+
+def init_manifest(released, today):
+    rules = {}
+    for rid, r in sorted(registry_rules().items()):
+        rules[rid] = {"severity": r["severity"], "meaning_sha": r["meaning_sha"],
+                      "since": "1.0.0", "changed": "1.0.0"}
+    return {"version": "1.0.0", "released": released, "rules": rules, "previous": None,
+            "history": [{"version": "1.0.0", "date": today,
+                         "changes": [f"initial versioned ruleset ({len(rules)} rules)"]}]}
+
+
+def write_new(m, kind, released, today):
+    current = registry_rules()
+    old = m["rules"]
+    required, changes = diff_rules(old, current)
+    if required == "none":
+        print("ruleset: no consumer-visible rule change; docs regenerated")
+        m["released"] = released
+        write_all(m)
+        return 0
+    if bump_rank(kind) < bump_rank(required):
+        print(f"ruleset: this change requires a {required} bump, not {kind}; changes: " + "; ".join(changes),
+              file=sys.stderr)
+        return 1
+    version = bump_version(m["version"], kind)
+    previous = {"version": m["version"], "rules": old}
+    new_rules = {}
+    for rid in sorted(current):
+        prior = old.get(rid)
+        new_rules[rid] = {
+            "severity": current[rid]["severity"],
+            "meaning_sha": current[rid]["meaning_sha"],
+            "since": str((prior or {}).get("since") or version),
+            "changed": version if prior != current[rid] else str(prior.get("changed") or version),
+        }
+    m.update(version=version, released=released, rules=new_rules, previous=previous,
+             history=m["history"] + [{"version": version, "date": today, "changes": changes}])
+    write_all(m)
+    print(f"ruleset: wrote {version} ({kind}) — " + "; ".join(changes))
+    return 0
+
+
+def policy_errors(m, current):
+    """Compatibility-policy errors for a manifest and the current registry (no file IO)."""
+    errors = []
+    try:
+        parse_version(m["version"])
+        for entry in m["history"]:
+            parse_version(entry["version"])
+    except (ValueError, KeyError) as ex:
+        return [str(ex)]
+    if not m["history"] or m["history"][-1]["version"] != m["version"]:
+        errors.append("history does not end at the declared version")
+    required, changes = diff_rules(m["rules"], current)
+    if required != "none":
+        errors.append(f"registry changed since {m['version']} (requires {required}): "
+                      + "; ".join(changes) + " — run tools/ruleset.py --write --bump <bump>")
+    if m["previous"]:
+        prev = m["previous"]
+        req, why = diff_rules(prev.get("rules") or {}, m["rules"])
+        try:
+            delta = parse_version(m["version"])
+            base = parse_version(prev.get("version") or "0.0.0")
+        except ValueError as ex:
+            errors.append(str(ex))
+        else:
+            actual = ("major" if delta[0] > base[0] else "minor" if delta[1] > base[1]
+                      else "patch" if delta[2] > base[2] else "none")
+            if delta <= base:
+                errors.append(f"version {m['version']} does not increase {prev.get('version')}")
+            elif bump_rank(actual) < bump_rank(req):
+                errors.append(f"{prev.get('version')} -> {m['version']} is a {actual} bump, but the change "
+                              f"requires {req}: " + "; ".join(why))
+    return errors
+
+
+def check():
+    errors = []
+    m = load_manifest()
+    if m is None:
+        print("ruleset: repobeagle/rules/version.py is missing; run tools/ruleset.py --write --init",
+              file=sys.stderr)
+        return 1
+    errors += policy_errors(m, registry_rules())
+    for path, expected in ((VERSION_PY, render_version_py(m)), (RULES_MD, render_rules_md(m)),
+                           (CHANGELOG, render_changelog(m))):
+        if not path.is_file() or path.read_text(encoding="utf-8") != expected:
+            errors.append(f"{path.relative_to(ROOT)} is stale — run tools/ruleset.py --write ...")
+    if errors:
+        for e in errors:
+            print(f"FAIL ruleset: {e}", file=sys.stderr)
+        return 1
+    print(f"PASS ruleset {m['version']}: {len(m['rules'])} rules, generated docs current, bump policy satisfied")
+    return 0
+
+
+def main():
+    args = sys.argv[1:]
+    if "--check" in args:
+        return check()
+    if "--write" not in args:
+        print("usage: tools/ruleset.py --check | --write (--init | --bump major|minor|patch) "
+              "[--release vX.Y.Z] [--date YYYY-MM-DD]", file=sys.stderr)
+        return 2
+    today = args[args.index("--date") + 1] if "--date" in args else date.today().isoformat()
+    released = args[args.index("--release") + 1] if "--release" in args else (
+        VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "v0.0.0")
+    if "--init" in args:
+        m = init_manifest(released, today)
+        write_all(m)
+        print(f"ruleset: initialized {m['version']} with {len(m['rules'])} rules")
+        return 0
+    if "--bump" not in args or args[args.index("--bump") + 1] not in BUMPS:
+        print("ruleset: --write needs --bump major|minor|patch", file=sys.stderr)
+        return 2
+    kind = args[args.index("--bump") + 1]
+    m = load_manifest()
+    if m is None:
+        print("ruleset: no manifest yet; use --write --init", file=sys.stderr)
+        return 1
+    return write_new(m, kind, released, today)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

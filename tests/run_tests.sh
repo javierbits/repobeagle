@@ -112,6 +112,7 @@ python3 tests/test_gate.py || fail=1
 python3 tests/test_deadline.py || fail=1
 python3 tests/test_ai_triage.py || fail=1
 python3 tests/test_evidence_tiers.py || fail=1
+python3 tests/test_ruleset_version.py || fail=1
 python3 tests/test_fast.py || fail=1
 python3 tests/test_mcp_interop.py || fail=1
 python3 tests/test_capabilities.py || fail=1
