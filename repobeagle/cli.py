@@ -18,6 +18,7 @@ from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, EVIDENC
 from .evidence import build_ledger
 from .freshness import age_seconds, human_age, parse_max_age, stale
 from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, docker_ok, fetch_repo, rescan_image, run_in_docker
+from .hook import cmd_hook
 from .index import cmd_index
 from .org import cmd_org
 from .owners import load_codeowners, matches as owner_matches, route as route_owners, summary as owners_summary
@@ -3284,6 +3285,23 @@ def main():
     rn.add_argument("--max-seconds", type=float, metavar="SECONDS")
     rn.add_argument("--no-color", action="store_true")
     rn.add_argument("command", nargs=argparse.REMAINDER, help="-- the wrapped command (npx/pnpm dlx/yarn dlx/bunx/pipx run/uvx/cargo install/hf download)")
+    hk = sp.add_parser("hook", help="install or check a pre-commit gate over the staged index")
+    hsub = hk.add_subparsers(dest="hook_cmd", required=True)
+    hi = hsub.add_parser("install", help="append the pre-commit gate (or remove it with --uninstall)")
+    hi.add_argument("--uninstall", action="store_true", help="restore the hook bytes saved at install time")
+    hi.add_argument("--hook-file", help="hook path (default: the repository's core.hooksPath pre-commit)")
+    hi.add_argument("--min-severity", choices=list(SEV_ORDER), default="high",
+                    help="block staged findings at/above this severity (default: high)")
+    hi.add_argument("--max-seconds", type=float, default=300, help="per-scan budget (default 300)")
+    hi.add_argument("--no-docker", action="store_true"); hi.add_argument("--fast", action="store_true")
+    hi.add_argument("--with-network", action="store_true",
+                    help="also run OSV/trust stages (default: the hook is offline)")
+    hc = hsub.add_parser("check", help="scan the staged index (or --tree) and exit 1 on gated findings")
+    hc.add_argument("--tree", help="scan this directory instead of materializing the staged index")
+    hc.add_argument("--min-severity", choices=list(SEV_ORDER), default="high")
+    hc.add_argument("--max-seconds", type=float, default=300)
+    hc.add_argument("--no-docker", action="store_true"); hc.add_argument("--fast", action="store_true")
+    hc.add_argument("--with-network", action="store_true")
     og = sp.add_parser("org", help="scan and rank every repository of a GitHub owner (token for private repos)")
     og.add_argument("owner", help="GitHub owner/org name")
     og.add_argument("--local-root", metavar="DIR",
@@ -3370,6 +3388,8 @@ def main():
         return cmd_batch(a)
     if a.cmd == "org":
         return cmd_org(a)
+    if a.cmd == "hook":
+        return cmd_hook(a)
     if a.cmd == "rules":
         return cmd_rules(a)
     if a.cmd == "run":

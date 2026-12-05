@@ -117,6 +117,7 @@ python3 tests/test_evidence_tiers.py || fail=1
 python3 tests/test_ruleset_version.py || fail=1
 python3 tests/test_fast.py || fail=1
 python3 tests/test_gha_flow.py || fail=1
+python3 tests/test_hook.py || fail=1
 python3 tests/test_org.py || fail=1
 python3 tests/test_owners.py || fail=1
 python3 tests/test_mcp_interop.py || fail=1

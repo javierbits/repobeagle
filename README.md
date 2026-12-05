@@ -74,6 +74,13 @@ repobeagle run --repo owner/repo -- npx -y some-package   # skip the registry lo
 - Policy: **GREEN** runs the command; **YELLOW** prompts on a TTY, refuses in CI unless `--yes`/`--force`; **RED** refuses unless `--force`. A scan failure or refusal exits 1 without running anything; otherwise the wrapped command's exit code passes through unchanged.
 - Limits: only those runners are understood; the scan covers the repository (default branch, or the `--revision` you pass to `hf download`), not the exact published tarball. A plain `hf download` without the `repobeagle run --` prefix is not intercepted. A missing scanner tool is a note as usual.
 
+## Commit-time gate (`repobeagle hook`)
+`repobeagle hook install` appends a marker-delimited block to the repository's `pre-commit` hook. The block runs `repobeagle hook check`, which materializes the **staged index** with `git checkout-index` into a temp tree and scans that: a staged `curl|sh` blocks, a change that is only in the working tree does not. A pre-existing hook stays in front and still runs.
+- Blocks findings at/above `--min-severity` (default **high**), honours `--no-docker`, `--fast` and `--max-seconds` (default 300), and is offline by default (`--no-osv --no-trust`); pass `--with-network` to include those stages. Findings are listed with file:line; the commit is refused unless `git commit --no-verify` is used, which is why this pairs with CI, not replaces it.
+- `--uninstall` restores the exact pre-install bytes from the backup written at install time (or removes the hook if it did not exist), so a customized hook is not lost. Re-running `install` replaces only the marker block.
+- Fail-open by design: if the index cannot be materialized or the scan produces no report, the hook prints one line (`allowing the commit`) rather than silently skipping or blocking on infrastructure.
+- The subset is explicit: the hook scans the whole staged tree (not only a diff), executes no repository code itself, and `hook check --tree DIR` is available for manual/test use.
+
 ## Rule packs (`.repobeagle/rules/*.yml`)
 Teams can ship regex rules without editing the scanner. A pack is a versioned file, loaded automatically from the scanned tree (and fetched on the metadata `head` path), whose rules compile into the same finding shape as the built-in checks:
 ```yaml
@@ -206,6 +213,8 @@ repobeagle feedback <report.json> (--false-positive|--miss) [--rule RULE] [--fil
 repobeagle scan <archive.zip|archive.tar.gz> [scan flags]
 repobeagle rules lint|test <pack-file-or-dir>...
 repobeagle run [--dry-run|--yes|--force] [--repo TARGET] [scan flags] -- <npx|pnpm dlx|yarn dlx|bunx|pipx run|uvx|cargo install ...>
+repobeagle hook install [--uninstall] [--hook-file PATH] [--min-severity high] [--no-docker] [--fast] [--max-seconds 300] [--with-network]
+repobeagle hook check [--tree DIR] [--min-severity high] [--no-docker] [--fast] [--with-network]
 repobeagle map <git-url | local-dir | --report r.json> [--strict|--relaxed] [--network]
 repobeagle web <http(s):// | file://> [--assets N] [--json out.json]
 repobeagle mcp

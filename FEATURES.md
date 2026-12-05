@@ -1210,6 +1210,15 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **U22 — done.** `repobeagle hook install` appends a marker-delimited pre-commit block
+  that scans the staged index (`git checkout-index`, so unstaged edits are invisible) and
+  blocks findings at/above `--min-severity` (high default). A pre-existing hook still runs;
+  `--uninstall` restores the exact pre-install bytes from the backup (or removes a hook it
+  created). It is offline by default, honours `--no-docker`/`--fast`/`--max-seconds`, and
+  fails open with a one-line notice if the index or scan is unavailable. `hook check --tree`
+  is the testable entry point. Tests cover staged/unstaged, commit refusal, existing hooks,
+  idempotency, byte-exact uninstall, thresholds and fail-open.
+
 - **R18 — done.** Findings carry `owner`/`owners` from the repository's `CODEOWNERS`
   (GitHub precedence, last-match-wins subset documented), `meta.owners` is the per-owner
   severity summary, and `--group-by owner` / `--only-owner` print or scope the report
