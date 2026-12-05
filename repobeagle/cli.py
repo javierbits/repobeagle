@@ -11,6 +11,7 @@ from pathlib import Path
 # --- cross-module imports ---
 
 from .app import cmd_app
+from .attest import ingest as attest_ingest, normalize_slug as attest_slug
 from .card import SOURCES as CARD_SOURCES, cmd_card
 from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, EVIDENCE_RANK, EVIDENCE_TIERS, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, evidence_consistent, evidence_counts, evidence_strength, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_semver, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
 from .evidence import build_ledger
@@ -1568,7 +1569,7 @@ def registry_repo(ecosystem, package):
 
 
 RUN_PASSTHROUGH = ("strict", "relaxed", "no_docker", "no_osv", "offline_vulnerabilities", "no_trust",
-                    "no_cache", "fast", "ai_demote")
+                    "no_cache", "fast", "ai_demote", "attest")
 
 
 def _print_run_report(doc, repo, stream=None):
@@ -1635,6 +1636,8 @@ def cmd_run(a):
         flags += ["--max-seconds", str(a.max_seconds)]
     if getattr(a, "require_evidence", None):
         flags += ["--require-evidence", a.require_evidence]
+    if getattr(a, "attest_repo", None):
+        flags += ["--attest-repo", a.attest_repo]
     with tempfile.TemporaryDirectory() as td:
         report = Path(td) / "report.json"
         flags[1] = str(report)
@@ -1703,10 +1706,10 @@ def cmd_batch(a):
         return 1
     flags: list[str] = ["--jobs", "1"]          # parallelise targets, not scanners inside each target
     for flag in ("strict", "relaxed", "no_docker", "no_osv", "offline_vulnerabilities", "no_trust",
-                 "no_redact", "privacy_only", "no_privacy", "no_cache", "fast", "ai_demote"):
+                 "no_redact", "privacy_only", "no_privacy", "no_cache", "fast", "ai_demote", "attest"):
         if getattr(a, flag, False):
             flags.append("--" + flag.replace("_", "-"))
-    for opt in ("min_severity", "max_seconds", "release_assets", "require_evidence"):
+    for opt in ("min_severity", "max_seconds", "release_assets", "require_evidence", "attest_repo"):
         value = getattr(a, opt, None)
         if value is not None:
             flags += ["--" + opt.replace("_", "-"), str(value)]
@@ -2370,6 +2373,26 @@ def cmd_scan(a):
                 notes.append(f"ai-demote: {ai_demoted} benign finding(s) lowered to info "
                              "(meta.ai_demoted records it in the signed report)")
         v, why, counts = verdict(active, profile, ai)
+        attest_summary = None
+        if getattr(a, "attest", False) and getattr(a, "privacy_only", False):
+            notes.append("attest: skipped in privacy-only mode (external signals are not privacy findings)")
+            attest_summary = {"status": "skipped", "reason": "privacy-only mode keeps the findings privacy-only"}
+        elif getattr(a, "attest", False):
+            slug = attest_slug(getattr(a, "attest_repo", None) or a.target)
+            if not slug:
+                notes.append("attest: skipped (target is not a GitHub repo; pass --attest-repo OWNER/REPO)")
+                attest_summary = {"status": "skipped",
+                                  "reason": "no GitHub slug; pass --attest-repo OWNER/REPO"}
+            else:
+                try:
+                    att_findings, attest_summary, att_notes = attest_ingest(src, slug, v)
+                except Exception as ex:          # ingestion must never fail the scan
+                    attest_summary = {"status": "error", "error": f"{type(ex).__name__}: {str(ex)[:160]}"}
+                    att_notes = [f"attest: ingestion failed ({type(ex).__name__})"]
+                notes.extend(att_notes)
+                if att_findings:
+                    active += att_findings        # all info: never raises the local verdict
+                    v, why, counts = verdict(active, profile, ai)
         complete = analysis_complete and bool(res.get("complete", True))
         if not complete:
             if v == "GREEN":
@@ -2389,6 +2412,8 @@ def cmd_scan(a):
                 "complete": complete, "cache": cache_state}
         if fast_skipped:
             meta["tiers"] = {"mode": "fast", "skipped": fast_skipped}
+        if attest_summary is not None:
+            meta["attestation"] = attest_summary
         if getattr(a, "ai_demote", False):
             meta["ai_demoted"] = {"findings": ai_demoted}
         if workspace_counts:
@@ -2988,6 +3013,11 @@ def main():
         s.add_argument("--require-evidence", choices=list(EVIDENCE_TIERS), metavar="TIER",
                        help="exit 3 with 'insufficient evidence' unless the scan reaches this tier "
                             f"({', '.join(EVIDENCE_TIERS)}); the JSON still records meta.evidence")
+        s.add_argument("--attest", action="store_true",
+                       help="fetch OpenSSF Scorecard, SLSA provenance and deps.dev signals as info findings "
+                            "(advisory; never changes the local verdict)")
+        s.add_argument("--attest-repo", metavar="OWNER/REPO",
+                       help="GitHub repo whose attestations to fetch when the scan target is a local directory")
         s.add_argument("--all", action="store_true", help="print all findings")
         s.add_argument("--min-severity", choices=list(SEV_ORDER), default="info",
                        help="only print findings at/above this severity (JSON keeps all)")
@@ -3218,6 +3248,8 @@ def main():
     rn.add_argument("--ai-demote", action="store_true", help="let AI triage lower benign findings (see scan --ai-demote)")
     rn.add_argument("--require-evidence", choices=list(EVIDENCE_TIERS), metavar="TIER",
                     help="exit 3 unless the scan reaches this evidence tier (see scan --require-evidence)")
+    rn.add_argument("--attest", action="store_true", help="fetch external attestation signals (see scan --attest)")
+    rn.add_argument("--attest-repo", metavar="OWNER/REPO", help="GitHub repo for attestations on a local target")
     rn.add_argument("--as", dest="as_persona", choices=sorted(PERSONAS), metavar="PERSONA")
     rn.add_argument("--max-seconds", type=float, metavar="SECONDS")
     rn.add_argument("--no-color", action="store_true")
@@ -3240,6 +3272,8 @@ def main():
     ba.add_argument("--ai-demote", action="store_true", help="let AI triage lower benign findings (see scan --ai-demote)")
     ba.add_argument("--require-evidence", choices=list(EVIDENCE_TIERS), metavar="TIER",
                     help="exit 3 unless each scan reaches this evidence tier (see scan --require-evidence)")
+    ba.add_argument("--attest", action="store_true", help="fetch external attestation signals (see scan --attest)")
+    ba.add_argument("--attest-repo", metavar="OWNER/REPO", help="GitHub repo for attestations on local targets")
     ba.add_argument("--as", dest="as_persona", choices=sorted(PERSONAS), metavar="PERSONA")
     ba.add_argument("--no-color", action="store_true")
     ga = sp.add_parser("gate", help="scan a directory listing (one target per line) and fail only on a new RED")

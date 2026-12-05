@@ -173,6 +173,7 @@ repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [
                 [--no-docker] [--no-osv] [--offline-vulnerabilities] [--verify-deps] [--all] [--min-severity info|low|medium|high|critical] [--no-color]
                 [--no-cache] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote]
                 [--require-evidence static|manifest|dependency|api|trace]
+                [--attest [--attest-repo OWNER/REPO]]
                 [--baseline old.json [--baseline-min-severity medium]] [--privacy-only | --no-privacy] [--no-redact]
                 [--html out.html] [--sbom sbom.json] [--max-seconds SECONDS] [--jobs N]
 repobeagle privacy <git-url | local-dir> [same scan options]
@@ -624,6 +625,10 @@ Retention: the badge branch keeps every `report-<sha>.json` and per-tag copy; no
    - **Per-finding triage** (T17) uses the same endpoint to classify the top actionable findings as `real`/`benign`/`uncertain` with a one-line cited reason, stored as an advisory `ai` field per finding. Only `--ai-demote` acts on it: findings classified `benign` are lowered to `info`, the signed report records `meta.ai_demoted.findings`, and `verify` rejects a report whose record and findings disagree. Without the flag the verdict is exactly the scanners' verdict.
    - What leaves the host for triage: redacted titles/snippets plus two redacted lines of surrounding code per finding (no whole repository, no unredacted PII). Unknown model labels become `uncertain`, reasons are single-line and capped, and the reply is treated strictly as data.
    - If the variable is unset, this step is skipped cleanly. If the endpoint is unreachable, the note says so, `ai` fields are absent and the report (and verdict) is unchanged.
+7. **External attestation** (optional, host, network): `scan --attest [--attest-repo OWNER/REPO]` aggregates independent signals — OpenSSF Scorecard (`attestation-scorecard`), SLSA/provenance assets on the latest GitHub release (`attestation-slsa`) and deps.dev package data when the repo publishes a root npm/Cargo/PyPI identity (`attestation-deps`) — into `meta.attestation` and `info` findings. Every datum carries its `source`, `retrieved_at` and, when the source provides one, its own date plus `stale`/`age_days` under `BEAGLE_ATTEST_MAX_AGE_DAYS` (default 30).
+   - **Advisory by construction**: every attestation finding is `info` and the local verdict never changes. A Scorecard band that differs from the local verdict emits exactly one `attestation-disagreement` info finding naming both bands and the source date (bands: GREEN ≥7/10, RED <4/10; the thresholds are recorded in `meta.attestation.bands`).
+   - `meta.attestation.status` is `ok`, `partial`, `unreachable`, `skipped` or `error`; a failed/timed-out source degrades to a note, never a crash. Responses are capped at 2 MB and fetched with a 10 s timeout; results are cached for `BEAGLE_ATTEST_TTL` (default 6 h) under `$XDG_CACHE_HOME/repobeagle/attest` (0600).
+   - Only a validated GitHub `owner/repo` is used (from the target or `--attest-repo`), so a local-directory scan can still be attested against its public repo; other hosts are skipped, not guessed.
 
 ### Evidence tiers
 
@@ -633,7 +638,7 @@ Every finding carries `evidence`, naming what actually confirmed it: `static` (p
 
 `verify` rejects a report whose finding tier is not one this tool version supports, or whose `meta.evidence` counts/strongest/gate state do not match its findings. Reports produced before the field existed remain verifiable.
 
-Apart from the clone, the model-weight header range requests, OSV/GuardDog-verify, the GitHub trust lookup and your own LLM endpoint, it makes no other network calls.
+Apart from the clone, the model-weight header range requests, OSV/GuardDog-verify, the GitHub trust lookup, `--attest`'s Scorecard/releases/deps.dev calls and your own LLM endpoint, it makes no other network calls.
 
 ## Example output (abridged)
 ```
