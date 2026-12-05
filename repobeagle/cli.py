@@ -13,6 +13,7 @@ from pathlib import Path
 from .app import cmd_app
 from .attest import ingest as attest_ingest, normalize_slug as attest_slug
 from .card import SOURCES as CARD_SOURCES, cmd_card
+from .compliance import cmd_compliance
 from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, EVIDENCE_RANK, EVIDENCE_TIERS, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, evidence_consistent, evidence_counts, evidence_strength, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_semver, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
 from .evidence import build_ledger
 from .freshness import age_seconds, human_age, parse_max_age, stale
@@ -3288,6 +3289,13 @@ def main():
     ga.add_argument("--no-cache", action="store_true", help="bypass the GitHub metadata cache")
     ga.add_argument("--report-only", action="store_true", help="always exit 0 (dashboard mode)")
     ga.add_argument("--no-color", action="store_true")
+    cp = sp.add_parser("compliance", help="map a stored report's privacy findings to GDPR/CCPA/SOC2 controls "
+                                         "(signals, not legal advice)")
+    cp.add_argument("report", help="report.json produced by scan/privacy --json")
+    cp.add_argument("--framework", metavar="KEY", help="only one framework (gdpr, ccpa, soc2, ...)")
+    cp.add_argument("--mapping", help="compliance mapping file (default: rules/compliance.yml)")
+    cp.add_argument("--json", metavar="FILE", help="write the structured result here")
+    cp.add_argument("--no-color", action="store_true")
     fb = sp.add_parser("feedback", help="open a prefilled, re-redacted GitHub issue for a finding")
     fb.add_argument("report")
     fg = fb.add_mutually_exclusive_group(required=True)
@@ -3324,6 +3332,8 @@ def main():
         return cmd_fix(a)
     if a.cmd == "explain":
         return cmd_explain(a)
+    if a.cmd == "compliance":
+        return cmd_compliance(a)
     if a.cmd == "feedback":
         return cmd_feedback(a)
     if a.cmd == "diff":
