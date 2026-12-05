@@ -1210,6 +1210,16 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **U19 — done.** `repobeagle org <owner>` enumerates a GitHub owner's repositories
+  (token-scoped; no-token note), scans each through the normal pipeline or a
+  `--local-root` mirror, ranks by verdict and severity weight (8/4/2/1), and writes
+  per-repo reports plus JSON/CSV. Every enumerated repo appears; unresolved SHAs or failed
+  scans are `unknown` with the error and sort last. `--since previous-org.json` skips
+  unchanged default-branch SHAs and reports only added findings as deltas, lists removed
+  repos, and the repo cap is a visible note. Tests drive a stub GitHub API and local
+  fixtures through ranked output, unknown/cap, unchanged, delta, new-repo, removed and
+  error paths.
+
 - **T13 — done.** A parsed workflow pass resolves finite `matrix.*`/`inputs.*`/`env.*`
   values in `uses:` across all combinations (cap 256). `gha-expression-unpinned` fires on
   an unpinned value (medium for third-party, low for first-party), stays quiet when every
