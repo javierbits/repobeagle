@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .app import cmd_app
 from .card import SOURCES as CARD_SOURCES, cmd_card
-from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
+from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, EVIDENCE_RANK, EVIDENCE_TIERS, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, evidence_consistent, evidence_counts, evidence_strength, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
 from .evidence import build_ledger
 from .freshness import age_seconds, human_age, parse_max_age, stale
 from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, docker_ok, fetch_repo, rescan_image, run_in_docker
@@ -1632,6 +1632,8 @@ def cmd_run(a):
         flags += ["--as", a.as_persona]
     if getattr(a, "max_seconds", None) is not None:
         flags += ["--max-seconds", str(a.max_seconds)]
+    if getattr(a, "require_evidence", None):
+        flags += ["--require-evidence", a.require_evidence]
     with tempfile.TemporaryDirectory() as td:
         report = Path(td) / "report.json"
         flags[1] = str(report)
@@ -1646,6 +1648,13 @@ def cmd_run(a):
             return 1
     _print_run_report(doc, repo)
     verdict = doc.get("verdict")
+    ev_meta = (doc.get("meta") or {}).get("evidence")
+    ev: dict[str, Any] = ev_meta if isinstance(ev_meta, dict) else {}
+    if ev.get("required") and not ev.get("sufficient"):
+        print(f"run: insufficient evidence (strongest {ev.get('strongest')}, required {ev.get('required')}); "
+              "refusing to run (pass --force to override)", file=sys.stderr)
+        if not a.force:
+            return 1
     if a.dry_run:
         return 0
     if verdict == "RED":
@@ -1696,7 +1705,7 @@ def cmd_batch(a):
                  "no_redact", "privacy_only", "no_privacy", "no_cache", "fast", "ai_demote"):
         if getattr(a, flag, False):
             flags.append("--" + flag.replace("_", "-"))
-    for opt in ("min_severity", "max_seconds", "release_assets"):
+    for opt in ("min_severity", "max_seconds", "release_assets", "require_evidence"):
         value = getattr(a, opt, None)
         if value is not None:
             flags += ["--" + opt.replace("_", "-"), str(value)]
@@ -1720,6 +1729,7 @@ def cmd_batch(a):
         try:
             d = json.loads(out.read_text())
             entry.update({"verdict": d.get("verdict"), "counts": d.get("counts"),
+                          "evidence": (d.get("meta") or {}).get("evidence"),
                           "complete": (d.get("meta") or {}).get("complete")})
         except (OSError, ValueError):
             entry.update({"verdict": "unknown", "counts": {}, "error": tail.strip() or "no report written"})
@@ -2416,18 +2426,29 @@ def cmd_scan(a):
                     if evidence:
                         meta["capabilities"] = scan_capabilities(src, trace=evidence)
                         verified = sum(len(v) for v in evidence.values())
-                        evidence_counts = ", ".join(f"{k} {len(v)}" for k, v in evidence.items())
+                        evidence_detail = ", ".join(f"{k} {len(v)}" for k, v in evidence.items())
                         notes.append(f"trace: {len(trace_info['commands'])} install command(s), "
-                                     f"{verified} evidence value(s) ({evidence_counts}); "
+                                     f"{verified} evidence value(s) ({evidence_detail}); "
                                      f"connect/execve/openat {trace_info['syscalls']['connect']}/"
                                      f"{trace_info['syscalls']['execve']}/{trace_info['syscalls']['openat']}")
                         findings.append(finding("agent-checks", "info", "(trace)", 0,
                                                  f"trace-verified: {verified} capability value(s) confirmed",
-                                                 evidence_counts, "The install phase was executed under strace in the "
+                                                 evidence_detail, "The install phase was executed under strace in the "
                                                                   "hardened container; these capabilities were observed, "
-                                                                  "not inferred."))
+                                                                  "not inferred.", evidence="trace"))
                     else:
                         notes.append("trace: the commands ran but produced no recognised evidence")
+        ev_counts = evidence_counts(active)
+        required_evidence = getattr(a, "require_evidence", None)
+        strongest = evidence_strength(ev_counts, traced=bool(meta.get("trace")))
+        sufficient = required_evidence is None or EVIDENCE_RANK[strongest] >= EVIDENCE_RANK[required_evidence]
+        meta["evidence"] = {"counts": ev_counts, "strongest": strongest,
+                             "required": required_evidence, "sufficient": sufficient}
+        if required_evidence:
+            notes.append(f"evidence: strongest {strongest}, required {required_evidence} -> "
+                         + ("sufficient" if sufficient else "INSUFFICIENT (exit 3)"))
+        elif strongest != "static":
+            notes.append(f"evidence: strongest {strongest}")
         scope_file = Path(work) / "scope.json"
         if scope_file.exists():
             try:
@@ -2457,6 +2478,10 @@ def cmd_scan(a):
             print(f"[repobeagle] CycloneDX SBOM written to {a.sbom}", file=sys.stderr)
         if a.keep:
             print(f"[repobeagle] kept clone at {src}", file=sys.stderr)
+        if required_evidence and not sufficient:
+            print(f"[repobeagle] insufficient evidence (strongest {strongest}, required {required_evidence}); "
+                  "the scanner did not claim a verdict at that confidence (exit 3)", file=sys.stderr)
+            return 3
         if baseline is not None:
             bm = baseline.get("meta") or {}
             if bm.get("ruleset") and bm["ruleset"] != RULESET:
@@ -2523,6 +2548,9 @@ def _verify_rescan(a, d, slug, color):
             if not env("LLM_URL"):
                 print("  rescan:    note: the report used AI demotion, but BEAGLE_LLM_URL is not set here; "
                       "findings may differ")
+        required_evidence = (meta.get("evidence") or {}).get("required")
+        if required_evidence:
+            args += ["--require-evidence", str(required_evidence)]
         if meta.get("scope"):
             print("  rescan:    note: the report scanned only changed files; the whole commit is rescanned here")
         print(f"  rescan:    scanning {repo}@{sha[:12]} ...")
@@ -2683,6 +2711,19 @@ def cmd_verify(a):
         if not ai_demotion_consistent(d):
             print("verify: REJECTED - AI triage/demotion metadata does not match the findings", file=sys.stderr)
             return 1
+        if not evidence_consistent(d):
+            print("verify: REJECTED - evidence tiers/meta.evidence are unsupported or do not match the findings",
+                  file=sys.stderr)
+            return 1
+        ev_meta = meta.get("evidence") if isinstance(meta.get("evidence"), dict) else None
+        if ev_meta is not None:
+            ev_line = f"strongest {ev_meta.get('strongest') or 'none'}"
+            if ev_meta.get("required"):
+                state = "sufficient" if ev_meta.get("sufficient") else "INSUFFICIENT"
+                ev_line += f" (required {ev_meta['required']}: {state})"
+            counts = ev_meta.get("counts") or {}
+            detail = ", ".join(f"{k} {v}" for k, v in counts.items() if v)
+            print(f"  evidence:  {ev_line}" + (f"  [{detail}]" if detail else ""))
         ai_meta = meta.get("ai_demoted") if isinstance(meta.get("ai_demoted"), dict) else None
         if ai_meta is not None:
             print(f"  ai:        {ai_meta.get('findings', 0)} benign finding(s) demoted to info (--ai-demote)")
@@ -2922,6 +2963,9 @@ def main():
         s.add_argument("--ai-demote", action="store_true",
                        help="let the opt-in AI triage lower findings it classifies benign to info (recorded in "
                             "meta.ai_demoted; without this flag AI is advisory only)")
+        s.add_argument("--require-evidence", choices=list(EVIDENCE_TIERS), metavar="TIER",
+                       help="exit 3 with 'insufficient evidence' unless the scan reaches this tier "
+                            f"({', '.join(EVIDENCE_TIERS)}); the JSON still records meta.evidence")
         s.add_argument("--all", action="store_true", help="print all findings")
         s.add_argument("--min-severity", choices=list(SEV_ORDER), default="info",
                        help="only print findings at/above this severity (JSON keeps all)")
@@ -3150,6 +3194,8 @@ def main():
     rn.add_argument("--no-cache", action="store_true")
     rn.add_argument("--fast", action="store_true", help="declared reduced scope (see scan --fast)")
     rn.add_argument("--ai-demote", action="store_true", help="let AI triage lower benign findings (see scan --ai-demote)")
+    rn.add_argument("--require-evidence", choices=list(EVIDENCE_TIERS), metavar="TIER",
+                    help="exit 3 unless the scan reaches this evidence tier (see scan --require-evidence)")
     rn.add_argument("--as", dest="as_persona", choices=sorted(PERSONAS), metavar="PERSONA")
     rn.add_argument("--max-seconds", type=float, metavar="SECONDS")
     rn.add_argument("--no-color", action="store_true")
@@ -3170,6 +3216,8 @@ def main():
     ba.add_argument("--no-cache", action="store_true")
     ba.add_argument("--fast", action="store_true", help="declared reduced scope (see scan --fast)")
     ba.add_argument("--ai-demote", action="store_true", help="let AI triage lower benign findings (see scan --ai-demote)")
+    ba.add_argument("--require-evidence", choices=list(EVIDENCE_TIERS), metavar="TIER",
+                    help="exit 3 unless each scan reaches this evidence tier (see scan --require-evidence)")
     ba.add_argument("--as", dest="as_persona", choices=sorted(PERSONAS), metavar="PERSONA")
     ba.add_argument("--no-color", action="store_true")
     ga = sp.add_parser("gate", help="scan a directory listing (one target per line) and fail only on a new RED")

@@ -355,7 +355,8 @@ def telemetry_findings(telemetry, optouts, optouts_code):
             meaning += " No opt-out / disable flag found in the repo."
         title = f"telemetry-{kind}: {vendor}" + (" (transitive)" if src == "lockfile" else "")
         fs.append(finding("telemetry", t["sev"], t["file"], t["line"], title, t["snippet"],
-                          TELEMETRY_MEANING[kind] + " " + meaning))
+                          TELEMETRY_MEANING[kind] + " " + meaning,
+                          evidence="manifest" if src == "lockfile" else None))
     return fs
 
 

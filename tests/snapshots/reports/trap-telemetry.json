@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "The repo calls an SDK opt-out switch, but does not read navigator.doNotTrack/Global Privacy Control; browser-level signals may still be ignored.",
@@ -12,6 +13,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "Analytics/ads/session replay are present but no OneTrust/Cookiebot/Osano/\u2026 was detected; verify tracking waits for consent.",
@@ -23,6 +25,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
@@ -34,6 +37,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
@@ -45,6 +49,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "Session replay vendors record DOM/inputs; without a masking directive the vendor defaults decide what PII is captured. Verify them.",
@@ -56,6 +61,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "src/app.js",
       "line": 12,
       "meaning": "Call to identify() sends a user identifier/attributes to the analytics or crash SDK; check what the payload includes and whether the user can opt out.",
@@ -67,6 +73,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "telemetry.py",
       "line": 8,
       "meaning": "Call to set_user() sends a user identifier/attributes to the analytics or crash SDK; check what the payload includes and whether the user can opt out.",
@@ -78,6 +85,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "src/app.js",
       "line": 15,
       "meaning": "Advertising/attribution pixel: reports page views and a per-browser/session ID to the vendor. Detected in this file. Opt-out handled in code: opt_out_capturing.",
@@ -89,6 +97,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 7,
       "meaning": "Session replay: can record clicks, keystrokes, forms and page content, not just counts. Seen 3 times; first at package.json:7. Opt-out handled in code: opt_out_capturing.",
@@ -100,6 +109,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "src/app.js",
       "line": 13,
       "meaning": "Session replay: can record clicks, keystrokes, forms and page content, not just counts. Detected in this file. Opt-out handled in code: opt_out_capturing.",
@@ -111,6 +121,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "src/app.js",
       "line": 10,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: opt_out_capturing.",
@@ -122,6 +133,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "src/app.js",
       "line": 10,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: opt_out_capturing.",
@@ -133,6 +145,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 8,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Seen 6 times; first at package.json:8. Opt-out handled in code: opt_out_capturing.",
@@ -144,6 +157,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 5,
       "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Seen 4 times; first at package.json:5. Opt-out handled in code: opt_out_capturing.",
@@ -155,6 +169,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "src/app.js",
       "line": 14,
       "meaning": "Crash/error reporting: stack traces and payloads (often file paths, env and request data) are uploaded. Detected in this file. Opt-out handled in code: opt_out_capturing.",
@@ -166,6 +181,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 6,
       "meaning": "Crash/error reporting: stack traces and payloads (often file paths, env and request data) are uploaded. Seen 5 times; first at package.json:6. Opt-out handled in code: opt_out_capturing.",
@@ -331,6 +347,18 @@
         "unsupported": 0
       },
       "unscanned_extensions": []
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 16,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 4,

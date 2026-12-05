@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": "scripts/setup.js",
       "line": 5,
       "meaning": "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers.",
@@ -12,6 +13,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 8,
       "meaning": "npm runs this on `npm install` with your user's permissions.",
@@ -23,6 +25,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 8,
       "meaning": "Runs whatever a remote server returns, with no review.",
@@ -208,6 +211,18 @@
         "unsupported": 0
       },
       "unscanned_extensions": []
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 3,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 3,

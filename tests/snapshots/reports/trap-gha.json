@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": ".github/workflows/ci.yml",
       "line": 14,
       "meaning": "Runs whatever a remote server returns, with no review.",
@@ -12,6 +13,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": ".github/workflows/ci.yml",
       "line": 12,
       "meaning": "pull_request_target/workflow_run runs with secrets + write token; checking out the PR head lets attackers run code with them.",
@@ -23,6 +25,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": ".github/workflows/ci.yml",
       "line": 13,
       "meaning": "Secrets written to logs or files can leak.",
@@ -34,6 +37,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": ".github/workflows/after.yml",
       "line": 10,
       "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
@@ -45,6 +49,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": ".github/workflows/ci.yml",
       "line": 10,
       "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
@@ -56,6 +61,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": ".github/workflows/ci.yml",
       "line": 5,
       "meaning": "A compromised step can push code or publish packages.",
@@ -67,6 +73,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": ".github/workflows/ci.yml",
       "line": 14,
       "meaning": "CI runs whatever the remote server returns, with CI secrets available.",
@@ -78,6 +85,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": ".github/workflows/after.yml",
       "line": 3,
       "meaning": "Runs with repository secrets on events from forks; review carefully.",
@@ -230,6 +238,18 @@
         "unsupported": 0
       },
       "unscanned_extensions": []
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 8,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 3,

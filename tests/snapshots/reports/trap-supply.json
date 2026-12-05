@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": ".gitmodules",
       "line": 1,
       "meaning": "Fetch runs with `--no-recurse-submodules`, so only `.gitmodules` is inspected: this code was not scanned.",
@@ -11,6 +12,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 7,
       "meaning": "Yarn resolutions/overrides replace the registry metadata resolution; review that the forced version is intended.",
@@ -21,6 +23,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "Dockerfile",
       "line": 1,
       "meaning": "No version tag or digest: the base image can change under you. Pin a tag and prefer `@sha256:` for reproducibility.",
@@ -31,6 +34,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": ".gitmodules",
       "line": 1,
       "meaning": "The superproject records a commit, but a branch ref drifts; `--remote` updates follow it. Pin the commit and avoid branch tracking in CI.",
@@ -41,6 +45,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 5,
       "meaning": "A dependency is fetched over plaintext HTTP from an arbitrary host; pin it to https and a known registry.",
@@ -51,6 +56,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "requirements.txt",
       "line": 1,
       "meaning": "An extra index is searched alongside PyPI; an attacker can publish a higher version of a name you already use on it. Pin versions and hashes, or use a single index.",
@@ -61,6 +67,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 5,
       "meaning": "Plaintext http:// to registry.example.com: reference URL, not a request in this line.",
@@ -72,6 +79,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
@@ -83,6 +91,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
@@ -240,6 +249,18 @@
           2
         ]
       ]
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 9,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 4,

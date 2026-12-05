@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": "binding.gyp",
       "line": 1,
       "meaning": "Runs whatever a remote server returns, with no review.",
@@ -12,6 +13,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "build.rs",
       "line": 2,
       "meaning": "Runs whatever a remote server returns, with no review.",
@@ -23,6 +25,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "cmd/gen.go",
       "line": 3,
       "meaning": "Runs whatever a remote server returns, with no review.",
@@ -34,6 +37,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "cmd/gen.go",
       "line": 3,
       "meaning": "Runs on `go generate`; often wired into build instructions.",
@@ -45,6 +49,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "hatch_build.py",
       "line": 1,
       "meaning": "Runs during pip install/build of this source.",
@@ -56,6 +61,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "hatch_build.py",
       "line": 2,
       "meaning": "Runs during pip install/build of this source.",
@@ -67,6 +73,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "setup.cfg",
       "line": 3,
       "meaning": "Runs during pip install/build of this source.",
@@ -78,6 +85,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "Makefile",
       "line": 2,
       "meaning": "Runs if you invoke make/just; review before building.",
@@ -89,6 +97,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "binding.gyp",
       "line": 1,
       "meaning": "Executed by node-gyp during `npm install` of native addons.",
@@ -100,6 +109,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "pyproject.toml",
       "line": 3,
       "meaning": "An unknown PEP 517 backend runs arbitrary code on pip install.",
@@ -111,6 +121,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "build.rs",
       "line": 2,
       "meaning": "build.rs executes on `cargo build` with your permissions.",
@@ -122,6 +133,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
@@ -133,6 +145,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "hatch_build.py",
       "line": 2,
       "meaning": "Network call at module scope: importing this library already contacts a server, before you call anything.",
@@ -309,6 +322,18 @@
           1
         ]
       ]
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 13,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 8,

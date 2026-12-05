@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": "logo.png",
       "line": 0,
       "meaning": "Executables disguised as images/data are a classic dropper trick.",
@@ -12,6 +13,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "Cargo.toml",
       "line": 6,
       "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
@@ -23,6 +25,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 1,
       "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
@@ -34,6 +37,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "package.json",
       "line": 1,
       "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
@@ -45,6 +49,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "requirements.txt",
       "line": 1,
       "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
@@ -56,6 +61,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "src/helper.js",
       "line": 1,
       "meaning": "Minified code outside build output can't be reviewed; check it matches its source.",
@@ -67,6 +73,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "src/loader.js",
       "line": 1,
       "meaning": "Embedded high-entropy payloads are often used to hide malware.",
@@ -215,6 +222,18 @@
           1
         ]
       ]
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 7,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 7,
