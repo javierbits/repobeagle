@@ -1210,6 +1210,16 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **T14 — done.** `repobeagle compliance <report.json> [--framework gdpr|ccpa|soc2]` maps a
+  stored report's privacy/telemetry findings to a versioned `rules/compliance.yml`
+  (GDPR Art. 5/7/12-13/44, CCPA §1798.120, SOC2 CC6.x). Controls are `met` only when the
+  mapped positive signal exists, `partial` when positive and risk signals both fired,
+  `unmet` when the risk signal fired, and `unknown` otherwise; every state cites the
+  finding's file:line. Unmapped rules are listed with counts/examples; the mapping and JSON
+  say "signals, not legal advice". The wheel/image ship the mapping; tests cover the fixture,
+  the states, citations, unmapped rules, framework filter/errors, title narrowing and
+  non-privacy/suppressed exclusions.
+
 - **T18 — done.** `scan --attest [--attest-repo OWNER/REPO]` aggregates OpenSSF Scorecard,
   SLSA/provenance assets from the latest GitHub release and deps.dev package data as `info`
   findings plus `meta.attestation` (source, retrieval time, source date, `stale`/`age_days`).

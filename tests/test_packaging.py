@@ -19,7 +19,7 @@ check("console entry point is repobeagle:main",
 check("the scanner is packaged as a package with its rule modules",
       pyproject["tool"]["setuptools"]["packages"] == ["repobeagle", "repobeagle.rules"])
 check("the wheel ships the custom semgrep rules and the version",
-      pyproject["tool"]["setuptools"]["data-files"]["share/repobeagle"] == ["rules/custom.yml", "VERSION"])
+      pyproject["tool"]["setuptools"]["data-files"]["share/repobeagle"] == ["rules/custom.yml", "rules/compliance.yml", "VERSION"])
 check("the wheel ships the agent skill",
       pyproject["tool"]["setuptools"]["data-files"]["share/repobeagle/skill"] == ["skill/SKILL.md", "skill/mcp.json"]
       and (ROOT / "skill" / "SKILL.md").is_file() and (ROOT / "skill" / "mcp.json").is_file())
