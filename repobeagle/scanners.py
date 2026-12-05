@@ -24,6 +24,11 @@ from .rules.privacy import RULESET
 # ----------------------------------------------------------------------------
 # External scanners (run inside container or locally): gitleaks, semgrep, guarddog
 # ----------------------------------------------------------------------------
+# U21 --fast: a declared-reduced tier. The language/dependency scanners are skipped;
+# gitleaks (fast, high-signal) and the in-process agent/privacy checks still run.
+FAST_SKIPPED_SCANNERS = ("semgrep", "guarddog", "bandit")
+FAST_SKIPPED_STAGES = FAST_SKIPPED_SCANNERS + ("OSV vulnerability scan", "GitHub trust signals")
+
 _TOOL_VERSIONS: dict[str, str | None] = {}
 
 
@@ -385,11 +390,12 @@ def tree_digest(root):
     return h.hexdigest()
 
 
-def analysis_cache_key(src, commit, use_docker, since=None, config_sha=""):
+def analysis_cache_key(src, commit, use_docker, since=None, config_sha="", fast=False):
     """Content-addressed key: tree (commit for git targets), ruleset, image, mode, scope, tool and policy config."""
     parts = {"v": CACHE_VERSION, "tree": commit or tree_digest(src), "ruleset": RULESET,
              "image": _local_image_digest(IMAGE) or IMAGE,
-             "docker": bool(use_docker), "since": since or "", "tool": VERSION, "config": config_sha}
+             "docker": bool(use_docker), "since": since or "", "tool": VERSION, "config": config_sha,
+             "fast": bool(fast)}
     return hashlib.sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -420,17 +426,24 @@ def cache_store(key, result):
         pass
 
 
-def inner(src, out, deadline=None, jobs=None):
+def inner(src, out, deadline=None, jobs=None, fast=None):
     """Runs offline scanners + agent checks. Used inside the container or locally.
 
     `jobs` runs the four external scanners concurrently (they are independent subprocesses with
     separate output files); results are assembled in a fixed tool order, so the report does not
     depend on completion order. Honors `deadline` (monotonic): unfinished phases are noted,
-    `complete` is False, and a partial inner.json is still written.
+    `complete` is False, and a partial inner.json is still written. `fast` (or BEAGLE_FAST=1,
+    which the container entry uses) runs gitleaks and the agent checks only and records the
+    declared tier in `tiers`; it is never inferred from timing.
     """
+    if fast is None:
+        fast = str(os.environ.get("BEAGLE_FAST", "")).strip().lower() in ("1", "true", "yes", "on")
+    fast = bool(fast)
     src = Path(src)
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     result: dict[str, Any] = {"findings": [], "notes": [], "tools": {}}
+    if fast:
+        result["tiers"] = {"mode": "fast", "skipped": list(FAST_SKIPPED_STAGES)}
     complete = True
     if jobs is None:
         try:
@@ -462,6 +475,8 @@ def inner(src, out, deadline=None, jobs=None):
         return name, fs, note, entry
 
     tools = [("gitleaks", scan_gitleaks), ("semgrep", scan_semgrep), ("guarddog", scan_guarddog), ("bandit", scan_bandit)]
+    if fast:
+        tools = [t for t in tools if t[0] not in FAST_SKIPPED_SCANNERS]
     if jobs > 1 and len(tools) > 1:
         from concurrent.futures import ThreadPoolExecutor, wait as wait_futures
         pool = ThreadPoolExecutor(max_workers=min(jobs, len(tools)))

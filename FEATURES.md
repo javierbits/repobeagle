@@ -1210,6 +1210,14 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **U21 — done.** `scan --fast` declares a reduced tier instead of inferring one from timing:
+  the in-process agent/privacy checks and gitleaks run, while semgrep, guarddog, bandit, OSV
+  and GitHub trust signals are skipped. `meta.tiers = {mode: "fast", skipped: [...]}` and the
+  notes name every skipped stage, the printed report/JSON/badge say `FAST · …`, `verify`
+  rejects a fast report whose badge omits the label, and the tier is part of the analysis
+  cache key. `--fast` passes through `privacy`, `run` and `batch`; `scan.yml` never sets it
+  unless the caller asks, so a published badge is never silently a fast verdict.
+
 - **U18 — done.** `repobeagle diff <git-url>@<refA> <git-url>@<refB>` scans both refs and
   reports only what changed: added/removed/changed findings (matched on rule + path, with
   renames classified as `moved`), plus capability-map additions/removals (hosts, secret

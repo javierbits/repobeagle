@@ -18,10 +18,10 @@ from .freshness import age_seconds, human_age, parse_max_age, stale
 from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, docker_ok, fetch_repo, rescan_image, run_in_docker
 from .index import cmd_index
 from .release import cmd_release
-from .report import ACTIONS, _WORKDIRS, _install_cleanup, banner, collapse, color_enabled, dedupe, html_report, markdown_report, render_capabilities, render_report, sarif_report, sbom_report
+from .report import ACTIONS, _WORKDIRS, _install_cleanup, banner, collapse, color_enabled, dedupe, fast_badge_problem, html_report, markdown_report, render_capabilities, render_report, sarif_report, sbom_report
 from .rules.agent import run_agent_checks, run_model_checks, trust_signals
 from .rules.privacy import RULESET
-from .scanners import REGISTRY_TTL, ScanFailure, scan_json_report, _cache_root, _registry_cache_path, _registry_fetch, _run, ai_review, analysis_cache_key, cache_load, cache_store, inner, osv_db_info, osv_db_warning, run_trace, scan_capabilities, scan_coverage, scan_osv, scan_release_assets, tool_version, verify_deps
+from .scanners import FAST_SKIPPED_STAGES, REGISTRY_TTL, ScanFailure, scan_json_report, _cache_root, _registry_cache_path, _registry_fetch, _run, ai_review, analysis_cache_key, cache_load, cache_store, inner, osv_db_info, osv_db_warning, run_trace, scan_capabilities, scan_coverage, scan_osv, scan_release_assets, tool_version, verify_deps
 from .service import cmd_serve
 
 
@@ -1567,7 +1567,7 @@ def registry_repo(ecosystem, package):
 
 
 RUN_PASSTHROUGH = ("strict", "relaxed", "no_docker", "no_osv", "offline_vulnerabilities", "no_trust",
-                    "no_cache")
+                    "no_cache", "fast")
 
 
 def _print_run_report(doc, repo, stream=None):
@@ -1693,7 +1693,7 @@ def cmd_batch(a):
         return 1
     flags: list[str] = ["--jobs", "1"]          # parallelise targets, not scanners inside each target
     for flag in ("strict", "relaxed", "no_docker", "no_osv", "offline_vulnerabilities", "no_trust",
-                 "no_redact", "privacy_only", "no_privacy", "no_cache"):
+                 "no_redact", "privacy_only", "no_privacy", "no_cache", "fast"):
         if getattr(a, flag, False):
             flags.append("--" + flag.replace("_", "-"))
     for opt in ("min_severity", "max_seconds", "release_assets"):
@@ -2088,6 +2088,13 @@ def cmd_scan(a):
         except (OSError, ValueError) as ex:
             print(f"[repobeagle] baseline {a.baseline}: {ex}", file=sys.stderr)
             return 1
+    fast_skipped: list[str] = []
+    if getattr(a, "fast", False):
+        # A declared-reduced tier, never inferred from timing: only the in-process agent/privacy
+        # checks and gitleaks run. OSV and trust are network stages and are skipped here.
+        fast_skipped = list(FAST_SKIPPED_STAGES)
+        a.no_osv = True
+        a.no_trust = True
     if getattr(a, "privacy_only", False):
         # privacy-only filters non-privacy findings anyway, so skip the work/network for them
         if not getattr(a, "no_osv", False):
@@ -2134,7 +2141,8 @@ def cmd_scan(a):
         print(f"[repobeagle] scanning ({'docker --network none' if use_docker else 'local'}) ...", file=sys.stderr)
         cache_state = "disabled" if getattr(a, "no_cache", False) else "miss"
         cache_key = analysis_cache_key(src, commit, use_docker, getattr(a, "since", None),
-                                        repo_config["sha256"] if repo_config else "")
+                                        repo_config["sha256"] if repo_config else "",
+                                        fast=getattr(a, "fast", False))
         res = cache_load(cache_key) if cache_state == "miss" else None
         cache_note = ""
         if res is not None:
@@ -2148,9 +2156,11 @@ def cmd_scan(a):
                 if use_docker:
                     # the container has its own 3600 s timeout; cut it at the deadline (partial report)
                     with _scan_alarm(_deadline_left(analysis_deadline)):
-                        res = run_in_docker(src, out, jobs=getattr(a, "jobs", 1))
+                        res = run_in_docker(src, out, jobs=getattr(a, "jobs", 1),
+                                            fast=getattr(a, "fast", False))
                 else:
-                    res = inner(src, out, deadline=analysis_deadline, jobs=getattr(a, "jobs", 1))   # phases guard themselves
+                    res = inner(src, out, deadline=analysis_deadline, jobs=getattr(a, "jobs", 1),
+                                fast=getattr(a, "fast", False))   # phases guard themselves
             except ScanDeadline:
                 res = {"findings": [], "tools": {},
                        "notes": ["scan stopped at --max-seconds before the analysis phase wrote results"],
@@ -2167,6 +2177,9 @@ def cmd_scan(a):
                 return True
             return False
         findings, notes, tools = res["findings"], res["notes"], res["tools"]
+        if getattr(a, "fast", False) and not (isinstance(res.get("tiers"), dict) and res["tiers"].get("mode") == "fast"):
+            notes.append("fast tier: the pinned image predates --fast and ran the full analysis; "
+                         "the report is still labeled FAST, so its scope claim is conservative")
         if cache_note:
             notes.append(cache_note)
         if config_note:
@@ -2272,7 +2285,10 @@ def cmd_scan(a):
                 analysis_complete = False
             findings += fs
             if note: notes.append(note)
-        if skipped:
+        if fast_skipped:
+            notes.append("fast tier: skipped " + ", ".join(fast_skipped)
+                         + " (declared reduced scope; GREEN is weaker than a full-scan GREEN)")
+        elif skipped:
             notes.append("privacy-only: skipped non-privacy stages (" + ", ".join(skipped) + ")")
         persona = getattr(a, "as_persona", None)
         if persona:
@@ -2350,6 +2366,8 @@ def cmd_scan(a):
                 "tools": tools, "suppressed": len(suppressed), "suppressions": suppression_meta(entries),
                 "pii_redacted": not a.no_redact, "privacy_mode": privacy_mode, "ruleset": RULESET,
                 "complete": complete, "cache": cache_state}
+        if fast_skipped:
+            meta["tiers"] = {"mode": "fast", "skipped": fast_skipped}
         if workspace_counts:
             meta["workspace"] = {"packages": [{"name": p["name"], "path": p["path"], "kind": p["kind"]}
                                               for p in workspace["packages"]],
@@ -2486,6 +2504,8 @@ def _verify_rescan(a, d, slug, color):
             args.append("--privacy-only")
         elif mode == "excluded":
             args.append("--no-privacy")
+        if (meta.get("tiers") or {}).get("mode") == "fast":
+            args.append("--fast")
         if meta.get("scope"):
             print("  rescan:    note: the report scanned only changed files; the whole commit is rescanned here")
         print(f"  rescan:    scanning {repo}@{sha[:12]} ...")
@@ -2543,6 +2563,7 @@ def cmd_verify(a):
             print(f"verify: cannot parse a github repo out of {a.target!r}", file=sys.stderr)
             return 1
     work = tempfile.mkdtemp(prefix="repobeagle-verify-")
+    badge_path = getattr(a, "badge", None)
     try:
         if a.report and a.bundle:
             report_path, bundle_path = a.report, a.bundle
@@ -2555,6 +2576,13 @@ def cmd_verify(a):
             except Exception as ex:
                 print(f"verify: cannot fetch report from {slug}@{a.branch} ({str(ex)[:140]})", file=sys.stderr)
                 return 1
+            if not badge_path:
+                fetched = os.path.join(work, "badge.json")
+                try:
+                    _fetch_badge_file(slug, a.branch, "badge.json", fetched)
+                    badge_path = fetched
+                except Exception:
+                    badge_path = None   # older badge branches may not publish it; a report-only check stands
         sig_cmd = [cosign, "verify-blob", "--bundle", bundle_path]
         if getattr(a, "key", None):
             sig_cmd.extend(["--key", a.key, "--insecure-ignore-tlog=true"])
@@ -2577,6 +2605,8 @@ def cmd_verify(a):
             print(f"verify: unreadable report: {ex}", file=sys.stderr)
             return 1
         v, c, meta = d.get("verdict"), d.get("counts", {}), d.get("meta", {})
+        tiers = meta.get("tiers") if isinstance(meta.get("tiers"), dict) else {}
+        fast = tiers.get("mode") == "fast"
         tref = str(meta.get("toolchain_ref") or "")
         if tref and not RELEASE_TAG_RE.fullmatch(tref):
             print(f"verify: REJECTED - report was produced by toolchain {tref!r}, not a release tag",
@@ -2591,8 +2621,29 @@ def cmd_verify(a):
         print(f"repobeagle verify: {a.target or '(local files)'} (branch {a.branch})")
         print(f"  signature: {C('1;42;30', 'VALID')}  policy: "
               + (f"local key ({a.key})" if getattr(a, "key", None) else "official scan/service/index workflow (main or v* tag)"))
-        print(f"  report:    {C({'GREEN': '1;42;30', 'YELLOW': '1;43;30', 'RED': '1;41;97'}.get(v, '1'), str(v))}"
+        print(f"  report:    {C({'GREEN': '1;42;30', 'YELLOW': '1;43;30', 'RED': '1;41;97'}.get(v, '1'), f'FAST · {v}' if fast else str(v))}"
               f"  {c.get('critical', 0)} critical / {c.get('high', 0)} high / {c.get('medium', 0)} medium / {c.get('low', 0)} low")
+        if fast:
+            print(f"  tier:      {C('1;45;30', 'FAST')} (declared reduced scope; skipped: "
+                  f"{', '.join(tiers.get('skipped') or [])})")
+        if badge_path:
+            try:
+                with open(badge_path, encoding="utf-8") as fh:
+                    badge = json.load(fh)
+            except (OSError, ValueError) as ex:
+                if getattr(a, "badge", None):
+                    print(f"verify: REJECTED - cannot read badge {badge_path}: {ex}", file=sys.stderr)
+                    return 1
+                print(f"  warning:   badge.json unreadable ({ex}); the tier label was not checked")
+            else:
+                problem = fast_badge_problem(meta, badge)
+                if problem:
+                    print(f"verify: REJECTED - {problem}", file=sys.stderr)
+                    return 1
+                if fast:
+                    print("  badge:     FAST label present")
+        elif fast:
+            print("  warning:   no badge.json supplied or published; the FAST label was not checked")
         scanned = str(meta.get("scanned_sha", ""))
         age = age_seconds(meta)
         if scanned:
@@ -2842,6 +2893,9 @@ def main():
                        help="use the local OSV database instead of osv.dev (see 'repobeagle db')")
         s.add_argument("--verify-deps", action="store_true", help="GuardDog-verify deps from requirements.txt/package.json (downloads packages, static only)")
         s.add_argument("--no-trust", action="store_true", help="skip GitHub trust signals (unauthenticated public API)")
+        s.add_argument("--fast", action="store_true",
+                       help="declared reduced scope: agent/privacy checks and secrets only; skips semgrep, guarddog, "
+                            "bandit, OSV and trust signals, and labels the verdict FAST")
         s.add_argument("--all", action="store_true", help="print all findings")
         s.add_argument("--min-severity", choices=list(SEV_ORDER), default="info",
                        help="only print findings at/above this severity (JSON keeps all)")
@@ -2866,6 +2920,8 @@ def main():
     v.add_argument("--branch", default="repobeagle", help="badge branch name (default: repobeagle)")
     v.add_argument("--report", help="local report.json instead of fetching")
     v.add_argument("--bundle", help="local report.sigstore.json instead of fetching")
+    v.add_argument("--badge", metavar="FILE",
+                   help="badge.json to check against the report's declared tier (default: fetched from the badge branch)")
     v.add_argument("--expect-sha", help="commit SHA the report must cover (default: HEAD of the target repo)")
     v.add_argument("--identity-regexp", default=VERIFY_IDENTITY, help="allowed signing workflow identity")
     v.add_argument("--max-age", metavar="30d",
@@ -3066,6 +3122,7 @@ def main():
     rn.add_argument("--offline-vulnerabilities", action="store_true")
     rn.add_argument("--no-trust", action="store_true"); rn.add_argument("--no-redact", action="store_true")
     rn.add_argument("--no-cache", action="store_true")
+    rn.add_argument("--fast", action="store_true", help="declared reduced scope (see scan --fast)")
     rn.add_argument("--as", dest="as_persona", choices=sorted(PERSONAS), metavar="PERSONA")
     rn.add_argument("--max-seconds", type=float, metavar="SECONDS")
     rn.add_argument("--no-color", action="store_true")
@@ -3084,6 +3141,7 @@ def main():
     ba.add_argument("--max-seconds", type=float, metavar="SECONDS")
     ba.add_argument("--release-assets", metavar="OWNER/REPO")
     ba.add_argument("--no-cache", action="store_true")
+    ba.add_argument("--fast", action="store_true", help="declared reduced scope (see scan --fast)")
     ba.add_argument("--as", dest="as_persona", choices=sorted(PERSONAS), metavar="PERSONA")
     ba.add_argument("--no-color", action="store_true")
     ga = sp.add_parser("gate", help="scan a directory listing (one target per line) and fail only on a new RED")
