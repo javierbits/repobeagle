@@ -1210,6 +1210,16 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **T17 — done.** With `BEAGLE_LLM_URL` set, the same OpenAI-compatible endpoint also
+  classifies the top actionable findings as `real`/`benign`/`uncertain` with a cited
+  reason, stored in an advisory `ai` field; only redacted titles/snippets and two redacted
+  context lines leave the host. `--ai-demote` is the only mode that lowers a `benign`
+  finding to `info`, and the signed `meta.ai_demoted` records the count; `verify` rejects a
+  report whose record and findings disagree, and `verify --rescan` re-runs the flag. An
+  unreachable model leaves the JSON valid, the findings unannotated and the verdict
+  unchanged; unknown labels normalize to `uncertain` and reasons are capped.
+  `tests/test_ai_triage.py` drives both endpoints with a local stub.
+
 - **U21 — done.** `scan --fast` declares a reduced tier instead of inferring one from timing:
   the in-process agent/privacy checks and gitleaks run, while semgrep, guarddog, bandit, OSV
   and GitHub trust signals are skipped. `meta.tiers = {mode: "fast", skipped: [...]}` and the

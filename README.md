@@ -164,7 +164,7 @@ The skill is a drift-guarded document: `tests/test_skill.py` extracts every docu
 ```bash
 repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [--strict|--balanced|--relaxed] [--keep] [--json out.json]
                 [--no-docker] [--no-osv] [--offline-vulnerabilities] [--verify-deps] [--all] [--min-severity info|low|medium|high|critical] [--no-color]
-                [--no-cache] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast]
+                [--no-cache] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote]
                 [--baseline old.json [--baseline-min-severity medium]] [--privacy-only | --no-privacy] [--no-redact]
                 [--html out.html] [--sbom sbom.json] [--max-seconds SECONDS] [--jobs N]
 repobeagle privacy <git-url | local-dir> [same scan options]
@@ -613,7 +613,9 @@ Retention: the badge branch keeps every `report-<sha>.json` and per-tag copy; no
 6. **AI review** (optional): set `BEAGLE_LLM_URL` (legacy `REPO_GUARD_LLM_URL` also accepted) to an OpenAI-compatible endpoint, for example `http://spark1:8000/v1`. Optional extras are `BEAGLE_LLM_MODEL`, `BEAGLE_LLM_KEY` and `BEAGLE_LLM_TIMEOUT`.
    - It sends key files (invisible characters rendered as `<U+XXXX>`) plus the top findings, and asks for an intent judgment.
    - The model can only **raise** the verdict: malicious with confidence ≥0.6 makes it RED, and suspicious turns GREEN into YELLOW.
-   - If the variable is unset, this step is skipped cleanly.
+   - **Per-finding triage** (T17) uses the same endpoint to classify the top actionable findings as `real`/`benign`/`uncertain` with a one-line cited reason, stored as an advisory `ai` field per finding. Only `--ai-demote` acts on it: findings classified `benign` are lowered to `info`, the signed report records `meta.ai_demoted.findings`, and `verify` rejects a report whose record and findings disagree. Without the flag the verdict is exactly the scanners' verdict.
+   - What leaves the host for triage: redacted titles/snippets plus two redacted lines of surrounding code per finding (no whole repository, no unredacted PII). Unknown model labels become `uncertain`, reasons are single-line and capped, and the reply is treated strictly as data.
+   - If the variable is unset, this step is skipped cleanly. If the endpoint is unreachable, the note says so, `ai` fields are absent and the report (and verdict) is unchanged.
 
 Apart from the clone, the model-weight header range requests, OSV/GuardDog-verify, the GitHub trust lookup and your own LLM endpoint, it makes no other network calls.
 

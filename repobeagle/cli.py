@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .app import cmd_app
 from .card import SOURCES as CARD_SOURCES, cmd_card
-from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, apply_persona, apply_suppressions, cmd_rules, entry_command, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
+from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
 from .evidence import build_ledger
 from .freshness import age_seconds, human_age, parse_max_age, stale
 from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, docker_ok, fetch_repo, rescan_image, run_in_docker
@@ -21,7 +21,7 @@ from .release import cmd_release
 from .report import ACTIONS, _WORKDIRS, _install_cleanup, banner, collapse, color_enabled, dedupe, fast_badge_problem, html_report, markdown_report, render_capabilities, render_report, sarif_report, sbom_report
 from .rules.agent import run_agent_checks, run_model_checks, trust_signals
 from .rules.privacy import RULESET
-from .scanners import FAST_SKIPPED_STAGES, REGISTRY_TTL, ScanFailure, scan_json_report, _cache_root, _registry_cache_path, _registry_fetch, _run, ai_review, analysis_cache_key, cache_load, cache_store, inner, osv_db_info, osv_db_warning, run_trace, scan_capabilities, scan_coverage, scan_osv, scan_release_assets, tool_version, verify_deps
+from .scanners import FAST_SKIPPED_STAGES, REGISTRY_TTL, ScanFailure, scan_json_report, _cache_root, _registry_cache_path, _registry_fetch, _run, ai_demote, ai_review, ai_triage, analysis_cache_key, cache_load, cache_store, env, inner, osv_db_info, osv_db_warning, run_trace, scan_capabilities, scan_coverage, scan_osv, scan_release_assets, tool_version, verify_deps
 from .service import cmd_serve
 
 
@@ -1567,7 +1567,7 @@ def registry_repo(ecosystem, package):
 
 
 RUN_PASSTHROUGH = ("strict", "relaxed", "no_docker", "no_osv", "offline_vulnerabilities", "no_trust",
-                    "no_cache", "fast")
+                    "no_cache", "fast", "ai_demote")
 
 
 def _print_run_report(doc, repo, stream=None):
@@ -1693,7 +1693,7 @@ def cmd_batch(a):
         return 1
     flags: list[str] = ["--jobs", "1"]          # parallelise targets, not scanners inside each target
     for flag in ("strict", "relaxed", "no_docker", "no_osv", "offline_vulnerabilities", "no_trust",
-                 "no_redact", "privacy_only", "no_privacy", "no_cache", "fast"):
+                 "no_redact", "privacy_only", "no_privacy", "no_cache", "fast", "ai_demote"):
         if getattr(a, flag, False):
             flags.append("--" + flag.replace("_", "-"))
     for opt in ("min_severity", "max_seconds", "release_assets"):
@@ -2348,6 +2348,16 @@ def cmd_scan(a):
         notes.extend(suppression_notes(entries, expired))
         ai, note = ai_review(src, active)
         if note: notes.append(note)
+        triage_note = ai_triage(src, active)
+        if triage_note: notes.append(triage_note)
+        ai_demoted = 0
+        if getattr(a, "ai_demote", False):
+            ai_demoted = ai_demote(active)
+            if not env("LLM_URL"):
+                notes.append("ai-demote: BEAGLE_LLM_URL is not set; severities are unchanged")
+            else:
+                notes.append(f"ai-demote: {ai_demoted} benign finding(s) lowered to info "
+                             "(meta.ai_demoted records it in the signed report)")
         v, why, counts = verdict(active, profile, ai)
         complete = analysis_complete and bool(res.get("complete", True))
         if not complete:
@@ -2368,6 +2378,8 @@ def cmd_scan(a):
                 "complete": complete, "cache": cache_state}
         if fast_skipped:
             meta["tiers"] = {"mode": "fast", "skipped": fast_skipped}
+        if getattr(a, "ai_demote", False):
+            meta["ai_demoted"] = {"findings": ai_demoted}
         if workspace_counts:
             meta["workspace"] = {"packages": [{"name": p["name"], "path": p["path"], "kind": p["kind"]}
                                               for p in workspace["packages"]],
@@ -2506,6 +2518,11 @@ def _verify_rescan(a, d, slug, color):
             args.append("--no-privacy")
         if (meta.get("tiers") or {}).get("mode") == "fast":
             args.append("--fast")
+        if (meta.get("ai_demoted") or {}).get("findings"):
+            args.append("--ai-demote")
+            if not env("LLM_URL"):
+                print("  rescan:    note: the report used AI demotion, but BEAGLE_LLM_URL is not set here; "
+                      "findings may differ")
         if meta.get("scope"):
             print("  rescan:    note: the report scanned only changed files; the whole commit is rescanned here")
         print(f"  rescan:    scanning {repo}@{sha[:12]} ...")
@@ -2663,6 +2680,12 @@ def cmd_verify(a):
             print("  warning:   privacy_summary does not match the findings")
         if not verdict_consistent(d):
             print("  warning:   verdict/counts do not match the findings")
+        if not ai_demotion_consistent(d):
+            print("verify: REJECTED - AI triage/demotion metadata does not match the findings", file=sys.stderr)
+            return 1
+        ai_meta = meta.get("ai_demoted") if isinstance(meta.get("ai_demoted"), dict) else None
+        if ai_meta is not None:
+            print(f"  ai:        {ai_meta.get('findings', 0)} benign finding(s) demoted to info (--ai-demote)")
         rs_v = (d.get("meta") or {}).get("ruleset")
         if rs_v and rs_v != RULESET:
             print(f"  warning:   report ruleset {rs_v} differs from this scanner ({RULESET}); rules changed since the report")
@@ -2896,6 +2919,9 @@ def main():
         s.add_argument("--fast", action="store_true",
                        help="declared reduced scope: agent/privacy checks and secrets only; skips semgrep, guarddog, "
                             "bandit, OSV and trust signals, and labels the verdict FAST")
+        s.add_argument("--ai-demote", action="store_true",
+                       help="let the opt-in AI triage lower findings it classifies benign to info (recorded in "
+                            "meta.ai_demoted; without this flag AI is advisory only)")
         s.add_argument("--all", action="store_true", help="print all findings")
         s.add_argument("--min-severity", choices=list(SEV_ORDER), default="info",
                        help="only print findings at/above this severity (JSON keeps all)")
@@ -3123,6 +3149,7 @@ def main():
     rn.add_argument("--no-trust", action="store_true"); rn.add_argument("--no-redact", action="store_true")
     rn.add_argument("--no-cache", action="store_true")
     rn.add_argument("--fast", action="store_true", help="declared reduced scope (see scan --fast)")
+    rn.add_argument("--ai-demote", action="store_true", help="let AI triage lower benign findings (see scan --ai-demote)")
     rn.add_argument("--as", dest="as_persona", choices=sorted(PERSONAS), metavar="PERSONA")
     rn.add_argument("--max-seconds", type=float, metavar="SECONDS")
     rn.add_argument("--no-color", action="store_true")
@@ -3142,6 +3169,7 @@ def main():
     ba.add_argument("--release-assets", metavar="OWNER/REPO")
     ba.add_argument("--no-cache", action="store_true")
     ba.add_argument("--fast", action="store_true", help="declared reduced scope (see scan --fast)")
+    ba.add_argument("--ai-demote", action="store_true", help="let AI triage lower benign findings (see scan --ai-demote)")
     ba.add_argument("--as", dest="as_persona", choices=sorted(PERSONAS), metavar="PERSONA")
     ba.add_argument("--no-color", action="store_true")
     ga = sp.add_parser("gate", help="scan a directory listing (one target per line) and fail only on a new RED")
