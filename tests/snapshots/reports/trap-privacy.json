@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 3,
       "meaning": "Android app requests precise location (ACCESS_FINE_LOCATION); the user must grant it and the app can read it.",
@@ -12,6 +13,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 4,
       "meaning": "Android app requests camera (CAMERA); the user must grant it and the app can read it.",
@@ -23,6 +25,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 8,
       "meaning": "Android app requests microphone (RECORD_AUDIO); the user must grant it and the app can read it.",
@@ -34,6 +37,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "extension/manifest.json",
       "line": 10,
       "meaning": "Browser extension requests '<all_urls>': reads every page you visit.",
@@ -45,6 +49,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "mac/MiaWidget.entitlements",
       "line": 5,
       "meaning": "macOS app entitlement grants camera (com.apple.security.device.camera) without a per-use prompt.",
@@ -56,6 +61,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "mac/MiaWidget.entitlements",
       "line": 4,
       "meaning": "macOS app entitlement grants location (com.apple.security.personal-information.location) without a per-use prompt.",
@@ -67,6 +73,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 6,
       "meaning": "Manifest declares hardware feature android.hardware.camera: the app is expected to use that sensor/capability.",
@@ -78,6 +85,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 14,
       "meaning": "Manifest <queries> intent filter: this app can discover handlers for https.",
@@ -89,6 +97,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 12,
       "meaning": "Manifest <queries> lists an installed app this app can see/discover (Android 11 package visibility).",
@@ -100,6 +109,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 8,
       "meaning": "Data stored in the browser: survives reloads (localStorage) and can be used to track the user. Seen 3 times.",
@@ -111,6 +121,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/consent.html",
       "line": 5,
       "meaning": "A consent manager (CMP) is present, so tracking should be gated on consent; verify it covers every vendor found. Seen 2 times.",
@@ -121,6 +132,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 30,
       "meaning": "A consent manager (CMP) is present, so tracking should be gated on consent; verify it covers every vendor found.",
@@ -131,6 +143,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 20,
       "meaning": "A consent manager (CMP) is present, so tracking should be gated on consent; verify it covers every vendor found.",
@@ -141,6 +154,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 27,
       "meaning": "A consent manager (CMP) is present, so tracking should be gated on consent; verify it covers every vendor found.",
@@ -151,6 +165,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 19,
       "meaning": "Google Consent Mode signals: analytics/ad storage can be denied until the user consents.",
@@ -162,6 +177,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 20,
       "meaning": "Consent state is stored client-side in this cookie: changing it controls the CMP.",
@@ -173,6 +189,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 18,
       "meaning": "Consent state is stored client-side in this cookie: changing it controls the CMP.",
@@ -184,6 +201,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 29,
       "meaning": "Partitioned cookie (CHIPS): stored per top-level site, which limits cross-site tracking.",
@@ -195,6 +213,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 22,
       "meaning": "Zero lifetime deletes the cookie; a common logout/cleanup pattern.",
@@ -205,6 +224,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 7,
       "meaning": "Cookie without a usable Max-Age/Expires: session-scoped (better for privacy). Seen 14 times.",
@@ -215,6 +235,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 32,
       "meaning": "Cookie expires in 26 days (under a year).",
@@ -225,6 +246,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 32,
       "meaning": "A retention/expiry window is configured; verify it applies to the collected data. Seen 2 times.",
@@ -236,6 +258,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 13,
       "meaning": "A retention/expiry window is configured; verify it applies to the collected data.",
@@ -247,6 +270,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "Telemetry exists and the repo references a Do-Not-Track/opt-out switch, so the signal can be honoured.",
@@ -258,6 +282,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "extension/manifest.json",
       "line": 7,
       "meaning": "Browser extension requests 'storage': benign capability (no page/user data).",
@@ -269,6 +294,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 3,
       "meaning": "Own/related domain api.widget.dev: first-party traffic, not a third party. Seen 5 times.",
@@ -279,6 +305,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 5,
       "meaning": "Own/related domain widget.dev: first-party traffic, not a third party. Seen 6 times.",
@@ -289,6 +316,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "ios/PrivacyInfo.xcprivacy",
       "line": 8,
       "meaning": "Apple required-reason API declared in PrivacyInfo.xcprivacy: the app explains why it uses it. Reasons: CA92.1.",
@@ -300,6 +328,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "ios/PrivacyInfo.xcprivacy",
       "line": 1,
       "meaning": "Declared in PrivacyInfo.xcprivacy: this data category is collected and linked to identity, used for tracking for analytics, advertising.",
@@ -311,6 +340,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "ios/PrivacyInfo.xcprivacy",
       "line": 1,
       "meaning": "Declared in PrivacyInfo.xcprivacy: this data category is collected.",
@@ -322,6 +352,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "ios/Info.plist",
       "line": 4,
       "meaning": "Apple purpose string: the user-facing reason shown when this capability is requested.",
@@ -333,6 +364,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "ios/Info.plist",
       "line": 6,
       "meaning": "Apple purpose string: the user-facing reason shown when this capability is requested.",
@@ -344,6 +376,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "The iOS privacy manifest declares tracking and ad/analytics SDKs are present, so the declaration is consistent.",
@@ -355,6 +388,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "ios/PrivacyInfo.xcprivacy",
       "line": 14,
       "meaning": "Domain the app declares as a tracking endpoint in PrivacyInfo.xcprivacy.",
@@ -366,6 +400,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "README.md",
       "line": 1,
       "meaning": "Docs publish these postal addresses (contact info); confirm they are meant to be public.",
@@ -377,6 +412,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "README.md",
       "line": 1,
       "meaning": "Docs publish these email addresses (contact/maintainer info); confirm they are meant to be public.",
@@ -388,6 +424,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 21,
       "meaning": "mailto: link exposes an email address by design (contact info, not a leak).",
@@ -399,6 +436,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "support.js",
       "line": 1,
       "meaning": "Role mailbox (support@, noreply@, \u2026): not personal data.",
@@ -410,6 +448,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "README.md",
       "line": 5,
       "meaning": "Example link puts personal data in the URL query: fine in docs, leaks via Referer/logs when used at runtime.",
@@ -421,6 +460,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 21,
       "meaning": "The log line already masks/redacts the value. Seen 3 times.",
@@ -432,6 +472,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "README.md",
       "line": 7,
       "meaning": "Docs publish a phone number (contact info by design).",
@@ -443,6 +484,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 22,
       "meaning": "sms: link exposes a phone number by design (contact info, not a leak).",
@@ -454,6 +496,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 20,
       "meaning": "tel: link exposes a phone number by design (contact info, not a leak).",
@@ -465,6 +508,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "PRIVACY.md",
       "line": 1,
       "meaning": "The repo ships a privacy policy/manifest; read it to see what it admits to collecting.",
@@ -475,6 +519,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 23,
       "meaning": "Referrer policy present: third parties see a reduced URL instead of the full one.",
@@ -486,6 +531,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "The repo configures input/text masking for session replay, so recorded PII can be limited.",
@@ -497,6 +543,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "extension/manifest.json",
       "line": 24,
       "meaning": "Machine-readable data-collection declaration in the extension manifest.",
@@ -508,6 +555,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 38,
       "meaning": "Embed attribute on a tag opened above includes content/code from embed.multiline.dev. Sandboxed, which limits what it can do.",
@@ -519,6 +567,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 19,
       "meaning": "Embeds content from player.vimeo.com: it runs third-party code, sees your IP and can set its own cookies. Sandboxed, which limits what it can do. Credentialless: its requests are sent without cookies.",
@@ -530,6 +579,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 24,
       "meaning": "Loads executable script from cdn.jsdelivr.net: it runs with page privileges and can read cookies/DOM and beacon data.",
@@ -541,6 +591,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 3,
       "meaning": "Stylesheet loaded from fonts.googleapis.com: it sees your IP/referrer and can pull fonts/images from its own servers.",
@@ -552,6 +603,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "README.md",
       "line": 3,
       "meaning": "Link carries campaign/tracking parameters (utm_*, fbclid, gclid, \u2026). Seen 4 times.",
@@ -563,6 +615,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "The repo has a privacy doc/README but these detected vendors are not named there; check the policy discloses them.",
@@ -574,6 +627,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 14,
       "meaning": "A request/upload size cap is set (data-minimization guard).",
@@ -585,6 +639,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 16,
       "meaning": "Accepts user-supplied files or request bodies: data enters the service. Seen 2 times.",
@@ -596,6 +651,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 5,
       "meaning": "SDK is configured to minimise personal data in its telemetry (good).",
@@ -607,6 +663,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 5,
       "meaning": "Android app requests shared storage (READ_EXTERNAL_STORAGE); the user must grant it and the app can read it. Only applies up to API 32 (newer Android does not request it).",
@@ -618,6 +675,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 25,
       "meaning": "Asks the user for local files/directories (chosen files are read by the page).",
@@ -629,6 +687,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 28,
       "meaning": "Registers a service worker that persists and can intercept requests.",
@@ -640,6 +699,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 29,
       "meaning": "Hands content to another app chosen by the user.",
@@ -651,6 +711,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 8,
       "meaning": "Named persistent client identifier: links sessions or devices without relying on a login.",
@@ -662,6 +723,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 4,
       "meaning": "A cookie/localStorage write happens before the consent manager loads in this file; verify it is consent-gated. Seen 2 times.",
@@ -673,6 +735,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 19,
       "meaning": "A tracker initialises before the consent manager in this file; verify it does not fire before consent. Seen 2 times.",
@@ -684,6 +747,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 29,
       "meaning": "Set-Cookie header without HttpOnly (readable by scripts).",
@@ -695,6 +759,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 25,
       "meaning": "Set-Cookie header without HttpOnly/Secure (readable by scripts) (sent in clear).",
@@ -706,6 +771,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 7,
       "meaning": "Set-Cookie header without HttpOnly/Secure/SameSite (readable by scripts) (sent in clear) (sent cross-site).",
@@ -717,6 +783,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 25,
       "meaning": "Cookie name __Host- requires Secure and Path=/; without them browsers may reject it or it is sent insecurely. Seen 2 times.",
@@ -728,6 +795,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 4,
       "meaning": "JavaScript cookie without Secure/SameSite: sent in clear or cross-site (HttpOnly cannot be set from JS). Seen 13 times.",
@@ -739,6 +807,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 24,
       "meaning": "js-cookie write without Secure/SameSite in its options: sent in clear; sent cross-site.",
@@ -750,6 +819,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 11,
       "meaning": "Framework cookie setter without HttpOnly/Secure/SameSite: readable by scripts, sent in clear or cross-site.",
@@ -761,6 +831,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 15,
       "meaning": "Cookie lives 730 days: long-lived identifiers outlive their purpose; shorten where possible. Seen 4 times.",
@@ -772,6 +843,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 4,
       "meaning": "JavaScript writes a cookie (persistent client-side identifier; check lifetime and consent). Seen 10 times.",
@@ -783,6 +855,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 24,
       "meaning": "JavaScript writes a cookie (persistent client-side identifier; check lifetime and consent). Detected via the js-cookie library. Seen 3 times.",
@@ -794,6 +867,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "extension/manifest.json",
       "line": 42,
       "meaning": "Websites may send messages to the extension: any site can talk to it (fingerprinting vector).",
@@ -805,6 +879,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "extension/manifest.json",
       "line": 31,
       "meaning": "Extension files exposed to web pages: any site can load them and detect the extension (fingerprinting vector).",
@@ -816,6 +891,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 54,
       "meaning": "Unknown third-party host manifest.unknown-cdn.dev: verify what it receives and whether it sets cookies/tracks.",
@@ -826,6 +902,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 16,
       "meaning": "Unknown third-party host rt.other-cdn.dev: verify what it receives and whether it sets cookies/tracks.",
@@ -836,6 +913,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 13,
       "meaning": "Device-fingerprinting signal: combine several and a browser can be recognized without cookies.",
@@ -847,6 +925,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 2,
       "meaning": "Device-fingerprinting signal: combine several and a browser can be recognized without cookies. Seen 2 times.",
@@ -858,6 +937,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 56,
       "meaning": "Form uses method=GET with password/email/phone inputs: values end up in the URL (Referer, logs, history).",
@@ -869,6 +949,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 5,
       "meaning": "Network call at module top level: runs when the module loads (startup page views, update checks). Seen 7 times.",
@@ -880,6 +961,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 4,
       "meaning": "Cookie/localStorage write at module top level: runs on load, before any user interaction or consent. Seen 15 times.",
@@ -891,6 +973,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "ios/PrivacyInfo.xcprivacy",
       "line": 4,
       "meaning": "The app's privacy manifest declares that it tracks users (Apple's definition: linking data to identity/location/ads).",
@@ -902,6 +985,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 6,
       "meaning": "Request IP is logged or persisted: IPs are personal data in the EU/UK; consider truncating or hashing.",
@@ -913,6 +997,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "A Permissions-Policy header lets you keep camera/microphone/geolocation off for third-party iframes.",
@@ -924,6 +1009,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "support.js",
       "line": 2,
       "meaning": "Postal address in source/config (personal data); check it is intended to be public.",
@@ -935,6 +1021,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "support.js",
       "line": 3,
       "meaning": "Postal address in source/config (personal data); check it is intended to be public.",
@@ -946,6 +1033,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "support.js",
       "line": 4,
       "meaning": "Postal address in source/config (personal data); check it is intended to be public.",
@@ -957,6 +1045,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 12,
       "meaning": "Payment card number that passes the Luhn check: personal data in source/config.",
@@ -968,6 +1057,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 21,
       "meaning": "Personal data in the URL query: it leaks via Referer, access logs, proxies and browser history.",
@@ -979,6 +1069,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 31,
       "meaning": "Personal data in the URL query: it leaks via Referer, access logs, proxies and browser history.",
@@ -990,6 +1081,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 6,
       "meaning": "The logged argument name suggests personal data (user/account/profile/\u2026); verify the destination and retention. Seen 3 times.",
@@ -1001,6 +1093,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 30,
       "meaning": "Local-format phone number next to a phone/tel keyword (personal data); check it is intentional.",
@@ -1012,6 +1105,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 3,
       "meaning": "Hardcoded phone number in source/config (personal data); check it is intentional. Seen 3 times.",
@@ -1023,6 +1117,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 35,
       "meaning": "Local-format phone number next to a phone/tel keyword (personal data); check it is intentional.",
@@ -1034,6 +1129,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 36,
       "meaning": "Local-format phone number next to a phone/tel keyword (personal data); check it is intentional.",
@@ -1045,6 +1141,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "support.js",
       "line": 5,
       "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
@@ -1056,6 +1153,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 13,
       "meaning": "US Social Security number in source/config (personal data).",
@@ -1067,6 +1165,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 8,
       "meaning": "Referrer policy is unsafe-url: the full URL (including path and query) is sent to third parties anyway.",
@@ -1078,6 +1177,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 11,
       "meaning": "Call to identify() sends a user identifier/attributes to the analytics or crash SDK; check what the payload includes and whether the user can opt out.",
@@ -1089,6 +1189,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 24,
       "meaning": "Asset requested from cdn.jsdelivr.net: it sees your IP and the page URL (third-party font/CDN).",
@@ -1100,6 +1201,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 3,
       "meaning": "Asset requested from fonts.googleapis.com: it sees your IP and the page URL (third-party font/CDN).",
@@ -1111,6 +1213,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 61,
       "meaning": "Embeds content from camframe.other.dev: it runs third-party code, sees your IP and can set its own cookies.",
@@ -1122,6 +1225,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 44,
       "meaning": "Embeds content from objects.unknown-cdn.dev: it runs third-party code, sees your IP and can set its own cookies.",
@@ -1133,6 +1237,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 41,
       "meaning": "Embed attribute on a tag opened above includes content/code from perm.multiline.dev.",
@@ -1144,6 +1249,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 18,
       "meaning": "Embeds content from www.youtube.com: it runs third-party code, sees your IP and can set its own cookies.",
@@ -1155,6 +1261,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 23,
       "meaning": "Form action on a <form> opened above posts user data to forms.other.dev. Seen 2 times.",
@@ -1166,6 +1273,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 50,
       "meaning": "Form action on a <form> opened above posts user data to multiform.other.dev.",
@@ -1177,6 +1285,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 11,
       "meaning": "Media loaded from cdn.unknown-analytics.dev: it sees your IP and the page URL, and may set/send cookies or beacons.",
@@ -1188,6 +1297,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 12,
       "meaning": "Responsive media from images.unknown-cdn.dev: it sees your IP and the page URL. Seen 3 times.",
@@ -1199,6 +1309,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/style.css",
       "line": 2,
       "meaning": "CSS url() asset from img2.unknown-cdn.dev: it sees your IP and the page URL.",
@@ -1210,6 +1321,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 43,
       "meaning": "Media loaded from movies.unknown-cdn.dev: it sees your IP and the page URL, and may set/send cookies or beacons.",
@@ -1221,6 +1333,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 32,
       "meaning": "Media attribute on a tag opened above loads from multiline.unknown-cdn.dev: it sees your IP and the page URL.",
@@ -1232,6 +1345,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 28,
       "meaning": "Video poster image loaded from posters.unknown-cdn.dev: it sees your IP and the page URL.",
@@ -1243,6 +1357,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 53,
       "meaning": "Media attribute on a tag opened above loads from posters2.unknown-cdn.dev: it sees your IP and the page URL.",
@@ -1254,6 +1369,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 47,
       "meaning": "Media attribute on a tag opened above loads from retina.unknown-cdn.dev: it sees your IP and the page URL.",
@@ -1265,6 +1381,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 4,
       "meaning": "Preconnect/DNS-prefetch to api.unknown-analytics.dev: the browser opens a connection (IP, TLS) before any consent or request.",
@@ -1276,6 +1393,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 5,
       "meaning": "Resource preloaded/prefetched from fonts.unknown-cdn.dev: fetched before it is needed, revealing your IP early.",
@@ -1287,6 +1405,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 55,
       "meaning": "Resource preloaded/prefetched from preload2.unknown-cdn.dev: fetched before it is needed, revealing your IP early.",
@@ -1298,6 +1417,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/consent.html",
       "line": 5,
       "meaning": "Loads executable script from cdn.cookiebot.com: it runs with page privileges and can read cookies/DOM and beacon data. Seen 2 times.",
@@ -1309,6 +1429,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 30,
       "meaning": "Loads executable script from cdn.cookielaw.org: it runs with page privileges and can read cookies/DOM and beacon data.",
@@ -1320,6 +1441,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 27,
       "meaning": "Loads executable script from cdn.privacy-mgmt.com: it runs with page privileges and can read cookies/DOM and beacon data.",
@@ -1331,6 +1453,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 15,
       "meaning": "Loads executable script from cdn.unknown-analytics.dev: it runs with page privileges and can read cookies/DOM and beacon data.",
@@ -1342,6 +1465,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 8,
       "meaning": "Module import from cdn.unknown-cdn.dev: code fetched and executed from a third-party server. Seen 2 times.",
@@ -1353,6 +1477,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 45,
       "meaning": "Module import from esm.unknown-cdn.dev: code fetched and executed from a third-party server.",
@@ -1364,6 +1489,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 16,
       "meaning": "Loads executable script from js.hs-scripts.com: it runs with page privileges and can read cookies/DOM and beacon data.",
@@ -1375,6 +1501,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 60,
       "meaning": "Script preloaded from preloadscript.unknown-cdn.dev: code fetched before it is needed.",
@@ -1386,6 +1513,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 17,
       "meaning": "Loads executable script from www.googletagmanager.com: it runs with page privileges and can read cookies/DOM and beacon data.",
@@ -1397,6 +1525,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 36,
       "meaning": "Stylesheet attribute on a <link> opened above loads from css.multiline-cdn.dev.",
@@ -1408,6 +1537,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 6,
       "meaning": "Stylesheet loaded from css.unknown-cdn.dev: it sees your IP/referrer and can pull fonts/images from its own servers. Seen 2 times.",
@@ -1419,6 +1549,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 16,
       "meaning": "Cookie '_gac_ABC' belongs to Google Ads: it persists an identifier on the device.",
@@ -1430,6 +1561,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 11,
       "meaning": "Cookie '_ga' belongs to Google Analytics: it persists an identifier on the device. Seen 3 times.",
@@ -1441,6 +1573,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 16,
       "meaning": "Cookie '__utmz' belongs to Google Analytics (legacy): it persists an identifier on the device.",
@@ -1452,6 +1585,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 19,
       "meaning": "Cookie '__hssc' belongs to HubSpot: it persists an identifier on the device.",
@@ -1463,6 +1597,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 11,
       "meaning": "Cookie '_fbp' belongs to Meta Pixel: it persists an identifier on the device.",
@@ -1474,6 +1609,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 14,
       "meaning": "Cookie '_scid' belongs to Snapchat: it persists an identifier on the device.",
@@ -1485,6 +1621,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 4,
       "meaning": "SDK configured to attach personal data (IP, user profiles) to its telemetry; check the vendor's defaults.",
@@ -1496,6 +1633,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "network_security_config.xml",
       "line": 3,
       "meaning": "Network security config permits cleartext HTTP for these domains.",
@@ -1507,6 +1645,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 10,
       "meaning": "App allows plaintext HTTP: requests and metadata can be read or modified on the way.",
@@ -1518,6 +1657,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 9,
       "meaning": "Android app requests ad topics (Privacy Sandbox) (ACCESS_ADSERVICES_TOPICS); the user must grant it and the app can read it.",
@@ -1529,6 +1669,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "AndroidManifest.xml",
       "line": 7,
       "meaning": "Android app requests approximate location (ACCESS_COARSE_LOCATION); the user must grant it and the app can read it.",
@@ -1540,6 +1681,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 6,
       "meaning": "Reads the system clipboard: whatever the user copied, including passwords.",
@@ -1551,6 +1693,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 7,
       "meaning": "Asks for precise device location.",
@@ -1562,6 +1705,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 26,
       "meaning": "Reads payment details/instrument data from the browser's autofill.",
@@ -1573,6 +1717,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "extension/manifest.json",
       "line": 5,
       "meaning": "Browser extension requests 'cookies': access to this browser capability.",
@@ -1584,6 +1729,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "extension/manifest.json",
       "line": 6,
       "meaning": "Browser extension requests 'history': access to this browser capability.",
@@ -1595,6 +1741,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 2,
       "meaning": "Device-fingerprinting signal: combine several and a browser can be recognized without cookies.",
@@ -1606,6 +1753,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 12,
       "meaning": "Device-fingerprinting signal: combine several and a browser can be recognized without cookies.",
@@ -1617,6 +1765,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 61,
       "meaning": "iframe delegates camera (https://cam.example), geolocation to camframe.other.dev: the embedded page can use that capability.",
@@ -1628,6 +1777,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 41,
       "meaning": "iframe delegates camera, geolocation to perm.multiline.dev: the embedded page can use that capability.",
@@ -1639,6 +1789,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 18,
       "meaning": "iframe delegates camera, microphone to www.youtube.com: the embedded page can use that capability.",
@@ -1650,6 +1801,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "server.py",
       "line": 3,
       "meaning": "Network call at module scope: importing this library already contacts a server, before you call anything.",
@@ -1661,6 +1813,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 13,
       "meaning": "Plaintext http:// to insecure.widget.dev: requests and metadata are not encrypted in transit.",
@@ -1672,6 +1825,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 15,
       "meaning": "Plaintext ws:// to socket.widget.dev: requests and metadata are not encrypted in transit.",
@@ -1683,6 +1837,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "ios/Info.plist",
       "line": 10,
       "meaning": "App Transport Security allows plaintext HTTP (NSAllowsArbitraryLoads): cleartext requests are permitted.",
@@ -1694,6 +1849,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 7,
       "meaning": "Advertising/attribution pixel: reports page views and a per-browser/session ID to the vendor. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1705,6 +1861,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 25,
       "meaning": "Advertising/attribution pixel: reports page views and a per-browser/session ID to the vendor. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1716,6 +1873,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 26,
       "meaning": "Advertising/attribution pixel: reports page views and a per-browser/session ID to the vendor. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1727,6 +1885,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 24,
       "meaning": "Advertising/attribution pixel: reports page views and a per-browser/session ID to the vendor. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1738,6 +1897,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 20,
       "meaning": "Session replay: can record clicks, keystrokes, forms and page content, not just counts. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1749,6 +1909,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 11,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1760,6 +1921,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "manifest",
       "file": "go.sum",
       "line": 1,
       "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Transitive dependency pinned in go.sum: the repo ships this telemetry without importing it itself. Opt-out handled in code: Do-Not-Track.",
@@ -1771,6 +1933,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "manifest",
       "file": "package-lock.json",
       "line": 6,
       "meaning": "Session replay: can record clicks, keystrokes, forms and page content, not just counts. Transitive dependency pinned in package-lock.json: the repo ships this telemetry without importing it itself. Opt-out handled in code: Do-Not-Track.",
@@ -1782,6 +1945,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 6,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1793,6 +1957,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/analytics.js",
       "line": 19,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Seen 2 times; first at web/analytics.js:19. Opt-out handled in code: Do-Not-Track.",
@@ -1804,6 +1969,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 17,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1815,6 +1981,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/index.html",
       "line": 16,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1826,6 +1993,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "ios/PrivacyInfo.xcprivacy",
       "line": 14,
       "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1837,6 +2005,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "web/app.js",
       "line": 21,
       "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Detected in this file. Opt-out handled in code: Do-Not-Track.",
@@ -1848,6 +2017,7 @@
       "tool": "telemetry"
     },
     {
+      "evidence": "static",
       "file": "Cargo.toml",
       "line": 5,
       "meaning": "Crash/error reporting: stack traces and payloads (often file paths, env and request data) are uploaded. Seen 3 times; first at Cargo.toml:5. Opt-out handled in code: Do-Not-Track.",
@@ -2431,6 +2601,18 @@
           1
         ]
       ]
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 2,
+        "static": 168,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "manifest",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 23,

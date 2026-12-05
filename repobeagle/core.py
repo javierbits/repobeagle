@@ -61,6 +61,43 @@ SEV_ORDER = {"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}
 # to uncertain, so a hostile/creative reply cannot invent a severity or a state.
 AI_CLASSIFICATIONS = ("real", "benign", "uncertain")
 
+# T15 evidence tiers: what actually confirmed a finding. Ordered weakest to strongest.
+#  static     pattern/heuristic over repository text or metadata (a regex hit is not proof)
+#  manifest   derived from the repo's own lockfile/manifest declarations
+#  dependency confirmed by a dependency scanner/database (OSV, GuardDog)
+#  api        an external API said so (GitHub trust/provenance, registry release drift)
+#  trace      observed by the opt-in syscall trace (T6)
+EVIDENCE_TIERS = ("static", "manifest", "dependency", "api", "trace")
+EVIDENCE_RANK = {tier: i for i, tier in enumerate(EVIDENCE_TIERS)}
+EVIDENCE_BY_TOOL = {"osv-scanner": "dependency", "guarddog": "dependency",
+                    "trust": "api", "release": "api"}
+
+
+def evidence_tier(tool):
+    """The tier a finding from this tool carries by default (explicit overrides use `evidence=`)."""
+    return EVIDENCE_BY_TOOL.get(str(tool), "static")
+
+
+def evidence_counts(findings):
+    """{tier: count} over the given findings, zero-filled in tier order."""
+    counts = {tier: 0 for tier in EVIDENCE_TIERS}
+    for f in findings or []:
+        tier = f.get("evidence") if isinstance(f, dict) else None
+        if tier in EVIDENCE_RANK:
+            counts[tier] += 1
+    return counts
+
+
+def evidence_strength(counts, traced=False):
+    """Strongest tier supporting the verdict. A finished scan is static evidence even with zero findings."""
+    strongest = "static"
+    for tier in EVIDENCE_TIERS:
+        if (counts or {}).get(tier):
+            strongest = tier
+    if traced:
+        strongest = "trace"          # trace is the strongest tier; it confirms capabilities, not every finding
+    return strongest
+
 
 MAX_FILE = 1_500_000
 
@@ -77,11 +114,13 @@ PROFILES: dict[str, dict[str, Any]] = {
 }
 
 
-def finding(tool, sev, file, line, title, snippet="", meaning=""):
-    """A finding with its stable rule id materialized (no consumer splits titles)."""
+def finding(tool, sev, file, line, title, snippet="", meaning="", evidence=None):
+    """A finding with its stable rule id and evidence tier materialized (no consumer splits titles)."""
     rule = str(title).split(":")[0].split(" (")[0]
+    tier = evidence if evidence in EVIDENCE_RANK else evidence_tier(tool)
     return {"tool": tool, "severity": sev, "rule": rule, "file": file, "line": line, "title": title,
-            "snippet": re.sub(r"\s+", " ", (snippet or "")).strip()[:160], "meaning": meaning}
+            "snippet": re.sub(r"\s+", " ", (snippet or "")).strip()[:160], "meaning": meaning,
+            "evidence": tier}
 
 
 # ----------------------------------------------------------------------------
@@ -1241,6 +1280,40 @@ def _ai_field(f):
     return ai if isinstance(ai, dict) else {}
 
 
+def evidence_consistent(report):
+    """True when finding evidence tiers and meta.evidence are known and internally consistent.
+
+    `verify` rejects an unknown declared tier (e.g. a report from a future schema) and a
+    meta.evidence block whose counts/strongest/sufficient do not match the findings.
+    Reports produced before the field existed are accepted.
+    """
+    meta = report.get("meta") or {}
+    findings = [f for f in report.get("findings") or [] if isinstance(f, dict)]
+    for f in findings:
+        tier = f.get("evidence")
+        if tier is not None and tier not in EVIDENCE_RANK:
+            return False
+    stored = meta.get("evidence")
+    if stored is None:
+        return True
+    if not isinstance(stored, dict):
+        return False
+    active = [f for f in findings if not f.get("suppressed") and f.get("severity") in SEV_ORDER]
+    if stored.get("counts") != evidence_counts(active):
+        return False
+    traced = bool(meta.get("trace"))
+    strongest = evidence_strength(evidence_counts(active), traced=traced)
+    if stored.get("strongest") != strongest:
+        return False
+    required = stored.get("required")
+    if required is not None and required not in EVIDENCE_RANK:
+        return False
+    sufficient = required is None or EVIDENCE_RANK[strongest] >= EVIDENCE_RANK[required]
+    if bool(stored.get("sufficient")) != sufficient:
+        return False
+    return True
+
+
 def ai_demotion_consistent(report):
     """True when the advisory AI fields and any --ai-demote lowering are internally consistent.
 
@@ -1786,6 +1859,8 @@ def gate_findings(old, new, min_severity):
 # Normalized determinism comparison: see "Determinism" in README.md for the guarantee and
 # its exact scope. Only these finding fields are compared; timings, host paths, the scan
 # order and the OSV/trust network stages are deliberately not part of the normalized core.
+# `evidence` is deliberately excluded: it labels how a finding was obtained, and adding the
+# field must not make an older signed report compare DIFFERENT on `verify --rescan`.
 NORMALIZED_FINDING_FIELDS = ("tool", "severity", "rule", "file", "line", "title", "meaning",
                              "snippet", "suppressed", "remediation")
 

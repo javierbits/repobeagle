@@ -46,7 +46,7 @@ def sarif_report(d):
              "partialFingerprints": {"repobeagle/v1": hashlib.sha256(
                  f"{rule}|{f.get('file')}|{f.get('title')}|{f.get('snippet') or ''}".encode()).hexdigest()},
              "properties": {"tool": f.get("tool"), "severity": sev, "line": f.get("line") or 0,
-                            "remediation": f.get("remediation")}}
+                            "remediation": f.get("remediation"), "evidence": f.get("evidence")}}
         if f.get("suppressed"):
             r["suppressions"] = [{"kind": "external", "justification": f"suppressed via {SUPPRESS_FILE}"}]
         results.append(r)
@@ -318,7 +318,8 @@ def render_report(meta, findings, v, why, counts, notes, ai, use_color, maxn=40,
     for f in fs[:maxn]:
         loc = f"{f['file']}:{f['line']}" if f["line"] else f["file"]
         print(f"  {C(sc[f['severity']], f['severity'].upper().ljust(8))} [{f['tool']}] {C('1', loc)}"
-              + (f"  package: {f['package']}" if f.get("package") else ""))
+              + (f"  package: {f['package']}" if f.get("package") else "")
+              + (f"  evidence: {f['evidence']}" if f.get("evidence") else ""))
         print(f"           {f['title']}")
         if f["snippet"]: print(f"           > {f['snippet'][:140]}")
         if f["meaning"]: print(f"           {C('2', f['meaning'][:200])}")

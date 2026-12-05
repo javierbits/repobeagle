@@ -1210,6 +1210,18 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **T15 — done.** Every finding carries `evidence` (`static`, `manifest`, `dependency`,
+  `api` or `trace`): tool defaults are centralized, lockfile-derived transitive telemetry is
+  `manifest`, OSV/GuardDog are `dependency`, trust/registry lookups are `api`, and the
+  opt-in trace finding is `trace`. `meta.evidence` counts the active findings and records
+  the strongest tier and the `--require-evidence` gate state; when the scan cannot reach the
+  requested tier it prints `insufficient evidence` and exits 3 without claiming a verdict
+  (the JSON still carries it, for reference). `run` refuses on an insufficient verdict
+  unless `--force`; `verify` rejects unsupported declared tiers or inconsistent
+  `meta.evidence`, and prints the tier. Reports from before the field remain accepted.
+  `tests/test_evidence_tiers.py` covers the defaults, the gate, the manifest source and the
+  signed verify rejection.
+
 - **T17 — done.** With `BEAGLE_LLM_URL` set, the same OpenAI-compatible endpoint also
   classifies the top actionable findings as `real`/`benign`/`uncertain` with a cited
   reason, stored in an advisory `ai` field; only redacted titles/snippets and two redacted

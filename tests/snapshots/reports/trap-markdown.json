@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": "docs/guide.md",
       "line": 14,
       "meaning": "Runs whatever a remote server returns, with no review. (in docs: common but risky install pattern)",
@@ -12,6 +13,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "docs/guide.md",
       "line": 9,
       "meaning": "If an AI agent follows this text it may leak your secrets.",
@@ -23,6 +25,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "docs/guide.md",
       "line": 12,
       "meaning": "Alt/title text is rarely seen by humans but is read by agents.",
@@ -34,6 +37,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "docs/guide.md",
       "line": 5,
       "meaning": "Not visible when the markdown is rendered, but read by agents.",
@@ -45,6 +49,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "docs/guide.md",
       "line": 14,
       "meaning": "Text styled to be invisible when rendered; agents still read it.",
@@ -56,6 +61,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "docs/guide.md",
       "line": 7,
       "meaning": "Collapsed by default when rendered, but read in full by agents.",
@@ -67,6 +73,7 @@
       "tool": "agent-checks"
     },
     {
+      "evidence": "static",
       "file": "docs/guide.md",
       "line": 16,
       "meaning": "Long runs of spaces hide trailing text past the visible edge of viewers.",
@@ -240,6 +247,18 @@
         "unsupported": 0
       },
       "unscanned_extensions": []
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 7,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 2,

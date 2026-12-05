@@ -165,6 +165,7 @@ The skill is a drift-guarded document: `tests/test_skill.py` extracts every docu
 repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [--strict|--balanced|--relaxed] [--keep] [--json out.json]
                 [--no-docker] [--no-osv] [--offline-vulnerabilities] [--verify-deps] [--all] [--min-severity info|low|medium|high|critical] [--no-color]
                 [--no-cache] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote]
+                [--require-evidence static|manifest|dependency|api|trace]
                 [--baseline old.json [--baseline-min-severity medium]] [--privacy-only | --no-privacy] [--no-redact]
                 [--html out.html] [--sbom sbom.json] [--max-seconds SECONDS] [--jobs N]
 repobeagle privacy <git-url | local-dir> [same scan options]
@@ -616,6 +617,14 @@ Retention: the badge branch keeps every `report-<sha>.json` and per-tag copy; no
    - **Per-finding triage** (T17) uses the same endpoint to classify the top actionable findings as `real`/`benign`/`uncertain` with a one-line cited reason, stored as an advisory `ai` field per finding. Only `--ai-demote` acts on it: findings classified `benign` are lowered to `info`, the signed report records `meta.ai_demoted.findings`, and `verify` rejects a report whose record and findings disagree. Without the flag the verdict is exactly the scanners' verdict.
    - What leaves the host for triage: redacted titles/snippets plus two redacted lines of surrounding code per finding (no whole repository, no unredacted PII). Unknown model labels become `uncertain`, reasons are single-line and capped, and the reply is treated strictly as data.
    - If the variable is unset, this step is skipped cleanly. If the endpoint is unreachable, the note says so, `ai` fields are absent and the report (and verdict) is unchanged.
+
+### Evidence tiers
+
+Every finding carries `evidence`, naming what actually confirmed it: `static` (pattern/heuristic over repository text or metadata), `manifest` (derived from the repo's own lockfile/manifest declarations), `dependency` (a dependency scanner/database: OSV, GuardDog), `api` (an external API: GitHub trust, registry release drift) or `trace` (observed by the opt-in `--trace` syscall run). The report counts the active findings in `meta.evidence` (`counts`, `strongest`, and the `required`/`sufficient` gate state), and the printed report shows the tier on each finding. `static` is not proof: it says a rule matched, not that the code executes that way.
+
+`--require-evidence <tier>` turns the tier into a gate: if the strongest evidence in the scan is below the requested tier, the command prints `insufficient evidence (strongest …, required …)`, still writes the JSON with the scanner verdict for reference, and exits **3** — it does not claim GREEN/YELLOW/RED at a confidence it lacks. `trace` is only sufficient when the scan really ran `--trace`; a clean repository still has `static` evidence (the negative assertion that the checks ran and found nothing). `repobeagle run --require-evidence …` refuses to execute the wrapped command on an insufficient verdict unless `--force`.
+
+`verify` rejects a report whose finding tier is not one this tool version supports, or whose `meta.evidence` counts/strongest/gate state do not match its findings. Reports produced before the field existed remain verifiable.
 
 Apart from the clone, the model-weight header range requests, OSV/GuardDog-verify, the GitHub trust lookup and your own LLM endpoint, it makes no other network calls.
 

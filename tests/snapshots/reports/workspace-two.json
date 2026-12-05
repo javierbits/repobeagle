@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "evidence": "static",
       "file": "packages/a/index.html",
       "line": 1,
       "meaning": "Own/related domain a.example.com: first-party traffic, not a third party. Seen 2 times.",
@@ -13,6 +14,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "packages/a/index.js",
       "line": 1,
       "meaning": "Network call at module top level: runs when the module loads (startup page views, update checks).",
@@ -26,6 +28,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "(repo)",
       "line": 0,
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
@@ -37,6 +40,7 @@
       "tool": "privacy"
     },
     {
+      "evidence": "static",
       "file": "packages/b/index.html",
       "line": 1,
       "meaning": "Loads executable script from a.example.com: it runs with page privileges and can read cookies/DOM and beacon data.",
@@ -198,6 +202,18 @@
           1
         ]
       ]
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 4,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
     },
     "fetched_via": "local path (copied)",
     "files": 7,
