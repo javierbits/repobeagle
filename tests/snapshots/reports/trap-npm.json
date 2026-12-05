@@ -5,6 +5,7 @@
       "file": "scripts/setup.js",
       "line": 5,
       "meaning": "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers.",
+      "owner": "unowned",
       "remediation": "keep the secret out of the path that also reaches the network, or make that call opt-in",
       "rule": "Code reads secrets/credentials near a network call",
       "severity": "critical",
@@ -17,6 +18,7 @@
       "file": "package.json",
       "line": 8,
       "meaning": "npm runs this on `npm install` with your user's permissions.",
+      "owner": "unowned",
       "remediation": "run `npm ci --ignore-scripts`, or review the script; `postinstall` runs automatically on every install",
       "rule": "npm lifecycle script 'postinstall' runs automatically on install",
       "severity": "critical",
@@ -29,6 +31,7 @@
       "file": "package.json",
       "line": 8,
       "meaning": "Runs whatever a remote server returns, with no review.",
+      "owner": "unowned",
       "remediation": "pin a version and verify a checksum; avoid `curl \u2026 | sh` in install hooks and scripts",
       "rule": "Download-and-execute",
       "severity": "high",
@@ -227,6 +230,15 @@
     "fetched_via": "local path (copied)",
     "files": 3,
     "mode": "local (no docker)",
+    "owners": {
+      "unowned": {
+        "critical": 2,
+        "high": 1,
+        "info": 0,
+        "low": 0,
+        "medium": 0
+      }
+    },
     "pii_redacted": true,
     "privacy_mode": "full",
     "profile": "balanced",

@@ -1210,6 +1210,14 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **R18 — done.** Findings carry `owner`/`owners` from the repository's `CODEOWNERS`
+  (GitHub precedence, last-match-wins subset documented), `meta.owners` is the per-owner
+  severity summary, and `--group-by owner` / `--only-owner` print or scope the report
+  (scoping recomputes verdict/counts and records `meta.owner_filter`). Unmatched paths are
+  `unowned`, malformed lines degrade to a warning without stopping routing, and owners are
+  never guessed from shallow git history. Fixture/tests cover the pattern subset,
+  last-match-wins, multiple/email owners, malformed lines, grouping and filters.
+
 - **U19 — done.** `repobeagle org <owner>` enumerates a GitHub owner's repositories
   (token-scoped; no-token note), scans each through the normal pipeline or a
   `--local-root` mirror, ranks by verdict and severity weight (8/4/2/1), and writes

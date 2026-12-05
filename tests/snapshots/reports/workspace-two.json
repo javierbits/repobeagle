@@ -5,6 +5,7 @@
       "file": "packages/a/index.html",
       "line": 1,
       "meaning": "Own/related domain a.example.com: first-party traffic, not a third party. Seen 2 times.",
+      "owner": "unowned",
       "package": "@acme/a",
       "package_path": "packages/a",
       "rule": "first-party-endpoint",
@@ -18,6 +19,7 @@
       "file": "packages/a/index.js",
       "line": 1,
       "meaning": "Network call at module top level: runs when the module loads (startup page views, update checks).",
+      "owner": "unowned",
       "package": "@acme/a",
       "package_path": "packages/a",
       "remediation": "move the side effect out of module scope or gate it behind a flag",
@@ -32,6 +34,7 @@
       "file": "(repo)",
       "line": 0,
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "owner": "unowned",
       "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
       "rule": "privacy-doc",
       "severity": "low",
@@ -44,6 +47,7 @@
       "file": "packages/b/index.html",
       "line": 1,
       "meaning": "Loads executable script from a.example.com: it runs with page privileges and can read cookies/DOM and beacon data.",
+      "owner": "unowned",
       "package": "@acme/b",
       "package_path": "packages/b",
       "remediation": "self-host the asset, or document and gate the host behind consent",
@@ -218,6 +222,15 @@
     "fetched_via": "local path (copied)",
     "files": 7,
     "mode": "local (no docker)",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "low": 3,
+        "medium": 0
+      }
+    },
     "pii_redacted": true,
     "privacy_mode": "full",
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",

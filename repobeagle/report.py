@@ -242,7 +242,7 @@ def banner(use_color):
     return "\n".join(rows) + "\n"
 
 
-def render_report(meta, findings, v, why, counts, notes, ai, use_color, maxn=40, min_sev="info"):
+def render_report(meta, findings, v, why, counts, notes, ai, use_color, maxn=40, min_sev="info", group_by=None):
     C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
     vc = {"RED": "1;41;97", "YELLOW": "1;43;30", "GREEN": "1;42;30"}[v]
     sc = {"critical": "1;91", "high": "91", "medium": "93", "low": "96", "info": "37"}
@@ -313,13 +313,12 @@ def render_report(meta, findings, v, why, counts, notes, ai, use_color, maxn=40,
     fs = sorted(findings, key=lambda f: (-SEV_ORDER[f["severity"]], f["file"], f["line"]))
     if min_sev != "info":
         print(C("2", f"  printing findings at/above {min_sev} ({total - len(fs)} hidden; counts/verdict cover all)"))
-    if fs:
-        print(C("1", f"Findings ({len(fs)}, showing {min(len(fs), maxn)}):"))
-    for f in fs[:maxn]:
+    def show(f):
         loc = f"{f['file']}:{f['line']}" if f["line"] else f["file"]
         print(f"  {C(sc[f['severity']], f['severity'].upper().ljust(8))} [{f['tool']}] {C('1', loc)}"
               + (f"  package: {f['package']}" if f.get("package") else "")
-              + (f"  evidence: {f['evidence']}" if f.get("evidence") else ""))
+              + (f"  evidence: {f['evidence']}" if f.get("evidence") else "")
+              + (f"  owner: {f['owner']}" if f.get("owner") else ""))
         print(f"           {f['title']}")
         if f["snippet"]: print(f"           > {f['snippet'][:140]}")
         if f["meaning"]: print(f"           {C('2', f['meaning'][:200])}")
@@ -333,6 +332,25 @@ def render_report(meta, findings, v, why, counts, notes, ai, use_color, maxn=40,
             print(f"           {C('2', 'via: ' + ' → '.join(f['dependency_path']))}")
         elif f.get("dependency_note"):
             print(f"           {C('2', 'via: ' + f['dependency_note'])}")
+
+    if fs:
+        print(C("1", f"Findings ({len(fs)}, showing {min(len(fs), maxn)}):"))
+    if group_by == "owner":
+        groups: dict[str, list] = {}
+        for f in fs:
+            groups.setdefault(str(f.get("owner") or "unowned"), []).append(f)
+        shown = 0
+        for owner in sorted(groups, key=lambda o: (o == "unowned", o.lower())):
+            group = groups[owner]
+            print(C("1", f"\n  Owner {owner} ({len(group)} finding(s))"))
+            for f in group:
+                if shown >= maxn:
+                    break
+                show(f)
+                shown += 1
+    else:
+        for f in fs[:maxn]:
+            show(f)
     if len(fs) > maxn: print(f"  ... {len(fs) - maxn} more (use --json or --all)")
     checks = meta.get("checks")
     if isinstance(checks, dict) and checks:
