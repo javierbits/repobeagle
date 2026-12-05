@@ -38,6 +38,18 @@
     },
     {
       "evidence": "static",
+      "file": ".github/workflows/ci.yml",
+      "line": 13,
+      "meaning": "Shell interpolation is easy to leak (xtrace, logs, word-splitting into arguments); pass it through env: and quote it.",
+      "remediation": "pass the secret through `env:` and quote it; avoid xtrace/logging it",
+      "rule": "gha-secret-in-run",
+      "severity": "info",
+      "snippet": "${{ secrets.NPM_TOKEN }}",
+      "title": "gha-secret-in-run: secret interpolated into a shell command",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
       "file": ".github/workflows/after.yml",
       "line": 10,
       "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
@@ -244,7 +256,7 @@
         "api": 0,
         "dependency": 0,
         "manifest": 0,
-        "static": 8,
+        "static": 9,
         "trace": 0
       },
       "required": null,

@@ -14,7 +14,7 @@ def check(name, ok):
         fail = 1
 
 def fixture_findings():
-    fixtures = ["trap-npm", "trap-skill", "trap-gha", "trap-markdown", "trap-build", "trap-binary",
+    fixtures = ["trap-npm", "trap-skill", "trap-gha", "trap-gha-flow", "trap-markdown", "trap-build", "trap-binary",
                 "trap-telemetry", "trap-privacy", "ignore-suppressed", "control-clean"]
     out = []
     for fx in fixtures:

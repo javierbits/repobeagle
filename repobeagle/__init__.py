@@ -10,7 +10,7 @@ because a plain package attribute would not affect the scanner's globals.
 import sys
 import types
 
-from . import core, fetch, report, scanners, service, app, index, release, evidence, freshness, attest, compliance, cli
+from . import core, fetch, report, scanners, service, app, index, release, evidence, freshness, attest, compliance, gha, cli
 from . import rules as rules
 from .rules import agent as rules_agent, privacy as rules_privacy
 from .rules import RULES, Rule
@@ -26,6 +26,7 @@ from .evidence import *
 from .freshness import *
 from .attest import *
 from .compliance import *
+from .gha import *
 from .rules.agent import *
 from .rules.privacy import *
 from .cli import *

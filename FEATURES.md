@@ -1210,6 +1210,16 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **T13 — done.** A parsed workflow pass resolves finite `matrix.*`/`inputs.*`/`env.*`
+  values in `uses:` across all combinations (cap 256). `gha-expression-unpinned` fires on
+  an unpinned value (medium for third-party, low for first-party), stays quiet when every
+  value is a 40-char SHA, and assumes worst with an explicit note for oversized or
+  unresolvable expressions. `gha-secret-to-third-party` catches secrets in a third-party
+  action's `with:` while `actions/checkout` stays quiet; `gha-secret-in-run` (info) covers
+  shell interpolation. The YAML subset now supports `|`/`>` block scalars, and parse
+  failures degrade to the literal checks. Fixture/tests cover matrices, pinned matrices,
+  inputs, env, caps, block scalars and scan integration.
+
 - **T14 — done.** `repobeagle compliance <report.json> [--framework gdpr|ccpa|soc2]` maps a
   stored report's privacy/telemetry findings to a versioned `rules/compliance.yml`
   (GDPR Art. 5/7/12-13/44, CCPA §1798.120, SOC2 CC6.x). Controls are `met` only when the

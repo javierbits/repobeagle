@@ -10,6 +10,7 @@ from pathlib import Path
 # --- cross-module imports ---
 
 from ..core import AGENT_FILE_RE, ARCHIVE_EXT, BIDI, BINARY_EXT, CODE_EXT, ConfigError, DECODE_EXEC, DOC_EXT, INJECTION_PATTERNS, PIPE_SHELL, PROSE_EXT, READ_RE, SCAN_FILE_SECONDS, SENS_RE, SINK_RE, ScanDeadline, TEST_PATH, ZW, _gitmodules_entries, _is_comment, _json_file, _line_of, _origin_host, _rule_of, _scan_alarm, _url_host, decode_tags, finding, is_tag, iter_files, load_repo_config, own_domains, parse_yaml_subset, read_text, rel, strip_invisible, zip_encrypted
+from ..gha import analyze_workflow
 from ..modelmeta import WEIGHT_EXT, lfs_pointer, onnx_prefix_info, read_header, read_safetensors
 from ..rules.privacy import PRIVACY_DOC_NAMES, PRIVACY_DOC_RE, PRIVACY_LINK_RE, check_privacy, check_privacy_signals, check_telemetry, privacy_findings, telemetry_findings
 
@@ -371,6 +372,8 @@ def check_workflows(root, p, text, findings):
     if unpinned:
         add("low", "gha-unpinned-action", f"{len(unpinned)} action(s) on a tag/branch, not a commit SHA", unpinned[0][0], unpinned[0][1],
             "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).")
+    # T13: resolve finite matrix/input/env expressions and secret flows the literal checks miss.
+    findings.extend(analyze_workflow(text, r))
 
 
 MAGIC = [(b"\x7fELF", "ELF executable"), (b"MZ", "Windows PE executable"), (b"\xcf\xfa\xed\xfe", "Mach-O binary"), (b"\xce\xfa\xed\xfe", "Mach-O binary"),

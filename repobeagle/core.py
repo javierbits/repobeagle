@@ -1068,7 +1068,15 @@ def parse_yaml_subset(text):
             if not key:
                 raise ValueError(f"line {entry['line']}: empty key")
             i += 1
-            if rest:
+            if rest in ("|", "|-", "|+", ">", ">-", ">+"):
+                # Literal/folded block scalar. The subset keeps the content lines (stripped of
+                # their leading indentation); data-flow checks only need the text.
+                chunks = []
+                while i < len(lines) and lines[i]["indent"] > indent:
+                    chunks.append(lines[i]["text"])
+                    i += 1
+                out[key] = "\n".join(chunks) if rest.startswith("|") else " ".join(chunks)
+            elif rest:
                 out[key] = _yaml_inline(rest)
             elif i < len(lines) and lines[i]["indent"] > indent:
                 out[key], i = block(i, lines[i]["indent"])
@@ -1093,7 +1101,16 @@ def parse_yaml_subset(text):
                 continue
             if ":" in body and body[0] not in "\"[''[{" and not body.startswith(("[", '{"')):
                 key, _, rest = body.partition(":")
-                item: dict[str, Any] = {key.strip(): _yaml_inline(rest) if rest.strip() else {}}
+                key, rest = key.strip(), rest.strip()
+                item: dict[str, Any] = {key: {}}
+                if rest in ("|", "|-", "|+", ">", ">-", ">+"):
+                    chunks = []
+                    while i < len(lines) and lines[i]["indent"] > indent:
+                        chunks.append(lines[i]["text"])
+                        i += 1
+                    item[key] = "\n".join(chunks) if rest.startswith("|") else " ".join(chunks)
+                elif rest:
+                    item[key] = _yaml_inline(rest)
                 if i < len(lines) and lines[i]["indent"] > indent:
                     more, i = block(i, lines[i]["indent"])
                     if not isinstance(more, dict):
@@ -1702,6 +1719,9 @@ REMEDIATION = [
     (r"(?i)^gha-secret-echo", "stop echoing secrets; rely on masking and scope `env:` to the step that needs it"),
     (r"(?i)^gha-privileged-trigger", "prefer `pull_request`, and check who can push to `workflow_run` upstream branches"),
     (r"(?i)^gha-curl-pipe-shell", "download to a file, verify a checksum, then execute it (avoid `curl … | sh` in workflows)"),
+    (r"(?i)^gha-expression-unpinned", "pin every candidate in the matrix/input/env list to a full 40-character commit SHA"),
+    (r"(?i)^gha-secret-to-third-party", "pass a minimum-scoped token, or keep the secret on a first-party action"),
+    (r"(?i)^gha-secret-in-run", "pass the secret through `env:` and quote it; avoid xtrace/logging it"),
     (r"(?i)^typosquat-dep", "verify the package name against the registry before adding it"),
     (r"(?i)^(install|import)-time-(network|storage)", "move the side effect out of module scope or gate it behind a flag"),
     (r"(?i)^install-time-fetch", "vendor the artifact into the repo, or make the build step explicit and reproducible"),
