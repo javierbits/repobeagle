@@ -101,6 +101,13 @@ The built-in rule ids and severities are a compatibility surface: baselines, `tr
 - `python3 tools/ruleset.py --check` is the lint and runs in CI. It fails when the registry moved without a new version, when the declared bump is smaller than the change requires, or when the generated files are stale. After an intended rule change run `python3 tools/ruleset.py --write --bump major|minor|patch`; the tool refuses a bump smaller than the diff requires and names a rename as a rename.
 - `repobeagle verify` rejects a report whose ruleset **major** differs from the scanner and prints the recorded changes from the changelog (for example the renamed ids); a minor/patch difference is a warning. Reports produced before versioning existed stay valid and say that compatibility is unproven.
 
+## GitHub Actions data flow
+The `gha-*` checks still match text, but a parsed pass also resolves the finite values behind workflow expressions:
+- `gha-expression-unpinned` (low for first-party, medium when a third-party action is unpinned): a `uses:` built from `${{ matrix.* }}`, `${{ inputs.* }}` or `${{ env.* }}` is expanded to its possible action references; any unpinned value fires, an all-40-character-SHA matrix stays quiet. Expansion is capped (256 combinations); an expression with more values, a function call, or an unknown name is judged **assume worst** and says so in the finding.
+- `gha-secret-to-third-party` (medium): a `${{ secrets.* }}` interpolated into the `with:` of an action outside `actions/`, `github/` and local `./` actions. A secret passed to `actions/checkout` stays quiet.
+- `gha-secret-in-run` (info): a secret interpolated into a shell `run:` (including `run: |` block scalars), where quoting/xtrace/logging can leak it.
+Only single-variable expressions are evaluated; arbitrary expression functions are never run. YAML anchors/tags that the subset parser cannot handle fall back to the literal checks, so a workflow is never skipped silently for a new reason.
+
 ## Optional syscall trace (`--trace`)
 Everything above is static. `repobeagle scan <target> --trace` additionally **runs only the install phase** inside the same hardened container and verifies capability claims with `strace`:
 - Detected install-time code only: npm `preinstall`/`install`/`postinstall` lifecycle scripts and Python install (`pip install --no-deps --no-build-isolation --no-index`, so no network is needed for the Python path). Tests and builds are never run.
