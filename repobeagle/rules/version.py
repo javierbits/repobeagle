@@ -6,7 +6,7 @@ rule, patch = no consumer-visible change. `python3 tools/ruleset.py --check` enf
 """
 
 RULESET_VERSION = '1.0.0'
-RULESET_RELEASED = 'v1.202.0'
+RULESET_RELEASED = 'v1.203.0'
 
 RULESET_RULES: dict[str, dict[str, str]] = {'android-cleartext': {'changed': '1.0.0',
                        'meaning_sha': '16c0f71ed4e3',
