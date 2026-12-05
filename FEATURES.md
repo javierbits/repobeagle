@@ -1210,6 +1210,16 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **U23 — done.** `repobeagle audit --installed` enumerates project/global npm metadata,
+  `pip list --format=json` and `cargo metadata` (injectable via `--pip-json`/`--cargo-json`,
+  `--npm-root`), never imports package code, and caps both packages and repos with visible
+  notes. Each installed `name@version` is queried against OSV (so a vulnerable installed
+  package is named), `--stale` compares registry latest releases, and known source repos are
+  batch-scanned for context (`--local-repo-root` mirror, analysis cache, offline scan
+  stages). Every ecosystem/API failure degrades to a note. Tests drive a stub OSV/registry
+  and local fixtures: vulnerable name@version, stale/current, clean exit 0 with counts,
+  caps, no-scan/no-osv and npm/cargo injection.
+
 - **U22 — done.** `repobeagle hook install` appends a marker-delimited pre-commit block
   that scans the staged index (`git checkout-index`, so unstaged edits are invisible) and
   blocks findings at/above `--min-severity` (high default). A pre-existing hook still runs;
