@@ -1210,6 +1210,15 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **T18 — done.** `scan --attest [--attest-repo OWNER/REPO]` aggregates OpenSSF Scorecard,
+  SLSA/provenance assets from the latest GitHub release and deps.dev package data as `info`
+  findings plus `meta.attestation` (source, retrieval time, source date, `stale`/`age_days`).
+  External data is advisory by construction: an independent band that differs from the local
+  verdict emits exactly one `attestation-disagreement` info finding and cannot change the
+  verdict; unreachable sources degrade to a note/status; responses are capped, timed out and
+  cached, and only a validated GitHub slug (or `--attest-repo`) is queried. Tests run all
+  three sources against a local stub, including stale dating, cache reuse and offline fallback.
+
 - **R19 — done.** Reports carry a semver `meta.ruleset_version` next to the ruleset digest.
   `tools/ruleset.py` generates the shipped manifest/history and `RULES.md`/`CHANGELOG-rules.md`
   from the registry, derives the change list, and enforces the policy: major for a
