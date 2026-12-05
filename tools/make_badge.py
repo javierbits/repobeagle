@@ -34,9 +34,11 @@ def _color(verdict):
 
 
 def endpoint_json(verdict, label, link, privacy=None, privacy_only=False, scope=None, partial=False,
-                  age=None):
+                  age=None, fast=False):
     color, _ = _color(verdict)
-    message = f"{verdict} (partial)" if partial else verdict
+    message = f"FAST · {verdict}" if fast else verdict
+    if partial:
+        message += " (partial)"
     if age:
         message += f" · {age}"
     d = {"schemaVersion": 1, "label": label, "message": message, "color": color}
@@ -44,6 +46,8 @@ def endpoint_json(verdict, label, link, privacy=None, privacy_only=False, scope=
         d["age"] = age
     if partial:
         d["complete"] = False
+    if fast:
+        d["fast"] = True            # declared reduced scope: the message says FAST
     if link:
         d["link"] = link
     if privacy_only:
@@ -67,8 +71,10 @@ def privacy_counts(report):
     return out
 
 
-def svg(verdict, label, partial=False, age=None):
+def svg(verdict, label, partial=False, age=None, fast=False):
     """Flat-style two-cell badge (label + verdict), no external deps."""
+    if fast:
+        verdict = f"FAST · {verdict}"
     if partial:
         verdict = f"{verdict} (partial)"
     if age:
@@ -120,6 +126,7 @@ def main():
         return 1
     partial = (report.get("meta") or {}).get("complete") is False
     meta = report.get("meta") or {}
+    fast = isinstance(meta.get("tiers"), dict) and meta["tiers"].get("mode") == "fast"
     now = time.time()
     if a.now:
         try:
@@ -141,11 +148,11 @@ def main():
     scope = (report.get("meta") or {}).get("scope")
     if a.endpoint:
         with open(a.endpoint, "w", encoding="utf-8") as fh:
-            fh.write(endpoint_json(verdict, a.label, a.link, privacy, privacy_only, scope, partial, age))
+            fh.write(endpoint_json(verdict, a.label, a.link, privacy, privacy_only, scope, partial, age, fast))
         out = True
     if a.svg:
         with open(a.svg, "w", encoding="utf-8") as fh:
-            fh.write(svg(verdict, a.label, partial, age))
+            fh.write(svg(verdict, a.label, partial, age, fast))
         out = True
     if not out:
         print(verdict)  # no files requested: print the verdict for scripts

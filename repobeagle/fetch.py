@@ -483,14 +483,16 @@ def docker_ok():
         return False
 
 
-def run_in_docker(src, out, jobs=1):
+def run_in_docker(src, out, jobs=1, fast=False):
     uid = os.getuid() if os.getuid() != 0 else 65534
     gid = os.getgid() if os.getuid() != 0 else 65534
     os.chmod(out, 0o777)
     cmd = ["docker", "run", "--rm", "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,size=1g",
            "--user", f"{uid}:{gid}", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "512",
-           "--memory", os.environ.get("BEAGLE_MEMORY", "6g"), "-e", "HOME=/tmp", "-e", f"BEAGLE_JOBS={jobs}",
-           "-v", f"{src}:/src:ro", "-v", f"{out}:/out:rw", IMAGE, "/src", "/out"]
+           "--memory", os.environ.get("BEAGLE_MEMORY", "6g"), "-e", "HOME=/tmp", "-e", f"BEAGLE_JOBS={jobs}"]
+    if fast:
+        cmd += ["-e", "BEAGLE_FAST=1"]
+    cmd += ["-v", f"{src}:/src:ro", "-v", f"{out}:/out:rw", IMAGE, "/src", "/out"]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
     try:
         return json.loads((Path(out) / "inner.json").read_text())

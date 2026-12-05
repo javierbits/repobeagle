@@ -246,17 +246,23 @@ def render_report(meta, findings, v, why, counts, notes, ai, use_color, maxn=40,
     C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
     vc = {"RED": "1;41;97", "YELLOW": "1;43;30", "GREEN": "1;42;30"}[v]
     sc = {"critical": "1;91", "high": "91", "medium": "93", "low": "96", "info": "37"}
+    tiers = meta.get("tiers") if isinstance(meta.get("tiers"), dict) else {}
+    fast = tiers.get("mode") == "fast"
+    label = f"FAST · {v}" if fast else v
     print(C("1", f"\nRepoBeagle {VERSION}  |  {meta['target']}"))
     persona = (meta.get("persona") or {}).get("name")
     print(f"mode: {meta['mode']}   profile: {meta['profile']}" + (f"   persona: {persona}" if persona else "")
-          + f"   files: {meta['files']}   time: {meta['seconds']}s")
+          + f"   files: {meta['files']}   time: {meta['seconds']}s"
+          + (f"   tier: FAST ({', '.join(tiers.get('skipped') or [])} skipped)" if fast else ""))
     if (meta.get("scope") or {}).get("scope") == "changed":
         scp = meta["scope"]
         print(C("1", f"  scope: changed files only ({scp.get('changed_files')} since {scp.get('since')}); "
                      "pre-existing findings elsewhere are not re-reported"))
     print(f"tools: " + ", ".join(f"{k}({t['findings']}{'' if t['ok'] else ' !'})" for k, t in meta["tools"].items()))
     partial = " (partial)" if meta.get("complete") is False else ""
-    print("\n" + C(vc, f"  VERDICT: {v}{partial}  ") + "  " + why)
+    if fast:
+        print(C("1", "  Tier: FAST — declared reduced scope; GREEN here is not a full-scan GREEN."))
+    print("\n" + C(vc, f"  VERDICT: {label}{partial}  ") + "  " + why)
     print(f"  critical {counts['critical']}  high {counts['high']}  medium {counts['medium']}  low {counts['low']}\n")
     if meta.get("suppressed"):
         print(C("2", f"  suppressed {meta['suppressed']} finding(s) via {SUPPRESS_FILE} (kept in --json with suppressed=true)"))
@@ -340,7 +346,26 @@ def render_report(meta, findings, v, why, counts, notes, ai, use_color, maxn=40,
     if notes:
         print(C("2", "\nNotes:"))
         for n in notes: print(C("2", f"  - {n}"))
-    print("\n" + C(vc, f"  VERDICT: {v}  ") + f"  critical {counts['critical']}  high {counts['high']}  medium {counts['medium']}  low {counts['low']}")
+    print("\n" + C(vc, f"  VERDICT: {label}  ") + f"  critical {counts['critical']}  high {counts['high']}  medium {counts['medium']}  low {counts['low']}")
+
+
+def fast_badge_problem(meta, badge):
+    """Why a published badge fails to carry the report's FAST tier, or None when consistent.
+
+    The tier weakens the verdict, so the badge (the surface most readers see) must say so.
+    A report that declares FAST without a labeled badge is rejected by `verify`.
+    """
+    fast = isinstance(meta, dict) and (meta.get("tiers") or {}).get("mode") == "fast"
+    if fast:
+        if not isinstance(badge, dict):
+            return "report declares the FAST tier but no badge.json was supplied"
+        message = str(badge.get("message") or "")
+        if "FAST" not in message or badge.get("fast") is not True:
+            return "report declares the FAST tier but badge.json does not label it FAST"
+        return None
+    if isinstance(badge, dict) and badge.get("fast") is True:
+        return "badge.json claims the FAST tier but the report does not declare it"
+    return None
 
 
 def collapse(fs, limit=20):
