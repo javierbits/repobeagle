@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .app import cmd_app
 from .card import SOURCES as CARD_SOURCES, cmd_card
-from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, EVIDENCE_RANK, EVIDENCE_TIERS, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, evidence_consistent, evidence_counts, evidence_strength, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
+from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, EVIDENCE_RANK, EVIDENCE_TIERS, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, evidence_consistent, evidence_counts, evidence_strength, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_semver, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
 from .evidence import build_ledger
 from .freshness import age_seconds, human_age, parse_max_age, stale
 from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, docker_ok, fetch_repo, rescan_image, run_in_docker
@@ -21,6 +21,7 @@ from .release import cmd_release
 from .report import ACTIONS, _WORKDIRS, _install_cleanup, banner, collapse, color_enabled, dedupe, fast_badge_problem, html_report, markdown_report, render_capabilities, render_report, sarif_report, sbom_report
 from .rules.agent import run_agent_checks, run_model_checks, trust_signals
 from .rules.privacy import RULESET
+from .rules.version import RULESET_HISTORY, RULESET_VERSION
 from .scanners import FAST_SKIPPED_STAGES, REGISTRY_TTL, ScanFailure, scan_json_report, _cache_root, _registry_cache_path, _registry_fetch, _run, ai_demote, ai_review, ai_triage, analysis_cache_key, cache_load, cache_store, env, inner, osv_db_info, osv_db_warning, run_trace, scan_capabilities, scan_coverage, scan_osv, scan_release_assets, tool_version, verify_deps
 from .service import cmd_serve
 
@@ -1362,7 +1363,7 @@ def head_report(target, profile="balanced", token="", use_cache=True, profile_de
                 "tools": {"agent-checks": {"findings": len(active), "seconds": round(time.time() - t0, 1),
                                            "ok": True, "files": nfiles}},
                 "suppressed": len(suppressed), "suppressions": suppression_meta(entries),
-                "scope": scope, "capabilities": caps, "coverage": cov, "ruleset": RULESET,
+                "scope": scope, "capabilities": caps, "coverage": cov, "ruleset": RULESET, "ruleset_version": RULESET_VERSION,
                 "privacy_mode": "full", "pii_redacted": True}
         if persona:
             meta["persona"] = {"name": persona, "label": PERSONAS[persona]["label"],
@@ -1846,7 +1847,7 @@ def gate_report(entries, profile="balanced", token="", baseline=None, jobs=1, us
     new_red = [r["target"] for r in rows if r["verdict"] == "RED" and baseline_verdicts.get(r["target"]) != "RED"]
     return {"version": VERSION, "kind": "gate", "verdict": worst, "counts": counts, "entries": rows,
             "new_red": new_red, "unknown": [r["target"] for r in rows if r["verdict"] == "unknown"],
-            "meta": {"entries": len(entries), "profile": profile, "ruleset": RULESET,
+            "meta": {"entries": len(entries), "profile": profile, "ruleset": RULESET, "ruleset_version": RULESET_VERSION,
                      "seconds": round(time.time() - t0, 1), "jobs": jobs or 1,
                      "cache": "on" if use_cache else "off", "baseline": baseline}}
 
@@ -2384,7 +2385,7 @@ def cmd_scan(a):
                 "profile": profile, "files": tools.get("agent-checks", {}).get("files"), "seconds": round(time.time() - t0, 1),
                 "scanned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "tools": tools, "suppressed": len(suppressed), "suppressions": suppression_meta(entries),
-                "pii_redacted": not a.no_redact, "privacy_mode": privacy_mode, "ruleset": RULESET,
+                "pii_redacted": not a.no_redact, "privacy_mode": privacy_mode, "ruleset": RULESET, "ruleset_version": RULESET_VERSION,
                 "complete": complete, "cache": cache_state}
         if fast_skipped:
             meta["tiers"] = {"mode": "fast", "skipped": fast_skipped}
@@ -2661,6 +2662,24 @@ def cmd_verify(a):
         if a.target and scanned_repo and scanned_repo != slug:
             print(f"verify: REJECTED - report was produced for {scanned_repo}, not {slug}", file=sys.stderr)
             return 1
+        report_ruleset = str(meta.get("ruleset_version") or "")
+        if report_ruleset:
+            parsed, current = parse_semver(report_ruleset), parse_semver(RULESET_VERSION)
+            if parsed is None:
+                print(f"  warning:   report ruleset version {report_ruleset!r} is not semver; compatibility not checked")
+            elif current is not None and parsed[0] != current[0]:
+                changes = []
+                for entry in RULESET_HISTORY:
+                    ev = parse_semver(entry.get("version"))
+                    if ev and ev[0] > parsed[0]:
+                        changes += [str(c) for c in entry.get("changes") or []]
+                detail = "; ".join(changes[:4]) or "no recorded major change"
+                print(f"verify: REJECTED - report ruleset {report_ruleset} is incompatible with this scanner "
+                      f"{RULESET_VERSION} (major change): {detail}", file=sys.stderr)
+                return 1
+            elif current is not None and parsed != current:
+                print(f"  warning:   report ruleset {report_ruleset} differs from this scanner {RULESET_VERSION}; "
+                      "rule ids are compatible")
         use_color = color_enabled() and not a.no_color
         C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
         print(f"repobeagle verify: {a.target or '(local files)'} (branch {a.branch})")
@@ -2698,6 +2717,9 @@ def cmd_verify(a):
         elif age is not None:
             print(f"  scanned:   (no meta.scanned_sha) · {human_age(age)} old")
         print(f"  snippets:  {'redacted by scanner' if meta.get('pii_redacted') else 'raw'}")
+        print(f"  ruleset:   {RULESET_VERSION}"
+              + (f" (report {report_ruleset})" if report_ruleset and report_ruleset != RULESET_VERSION else "")
+              + ("" if report_ruleset else " (report predates versioning; compatibility unproven)"))
         mode = meta.get("privacy_mode")
         if mode:
             print(f"  scope:     {mode} (privacy findings only)" if mode == "only" else

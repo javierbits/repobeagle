@@ -94,6 +94,13 @@ rules:
 - Scan integration: findings carry `tool: "rules"`, the configured severity/meaning and the `remediation`; matches are capped at 20 per rule with a summary finding; `meta.rule_packs` records the files and rule count. An invalid pack aborts the scan (exit 1) and an explicit `.repobeagle.yml` rule override or persona delta applies to pack ids like any other.
 - Packs are additive and regex-only: they cannot express context-sensitive logic, and an id that collides with a built-in rule simply shares the suppression/override namespace.
 
+## Built-in ruleset versioning
+The built-in rule ids and severities are a compatibility surface: baselines, `trend`, `.repobeagleignore`, policy overrides and downstream consumers match on them. Every report therefore records `meta.ruleset_version` (semver), next to the `meta.ruleset` digest that only proves two reports came from different rule sets.
+- The policy is explicit and generated: **major** = a rule id was renamed/removed or a rule's severity changed; **minor** = a rule's meaning was reworded or a rule was added; **patch** = no consumer-visible change. The generator derives the change list from the rule registry; you do not hand-write it.
+- Generated files (do not edit): `RULES.md` (id, severity, since, changed), `CHANGELOG-rules.md` (each version and its changes) and `repobeagle/rules/version.py` (the machine-readable manifest/history shipped with the scanner).
+- `python3 tools/ruleset.py --check` is the lint and runs in CI. It fails when the registry moved without a new version, when the declared bump is smaller than the change requires, or when the generated files are stale. After an intended rule change run `python3 tools/ruleset.py --write --bump major|minor|patch`; the tool refuses a bump smaller than the diff requires and names a rename as a rename.
+- `repobeagle verify` rejects a report whose ruleset **major** differs from the scanner and prints the recorded changes from the changelog (for example the renamed ids); a minor/patch difference is a warning. Reports produced before versioning existed stay valid and say that compatibility is unproven.
+
 ## Optional syscall trace (`--trace`)
 Everything above is static. `repobeagle scan <target> --trace` additionally **runs only the install phase** inside the same hardened container and verifies capability claims with `strace`:
 - Detected install-time code only: npm `preinstall`/`install`/`postinstall` lifecycle scripts and Python install (`pip install --no-deps --no-build-isolation --no-index`, so no network is needed for the Python path). Tests and builds are never run.

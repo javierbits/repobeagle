@@ -1210,6 +1210,15 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **R19 — done.** Reports carry a semver `meta.ruleset_version` next to the ruleset digest.
+  `tools/ruleset.py` generates the shipped manifest/history and `RULES.md`/`CHANGELOG-rules.md`
+  from the registry, derives the change list, and enforces the policy: major for a
+  rename/removal/severity change, minor for a reworded meaning or added rule, patch
+  otherwise. CI runs `--check`, which fails a stale manifest/docs or a bump smaller than the
+  diff requires (and names a rename). `verify` rejects a report from another major with the
+  recorded changes and warns on minor/patch; pre-versioning reports stay valid.
+  `tests/test_ruleset_version.py` covers the manifest, the bump policy and signed verify.
+
 - **T15 — done.** Every finding carries `evidence` (`static`, `manifest`, `dependency`,
   `api` or `trace`): tool defaults are centralized, lockfile-derived transitive telemetry is
   `manifest`, OSV/GuardDog are `dependency`, trust/registry lookups are `api`, and the

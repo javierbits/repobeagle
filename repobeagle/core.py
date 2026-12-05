@@ -1914,6 +1914,15 @@ def rescan_difference(signed, fresh, offline_only=True):
     return False, added, removed
 
 
+SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+
+
+def parse_semver(value):
+    """(major, minor, patch) for a strict X.Y.Z, or None. Never raises."""
+    m = SEMVER_RE.fullmatch(str(value or "").strip())
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
 def _trend_epoch(value):
     """Epoch seconds for an ISO-8601 timestamp, or None when absent/unparsable."""
     try:
