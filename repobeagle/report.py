@@ -323,6 +323,11 @@ def render_report(meta, findings, v, why, counts, notes, ai, use_color, maxn=40,
         if f["snippet"]: print(f"           > {f['snippet'][:140]}")
         if f["meaning"]: print(f"           {C('2', f['meaning'][:200])}")
         if f.get("remediation"): print(f"           {C('2', 'fix: ' + f['remediation'][:180])}")
+        ai_t = f.get("ai") if isinstance(f.get("ai"), dict) else {}
+        if ai_t.get("classification"):
+            demoted = f" (demoted from {ai_t.get('original_severity', '?')})" if f.get("ai_demoted") else ""
+            cls, reason = str(ai_t.get("classification")), str(ai_t.get("reason") or "")[:180]
+            print(f"           {C('2', f'ai: {cls}{demoted} — ' + reason)}")
         if f.get("dependency_path"):
             print(f"           {C('2', 'via: ' + ' → '.join(f['dependency_path']))}")
         elif f.get("dependency_note"):

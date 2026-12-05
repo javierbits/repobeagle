@@ -57,6 +57,10 @@ IMAGE = os.environ.get("BEAGLE_IMAGE", f"ghcr.io/javierbits/repobeagle:{RELEASE}
 
 SEV_ORDER = {"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}
 
+# T17 per-finding AI triage: the only labels the model may set. Anything else is normalized
+# to uncertain, so a hostile/creative reply cannot invent a severity or a state.
+AI_CLASSIFICATIONS = ("real", "benign", "uncertain")
+
 
 MAX_FILE = 1_500_000
 
@@ -1230,6 +1234,46 @@ def verdict_consistent(report):
     except Exception:
         return True
     return rv == v and (not report.get("counts") or report.get("counts") == rc)
+
+
+def _ai_field(f):
+    ai = f.get("ai")
+    return ai if isinstance(ai, dict) else {}
+
+
+def ai_demotion_consistent(report):
+    """True when the advisory AI fields and any --ai-demote lowering are internally consistent.
+
+    `verify` rejects a report whose findings were demoted without the signed meta.ai_demoted
+    record (or whose record count/labels do not match), so a consumer can see that an AI, not
+    a scanner, lowered a severity. Reports without AI annotations are trivially consistent.
+    """
+    meta = report.get("meta") or {}
+    findings = [f for f in report.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")]
+    marked = [f for f in findings if f.get("ai_demoted")]
+    stored = meta.get("ai_demoted")
+    if stored is None:
+        return not marked
+    if not isinstance(stored, dict) or stored.get("findings") != len(marked):
+        return False
+    for f in marked:
+        ai = _ai_field(f)
+        if ai.get("classification") != "benign":
+            return False
+        if f.get("severity") != "info":
+            return False
+        original = ai.get("original_severity")
+        if original not in SEV_ORDER or SEV_ORDER[original] <= SEV_ORDER["info"]:
+            return False
+    for f in findings:
+        ai = f.get("ai")
+        if ai is None:
+            continue
+        if not isinstance(ai, dict) or ai.get("classification") not in AI_CLASSIFICATIONS:
+            return False
+        if not isinstance(ai.get("reason"), str) or not ai["reason"].strip():
+            return False
+    return True
 
 
 def privacy_summary_consistent(report):
