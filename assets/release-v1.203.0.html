@@ -18,11 +18,13 @@ html,body{width:1080px;height:1080px;overflow:hidden;background:var(--bg);color:
 .br{position:absolute;width:40px;height:40px}.tl{left:26px;top:26px;border-top:3px solid var(--cyan);border-left:3px solid var(--cyan);filter:drop-shadow(0 0 6px var(--cyan))}.brc{right:26px;bottom:26px;border-bottom:3px solid var(--magenta);border-right:3px solid var(--magenta);filter:drop-shadow(0 0 6px var(--magenta))}
 .wrap{position:absolute;inset:58px;display:flex;flex-direction:column}
 .cmd{font-family:"JetBrains Mono";font-size:21px;color:var(--magenta);letter-spacing:.01em}
-.verline{font-family:"JetBrains Mono";font-size:23px;color:var(--cyan);margin-top:8px}
-.head{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.brandline{margin-top:12px;font-weight:800;font-size:62px;line-height:1;letter-spacing:-.035em;color:var(--cyan-hi);filter:drop-shadow(0 0 18px rgba(25,215,200,.32))}
+.brandline .vnum{color:var(--magenta-hi);font-weight:800}
+.verline{font-family:"JetBrains Mono";font-size:24px;line-height:1.2;color:var(--dim);margin-top:12px;letter-spacing:.01em}
+.head{display:flex;align-items:center;justify-content:space-between;margin-top:6px;min-height:270px}
 .title{font-weight:800;font-size:76px;line-height:.98;letter-spacing:-.035em;color:var(--cyan-hi);filter:drop-shadow(0 0 20px rgba(25,215,200,.28))}
 .sub{font-family:"JetBrains Mono";font-size:22px;color:var(--dim);margin-top:10px}
-.beagle{width:180px;height:180px;border-radius:14px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 52% 50%,#000 62%,transparent 74%)}
+.beagle{width:270px;height:270px;border-radius:14px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 52% 50%,#000 62%,transparent 74%)}
 .dash{display:flex;gap:12px;margin:20px 0 14px}.dash i{display:block;height:4px;border-radius:2px}.dash i:first-child{width:58px;background:var(--magenta)}.dash i:last-child{width:18px;background:var(--cyan)}
 .list{display:flex;flex-direction:column;gap:9px}
 .row{display:flex;align-items:baseline;gap:14px;font-size:27px;line-height:1.16}
@@ -38,7 +40,8 @@ html,body{width:1080px;height:1080px;overflow:hidden;background:var(--bg);color:
 </style></head><body><div class="plate"><div class="grid"></div><div class="scan"></div><div class="edge top"></div><div class="edge bot"></div><div class="br tl"></div><div class="br brc"></div>
 <div class="wrap">
  <div class="cmd">&gt; repobeagle --version</div>
- <div class="verline">RepoBeagle v1.203.0 · feature release · signed image</div>
+ <div class="brandline">RepoBeagle <span class="vnum">v1.203.0</span></div>
+ <div class="verline">feature release · signed image</div>
  <div class="head"><div><div class="title">What's new</div><div class="sub">simple checks, clearer reports, less guessing.</div></div><img class="beagle" src="file:///home/jvr0x/dev/repobeagle/cards/assets/official-circuit-beagle-512.png"></div>
  <div class="dash"><i></i><i></i></div>
  <div class="list">
