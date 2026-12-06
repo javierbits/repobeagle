@@ -2752,8 +2752,8 @@ def _verify_waivers(a, d, slug):
     attestation = waivers.get("attestation")
     work = None
     try:
-        policy_path = getattr(a, "policy", None)
-        bundle_path = getattr(a, "policy_bundle", None)
+        policy_path: str | Path | None = getattr(a, "policy", None)
+        bundle_path: str | Path | None = getattr(a, "policy_bundle", None)
         if not policy_path:
             if not slug:
                 print(f"  waivers:   {count} ({attestation}); not re-verified (pass --policy FILE)")
@@ -2788,9 +2788,9 @@ def _verify_waivers(a, d, slug):
                     bundle_path = candidate
         elif not bundle_path:
             p = Path(policy_path)
-            candidate = p.with_name(p.name[:-5] + ".sigstore.json" if p.name.endswith(".json")
-                                    else p.name + ".sigstore.json")
-            bundle_path = str(candidate) if candidate.is_file() else None
+            sibling = p.with_name(p.name[:-5] + ".sigstore.json" if p.name.endswith(".json")
+                                  else p.name + ".sigstore.json")
+            bundle_path = str(sibling) if sibling.is_file() else None
         try:
             raw = Path(policy_path).read_bytes()
         except OSError as ex:

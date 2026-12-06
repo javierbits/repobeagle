@@ -2196,6 +2196,12 @@ def _b64_bytes(value):
         return None
 
 
+def _dict_field(obj, key):
+    """A nested JSON object from an untrusted bundle, typed as a dict (never Optional)."""
+    value = obj.get(key) if isinstance(obj, dict) else None
+    return value if isinstance(value, dict) else {}
+
+
 def _bundle_pem(bundle):
     """The signing certificate from a Sigstore bundle (old `cert` PEM or v0.3 rawBytes DER), or None."""
     if not isinstance(bundle, dict):
@@ -2206,12 +2212,12 @@ def _bundle_pem(bundle):
         raw = cert.encode()
         if not raw.lstrip().startswith(b"-----BEGIN"):
             raw = _b64_bytes(cert)
-    vm = bundle.get("verificationMaterial") if isinstance(bundle.get("verificationMaterial"), dict) else {}
+    vm = _dict_field(bundle, "verificationMaterial")
     if raw is None:
-        cert = vm.get("certificate") if isinstance(vm.get("certificate"), dict) else {}
+        cert = _dict_field(vm, "certificate")
         raw = _b64_bytes(cert.get("rawBytes"))
     if raw is None:
-        chain = vm.get("x509CertificateChain") if isinstance(vm.get("x509CertificateChain"), dict) else {}
+        chain = _dict_field(vm, "x509CertificateChain")
         certs = chain.get("certificates") if isinstance(chain.get("certificates"), list) else []
         if certs and isinstance(certs[0], dict):
             raw = _b64_bytes(certs[0].get("rawBytes"))
@@ -2262,9 +2268,9 @@ def bundle_signers(raw):
     except (TypeError, ValueError):
         return []
     signers = _cert_identities(_bundle_pem(bundle))
-    vm = bundle.get("verificationMaterial") if isinstance(bundle, dict) else {}
-    if not signers and isinstance(vm, dict):
-        pk = vm.get("publicKey") if isinstance(vm.get("publicKey"), dict) else {}
+    vm = _dict_field(bundle, "verificationMaterial")
+    if not signers:
+        pk = _dict_field(vm, "publicKey")
         hint = pk.get("hint")
         if isinstance(hint, str) and hint:
             signers = [f"key:{hint}"]
@@ -2351,7 +2357,7 @@ def waivers_consistent(report):
     for f in report.get("findings") or []:
         if not isinstance(f, dict) or not f.get("suppressed"):
             continue
-        sup = f.get("suppression") if isinstance(f.get("suppression"), dict) else {}
+        sup = _dict_field(f, "suppression")
         if sup.get("source") != "policy":
             continue
         if sup.get("rule") not in rules:
