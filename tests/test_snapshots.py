@@ -67,7 +67,7 @@ def scan(fixture):
                             "--json", str(out)],
                            cwd=ROOT, capture_output=True, text=True, timeout=900,
                            env=dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp(),
-                                    BEAGLE_NO_UPDATE_CHECK="1"))
+                                    BEAGLE_NO_UPDATE_CHECK="1", BEAGLE_TODAY="2026-12-06"))
         assert out.exists() and out.stat().st_size, (r.returncode, (r.stderr or r.stdout)[-500:])
         return json.loads(out.read_text(encoding="utf-8"))
     finally:

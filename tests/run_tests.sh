@@ -138,6 +138,7 @@ python3 tests/test_packaging.py || fail=1
 python3 tests/test_fix.py || fail=1
 python3 tests/test_head.py || fail=1
 python3 tests/test_suppressions.py || fail=1
+python3 tests/test_policy.py || fail=1
 python3 tests/test_init_html.py || fail=1
 python3 tests/test_card.py || fail=1
 tests/test_cleanup.sh || fail=1

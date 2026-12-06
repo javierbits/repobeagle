@@ -61,7 +61,7 @@ and the `meta` facts you need to judge how much the verdict covers.
 | `meta.scope.mode: changed` | diff verdict covering only changed files since a revision |
 | `tools.<name>.ok: false` / notes "skipped" | that scanner did not run; say which evidence is missing |
 | `meta.cache: hit` | the analysis came from an identical tree/commit/image; still cite the report |
-| `suppressed` findings | accepted with a reason and maybe an expiry date; they stay in the JSON |
+| `suppressed` findings | accepted with a reason and maybe an expiry date; they stay in the JSON. A signed `.repobeagle-policy.json` waiver also records `source: "policy"`, `attestation` (`signed`/`unattested`) and the cosign signer |
 
 ## Field reference (JSON)
 

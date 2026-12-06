@@ -88,7 +88,7 @@ check("html escapes markup from findings and notes",
       "&lt;script&gt;alert(1)&lt;/script&gt;" in html and "<script>alert" not in html
       and "&lt;b&gt;not&lt;/b&gt;" in html and "a&amp;b.js" in html and "note &lt;one&gt; &amp; two" in html
       and "if (a &lt; b)" in html)
-check("html shows suppressions with their reason", "accepted: reviewed &lt;ok&gt;" in html
+check("html shows suppressions with their reason", "accepted via .repobeagleignore: reviewed &lt;ok&gt;" in html
       and "sev-low suppressed" in html)
 check("html states the verdict, counts and scope",
       "RepoBeagle:" in html and "critical 0" in html and "scope: scope metadata" in html)

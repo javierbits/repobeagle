@@ -16,9 +16,10 @@ from .attest import ingest as attest_ingest, normalize_slug as attest_slug
 from .card import SOURCES as CARD_SOURCES, cmd_card
 from .compliance import cmd_compliance
 from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, EVIDENCE_RANK, EVIDENCE_TIERS, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, evidence_consistent, evidence_counts, evidence_strength, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_semver, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
+from .core import POLICY_BUNDLE, POLICY_BUNDLE_MAX_BYTES, POLICY_FILE, POLICY_MAX_BYTES, bundle_signers, load_policy, parse_policy, waivers_consistent
 from .evidence import build_ledger
 from .freshness import age_seconds, human_age, parse_max_age, stale
-from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, docker_ok, fetch_repo, rescan_image, run_in_docker
+from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, cosign_sign_blob, cosign_verify_blob, docker_ok, fetch_repo, rescan_image, run_in_docker
 from .hook import cmd_hook
 from .index import cmd_index
 from .org import cmd_org
@@ -1142,13 +1143,24 @@ def cmd_web(a):
 HEAD_FILES = ("package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "requirements.txt",
               "pyproject.toml", "setup.py", "setup.cfg", "Cargo.toml", "go.mod", "Gemfile", "pom.xml",
               "SKILL.md", "mcp.json", ".mcp.json", "README.md", "PRIVACY.md", "SECURITY.md", "LICENSE",
-              ".repobeagleignore", ".repobeagle.yml", ".github/CODEOWNERS", ".github/PULL_REQUEST_TEMPLATE.md")
+              ".repobeagleignore", ".repobeagle.yml", ".repobeagle-policy.json",
+              ".repobeagle-policy.sigstore.json", ".github/CODEOWNERS",
+              ".github/PULL_REQUEST_TEMPLATE.md")
 
 
 HEAD_DIRS = (".github/workflows", ".repobeagle/rules")
 
 
 HEAD_MAX_BYTES = 400_000
+
+
+def _head_limit(rel):
+    """The metadata reader must not truncate a policy/bundle that `scan` accepts in full."""
+    if rel == POLICY_FILE:
+        return POLICY_MAX_BYTES
+    if rel == POLICY_BUNDLE:
+        return POLICY_BUNDLE_MAX_BYTES
+    return HEAD_MAX_BYTES
 
 
 def _head_cache_path(slug):
@@ -1183,7 +1195,7 @@ def head_collect_local(root):
         if p.is_file():
             available += 1
             try:
-                files[rel] = p.read_text(errors="replace")[:HEAD_MAX_BYTES]
+                files[rel] = p.read_text(errors="replace")[:_head_limit(rel)]
             except OSError:
                 pass
     for d in HEAD_DIRS:
@@ -1193,7 +1205,7 @@ def head_collect_local(root):
                 available += 1
                 rel = p.relative_to(root).as_posix()
                 try:
-                    files[rel] = p.read_text(errors="replace")[:HEAD_MAX_BYTES]
+                    files[rel] = p.read_text(errors="replace")[:_head_limit(rel)]
                 except OSError:
                     pass
     return files, {"scope": "metadata", "paths_fetched": len(files), "paths_available": available,
@@ -1250,7 +1262,7 @@ def head_collect_api(slug, token=None, use_cache=True):
         if isinstance(obj, dict) and obj.get("type") == "file" and obj.get("content"):
             available += 1
             content = base64.b64decode(obj["content"])
-            files[rel] = content[:HEAD_MAX_BYTES].decode("utf-8", "replace")
+            files[rel] = content[:_head_limit(rel)].decode("utf-8", "replace")
     for d in HEAD_DIRS:
         if rate_hit:
             truncated = 1
@@ -1351,11 +1363,23 @@ def head_report(target, profile="balanced", token="", use_cache=True, profile_de
                                  if fnmatchcase(rule, pattern)), None)
                 if new_sev:
                     f["severity"] = new_sev
-        entries = load_suppressions(src)
+        try:
+            policy = load_policy(src)
+        except ConfigError as ex:
+            raise HeadError(str(ex))
+        policy_entries = policy["entries"] if policy else []
+        entries = policy_entries + load_suppressions(src)
         active, suppressed, expired = apply_suppressions(findings, entries) if entries else (findings, [], [])
         if suppressed:
-            notes.append(f"suppressed {len(suppressed)} finding(s) via {SUPPRESS_FILE}")
+            sources = {((f.get("suppression") or {}).get("source") or "ignore") for f in suppressed}
+            where = ", ".join(POLICY_FILE if s == "policy" else SUPPRESS_FILE for s in sorted(sources))
+            notes.append(f"suppressed {len(suppressed)} finding(s) via {where}")
         notes.extend(suppression_notes(entries, expired))
+        if policy:
+            notes.append(f"policy: {len(policy_entries)} waiver(s) in {POLICY_FILE} "
+                         f"({policy['meta']['attestation']}"
+                         + (f", signer {', '.join(policy['meta']['signers'])}" if policy['meta']['signers'] else "")
+                         + ")")
         v, why, counts = verdict(active, profile, None)
         complete = bool(agent_state.get("complete", True)) and not agent_state.get("skipped")
         if not complete and v == "GREEN":
@@ -1371,6 +1395,11 @@ def head_report(target, profile="balanced", token="", use_cache=True, profile_de
                 "suppressed": len(suppressed), "suppressions": suppression_meta(entries),
                 "scope": scope, "capabilities": caps, "coverage": cov, "ruleset": RULESET, "ruleset_version": RULESET_VERSION,
                 "privacy_mode": "full", "pii_redacted": True}
+        if policy:
+            waivers = dict(policy["meta"])
+            waivers["suppressed"] = sum(1 for f in suppressed
+                                        if (f.get("suppression") or {}).get("source") == "policy")
+            meta["waivers"] = waivers
         if persona:
             meta["persona"] = {"name": persona, "label": PERSONAS[persona]["label"],
                                "deltas": [{"match": pat, "delta": d} for pat, d in PERSONAS[persona]["deltas"]]}
@@ -2033,6 +2062,61 @@ def cmd_init(a):
     return 0
 
 
+def cmd_policy(a):
+    """List, sign or verify `.repobeagle-policy.json` (signed waivers; never executes repository code)."""
+    root = Path(a.target or ".")
+    policy_path = Path(a.file) if getattr(a, "file", None) else root / POLICY_FILE
+    policy_root = policy_path.parent
+    bundle_path = Path(a.policy_bundle) if getattr(a, "policy_bundle", None) else policy_root / POLICY_BUNDLE
+    try:
+        policy = load_policy(policy_root)
+    except ConfigError as ex:
+        print(f"policy: {ex}", file=sys.stderr)
+        return 1
+    if policy is None:
+        print(f"policy: no {POLICY_FILE} in {policy_root}", file=sys.stderr)
+        return 1
+    if getattr(a, "sign", False):
+        if getattr(a, "key", None):
+            os.environ.setdefault("COSIGN_PASSWORD", "")   # non-interactive; export a real password for encrypted keys
+        ok, detail = cosign_sign_blob(policy_path, bundle_path, getattr(a, "key", None))
+        if not ok:
+            print(f"policy: signing failed: {detail}", file=sys.stderr)
+            return 1
+        print(f"signed {policy_path} -> {bundle_path}")
+        try:
+            policy = load_policy(policy_root)
+        except ConfigError as ex:
+            print(f"policy: {ex}", file=sys.stderr)
+            return 1
+    elif getattr(a, "verify", False):
+        if not bundle_path.is_file():
+            print(f"policy: missing {bundle_path}; sign the policy first", file=sys.stderr)
+            return 1
+        ok, detail = cosign_verify_blob(policy_path, bundle_path,
+                                        identity_regexp=getattr(a, "identity_regexp", None),
+                                        issuer=VERIFY_ISSUER,
+                                        key=getattr(a, "key", None))
+        if not ok:
+            print("policy: SIGNATURE INVALID", file=sys.stderr)
+            print(detail, file=sys.stderr)
+            return 1
+        print("policy: signature VALID")
+    meta = policy["meta"]
+    if a.json:
+        Path(a.json).write_text(json.dumps(meta, indent=2))
+        print(f"[repobeagle] policy JSON written to {a.json}", file=sys.stderr)
+    print(f"{POLICY_FILE}: {len(meta['entries'])} waiver(s); {meta['attestation']}"
+          + (f" (signer {', '.join(meta['signers'])})" if meta["signers"] else ""))
+    if meta["attestation"] == "signed":
+        print(f"  bundle:  {meta['bundle']} sha256 {meta['bundle_sha256'][:12]}")
+    print(f"  policy:  sha256 {meta['sha256'][:12]}")
+    for entry in meta["entries"]:
+        when = f" until {entry['until']}" if entry["until"] else ""
+        print(f"  {entry['status']:<7} {entry['rule']}{when}  # {entry['reason']}")
+    return 0
+
+
 def cmd_ignore(a):
     """Adds or updates one `.repobeagleignore` line (`rule [# reason] [@YYYY-MM-DD]`), or lists the file."""
     path = Path(a.file)
@@ -2358,7 +2442,13 @@ def cmd_scan(a):
         owner_rules, owner_warnings, owner_path = load_codeowners(src)
         route_owners(findings, owner_rules)
         notes.extend(owner_warnings)
-        entries = load_suppressions(src)
+        try:
+            policy = load_policy(src)
+        except ConfigError as ex:
+            print(f"scan: {ex}", file=sys.stderr)
+            return 1
+        policy_entries = policy["entries"] if policy else []
+        entries = policy_entries + load_suppressions(src)
         active, suppressed, expired = apply_suppressions(findings, entries) if entries else (findings, [], [])
         if workspace.get("packages"):
             reported = active + suppressed
@@ -2368,9 +2458,16 @@ def cmd_scan(a):
                 name = f.get("package") or "(root)"
                 workspace_counts.setdefault(name, {sev: 0 for sev in SEV_ORDER})[str(f.get("severity"))] += 1
         if suppressed:
-            notes.append(f"suppressed {len(suppressed)} finding(s) via {SUPPRESS_FILE}: " +
+            sources = {((f.get("suppression") or {}).get("source") or "ignore") for f in suppressed}
+            where = ", ".join(POLICY_FILE if s == "policy" else SUPPRESS_FILE for s in sorted(sources))
+            notes.append(f"suppressed {len(suppressed)} finding(s) via {where}: " +
                          ", ".join(sorted({f['title'].split(':')[0] for f in suppressed})))
         notes.extend(suppression_notes(entries, expired))
+        if policy:
+            notes.append(f"policy: {len(policy_entries)} waiver(s) in {POLICY_FILE} "
+                         f"({policy['meta']['attestation']}"
+                         + (f", signer {', '.join(policy['meta']['signers'])}" if policy['meta']['signers'] else "")
+                         + ")")
         ai, note = ai_review(src, active)
         if note: notes.append(note)
         triage_note = ai_triage(src, active)
@@ -2430,6 +2527,11 @@ def cmd_scan(a):
                 "tools": tools, "suppressed": len(suppressed), "suppressions": suppression_meta(entries),
                 "pii_redacted": not a.no_redact, "privacy_mode": privacy_mode, "ruleset": RULESET, "ruleset_version": RULESET_VERSION,
                 "complete": complete, "cache": cache_state}
+        if policy:
+            waivers = dict(policy["meta"])
+            waivers["suppressed"] = sum(1 for f in suppressed
+                                        if (f.get("suppression") or {}).get("source") == "policy")
+            meta["waivers"] = waivers
         meta["owners"] = owners_summary(active)
         if owner_path:
             unowned = sum(1 for f in active if (f.get("owner") or "unowned") == "unowned")
@@ -2641,6 +2743,122 @@ def _verify_rescan(a, d, slug, color):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def _verify_waivers(a, d, slug):
+    """Bind a report's meta.waivers to the actual policy bytes and verify the Sigstore signature.
+
+    Returns an exit code on rejection, else None. An unsigned policy stays valid (it is only
+    labelled unattested); a policy that claims a signature must verify against the allowlisted
+    identity or local key. The report's signature alone does not prove who accepted a waiver.
+    """
+    meta = d.get("meta") or {}
+    waivers = meta.get("waivers")
+    if waivers is None:
+        return None
+    if not waivers_consistent(d):
+        print("verify: REJECTED - meta.waivers does not match the suppressed findings", file=sys.stderr)
+        return 1
+    count = len(waivers.get("entries") or [])
+    attestation = waivers.get("attestation")
+    slug = slug or str(meta.get("scanned_repo") or "")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", slug):
+        slug = None
+    work = None
+    try:
+        policy_path: str | Path | None = getattr(a, "policy", None)
+        bundle_path: str | Path | None = getattr(a, "policy_bundle", None)
+        if not policy_path:
+            if not slug:
+                print(f"  waivers:   {count} ({attestation}); not re-verified (pass --policy FILE)")
+                return None
+            sha = str(meta.get("scanned_sha") or meta.get("commit") or "")
+            if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                print("verify: REJECTED - the report has waivers but no pinned commit to fetch them at",
+                      file=sys.stderr)
+                return 1
+            work = tempfile.mkdtemp(prefix="repobeagle-waivers-")
+            policy_path = os.path.join(work, POLICY_FILE)
+            try:
+                _fetch_badge_file(slug, sha, POLICY_FILE, policy_path)
+            except Exception as ex:
+                print(f"verify: REJECTED - cannot fetch {POLICY_FILE} at {sha[:12]}: {str(ex)[:160]}",
+                      file=sys.stderr)
+                return 1
+            if not bundle_path:
+                candidate = os.path.join(work, POLICY_BUNDLE)
+                try:
+                    _fetch_badge_file(slug, sha, POLICY_BUNDLE, candidate)
+                except urllib.error.HTTPError as ex:
+                    if ex.code != 404:
+                        print(f"verify: REJECTED - cannot fetch {POLICY_BUNDLE} at {sha[:12]}: {str(ex)[:160]}",
+                              file=sys.stderr)
+                        return 1
+                except Exception as ex:
+                    print(f"verify: REJECTED - cannot fetch {POLICY_BUNDLE} at {sha[:12]}: {str(ex)[:160]}",
+                          file=sys.stderr)
+                    return 1
+                else:
+                    bundle_path = candidate
+        elif not bundle_path:
+            p = Path(policy_path)
+            sibling = p.with_name(p.name[:-5] + ".sigstore.json" if p.name.endswith(".json")
+                                  else p.name + ".sigstore.json")
+            bundle_path = str(sibling) if sibling.is_file() else None
+        try:
+            raw = Path(policy_path).read_bytes()
+        except OSError as ex:
+            print(f"verify: REJECTED - cannot read policy {policy_path}: {ex}", file=sys.stderr)
+            return 1
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != waivers.get("sha256"):
+            print(f"verify: REJECTED - policy at {policy_path} hashes {digest}, "
+                  f"but the report recorded {waivers.get('sha256')} (changed since the scan?)", file=sys.stderr)
+            return 1
+        try:
+            parsed = parse_policy(raw.decode("utf-8"))
+        except (ConfigError, UnicodeDecodeError) as ex:
+            print(f"verify: REJECTED - {ex}", file=sys.stderr)
+            return 1
+        want = [(e["rule"], e["reason"], e["until"]) for e in parsed]
+        got = [(e.get("rule"), e.get("reason"), e.get("until")) for e in waivers.get("entries") or []]
+        if want != got:
+            print("verify: REJECTED - meta.waivers entries do not match the policy file", file=sys.stderr)
+            return 1
+        if not bundle_path:
+            if attestation == "signed":
+                print(f"verify: REJECTED - the report declares a signed policy but {POLICY_BUNDLE} is missing",
+                      file=sys.stderr)
+                return 1
+            print(f"  waivers:   {count} (unattested; no {POLICY_BUNDLE})")
+            return None
+        try:
+            bundle_raw = Path(bundle_path).read_bytes()
+        except OSError as ex:
+            print(f"verify: REJECTED - cannot read policy bundle {bundle_path}: {ex}", file=sys.stderr)
+            return 1
+        if waivers.get("bundle_sha256") and hashlib.sha256(bundle_raw).hexdigest() != waivers["bundle_sha256"]:
+            print(f"verify: REJECTED - {POLICY_BUNDLE} changed since the scan", file=sys.stderr)
+            return 1
+        ok, detail = cosign_verify_blob(policy_path, bundle_path,
+                                        identity_regexp=getattr(a, "waiver_identity_regexp", None),
+                                        issuer=VERIFY_ISSUER,
+                                        key=getattr(a, "waiver_key", None))
+        if not ok:
+            if getattr(a, "waiver_key", None):
+                allowed = f"local key {a.waiver_key}"
+            else:
+                allowed = f"identity {getattr(a, 'waiver_identity_regexp', '?')!r} (issuer {VERIFY_ISSUER})"
+            print(f"verify: REJECTED - policy waiver signature is invalid or not from {allowed}", file=sys.stderr)
+            print(f"  {detail}", file=sys.stderr)
+            return 1
+        signers = bundle_signers(bundle_raw)
+        print(f"  waivers:   {count} (signature VALID"
+              + (f", signed by {', '.join(signers)}" if signers else "") + ")")
+        return None
+    finally:
+        if work:
+            shutil.rmtree(work, ignore_errors=True)
+
+
 def cmd_verify(a):
     """Check that a published badge report is authentic and current. Exits 0/1/2 (3 with --rescan mismatch)."""
     print(banner(color_enabled(sys.stderr) and not a.no_color), file=sys.stderr)   # stderr keeps stdout reports clean
@@ -2794,6 +3012,9 @@ def cmd_verify(a):
             print("verify: REJECTED - evidence tiers/meta.evidence are unsupported or do not match the findings",
                   file=sys.stderr)
             return 1
+        waiver_rc = _verify_waivers(a, d, slug)
+        if waiver_rc is not None:
+            return waiver_rc
         ev_meta = meta.get("evidence") if isinstance(meta.get("evidence"), dict) else None
         if ev_meta is not None:
             ev_line = f"strongest {ev_meta.get('strongest') or 'none'}"
@@ -3084,6 +3305,14 @@ def main():
     v.add_argument("--max-age", metavar="30d",
                    help="exit 2 when the report's scan timestamp is older than this (e.g. 30d, 12h, 45m); default unlimited")
     v.add_argument("--key", metavar="FILE", help="verify a report signed with a local cosign key instead of a workflow identity")
+    v.add_argument("--policy", metavar="FILE",
+                   help=f"local {POLICY_FILE} to re-verify instead of fetching it at the report's commit")
+    v.add_argument("--policy-bundle", metavar="FILE",
+                   help=f"local {POLICY_BUNDLE} (default: sibling of --policy)")
+    v.add_argument("--waiver-identity-regexp", default=VERIFY_IDENTITY,
+                   help="allowed keyless identity for the policy signature (default: the scan/service/index workflows)")
+    v.add_argument("--waiver-key", metavar="FILE",
+                   help="verify the policy signature with a local cosign public key instead of a workflow identity")
     v.add_argument("--rescan", action="store_true",
                    help="re-scan the report's pinned commit with this install and compare the normalized findings "
                         "(offline stages; exit 3 when they differ)")
@@ -3109,6 +3338,18 @@ def main():
     ig.add_argument("--report", metavar="FILE", help="fail when no finding in this report matches the rule")
     ig.add_argument("--json", metavar="FILE")
     ig.add_argument("--no-color", action="store_true")
+    po = sp.add_parser("policy", help="list, sign or verify .repobeagle-policy.json (signed waivers; rule + rationale)")
+    po.add_argument("target", nargs="?", default=".", help="repository directory (default: .)")
+    action = po.add_mutually_exclusive_group()
+    action.add_argument("--sign", action="store_true",
+                        help="sign the policy with cosign (keyless under GitHub OIDC, or --key) and write the bundle")
+    action.add_argument("--verify", action="store_true",
+                        help="verify the policy signature against --identity-regexp or --key")
+    po.add_argument("--key", metavar="FILE",
+                    help="cosign private key for --sign, public key for --verify (default: keyless workflow identity)")
+    po.add_argument("--identity-regexp", default=VERIFY_IDENTITY, help="allowed keyless signing identity")
+    po.add_argument("--json", metavar="FILE", help="write the parsed policy metadata here")
+    po.add_argument("--no-color", action="store_true")
     hd = sp.add_parser("head", help="fast metadata-only triage (GitHub contents API or a local dir): no clone, no scanners")
     hd.add_argument("target", help="owner/repo, GitHub URL, or local directory")
     hg = hd.add_mutually_exclusive_group()
@@ -3422,6 +3663,8 @@ def main():
         return cmd_run(a)
     if a.cmd == "ignore":
         return cmd_ignore(a)
+    if a.cmd == "policy":
+        return cmd_policy(a)
     if a.cmd == "init":
         return cmd_init(a)
     if a.cmd == "fix":
