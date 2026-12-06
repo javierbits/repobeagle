@@ -155,6 +155,35 @@ with tempfile.TemporaryDirectory() as td:
 
 check("semver ordering", rb._parse_ver("v1.152.0") > rb._parse_ver("v1.3.0"))
 check("semver reject", rb._parse_ver("stable") is None)
+
+def _update_retargets(disk, latest):
+    """Tags `update` points the wrapper at when the checkout says `disk` and the release is `latest`."""
+    import contextlib, io, types
+    cli, retargeted = rb.cli, []
+    names = ("latest_release", "_pull_image", "_retarget_wrapper", "_disk_version", "image_problem")
+    saved, real_call = {n: getattr(cli, n) for n in names}, cli.subprocess.call
+    cli.latest_release = lambda: latest
+    cli._pull_image = lambda tag: False
+    cli._retarget_wrapper = lambda tag: retargeted.append(tag) or True
+    cli._disk_version = lambda repo: disk
+    cli.image_problem = lambda: None
+    cli.subprocess.call = lambda *a, **k: 0      # no real `git pull` / install.sh
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            cli.cmd_update(types.SimpleNamespace(check=False))
+    finally:
+        cli.subprocess.call = real_call
+        for n, v in saved.items():
+            setattr(cli, n, v)
+    return retargeted
+
+_next_major = rb._parse_ver(rb.VERSION)[0] + 1
+check("update retargets a stale checkout across a digit boundary (x.9.0 -> x.10.0)",
+      _update_retargets(f"{_next_major}.9.0", f"v{_next_major}.10.0") == [f"v{_next_major}.10.0"])
+check("update leaves the wrapper alone once the checkout is current",
+      _update_retargets(f"{_next_major}.10.0", f"v{_next_major}.10.0") == [])
+check("update retargets when the checkout version is unreadable",
+      _update_retargets("", f"v{_next_major}.10.0") == [f"v{_next_major}.10.0"])
 _no_update = os.environ.pop("BEAGLE_NO_UPDATE_CHECK", None)
 with tempfile.TemporaryDirectory() as td:
     os.makedirs(Path(td) / "repobeagle")
