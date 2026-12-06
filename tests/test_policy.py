@@ -133,6 +133,30 @@ with tempfile.TemporaryDirectory() as td:
     check("a malformed policy fails the scan instead of silently waiving nothing",
           r.returncode == 1 and "waivers[1].reason" in r.stderr, (r.stdout + r.stderr)[-400:])
 
+    # head reads metadata with a much smaller generic cap; a valid policy above it must survive intact.
+    with tempfile.TemporaryDirectory() as td:
+        repo = Path(td) / "trap-npm"
+        shutil.copytree(ROOT / "tests" / "fixtures" / "trap-npm", repo)
+        (repo / rb.POLICY_FILE).write_text(policy([
+            {"rule": "Download-and-execute", "reason": "installer is pinned by tag"},
+        ]) + " " * 500_000, encoding="utf-8")
+        out = Path(td) / "head.json"
+        r = subprocess.run([sys.executable, str(ROOT / "repobeagle.py"), "head", str(repo),
+                            "--no-cache", "--no-color", "--json", str(out)],
+                           capture_output=True, text=True, timeout=300, env=ENV)
+        try:
+            head = json.loads(out.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            head = {}
+        check("head does not truncate a policy above the generic metadata cap",
+              (head.get("meta") or {}).get("waivers", {}).get("sha256") and "invalid JSON" not in r.stderr,
+              (r.stdout + r.stderr)[-400:])
+
+label = rb.report._suppression_label({"suppression": {"source": "policy", "attestation": "signed",
+                                                      "reason": "reviewed"}})
+check("a signed policy without a decoded signer is not labelled unattested",
+      "unattested" not in label and "signed policy" in label, label)
+
 
 # --- cosign: signed policy, report binding, wrong key rejection ------------------
 if not shutil.which("cosign"):

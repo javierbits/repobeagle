@@ -33,6 +33,8 @@ def _suppression_label(f):
         text += f": {sup['reason']}"
     if sup.get("signer"):
         text += f" (signed by {sup['signer']})"
+    elif sup.get("source") == "policy" and sup.get("attestation") == "signed":
+        text += " (signed policy)"
     elif sup.get("source") == "policy":
         text += " (unattested)"
     return text

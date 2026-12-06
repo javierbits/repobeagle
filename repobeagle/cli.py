@@ -16,7 +16,7 @@ from .attest import ingest as attest_ingest, normalize_slug as attest_slug
 from .card import SOURCES as CARD_SOURCES, cmd_card
 from .compliance import cmd_compliance
 from .core import ARCHIVE_EXT, known_rule_ids, CONFIG_FILE, ConfigError, EVIDENCE_RANK, EVIDENCE_TIERS, IMAGE, PERSONAS, PROFILES, RELEASE, SEV_ORDER, SUPPRESS_FILE, ScanDeadline, VERSION, _deadline_left, _explain_rule, _rule_of, _scan_alarm, _trend_epoch, ai_demotion_consistent, apply_persona, apply_suppressions, cmd_rules, entry_command, evidence_consistent, evidence_counts, evidence_strength, explain_report, finding, gate_findings, load_repo_config, load_rule_packs, load_suppressions, parse_semver, parse_suppression, print_personas, privacy_mode_consistent, privacy_profile, privacy_summary, privacy_summary_consistent, redact_pii, remediation_for, report_fingerprint, rescan_difference, run_custom_checks, run_rule_packs, suppression_meta, suppression_notes, toolchain_drift, toolchain_pins, verdict, verdict_consistent
-from .core import POLICY_BUNDLE, POLICY_FILE, bundle_signers, load_policy, parse_policy, waivers_consistent
+from .core import POLICY_BUNDLE, POLICY_BUNDLE_MAX_BYTES, POLICY_FILE, POLICY_MAX_BYTES, bundle_signers, load_policy, parse_policy, waivers_consistent
 from .evidence import build_ledger
 from .freshness import age_seconds, human_age, parse_max_age, stale
 from .fetch import GITHUB_REPO_RE, VERIFY_IDENTITY, VERIFY_ISSUER, WEB_MAX_BYTES, WEB_UA, _ensure_cosign, _fetch_badge_file, _local_image_digest, _web_get, cosign_sign_blob, cosign_verify_blob, docker_ok, fetch_repo, rescan_image, run_in_docker
@@ -1154,6 +1154,15 @@ HEAD_DIRS = (".github/workflows", ".repobeagle/rules")
 HEAD_MAX_BYTES = 400_000
 
 
+def _head_limit(rel):
+    """The metadata reader must not truncate a policy/bundle that `scan` accepts in full."""
+    if rel == POLICY_FILE:
+        return POLICY_MAX_BYTES
+    if rel == POLICY_BUNDLE:
+        return POLICY_BUNDLE_MAX_BYTES
+    return HEAD_MAX_BYTES
+
+
 def _head_cache_path(slug):
     base = Path(os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache"))
     return base / "repobeagle" / "head" / (slug.replace("/", "_") + ".json")
@@ -1186,7 +1195,7 @@ def head_collect_local(root):
         if p.is_file():
             available += 1
             try:
-                files[rel] = p.read_text(errors="replace")[:HEAD_MAX_BYTES]
+                files[rel] = p.read_text(errors="replace")[:_head_limit(rel)]
             except OSError:
                 pass
     for d in HEAD_DIRS:
@@ -1196,7 +1205,7 @@ def head_collect_local(root):
                 available += 1
                 rel = p.relative_to(root).as_posix()
                 try:
-                    files[rel] = p.read_text(errors="replace")[:HEAD_MAX_BYTES]
+                    files[rel] = p.read_text(errors="replace")[:_head_limit(rel)]
                 except OSError:
                     pass
     return files, {"scope": "metadata", "paths_fetched": len(files), "paths_available": available,
@@ -1253,7 +1262,7 @@ def head_collect_api(slug, token=None, use_cache=True):
         if isinstance(obj, dict) and obj.get("type") == "file" and obj.get("content"):
             available += 1
             content = base64.b64decode(obj["content"])
-            files[rel] = content[:HEAD_MAX_BYTES].decode("utf-8", "replace")
+            files[rel] = content[:_head_limit(rel)].decode("utf-8", "replace")
     for d in HEAD_DIRS:
         if rate_hit:
             truncated = 1
@@ -2750,6 +2759,9 @@ def _verify_waivers(a, d, slug):
         return 1
     count = len(waivers.get("entries") or [])
     attestation = waivers.get("attestation")
+    slug = slug or str(meta.get("scanned_repo") or "")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", slug):
+        slug = None
     work = None
     try:
         policy_path: str | Path | None = getattr(a, "policy", None)
@@ -2758,7 +2770,7 @@ def _verify_waivers(a, d, slug):
             if not slug:
                 print(f"  waivers:   {count} ({attestation}); not re-verified (pass --policy FILE)")
                 return None
-            sha = str(meta.get("scanned_sha") or "")
+            sha = str(meta.get("scanned_sha") or meta.get("commit") or "")
             if not re.fullmatch(r"[0-9a-f]{40}", sha):
                 print("verify: REJECTED - the report has waivers but no pinned commit to fetch them at",
                       file=sys.stderr)
