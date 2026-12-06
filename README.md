@@ -206,6 +206,7 @@ repobeagle batch <targets-file> [--jobs N] [--json DIR] [--strict|--relaxed] [--
 repobeagle org <owner> [--local-root DIR] [--out DIR] [--json FILE] [--csv FILE] [--since ORG_JSON] [--max-repos N] [--jobs N] [scan flags]
 repobeagle audit --installed [--root DIR] [--ecosystem npm|pip|cargo] [--pip-json FILE] [--cargo-json FILE] [--npm-root DIR] [--stale] [--no-osv] [--no-scan] [--max-packages N] [--max-repos N] [--json FILE]
 repobeagle ignore [RULE [--reason TEXT] [--until YYYY-MM-DD]] [--file FILE] [--list] [--report r.json] [--json out.json]
+repobeagle policy [DIR] [--sign | --verify] [--key FILE] [--identity-regexp RE] [--json out.json]
 repobeagle init [dir] [--profile strict|balanced|relaxed] [--badge-branch BRANCH] [--repo OWNER/NAME] [--tools-ref REF] [--dry-run] [--force]
 repobeagle export <report.json> [--format sarif|markdown|html|json] [-o out]
 repobeagle card <report.json> [-o card.png] [--rec LINE --rec LINE] [--html-only FILE]
@@ -538,6 +539,37 @@ Matching findings stay in `--json` with `"suppressed": true` plus `"suppression"
 
 Lifecycle: an entry with `@date` stops suppressing after that date. The finding comes back active, the report notes `suppression for <rule> expired on <date>; finding re-activated`, `meta.suppressions[].status` becomes `expired`, and an expired match carries `suppression_expired` on the finding. A malformed date keeps the entry active and is warned about, so a typo never silently unsuppresses. Expiry depends on the clock: `BEAGLE_TODAY=YYYY-MM-DD` pins it (tests, airgapped runs, reproducible reports). Suppression is opt-in per repo and never changes what is scanned.
 
+#### Signed policy waivers (`.repobeagle-policy.json`)
+
+`.repobeagleignore` proves *someone with commit access* accepted a finding; it does not prove *who*. For shared and org repositories, `.repobeagle-policy.json` records waivers with a rationale and an optional expiry, and can be signed by a reviewer with cosign (keyless under a workflow identity, or a key). The schema is strict (unknown keys, a missing rationale, duplicate rules or a malformed date fail the scan instead of silently waiving nothing):
+
+```json
+{
+  "version": 1,
+  "waivers": [
+    {"rule": "Download-and-execute", "reason": "installer is pinned by tag", "until": "2027-01-31"},
+    {"rule": "npm lifecycle script*", "reason": "node setup reviewed in PR 482"}
+  ]
+}
+```
+
+```bash
+repobeagle policy                          # list waivers, status, digest and signature state
+repobeagle policy --sign                   # keyless cosign sign-blob under GitHub OIDC
+repobeagle policy --sign --key cosign.key  # local key; writes .repobeagle-policy.sigstore.json
+repobeagle policy --verify --key cosign.pub
+```
+
+The policy applies exactly like `.repobeagleignore` (active entries suppress; an expired entry re-activates its finding with a warning). Suppressed findings keep `"suppression": {rule, reason, until, status, source: "policy", attestation, signer}`; unsigned policies are labelled `unattested`, and a present bundle records the certificate identity (or key hint) in `meta.waivers.signers`. `meta.waivers` carries the policy and bundle SHA-256 digests, and the badge endpoint gets `waivers: {attested, count, suppressed}` so a reader can see that accepted findings exist.
+
+`verify` re-fetches the policy at the report's pinned commit (or reads `--policy`/`--policy-bundle`), checks both digests, and verifies the signature with `--waiver-identity-regexp` (default: the same official scan/service/index workflow) or `--waiver-key`. A signature from an identity outside the allowlist, a changed policy or a missing bundle for a report that declared one is rejected; an unsigned policy remains valid but prints `unattested`. The report's own signature only proves the scanner produced the report, so this second check is what binds an acceptance to the reviewer.
+
+```bash
+repobeagle verify --report report.json --bundle report.sigstore.json \
+  --policy .repobeagle-policy.json --policy-bundle .repobeagle-policy.sigstore.json \
+  --waiver-identity-regexp '^https://github\.com/ORG/REPO/\.github/workflows/review\.yml@refs/heads/main$'
+```
+
 ## Badge your repo
 
 Run the scanner on every push and show the verdict in your README. Add this workflow (it installs repobeagle, scans your repo with the pinned image, publishes the badge and sets a `repobeagle/scan` commit status):
@@ -606,7 +638,7 @@ repobeagle verify javierbits/javierbits.github.io
 #   freshness: UP TO DATE (HEAD a7cb435002de)
 ```
 
-Exit codes: 0 = signature valid and report covers HEAD, 1 = invalid signature or missing report, 2 = valid but stale (report is older than HEAD, or older than `--max-age`), 3 = `--rescan` normalized findings differ from the signed report. Local files work too: `repobeagle verify --report report.json --bundle report.sigstore.json`.
+Exit codes: 0 = signature valid and report covers HEAD, 1 = invalid signature or missing report, 2 = valid but stale (report is older than HEAD, or older than `--max-age`), 3 = `--rescan` normalized findings differ from the signed report. Local files work too: `repobeagle verify --report report.json --bundle report.sigstore.json`. When the report carries `meta.waivers`, `verify` also re-checks the policy signature (`--policy`, `--policy-bundle`, `--waiver-identity-regexp`, `--waiver-key`); a rejected waiver exits 1 with the allowlisted identity in the message.
 
 `--max-age 30d` makes freshness a policy instead of a comparison: a signed report older than that exits 2 even when HEAD has not moved, because a months-old scan is evidence about months-old code. Reports without `meta.scanned_at` are stale under a policy (a negative must never read as valid); without `--max-age` the default stays unlimited for compatibility. `verify` prints the scan age when the report records it (`scanned: … · 40d old`), and the badge endpoint/SVG carry the same age (`YELLOW · 40d`, extra `age` field for API consumers) when the report has `meta.scanned_at`. A report signed by `serve --sign --key <private key>` (and not by a GitHub workflow) verifies with `--key cosign.pub`; the tlog check is skipped for key-signed reports because a local key has no public transparency-log identity. Add `--rescan` to re-scan the report's pinned commit with your install and compare the normalized core (timings and the host-side OSV/trust stages excluded, see [Determinism](#determinism)). What it runs under the hood:
 
@@ -764,6 +796,7 @@ The rule-pair check is automatic: `tests/test_rule_fixtures.py` parses the `RULE
 | tests/test_fix.py (dry-run immutability, action pinning, write-all rewrite, idempotence, re-scan improvement) | pass |
 | tests/test_head.py (local triage, mocked contents API, cache/TTL, token, rate-limit notes, markdown card) | pass |
 | tests/test_suppressions.py (grammar, expiry re-activation and warnings, meta.suppressions, `ignore` add/update/list/validate) | pass |
+| tests/test_policy.py (strict waiver schema, policy suppression/expiry, badge label, cosign signing/verification and digest binding) | pass |
 | tests/test_init_html.py (`init` template/shields/idempotence/--force/remote slug, HTML escaping and self-containment) | pass |
 | tests/fixtures/control-vuln (`flask==2.0.0`), used by the cached offline-OSV CI/nightly scan | vulnerable dependency from the local DB |
 | tests/test_markdown_snapshot.py (PR-comment snapshot, pipe/newline escaping, suppression, truncation) | pass |

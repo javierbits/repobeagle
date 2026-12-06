@@ -1297,6 +1297,20 @@ clean environment exits 0 with the scanned count.
   `tests/test_evidence_tiers.py` covers the defaults, the gate, the manifest source and the
   signed verify rejection.
 
+- **T16 — done.** `.repobeagle-policy.json` lists accepted rules with a mandatory rationale
+  and optional expiry, strictly validated (unknown keys, duplicates, missing rationale and
+  bad dates fail the scan) and applied with the same lifecycle as `.repobeagleignore`.
+  `repobeagle policy` lists the waivers, signs them with cosign (keyless or `--key`) into
+  `.repobeagle-policy.sigstore.json`, and verifies that bundle. Reports record
+  `meta.waivers` (policy and bundle digests, attestation, certificate identity or key hint,
+  entries, suppressed count) and each policy-suppressed finding names the source, reason and
+  signer; unsigned policies stay usable locally but are labelled `unattested`, including in
+  the badge endpoint. `verify` re-fetches the policy at the pinned commit (or reads
+  `--policy`/`--policy-bundle`), checks both digests, and rejects a policy whose signature
+  is invalid or outside `--waiver-identity-regexp` (or `--waiver-key`). An expired waiver
+  re-activates its finding. `tests/test_policy.py` covers the schema, suppression/expiry,
+  badge label, signing and the digest/wrong-key rejections.
+
 - **T17 — done.** With `BEAGLE_LLM_URL` set, the same OpenAI-compatible endpoint also
   classifies the top actionable findings as `real`/`benign`/`uncertain` with a cited
   reason, stored in an advisory `ai` field; only redacted titles/snippets and two redacted

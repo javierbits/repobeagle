@@ -601,6 +601,36 @@ def cosign_sign_blob(report_path, bundle_path, key=None, timeout=180):
     return True, ""
 
 
+def cosign_verify_blob(blob_path, bundle_path, identity_regexp=None, issuer=None, key=None, timeout=180):
+    """Verify a blob against a Sigstore bundle. Returns (ok, detail); installs cosign on first use.
+
+    key -> local-key signature (tlog check skipped, as for a key-signed report); otherwise a keyless
+    signature whose certificate identity must match `identity_regexp` and come from `issuer`.
+    """
+    cosign = _ensure_cosign()
+    if not cosign:
+        return False, "cosign unavailable (install cosign or run ./install.sh)"
+    cmd = [cosign, "verify-blob", "--bundle", str(bundle_path)]
+    if key:
+        cmd.extend(["--key", str(key), "--insecure-ignore-tlog=true"])
+    else:
+        if not identity_regexp:
+            return False, "keyless verification needs --certificate-identity-regexp"
+        if not issuer:
+            return False, "keyless verification needs an OIDC issuer"
+        cmd.extend(["--certificate-identity-regexp", identity_regexp,
+                    "--certificate-oidc-issuer", issuer])
+    cmd.append(str(blob_path))
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except Exception as ex:
+        return False, str(ex)[:160]
+    if r.returncode != 0:
+        detail = (r.stderr or r.stdout).strip().splitlines()
+        return False, "\n".join(detail[-3:])[:500] or "cosign produced no error output"
+    return True, ""
+
+
 def _local_image_digest(image):
     """sha256 digest of an image present locally, or None (never pulls)."""
     if not shutil.which("docker"):

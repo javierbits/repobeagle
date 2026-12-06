@@ -1,4 +1,4 @@
-import argparse, base64, concurrent.futures, difflib, hashlib, hmac, json, os, platform, queue, re, shlex, shutil, signal, subprocess, sys, tempfile, threading, time, unicodedata, uuid, zipfile
+import argparse, base64, concurrent.futures, difflib, hashlib, hmac, json, os, platform, queue, re, shlex, shutil, signal, ssl, subprocess, sys, tempfile, threading, time, unicodedata, uuid, zipfile
 import urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timezone
 from fnmatch import fnmatchcase
@@ -520,7 +520,11 @@ COOKIE_EXPIRES_RE = re.compile(r"(?i)expires\s*=\s*([^;\"']+)")
 
 
 def _expiry_days(value):
-    """Days until a cookie Expires date (RFC 1123, ISO 8601 or unix epoch); None when unparsable."""
+    """Days until a cookie Expires date (RFC 1123, ISO 8601 or unix epoch); None when unparsable.
+
+    BEAGLE_TODAY=YYYY-MM-DD pins the reference day, so reproducible reports and tests do not
+    change the cookie-lifetime text as the clock advances.
+    """
     import datetime as dt
     from email.utils import parsedate_to_datetime
     raw = value.strip().strip('"\'')
@@ -540,7 +544,14 @@ def _expiry_days(value):
         return None
     if when.tzinfo is None:
         when = when.replace(tzinfo=dt.timezone.utc)
-    return (when - dt.datetime.now(dt.timezone.utc)).days
+    now = dt.datetime.now(dt.timezone.utc)
+    pinned = os.environ.get("BEAGLE_TODAY")
+    if pinned:
+        try:
+            now = dt.datetime.combine(date.fromisoformat(pinned), dt.time(0), dt.timezone.utc)
+        except ValueError:
+            pass
+    return (when - now).days
 
 
 FORM_RE = re.compile(r"(?i)<form[^>]+action\s*=\s*[\"']((?:https?:)?//[^\"']+)")
@@ -2067,15 +2078,25 @@ def apply_suppressions(findings, entries):
         entry = next((e for e in keep if matches(f, e)), None)
         if entry:
             f["suppressed"] = True
-            f["suppression"] = {"rule": entry["rule"], "reason": entry.get("reason") or "",
-                                 "until": entry.get("until"), "line": entry.get("line"),
-                                 "status": suppression_status(entry)}
+            record = {"rule": entry["rule"], "reason": entry.get("reason") or "",
+                      "until": entry.get("until"), "line": entry.get("line"),
+                      "status": suppression_status(entry)}
+            if entry.get("source") and entry["source"] != "ignore":
+                record.update({"source": entry["source"],
+                               "attestation": entry.get("attestation") or "unattested"})
+                if entry.get("signer"):
+                    record["signer"] = entry["signer"]
+            f["suppression"] = record
             suppressed.append(f)
             continue
         stale = next((e for e in by_status["expired"] if matches(f, e)), None)
         if stale:
-            f["suppression_expired"] = {"rule": stale["rule"], "reason": stale.get("reason") or "",
-                                        "until": stale["until"], "line": stale.get("line")}
+            record = {"rule": stale["rule"], "reason": stale.get("reason") or "",
+                      "until": stale["until"], "line": stale.get("line")}
+            if stale.get("source") and stale["source"] != "ignore":
+                record.update({"source": stale["source"],
+                               "attestation": stale.get("attestation") or "unattested"})
+            f["suppression_expired"] = record
             if stale not in expired:
                 expired.append(stale)
         active.append(f)
@@ -2093,8 +2114,251 @@ def suppression_notes(entries, expired):
 
 def suppression_meta(entries, today=None):
     """meta.suppressions: rule, reason, until and status for every parsed entry (empty when none)."""
-    return [{"rule": e["rule"], "reason": e.get("reason") or "", "until": e.get("until"),
-             "status": suppression_status(e, today), "line": e.get("line")} for e in entries or []]
+    out = []
+    for e in entries or []:
+        row = {"rule": e["rule"], "reason": e.get("reason") or "", "until": e.get("until"),
+               "status": suppression_status(e, today), "line": e.get("line")}
+        if e.get("source") and e["source"] != "ignore":
+            row.update({"source": e["source"], "attestation": e.get("attestation") or "unattested"})
+            if e.get("signer"):
+                row["signer"] = e["signer"]
+        out.append(row)
+    return out
+
+
+# --- T16 signed policy waivers: .repobeagle-policy.json + .sigstore.json -----------
+POLICY_FILE = ".repobeagle-policy.json"
+POLICY_BUNDLE = ".repobeagle-policy.sigstore.json"
+POLICY_VERSION = 1
+POLICY_MAX_BYTES = 1_000_000
+POLICY_BUNDLE_MAX_BYTES = 4_000_000
+
+_POLICY_KEYS = {"version", "waivers"}
+_WAIVER_KEYS = {"rule", "reason", "until"}
+
+
+def parse_policy(text):
+    """Strict parser for `.repobeagle-policy.json`: version 1 and waivers with a rule, rationale and optional expiry.
+
+    Unlike `.repobeagleignore` (which stays permissive for compatibility), a malformed policy is an
+    error: a typo must not silently stop waiving a finding. A glob rule id is allowed.
+    """
+    try:
+        doc = json.loads(text)
+    except ValueError as ex:
+        raise ConfigError(f"{POLICY_FILE}: invalid JSON: {ex}")
+    if not isinstance(doc, dict):
+        raise ConfigError(f"{POLICY_FILE}: the top level must be an object")
+    unknown = set(doc) - _POLICY_KEYS
+    if unknown:
+        raise ConfigError(f"{POLICY_FILE}: unknown key(s) {', '.join(sorted(unknown))}")
+    if doc.get("version") != POLICY_VERSION:
+        raise ConfigError(f"{POLICY_FILE}: version must be {POLICY_VERSION}")
+    waivers = doc.get("waivers")
+    if not isinstance(waivers, list):
+        raise ConfigError(f"{POLICY_FILE}: `waivers` must be a list")
+    entries, seen = [], set()
+    for idx, item in enumerate(waivers, 1):
+        where = f"{POLICY_FILE}: waivers[{idx}]"
+        if not isinstance(item, dict):
+            raise ConfigError(f"{where} must be an object")
+        unknown = set(item) - _WAIVER_KEYS
+        if unknown:
+            raise ConfigError(f"{where}: unknown key(s) {', '.join(sorted(unknown))}")
+        rule = item.get("rule")
+        if not isinstance(rule, str) or not rule.strip() or "\n" in rule:
+            raise ConfigError(f"{where}.rule must be a non-empty single-line string")
+        rule = rule.strip()
+        if rule in seen:
+            raise ConfigError(f"{where}.rule {rule!r} is duplicated")
+        reason = item.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ConfigError(f"{where}.reason must explain why the rule is accepted")
+        until = item.get("until")
+        if until is not None:
+            if not isinstance(until, str):
+                raise ConfigError(f"{where}.until must be YYYY-MM-DD")
+            try:
+                date.fromisoformat(until)
+            except ValueError:
+                raise ConfigError(f"{where}.until {until!r} is not YYYY-MM-DD")
+        seen.add(rule)
+        entries.append({"rule": rule, "reason": reason.strip(), "until": until, "line": None})
+    return entries
+
+
+def _b64_bytes(value):
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        return base64.b64decode(value, validate=False)
+    except Exception:
+        return None
+
+
+def _bundle_pem(bundle):
+    """The signing certificate from a Sigstore bundle (old `cert` PEM or v0.3 rawBytes DER), or None."""
+    if not isinstance(bundle, dict):
+        return None
+    raw = None
+    cert = bundle.get("cert")
+    if isinstance(cert, str):
+        raw = cert.encode()
+        if not raw.lstrip().startswith(b"-----BEGIN"):
+            raw = _b64_bytes(cert)
+    vm = bundle.get("verificationMaterial") if isinstance(bundle.get("verificationMaterial"), dict) else {}
+    if raw is None:
+        cert = vm.get("certificate") if isinstance(vm.get("certificate"), dict) else {}
+        raw = _b64_bytes(cert.get("rawBytes"))
+    if raw is None:
+        chain = vm.get("x509CertificateChain") if isinstance(vm.get("x509CertificateChain"), dict) else {}
+        certs = chain.get("certificates") if isinstance(chain.get("certificates"), list) else []
+        if certs and isinstance(certs[0], dict):
+            raw = _b64_bytes(certs[0].get("rawBytes"))
+    if not raw:
+        return None
+    if raw.lstrip().startswith(b"-----BEGIN"):
+        return raw
+    try:
+        return ssl.DER_cert_to_PEM_cert(raw).encode()
+    except (ValueError, TypeError):
+        return None
+
+
+def _cert_identities(pem):
+    """Certificate SAN identities (URI/email/DNS) from a PEM cert; best effort, never verification."""
+    decode = getattr(getattr(ssl, "_ssl", None), "_test_decode_cert", None)
+    if not pem or not decode:
+        return []
+    try:
+        with tempfile.NamedTemporaryFile("wb", suffix=".pem") as fh:
+            fh.write(pem)
+            fh.flush()
+            info = decode(fh.name)
+    except Exception:
+        return []
+    names = []
+    for kind, value in info.get("subjectAltName") or ():
+        if isinstance(value, str) and value not in names:
+            names.append(value)
+    if not names:
+        for part in info.get("subject") or ():
+            for key, value in part:
+                if key in ("commonName", "emailAddress") and isinstance(value, str) and value not in names:
+                    names.append(value)
+    return names
+
+
+def bundle_signers(raw):
+    """Best-effort signer identities from Sigstore bundle bytes: key hint, or certificate SANs.
+
+    This is display metadata, not proof: `verify` (or `repobeagle policy --verify`) runs cosign on
+    the exact policy bytes and rejects a signature made by an identity outside the allowlist.
+    """
+    if not isinstance(raw, (bytes, bytearray)):
+        return []
+    try:
+        bundle = json.loads(bytes(raw))
+    except (TypeError, ValueError):
+        return []
+    signers = _cert_identities(_bundle_pem(bundle))
+    vm = bundle.get("verificationMaterial") if isinstance(bundle, dict) else {}
+    if not signers and isinstance(vm, dict):
+        pk = vm.get("publicKey") if isinstance(vm.get("publicKey"), dict) else {}
+        hint = pk.get("hint")
+        if isinstance(hint, str) and hint:
+            signers = [f"key:{hint}"]
+    return signers
+
+
+def load_policy(src):
+    """Read and validate `<src>/.repobeagle-policy.json` plus an optional Sigstore bundle.
+
+    Returns None when there is no policy; otherwise {"entries": [...], "meta": {...}}. The entries
+    carry source/attestation/signer so the suppression record names how each finding was accepted.
+    The bundle is only looked at (certificate identity, digest), never executed or decrypted; scan
+    remains usable without cosign. Signature verification is part of `verify`/`policy --verify`.
+    """
+    path = Path(src) / POLICY_FILE
+    try:
+        raw = path.read_bytes()
+    except FileNotFoundError:
+        return None
+    except OSError as ex:
+        raise ConfigError(f"{POLICY_FILE}: {ex}")
+    if len(raw) > POLICY_MAX_BYTES:
+        raise ConfigError(f"{POLICY_FILE}: {len(raw)} bytes exceeds the {POLICY_MAX_BYTES}-byte limit")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ConfigError(f"{POLICY_FILE}: not UTF-8")
+    entries = parse_policy(text)
+    bundle_path = Path(src) / POLICY_BUNDLE
+    signers, bundle_sha = [], None
+    attestation = "unattested"
+    try:
+        bundle_raw = bundle_path.read_bytes()
+    except FileNotFoundError:
+        bundle_raw = None
+    except OSError as ex:
+        raise ConfigError(f"{POLICY_BUNDLE}: {ex}")
+    if bundle_raw is not None:
+        if len(bundle_raw) > POLICY_BUNDLE_MAX_BYTES:
+            raise ConfigError(f"{POLICY_BUNDLE}: {len(bundle_raw)} bytes exceeds the {POLICY_BUNDLE_MAX_BYTES}-byte limit")
+        attestation = "signed"
+        bundle_sha = hashlib.sha256(bundle_raw).hexdigest()
+        signers = bundle_signers(bundle_raw)
+    signer = signers[0] if len(signers) == 1 else None
+    for entry in entries:
+        entry.update({"source": "policy", "attestation": attestation, "signer": signer})
+    meta = {"path": POLICY_FILE, "version": POLICY_VERSION,
+            "sha256": hashlib.sha256(raw).hexdigest(), "attestation": attestation,
+            "bundle": POLICY_BUNDLE if bundle_raw is not None else None,
+            "bundle_sha256": bundle_sha, "signers": signers,
+            "entries": suppression_meta(entries), "suppressed": 0}
+    return {"entries": entries, "meta": meta}
+
+
+def waivers_consistent(report):
+    """True when a report's policy-waiver metadata is internally consistent.
+
+    A policy-suppressed finding must point at a declared waiver, and its attestation label must
+    match meta.waivers. Reports without policy waivers are trivially consistent (older reports).
+    """
+    meta = report.get("meta") or {}
+    waivers = meta.get("waivers")
+    if waivers is None:
+        return not any((f.get("suppression") or {}).get("source") == "policy"
+                       for f in report.get("findings") or [] if isinstance(f, dict))
+    if not isinstance(waivers, dict):
+        return False
+    digest = waivers.get("sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        return False
+    attestation = waivers.get("attestation")
+    if attestation not in ("signed", "unattested"):
+        return False
+    entries = waivers.get("entries")
+    if not isinstance(entries, list):
+        return False
+    rules = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("rule"), str) or not entry["rule"]:
+            return False
+        if entry.get("status") not in ("active", "expired", "invalid"):
+            return False
+        rules.add(entry["rule"])
+    for f in report.get("findings") or []:
+        if not isinstance(f, dict) or not f.get("suppressed"):
+            continue
+        sup = f.get("suppression") if isinstance(f.get("suppression"), dict) else {}
+        if sup.get("source") != "policy":
+            continue
+        if sup.get("rule") not in rules:
+            return False
+        if sup.get("attestation", "unattested") != attestation:
+            return False
+    return True
 
 
 def _atomic_write(path, data):

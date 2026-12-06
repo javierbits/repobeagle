@@ -9,7 +9,7 @@ from pathlib import Path
 
 # --- cross-module imports ---
 
-from .core import SEV_ORDER, SUPPRESS_FILE, VERSION, _rule_of, finding, iter_files, privacy_profile, read_text, rel
+from .core import POLICY_FILE, SEV_ORDER, SUPPRESS_FILE, VERSION, _rule_of, finding, iter_files, privacy_profile, read_text, rel
 
 
 
@@ -22,6 +22,20 @@ _SARIF_LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low"
 
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
+
+
+def _suppression_label(f):
+    """Where a finding was accepted, why, and (for a policy waiver) who signed it."""
+    sup = f.get("suppression") if isinstance(f.get("suppression"), dict) else {}
+    where = POLICY_FILE if sup.get("source") == "policy" else SUPPRESS_FILE
+    text = f"accepted via {where}"
+    if sup.get("reason"):
+        text += f": {sup['reason']}"
+    if sup.get("signer"):
+        text += f" (signed by {sup['signer']})"
+    elif sup.get("source") == "policy":
+        text += " (unattested)"
+    return text
 
 
 def sarif_report(d):
@@ -48,7 +62,7 @@ def sarif_report(d):
              "properties": {"tool": f.get("tool"), "severity": sev, "line": f.get("line") or 0,
                             "remediation": f.get("remediation"), "evidence": f.get("evidence")}}
         if f.get("suppressed"):
-            r["suppressions"] = [{"kind": "external", "justification": f"suppressed via {SUPPRESS_FILE}"}]
+            r["suppressions"] = [{"kind": "external", "justification": _suppression_label(f)}]
         results.append(r)
     run = {"tool": {"driver": {"name": "repobeagle", "version": VERSION,
                                "informationUri": "https://github.com/javierbits/repobeagle",
@@ -105,8 +119,7 @@ def html_report(d):
         if f.get("remediation"):
             extra += f"<div class='fix'>fix: {escape(str(f['remediation']))}</div>"
         if f.get("suppressed"):
-            why = (f.get("suppression") or {}).get("reason") or "suppressed"
-            extra += f"<div class='meta'>accepted: {escape(str(why))}</div>"
+            extra += f"<div class='meta'>accepted: {escape(_suppression_label(f))}</div>"
         rows.append(f"<tr class='sev-{escape(str(f['severity']))}{' suppressed' if f.get('suppressed') else ''}'>"
                     f"<td>{escape(str(f['severity']))}</td>"
                     f"<td><code>{escape(_rule_of(f))}</code></td>"
