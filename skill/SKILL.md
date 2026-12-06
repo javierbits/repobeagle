@@ -46,7 +46,7 @@ and the `meta` facts you need to judge how much the verdict covers.
 | Is a popular repo already scanned? | `repobeagle index --out public` | static index with signed reports; refresh by SHA, parallel scans |
 | Every PR should get a verdict automatically | `repobeagle app --port 8080` | one updated comment + check run per commit; no PR code executed |
 | Did the published package come from this repo? | `repobeagle release <owner/repo>` | compares the registry artifact's hooks/deps with the tag; flags `no-provenance` |
-| Serving verdicts to other people/agents | `repobeagle serve --port 8080` | immutable per-commit reports, 429 budgets, optional signing; `--root` serves local dirs |
+| Serving verdicts to other people/agents | `repobeagle serve --port 8080` | immutable per-commit reports, 429 budgets, optional signing; `--root` serves local dirs; `POST /v1/watch` sends signed verdict-change webhooks/Slack and JSON/RSS feeds |
 | Unpacking an archive/asset | `repobeagle scan bundle.zip` | same verdict rules; `meta.archive` says what was expanded |
 
 ## Reading a result
