@@ -1311,6 +1311,18 @@ clean environment exits 0 with the scanned count.
   re-activates its finding. `tests/test_policy.py` covers the schema, suppression/expiry,
   badge label, signing and the digest/wrong-key rejections.
 
+- **U20 — done.** `repobeagle serve` now keeps watch subscriptions keyed by
+  `(repo, channel)`: `POST /v1/watch` for webhook, Slack, JSON or RSS. The first scan
+  establishes a baseline; a new commit/tree that changes the verdict or adds an unseen rule
+  id produces exactly one event per subscription, and re-serving the same SHA emits
+  nothing. Push bodies carry an HMAC-SHA256 signature (`X-Repobeagle-Signature`) over the
+  exact bytes, a delivery id, the report URL and an unsubscribe link; JSON/RSS feeds keep a
+  bounded history. Webhook URLs are `http(s)` and must resolve to public addresses unless
+  `--watch-allow-private` is set, redirects are re-validated, deliveries are timeout-bounded
+  and never fail the scan, and subscriptions persist mode `0600` under the service cache.
+  `tests/test_watch.py` covers the clean→`curl|sh` transition (one signed webhook and one
+  Slack message), same-SHA dedupe, feeds, unsubscribe, validation and the SSRF guard.
+
 - **T17 — done.** With `BEAGLE_LLM_URL` set, the same OpenAI-compatible endpoint also
   classifies the top actionable findings as `real`/`benign`/`uncertain` with a cited
   reason, stored in an advisory `ai` field; only redacted titles/snippets and two redacted

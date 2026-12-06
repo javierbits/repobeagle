@@ -3412,6 +3412,12 @@ def main():
     sv.add_argument("--sign", action="store_true",
                     help="sign reports with Sigstore (keyless under GitHub OIDC, or with --key)")
     sv.add_argument("--key", metavar="FILE", help="cosign private key used by --sign")
+    sv.add_argument("--public-url", metavar="URL",
+                    help="absolute base URL put in report/watch links (default: the listen address)")
+    sv.add_argument("--watch-allow-private", action="store_true",
+                    help="allow webhook/Slack URLs that resolve to loopback/private addresses (default: public hosts only)")
+    sv.add_argument("--watch-timeout", type=int, default=8, metavar="SECONDS",
+                    help="delivery timeout for each webhook/Slack POST (default: 8)")
     sv.add_argument("--profile", choices=["strict", "balanced", "relaxed"], default="balanced")
     sv.add_argument("--no-docker", action="store_true", help="scan locally in the service process instead of via the pinned image")
     sv.add_argument("--no-osv", action="store_true", help="skip OSV vulnerability lookups")
