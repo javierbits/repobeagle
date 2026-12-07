@@ -50,7 +50,13 @@ from ..core import (
 )
 from ..gha import analyze_workflow
 from ..modelmeta import (
+    MODEL_CONFIG_FILES,
+    SAFETENSORS_BITS,
+    SAFETENSORS_MAX_HEADER,
+    SAFETENSORS_MAX_NAME,
+    SAFETENSORS_MAX_TENSORS,
     WEIGHT_EXT,
+    auto_map_paths,
     lfs_pointer,
     onnx_prefix_info,
     read_header,
@@ -1256,61 +1262,413 @@ def check_gguf(root, p, findings):
         )
 
 
-def _weight_metadata_text(root, p, findings, key, text, rule):
-    """Report arbitrary metadata text that hides instructions, commands or a remote URL."""
-    r = rel(root, p)
+def _model_text_poison(text):
+    """(kind, severity, detail) for free-form header text a consumer may render or follow."""
     visible = strip_invisible(text)
+    out = []
     if visible != text:
-        findings.append(
-            finding(
-                "agent-checks",
-                "high",
-                r,
-                0,
-                f"{rule}-invisible: invisible Unicode hides text in {key}",
-                visible[:140],
-                "Zero-width/bidi/tag characters are invisible to a reader but not to the consumer.",
-            )
-        )
+        out.append(("invisible", "high", visible[:140]))
     for pattern, title in INJECTION_PATTERNS:
         m = re.search(pattern, visible)
         if m:
-            findings.append(
-                finding(
-                    "agent-checks",
-                    "high",
-                    r,
-                    0,
-                    f"{rule}-injection: {title}",
-                    m.group(0),
-                    f"`{key}` carries instructions aimed at an agent or the model.",
-                )
-            )
+            out.append(("injection", "high", f"{title}: {m.group(0)}"))
             break
     cmd = MODEL_COMMAND_RE.search(text)
     if cmd:
-        findings.append(
-            finding(
-                "agent-checks",
-                "critical",
-                r,
-                0,
-                f"{rule}-command: {key} contains a shell command",
-                text[cmd.start() : cmd.start() + 240],
-                f"`{key}` is free-form metadata; an agent or a human reading it can run the command.",
-            )
-        )
+        out.append(("command", "critical", text[cmd.start() : cmd.start() + 240]))
     urls = MODEL_URL_RE.findall(text)
     if urls:
+        out.append(("url", "low", urls[0]))
+    return out
+
+
+def _weight_metadata_text(root, p, findings, key, text, rule):
+    """Report arbitrary metadata text that hides instructions, commands or a remote URL."""
+    r = rel(root, p)
+    for kind, sev, detail in _model_text_poison(text):
+        if kind == "invisible":
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    0,
+                    f"{rule}-invisible: invisible Unicode hides text in {key}",
+                    detail,
+                    "Zero-width/bidi/tag characters are invisible to a reader but not to the consumer.",
+                )
+            )
+        elif kind == "injection":
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    0,
+                    f"{rule}-injection: {detail.split(': ', 1)[0]}",
+                    detail.split(": ", 1)[-1],
+                    f"`{key}` carries instructions aimed at an agent or the model.",
+                )
+            )
+        elif kind == "command":
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    0,
+                    f"{rule}-command: {key} contains a shell command",
+                    detail,
+                    f"`{key}` is free-form metadata; an agent or a human reading it can run the command.",
+                )
+            )
+        else:
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    0,
+                    f"{rule}-url: {key} references a remote URL",
+                    detail,
+                    "The value depends on a host outside the repository.",
+                )
+            )
+
+
+def _safetensors_structure(root, p, header, info, findings):
+    """Validate a safetensors header against the reference loader's invariants.
+
+    The reference library rejects a gap, overlap, wrong span, unknown dtype, trailing
+    byte or unknown entry before it reads a tensor. Checking the same invariants from
+    the header prefix tells a consumer whether the file will load without downloading
+    it, and catches bytes appended after the last tensor (polyglot/smuggling).
+    """
+    r = rel(root, p)
+    issues: dict[str, dict] = {}
+
+    def issue(rule, severity, detail, meaning):
+        current = issues.get(rule)
+        if current is None:
+            issues[rule] = {"severity": severity, "detail": detail, "meaning": meaning, "count": 1}
+        else:
+            current["count"] += 1
+
+    payload = info.get("payload")
+    if not info.get("starts_with_brace", True):
+        issue(
+            "safetensors-structure",
+            "medium",
+            "header does not begin with '{'",
+            "The format requires the JSON object at the start of the header; some parsers reject a leading byte order mark or whitespace.",
+        )
+    if info.get("header_len", 0) > SAFETENSORS_MAX_HEADER:
+        issue(
+            "safetensors-header-oversize",
+            "medium",
+            f"{info['header_len']} header bytes exceeds {SAFETENSORS_MAX_HEADER}",
+            "The reference library refuses a header above 100 MB; parsing it also costs memory.",
+        )
+    if info.get("duplicates"):
+        issue(
+            "safetensors-duplicate-key",
+            "medium",
+            f"duplicate JSON key {info['duplicates'][0]!r}",
+            "The reference loader rejects duplicate keys; Python and some third-party parsers keep the last one, so two pipelines can read different tensors.",
+        )
+    if info.get("nonstandard"):
+        issue(
+            "safetensors-header-nonstandard",
+            "low",
+            f"non-standard JSON constant {info['nonstandard'][0]}",
+            "NaN/Infinity are a JavaScript/JSON5 extension; strict JSON parsers (including the reference) reject them.",
+        )
+    meta = header.get("__metadata__")
+    if meta is not None and not isinstance(meta, dict):
+        issue(
+            "safetensors-metadata-type",
+            "medium",
+            "__metadata__ is not a JSON object",
+            "The reference loader requires a string-to-string map; other readers may expose unexpected shapes.",
+        )
+    elif isinstance(meta, dict):
+        bad = [k for k, v in meta.items() if not isinstance(v, str)]
+        if bad:
+            issue(
+                "safetensors-metadata-type",
+                "medium",
+                f"__metadata__.{bad[0]} is not a string",
+                "The reference loader requires string values; a non-string value is silently dropped or rejected depending on the reader.",
+            )
+    entries = [(k, v) for k, v in header.items() if k != "__metadata__"]
+    if not entries:
+        issue(
+            "safetensors-empty",
+            "info",
+            "header declares no tensors",
+            "An empty shard is legal; confirm the index maps the tensors elsewhere.",
+        )
+    if len(entries) > SAFETENSORS_MAX_TENSORS:
+        issue(
+            "safetensors-header-oversize",
+            "medium",
+            f"{len(entries)} tensors exceeds {SAFETENSORS_MAX_TENSORS}",
+            "A bounded check keeps one hostile header from dominating the scan.",
+        )
+    previous = 0
+    ends = []
+
+    # The reference loader sorts by (start, end); JSON key order is not significant.
+    def _offsets(item):
+        offsets = item[1].get("data_offsets") if isinstance(item[1], dict) else None
+        if (
+            isinstance(offsets, list)
+            and len(offsets) == 2
+            and all(isinstance(x, int) and not isinstance(x, bool) for x in offsets)
+        ):
+            return offsets[0], offsets[1]
+        return 0, 0
+
+    ordered = sorted(entries, key=lambda item: (_offsets(item), item[0]))
+    for name, entry in ordered[:SAFETENSORS_MAX_TENSORS]:
+        if not isinstance(entry, dict):
+            issue(
+                "safetensors-structure",
+                "medium",
+                f"tensor {name!r} is not a JSON object",
+                "Each top-level key except __metadata__ must be a tensor description.",
+            )
+            continue
+        missing = [k for k in ("dtype", "shape", "data_offsets") if k not in entry]
+        if missing:
+            issue(
+                "safetensors-structure",
+                "medium",
+                f"tensor {name!r} is missing {', '.join(missing)}",
+                "The reference loader refuses a tensor without dtype, shape and data_offsets.",
+            )
+            continue
+        extra = sorted(set(entry) - {"dtype", "shape", "data_offsets"})
+        if extra:
+            issue(
+                "safetensors-unknown-field",
+                "low",
+                f"tensor {name!r} has unknown field {extra[0]!r}",
+                "The reference loader ignores unknown fields; a reader that validates strictly may not.",
+            )
+        dtype, shape, offsets = entry.get("dtype"), entry.get("shape"), entry.get("data_offsets")
+        bits = SAFETENSORS_BITS.get(dtype) if isinstance(dtype, str) else None
+        if bits is None:
+            issue(
+                "safetensors-dtype",
+                "medium",
+                f"tensor {name!r} has unknown dtype {dtype!r}",
+                "The loader rejects a dtype outside the format's allowlist (including a newer format's type).",
+            )
+            continue
+        # A zero-rank tensor (shape []) is a legal scalar; a zero dimension makes it empty.
+        if not isinstance(shape, list) or any(
+            not isinstance(d, int) or isinstance(d, bool) or d < 0 for d in shape
+        ):
+            issue(
+                "safetensors-shape",
+                "high",
+                f"tensor {name!r} has an invalid shape {shape!r}",
+                "A shape must be a list of non-negative integers; a negative or non-integer dimension makes the loader fail.",
+            )
+            continue
+        elements = 1
+        for dim in shape:
+            elements *= dim
+            if elements > (1 << 63):
+                break
+        if elements > (1 << 63):
+            issue(
+                "safetensors-shape",
+                "high",
+                f"tensor {name!r} shape product exceeds 2^63",
+                "The reference loader's checked multiplication rejects the shape; Python readers may try to allocate it.",
+            )
+            continue
+        nbits = elements * bits
+        if nbits % 8:
+            issue(
+                "safetensors-span",
+                "high",
+                f"tensor {name!r} ({dtype} {shape}) is not byte aligned",
+                "Bit-packed tensors must occupy a whole number of bytes; the reference rejects a misaligned slice.",
+            )
+        span = nbits // 8
+        if (
+            not isinstance(offsets, list)
+            or len(offsets) != 2
+            or any(not isinstance(x, int) or isinstance(x, bool) or x < 0 for x in offsets)
+        ):
+            issue(
+                "safetensors-offsets",
+                "high",
+                f"tensor {name!r} has invalid data_offsets {offsets!r}",
+                "data_offsets must be two non-negative integers relative to the start of the payload.",
+            )
+            continue
+        start, end = offsets
+        if start != previous:
+            issue(
+                "safetensors-offsets",
+                "high",
+                f"tensor {name!r} starts at {start}, expected {previous}",
+                "The reference loader requires contiguous, non-overlapping tensors in offset order; a gap, overlap or reorder makes it refuse the file.",
+            )
+        if end < start:
+            issue(
+                "safetensors-offsets",
+                "high",
+                f"tensor {name!r} ends before it starts ({start}..{end})",
+                "A negative span cannot describe a tensor.",
+            )
+        elif end - start != span:
+            issue(
+                "safetensors-span",
+                "high",
+                f"tensor {name!r} reserves {end - start} bytes but {dtype} {shape} needs {span}",
+                "The declared shape and dtype do not match the byte range; the loader either rejects the file or reads another tensor's bytes.",
+            )
+        previous = max(previous, end)
+        ends.append((name, end))
+    if payload is not None and ends:
+        last_name, last_end = max(ends, key=lambda x: x[1])
+        if last_end > payload:
+            issue(
+                "safetensors-payload-short",
+                "high",
+                f"tensors end at {last_end} but the payload is {payload} bytes",
+                "The file is shorter than the header promises; the reference loader reports MetadataIncompleteBuffer.",
+            )
+        elif last_end < payload:
+            issue(
+                "safetensors-trailing-data",
+                "high",
+                f"{payload - last_end} payload byte(s) after last tensor {last_name!r}",
+                "The reference loader requires the payload to be covered exactly; extra bytes fail with MetadataIncompleteBuffer, so a second format or a smuggled blob makes the file unloadable.",
+            )
+    for rule, item in issues.items():
+        more = f" (+{item['count'] - 1} more)" if item["count"] > 1 else ""
         findings.append(
             finding(
                 "agent-checks",
-                "low",
+                item["severity"],
                 r,
                 0,
-                f"{rule}-url: {key} references a remote URL",
-                urls[0],
-                "The value depends on a host outside the repository.",
+                f"{rule}: {item['detail']}{more}",
+                item["detail"],
+                item["meaning"],
+            )
+        )
+
+
+def _safetensors_names(root, p, header, findings):
+    """Audit tensor names and metadata keys: arbitrary UTF-8 that consumers render."""
+    r = rel(root, p)
+    names = [k for k in header if k != "__metadata__"]
+    buckets: dict[str, dict] = {}
+
+    def add(rule, severity, name, detail, meaning):
+        bucket = buckets.get(rule)
+        if bucket is None:
+            buckets[rule] = {
+                "severity": severity,
+                "name": name,
+                "detail": detail,
+                "meaning": meaning,
+                "count": 1,
+            }
+        else:
+            bucket["count"] += 1
+
+    visible_names: dict[str, str] = {}
+    for name in names[:SAFETENSORS_MAX_TENSORS]:
+        if len(name) > SAFETENSORS_MAX_NAME or any(ord(c) < 32 or ord(c) == 127 for c in name):
+            add(
+                "safetensors-name-control",
+                "medium",
+                name,
+                "control-character or overlong tensor name",
+                "Names are used as dictionary keys by consumers and as display labels by viewers; control characters break logs and terminals.",
+            )
+        visible = strip_invisible(name)
+        if visible != name:
+            add(
+                "safetensors-name-invisible",
+                "high",
+                name,
+                visible[:140],
+                "Zero-width/bidi/tag characters are invisible to a reader but not to the consumer; two names can look identical.",
+            )
+        for pattern, title in INJECTION_PATTERNS:
+            m = re.search(pattern, visible)
+            if m:
+                add(
+                    "safetensors-name-injection",
+                    "high",
+                    name,
+                    f"{title}: {m.group(0)}",
+                    "Tensor names surface in model cards, print(model) and agent tool output, not only in the header.",
+                )
+                break
+        if MODEL_COMMAND_RE.search(name):
+            add(
+                "safetensors-name-command",
+                "medium",
+                name,
+                name[:140],
+                "A tensor name is free-form text; an agent reading the model listing can paste the command it contains.",
+            )
+        if visible in visible_names and visible_names[visible] != name:
+            add(
+                "safetensors-name-collision",
+                "low",
+                name,
+                f"{visible_names[visible]!r} and {name!r}",
+                "Two tensors become indistinguishable after invisible characters are stripped.",
+            )
+        visible_names[visible] = name
+    meta = header.get("__metadata__")
+    if isinstance(meta, dict):
+        for key in list(meta)[:SAFETENSORS_MAX_TENSORS]:
+            if not isinstance(key, str):
+                continue
+            visible = strip_invisible(key)
+            if visible != key:
+                add(
+                    "safetensors-metadata-key-invisible",
+                    "high",
+                    key,
+                    visible[:140],
+                    "A metadata key is displayed by model viewers; invisible characters can spoof a known key.",
+                )
+    for rule, item in buckets.items():
+        more = f" (+{item['count'] - 1} more)" if item["count"] > 1 else ""
+        if rule == "safetensors-name-injection":
+            title = item["detail"].split(": ", 1)[0]
+            detail = item["detail"].split(": ", 1)[-1]
+        else:
+            title = {
+                "safetensors-name-invisible": "invisible Unicode hides a tensor name",
+                "safetensors-name-command": "tensor name contains a shell command",
+                "safetensors-name-control": item["detail"],
+                "safetensors-name-collision": "tensor names collide after normalization",
+                "safetensors-metadata-key-invisible": "invisible Unicode hides a metadata key",
+            }.get(rule, item["detail"])
+            detail = item["detail"]
+        findings.append(
+            finding(
+                "agent-checks",
+                item["severity"],
+                r,
+                0,
+                f"{rule}: {title}{more}",
+                detail,
+                item["meaning"],
             )
         )
 
@@ -1334,17 +1692,43 @@ def check_safetensors(root, p, findings):
         )
         return
     if header is None:
-        findings.append(
-            finding(
-                "agent-checks",
-                "medium",
-                r,
-                0,
-                "safetensors-header-unreadable: safetensors JSON header could not be parsed",
-                info.get("error") or f"{info.get('read')} bytes read",
-                "A header that cannot be parsed cannot be checked for injected metadata.",
+        header_len = int(info.get("header_len") or 0)
+        if header_len > SAFETENSORS_MAX_HEADER:
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    r,
+                    0,
+                    "safetensors-header-oversize: header exceeds the reference 100 MB limit",
+                    f"{header_len} header bytes",
+                    "The reference loader rejects a header above 100 MB before parsing it; a reader with a smaller cap reports a truncation instead.",
+                )
             )
-        )
+        elif "exceeds" in str(info.get("error") or ""):
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    r,
+                    0,
+                    "safetensors-header-truncated: header longer than the scanned prefix",
+                    str(info.get("error") or f"{info.get('read')} bytes read"),
+                    "Raise BEAGLE_MODEL_HEADER_MAX_BYTES or scan the file directly; metadata beyond the cut was not inspected.",
+                )
+            )
+        else:
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    r,
+                    0,
+                    "safetensors-header-unreadable: safetensors JSON header could not be parsed",
+                    info.get("error") or f"{info.get('read')} bytes read",
+                    "A header that cannot be parsed cannot be checked for injected metadata.",
+                )
+            )
         return
     if not info.get("complete"):
         findings.append(
@@ -1358,6 +1742,9 @@ def check_safetensors(root, p, findings):
                 "Raise BEAGLE_MODEL_HEADER_MAX_BYTES or scan the file directly; metadata beyond the cut was not inspected.",
             )
         )
+        return
+    _safetensors_structure(root, p, header, info, findings)
+    _safetensors_names(root, p, header, findings)
     tensors = [k for k, v in header.items() if k != "__metadata__" and isinstance(v, dict)]
     meta = header.get("__metadata__")
     keys = sorted(meta) if isinstance(meta, dict) else []
@@ -1378,6 +1765,369 @@ def check_safetensors(root, p, findings):
                 _weight_metadata_text(
                     root, p, findings, f"__metadata__.{k}", v, "safetensors-metadata"
                 )
+
+
+def check_auto_map(root, p, findings):
+    """Flag the repository-code path: `auto_map` classes transformers imports on trust_remote_code."""
+    if p.name.lower() not in MODEL_CONFIG_FILES:
+        return
+    data = _json_file(p)
+    if not isinstance(data, dict):
+        return
+    found: set[str] = set()
+    missing: set[str] = set()
+    base = p.parent
+    for target, paths in auto_map_paths(data):
+        if not paths or any((base / path).is_file() for path in paths):
+            found.add(target)
+        else:
+            missing.add(target)
+    if found:
+        findings.append(
+            finding(
+                "agent-checks",
+                "medium",
+                rel(root, p),
+                0,
+                "model-custom-code: auto_map loads repository Python with trust_remote_code",
+                ", ".join(sorted(found)[:5]),
+                "safetensors itself runs nothing; transformers imports these files only when the consumer passes "
+                "trust_remote_code=True. Treat the weights repo as code, not just data.",
+            )
+        )
+    if missing:
+        findings.append(
+            finding(
+                "agent-checks",
+                "high",
+                rel(root, p),
+                0,
+                "model-custom-code-missing: auto_map points at a file that is not in the repo",
+                ", ".join(sorted(missing)[:5]),
+                "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+            )
+        )
+
+
+def check_safetensors_index(root, findings):
+    """Reconcile a weight_map index with the shard headers it maps; never reads a payload."""
+    root = Path(root)
+    for p in iter_files(root):
+        if not p.name.endswith(".safetensors.index.json"):
+            continue
+        data = _json_file(p)
+        if not isinstance(data, dict):
+            continue
+        weight_map = data.get("weight_map")
+        if not isinstance(weight_map, dict):
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    rel(root, p),
+                    0,
+                    "safetensors-index-mismatch: index has no weight_map object",
+                    str(data.get("weight_map"))[:80],
+                    "A model.safetensors.index.json maps each tensor to its shard; without it a loader cannot assemble the model.",
+                )
+            )
+            continue
+        shards: dict[str, set[str]] = {}
+        for tensor, shard in weight_map.items():
+            if not isinstance(tensor, str) or not isinstance(shard, str):
+                continue
+            shards.setdefault(shard, set()).add(tensor)
+        if len(shards) > 64:
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "low",
+                    rel(root, p),
+                    0,
+                    "safetensors-index-mismatch: index maps more than 64 shards",
+                    f"{len(shards)} shards; first 64 inspected",
+                    "The per-scan cap keeps a hostile index from driving unbounded reads.",
+                )
+            )
+        root_dir = root.resolve()
+        for shard, wanted in list(shards.items())[:64]:
+            try:
+                target = (p.parent / shard).resolve()
+            except (OSError, ValueError):
+                continue
+            if not target.is_relative_to(root_dir):
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "medium",
+                        rel(root, p),
+                        0,
+                        "safetensors-index-mismatch: shard path escapes the repository",
+                        shard[:120],
+                        "A weight_map value is joined to the index directory; `..` or an absolute path can leave the tree.",
+                    )
+                )
+                continue
+            if not target.is_file():
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "low",
+                        rel(root, p),
+                        0,
+                        "safetensors-index-shard-missing: weight_map references a file that is not in the tree",
+                        shard[:120],
+                        "The shard may not have been fetched (metadata-only scans) or the index is stale; verify before downloading.",
+                    )
+                )
+                continue
+            header, info = read_safetensors(target)
+            if header is None or not info.get("complete"):
+                continue
+            present = {k for k in header if k != "__metadata__"}
+            absent = wanted - present
+            if absent:
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "high",
+                        rel(root, p),
+                        0,
+                        "safetensors-index-missing: weight_map names a tensor the shard does not contain",
+                        f"{shard}: {sorted(absent)[0]}",
+                        "The loader leaves a mapped-but-absent tensor as a missing key (warn) or random-initializes it; the model is wrong, not just slow.",
+                    )
+                )
+            unmapped = present - wanted
+            if unmapped:
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "low",
+                        rel(root, p),
+                        0,
+                        "safetensors-index-unmapped: shard contains a tensor the index does not map",
+                        f"{shard}: {sorted(unmapped)[0]}",
+                        "Extra tensors are usually harmless; they can also be a stale or spliced shard.",
+                    )
+                )
+
+
+LAYER_INDEX_RE = re.compile(r"(?:^|\.)(?:layers|layer|h|blocks|block)\.(\d+)\.")
+VISION_PREFIX_RE = re.compile(r"(?:^|\.)(?:visual|vision_tower|vision_model)\.")
+
+
+def _layer_index(name):
+    """The language-model layer index in a tensor name, ignoring a vision tower's blocks."""
+    if VISION_PREFIX_RE.search(name):
+        return None
+    m = LAYER_INDEX_RE.search(name)
+    return int(m.group(1)) if m and len(m.group(1)) <= 18 else None
+
+
+KNOWN_MODEL_TYPES = frozenset(
+    {
+        "llama",
+        "mistral",
+        "mixtral",
+        "qwen2",
+        "qwen2_5_vl",
+        "qwen3",
+        "gemma",
+        "gemma2",
+        "gemma3",
+        "phi3",
+        "deepseek_v2",
+        "deepseek_v3",
+        "yi",
+        "internlm2",
+        "starcoder2",
+        "cohere",
+        "olmo",
+        "olmo2",
+        "gpt2",
+        "gpt_neo",
+        "gpt_neox",
+        "bloom",
+        "opt",
+        "falcon",
+    }
+)
+CONFIG_DTYPES = {
+    "float16": "F16",
+    "half": "F16",
+    "bfloat16": "BF16",
+    "float32": "F32",
+    "float": "F32",
+    "float64": "F64",
+    "int8": "I8",
+    "int32": "I32",
+    "int64": "I64",
+    "uint8": "U8",
+}
+
+
+SHARD_RE = re.compile(r"-\d+-of-(\d+)\.safetensors$")
+
+
+def _model_tensor_headers(root, cap=64):
+    """({tensor: entry}, loaded shard files, complete) from safetensors headers under root.
+
+    `complete` is False when a shard's header could not be read (an unmaterialized LFS
+    pointer, or a changed-scope tree that only checked out the changed shard) or when the
+    shard filenames advertise more shards than the tree holds. Header-derived checks may
+    still use the tensors that did load; only the layer-count check needs `complete`.
+    """
+    shards = [p for p in iter_files(root) if p.suffix.lower() == ".safetensors"]
+    headers: dict[str, Any] = {}
+    files: list[Path] = []
+    complete = len(shards) <= cap
+    for p in shards[:cap]:
+        header, info = read_safetensors(p)
+        if header is None or not info.get("complete"):
+            complete = False
+            continue
+        files.append(p)
+        for name, entry in header.items():
+            if name != "__metadata__":
+                headers[name] = entry
+    totals = {int(m.group(1)) for p in shards if (m := SHARD_RE.search(p.name))}
+    if totals and len([p for p in shards if SHARD_RE.search(p.name)]) < max(totals):
+        complete = False
+    return headers, files, complete
+
+
+def check_model_config(root, findings):
+    """Cross-check config.json dimensions against the tensors actually present (recognized families)."""
+    root = Path(root)
+    p = root / "config.json"
+    if not p.is_file():
+        return
+    data = _json_file(p)
+    if not isinstance(data, dict):
+        return
+    model_type = data.get("model_type")
+    if not isinstance(model_type, str) or model_type.lower() not in KNOWN_MODEL_TYPES:
+        return
+    headers, files, complete = _model_tensor_headers(root)
+    if not headers:
+        return
+    if not any(
+        _layer_index(name) is not None or "embed" in name or "wte" in name for name in headers
+    ):
+        return
+    issues: dict[str, dict] = {}
+
+    def issue(rule, severity, detail, meaning):
+        current = issues.get(rule)
+        if current is None:
+            issues[rule] = {"severity": severity, "detail": detail, "meaning": meaning, "count": 1}
+        else:
+            current["count"] += 1
+
+    layers = {index for name in headers if (index := _layer_index(name)) is not None}
+    declared = data.get("num_hidden_layers")
+    # Only a complete tree can prove a layer is missing; a changed-scope checkout is partial.
+    if complete and isinstance(declared, int) and 0 < declared <= 4096 and layers:
+        missing = sorted(set(range(declared)) - layers)
+        if missing:
+            issue(
+                "safetensors-config-mismatch",
+                "high",
+                f"config.json declares {declared} layers but layer {missing[0]} is missing",
+                "A layer absent from every shard is initialized from scratch by the loader; the published weights are not the model the card claims.",
+            )
+        beyond = sorted(i for i in layers if i >= declared)
+        if beyond:
+            issue(
+                "safetensors-config-mismatch",
+                "high",
+                f"config.json declares {declared} layers but tensor layer {beyond[0]} exists",
+                "The loader ignores a tensor the config does not describe; a mismatched config and shard pair is a merge mistake.",
+            )
+    vocab, hidden = data.get("vocab_size"), data.get("hidden_size")
+    embed = next(
+        (
+            headers[n]
+            for n in (
+                "model.embed_tokens.weight",
+                "model.language_model.model.embed_tokens.weight",
+                "transformer.wte.weight",
+                "transformer.word_embeddings.weight",
+                "word_embeddings.weight",
+                "gpt_neox.embed_in.weight",
+                "model.decoder.embed_tokens.weight",
+            )
+            if isinstance(headers.get(n), dict)
+        ),
+        None,
+    )
+    if isinstance(embed, dict):
+        shape = embed.get("shape")
+        if isinstance(shape, list) and len(shape) == 2 and all(isinstance(x, int) for x in shape):
+            # A padded embedding (rows >= vocab_size) is legal; a short one drops token rows.
+            if isinstance(vocab, int) and shape[0] < vocab:
+                issue(
+                    "safetensors-config-mismatch",
+                    "high",
+                    f"vocab_size is {vocab} but the embedding matrix has only {shape[0]} rows",
+                    "The tokenizer can emit an id past the embedding's rows; the loader either fails or indexes the wrong weights.",
+                )
+            if isinstance(hidden, int) and shape[1] != hidden:
+                issue(
+                    "safetensors-config-mismatch",
+                    "high",
+                    f"hidden_size is {hidden} but the embedding matrix has {shape[1]} columns",
+                    "Every layer reads the embedding width; a mismatch fails the load or reads the wrong weights.",
+                )
+    norm = next(
+        (
+            headers[n]
+            for n in (
+                "model.norm.weight",
+                "model.language_model.model.norm.weight",
+                "transformer.ln_f.weight",
+                "model.decoder.final_layer_norm.weight",
+                "gpt_neox.final_layer_norm.weight",
+                "ln_f.weight",
+            )
+            if isinstance(headers.get(n), dict)
+        ),
+        None,
+    )
+    if isinstance(norm, dict) and isinstance(hidden, int):
+        shape = norm.get("shape")
+        if isinstance(shape, list) and shape and isinstance(shape[0], int) and shape[0] != hidden:
+            issue(
+                "safetensors-config-mismatch",
+                "high",
+                f"hidden_size is {hidden} but the final norm has {shape[0]} elements",
+                "A swapped shard or a merged checkpoint can keep names and dtypes while changing the width.",
+            )
+    declared_dtype = data.get("torch_dtype") or data.get("dtype")
+    if isinstance(declared_dtype, str) and not data.get("quantization_config"):
+        want = CONFIG_DTYPES.get(declared_dtype.lower())
+        dtypes = {entry.get("dtype") for entry in headers.values() if isinstance(entry, dict)}
+        if want and len(dtypes) == 1 and want not in dtypes:
+            issue(
+                "safetensors-config-dtype",
+                "low",
+                f"config.json declares {declared_dtype} but every tensor is {dtypes.pop()}",
+                "The weights are stored in a different precision than the config claims; a converter usually rewrites the config with the tensors.",
+            )
+    for rule, item in issues.items():
+        more = f" (+{item['count'] - 1} more)" if item["count"] > 1 else ""
+        findings.append(
+            finding(
+                "agent-checks",
+                item["severity"],
+                "config.json",
+                0,
+                f"{rule}: {item['detail']}{more}",
+                item["detail"],
+                f"{item['meaning']} Tensors read: {len(files)} shard(s).",
+            )
+        )
 
 
 def check_weight_header(root, p, findings):
@@ -1982,7 +2732,13 @@ def run_model_checks(root):
         if p.suffix.lower() in WEIGHT_EXT:
             files += 1
             check_weight(root, p, findings)
-        elif p.suffix.lower() in (".jinja", ".j2") or (
+            continue
+        if p.name.lower() in MODEL_CONFIG_FILES:
+            before = len(findings)
+            check_auto_map(root, p, findings)
+            if len(findings) > before:
+                files += 1
+        if p.suffix.lower() in (".jinja", ".j2") or (
             p.suffix.lower() == ".json"
             and p.name.lower() in ("tokenizer_config.json", "chat_template.json")
         ):
@@ -1990,6 +2746,8 @@ def run_model_checks(root):
             if text is not None:
                 files += 1
                 check_chat_template(root, p, text, findings)
+    check_safetensors_index(root, findings)
+    check_model_config(root, findings)
     return findings, files
 
 
@@ -2099,6 +2857,7 @@ def run_agent_checks(root, deadline=None, state=None):
         check_build_hooks(root, p, text, findings)
         check_workflows(root, p, text, findings)
         check_chat_template(root, p, text, findings)
+        check_auto_map(root, p, findings)
         check_obfuscation_deps(root, p, text, findings)
         if len(text) <= 2_000_000:  # huge/minified files are generated; keep the scan cheap
             check_telemetry(root, p, text, telemetry, optouts, optouts_code)
@@ -2155,6 +2914,21 @@ def run_agent_checks(root, deadline=None, state=None):
                 "supply-chain checks failed",
                 type(ex).__name__,
                 "The submodule/Dockerfile/dependency-index checks could not complete; the rest of the scan continued.",
+            )
+        )
+    try:
+        check_safetensors_index(root, findings)
+        check_model_config(root, findings)
+    except Exception as ex:
+        findings.append(
+            finding(
+                "agent-checks",
+                "info",
+                "(repo)",
+                0,
+                "model-index checks failed",
+                type(ex).__name__,
+                "The shard-index/config reconciliation could not complete; the header checks still ran.",
             )
         )
     tf = telemetry_findings(telemetry, optouts, optouts_code)

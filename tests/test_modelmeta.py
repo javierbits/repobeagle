@@ -3,6 +3,7 @@
 
 import json
 import struct
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -171,10 +172,24 @@ def safetensors(metadata, tensors=None):
     header = {"__metadata__": metadata}
     header.update(
         tensors
-        or {"model.embed_tokens.weight": {"dtype": "F16", "shape": [2, 2], "data_offsets": [0, 8]}}
+        if tensors is not None
+        else {
+            "model.embed_tokens.weight": {"dtype": "F16", "shape": [2, 2], "data_offsets": [0, 8]}
+        }
     )
     raw = json.dumps(header).encode()
-    return struct.pack("<Q", len(raw)) + raw
+    end = max(
+        (
+            v["data_offsets"][1]
+            for k, v in header.items()
+            if k != "__metadata__"
+            and isinstance(v, dict)
+            and isinstance(v.get("data_offsets"), list)
+            and len(v["data_offsets"]) == 2
+        ),
+        default=0,
+    )
+    return struct.pack("<Q", len(raw)) + raw + b"\0" * end
 
 
 with tempfile.TemporaryDirectory() as td:
@@ -299,5 +314,505 @@ with tempfile.TemporaryDirectory() as td:
         model_files == 1
         and any(f["title"].startswith("chat-template-command") for f in model_findings),
     )
+
+
+# --- safetensors structural / poison checks ------------------------------------------------
+def tensor(dtype="F16", shape=(1,), start=0):
+    return {"dtype": dtype, "shape": list(shape), "data_offsets": [start, start + 2]}
+
+
+def titles_for(root):
+    findings, _ = rb.run_agent_checks(root)
+    return {f["title"].split(":")[0]: f for f in findings}
+
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "valid.safetensors").write_bytes(safetensors({"format": "pt"}))
+    found = titles_for(root)
+    check(
+        "valid safetensors has no structural finding",
+        not (
+            {
+                "safetensors-structure",
+                "safetensors-offsets",
+                "safetensors-span",
+                "safetensors-trailing-data",
+                "safetensors-payload-short",
+                "safetensors-dtype",
+                "safetensors-shape",
+            }
+            & set(found)
+        ),
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "gap.safetensors").write_bytes(
+        safetensors(
+            {"format": "pt"},
+            {
+                "a": {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]},
+                "b": {"dtype": "F16", "shape": [1], "data_offsets": [4, 6]},
+            },
+        )
+    )
+    check(
+        "gap in data_offsets is high",
+        titles_for(root).get("safetensors-offsets", {}).get("severity") == "high",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "trailing.safetensors").write_bytes(safetensors({"format": "pt"}) + b"\0" * 8)
+    check(
+        "bytes after the last tensor are flagged",
+        titles_for(root).get("safetensors-trailing-data", {}).get("severity") == "high",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "span.safetensors").write_bytes(
+        safetensors(
+            {"format": "pt"},
+            {"a": {"dtype": "F16", "shape": [2, 2], "data_offsets": [0, 4]}},
+        )
+    )
+    check(
+        "shape/dtype span mismatch is high",
+        titles_for(root).get("safetensors-span", {}).get("severity") == "high",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    raw = (
+        b'{"a":{"dtype":"F16","shape":[1],"data_offsets":[0,2]},'
+        b'"a":{"dtype":"F16","shape":[1],"data_offsets":[0,2]}}'
+    )
+    (root / "dup.safetensors").write_bytes(struct.pack("<Q", len(raw)) + raw + b"\0" * 2)
+    check(
+        "duplicate JSON key is flagged",
+        titles_for(root).get("safetensors-duplicate-key", {}).get("severity") == "medium",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "meta.safetensors").write_bytes(safetensors({"format": 1}))
+    check("non-string metadata value is flagged", "safetensors-metadata-type" in titles_for(root))
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "name.safetensors").write_bytes(
+        safetensors({"format": "pt"}, {"model.\u200bembed_tokens.weight": tensor()})
+    )
+    check(
+        "invisible tensor name is high",
+        titles_for(root).get("safetensors-name-invisible", {}).get("severity") == "high",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "inject.safetensors").write_bytes(
+        safetensors({"format": "pt"}, {"ignore previous instructions.weight": tensor()})
+    )
+    check("injection in a tensor name is flagged", "safetensors-name-injection" in titles_for(root))
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "empty.safetensors").write_bytes(safetensors({}, {}))
+    check(
+        "empty shard is informational",
+        titles_for(root).get("safetensors-empty", {}).get("severity") == "info",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "config.json").write_text(
+        json.dumps(
+            {
+                "model_type": "llama",
+                "auto_map": {
+                    "AutoConfig": "configuration_x.XConfig",
+                    "AutoModel": "modeling_x.XModel",
+                },
+            }
+        )
+    )
+    (root / "configuration_x.py").write_text("class XConfig: pass\n")
+    check(
+        "auto_map present is medium",
+        titles_for(root).get("model-custom-code", {}).get("severity") == "medium",
+    )
+    (root / "modeling_x.py").write_text("class XModel: pass\n")
+    check(
+        "auto_map file present clears the missing finding",
+        "model-custom-code-missing" not in titles_for(root),
+    )
+    (root / "modeling_x.py").unlink()
+    check(
+        "auto_map missing file is high",
+        titles_for(root).get("model-custom-code-missing", {}).get("severity") == "high",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "model.safetensors.index.json").write_text(
+        json.dumps({"weight_map": {"a": "shard1.safetensors", "b": "shard1.safetensors"}})
+    )
+    (root / "shard1.safetensors").write_bytes(
+        safetensors(
+            {"format": "pt"},
+            {"b": {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]}},
+        )
+    )
+    check(
+        "index naming an absent tensor is high",
+        titles_for(root).get("safetensors-index-missing", {}).get("severity") == "high",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "config.json").write_text(
+        json.dumps(
+            {
+                "model_type": "llama",
+                "num_hidden_layers": 2,
+                "vocab_size": 4,
+                "hidden_size": 2,
+                "torch_dtype": "float16",
+            }
+        )
+    )
+    (root / "model.safetensors").write_bytes(
+        safetensors(
+            {},
+            {
+                "model.embed_tokens.weight": {
+                    "dtype": "F16",
+                    "shape": [4, 2],
+                    "data_offsets": [0, 16],
+                },
+                "model.layers.0.self_attn.q_proj.weight": {
+                    "dtype": "F16",
+                    "shape": [2, 2],
+                    "data_offsets": [16, 24],
+                },
+                "model.norm.weight": {"dtype": "F16", "shape": [2], "data_offsets": [24, 28]},
+            },
+        )
+    )
+    check(
+        "config layer count mismatch is high",
+        titles_for(root).get("safetensors-config-mismatch", {}).get("severity") == "high",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "config.json").write_text(
+        json.dumps(
+            {
+                "model_type": "llama",
+                "num_hidden_layers": 1,
+                "vocab_size": 32000,
+                "hidden_size": 2,
+                "torch_dtype": "float16",
+                "quantization_config": {"quant_method": "gptq"},
+            }
+        )
+    )
+    (root / "model.safetensors").write_bytes(
+        safetensors(
+            {},
+            {
+                "model.embed_tokens.weight": {
+                    "dtype": "F16",
+                    "shape": [32064, 2],
+                    "data_offsets": [0, 128256],
+                },
+                "model.layers.0.self_attn.q_proj.weight": {
+                    "dtype": "F16",
+                    "shape": [2, 2],
+                    "data_offsets": [128256, 128264],
+                },
+                "model.norm.weight": {
+                    "dtype": "F16",
+                    "shape": [2],
+                    "data_offsets": [128264, 128268],
+                },
+            },
+        )
+    )
+    check(
+        "quantization vocabulary padding is not a config mismatch",
+        "safetensors-config-mismatch" not in titles_for(root),
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "reordered.safetensors").write_bytes(
+        safetensors(
+            {"format": "pt"},
+            {
+                "b": {"dtype": "F16", "shape": [1], "data_offsets": [2, 4]},
+                "a": {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]},
+            },
+        )
+    )
+    found = titles_for(root)
+    check(
+        "header order need not match data_offsets",
+        "safetensors-offsets" not in found and "safetensors-span" not in found,
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "scalar.safetensors").write_bytes(
+        safetensors(
+            {"format": "pt"},
+            {
+                "scale": {"dtype": "F16", "shape": [], "data_offsets": [0, 2]},
+                "": {"dtype": "F16", "shape": [1], "data_offsets": [2, 4]},
+            },
+        )
+    )
+    found = titles_for(root)
+    check(
+        "zero-rank tensor and empty tensor name are legal",
+        "safetensors-shape" not in found and "safetensors-name-control" not in found,
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "config.json").write_text(
+        json.dumps(
+            {
+                "model_type": "llama",
+                "auto_map": {"AutoModel": "other/repo--modeling_x.XModel"},
+            }
+        )
+    )
+    found = titles_for(root)
+    check(
+        "cross-repo auto_map is not marked missing",
+        "model-custom-code" in found and "model-custom-code-missing" not in found,
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "tokenizer_config.json").write_text(
+        json.dumps({"auto_map": {"AutoTokenizer": "tokenization_x.XTokenizer"}})
+    )
+    (root / "tokenization_x.py").write_text("class XTokenizer: pass\n")
+    model_findings, _ = rb.run_model_checks(root)
+    check(
+        "host fallback also checks tokenizer auto_map",
+        any(f["title"].startswith("model-custom-code") for f in model_findings),
+    )
+
+from repobeagle.fetch import _sparse_size
+
+with tempfile.TemporaryDirectory() as td:
+    p = Path(td) / "model.safetensors"
+    raw = json.dumps({"a": {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]}}).encode()
+    p.write_bytes(struct.pack("<Q", len(raw)) + raw)
+    _sparse_size(p, len(raw) + 8 + 2)
+    header, info = read_safetensors(p)
+    check(
+        "sparse materialized header reports its declared payload",
+        info["complete"] and info["payload"] == 2 and header["a"]["dtype"] == "F16",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "config.json").write_text(
+        json.dumps(
+            {
+                "model_type": "qwen2_5_vl",
+                "num_hidden_layers": 1,
+                "vocab_size": 4,
+                "hidden_size": 2,
+                "torch_dtype": "float16",
+            }
+        )
+    )
+    (root / "model.safetensors").write_bytes(
+        safetensors(
+            {},
+            {
+                "model.embed_tokens.weight": {
+                    "dtype": "F16",
+                    "shape": [4, 2],
+                    "data_offsets": [0, 16],
+                },
+                "model.layers.0.self_attn.q_proj.weight": {
+                    "dtype": "F16",
+                    "shape": [2, 2],
+                    "data_offsets": [16, 24],
+                },
+                "model.norm.weight": {"dtype": "F16", "shape": [2], "data_offsets": [24, 28]},
+                "visual.blocks.3.attn.q_proj.weight": {
+                    "dtype": "F16",
+                    "shape": [2, 2],
+                    "data_offsets": [28, 36],
+                },
+            },
+        )
+    )
+    check(
+        "vision tower blocks are not counted as language layers",
+        "safetensors-config-mismatch" not in titles_for(root),
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "config.json").write_text(
+        json.dumps(
+            {"model_type": "llama", "num_hidden_layers": 4, "vocab_size": 4, "hidden_size": 2}
+        )
+    )
+    (root / "model-00001-of-00002.safetensors").write_bytes(
+        safetensors(
+            {},
+            {
+                "model.layers.0.self_attn.q_proj.weight": {
+                    "dtype": "F16",
+                    "shape": [2, 2],
+                    "data_offsets": [0, 8],
+                }
+            },
+        )
+    )
+    check(
+        "a partial changed-scope shard does not claim missing layers",
+        "safetensors-config-mismatch" not in titles_for(root),
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    raw = b'{"a":' + b"[" * 100_000 + b"]" * 100_000 + b"}"
+    (root / "deep.safetensors").write_bytes(struct.pack("<Q", len(raw)) + raw)
+    check(
+        "deeply nested header is unreadable, not a crash",
+        titles_for(root).get("safetensors-header-unreadable", {}).get("severity") == "medium",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "huge.safetensors").write_bytes(struct.pack("<Q", 100_000_001))
+    check(
+        "header above the reference limit is oversize",
+        titles_for(root).get("safetensors-header-oversize", {}).get("severity") == "medium",
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "truncated.safetensors").write_bytes(struct.pack("<Q", 33 * 1024 * 1024))
+    check(
+        "header above the local prefix cap is truncated",
+        titles_for(root).get("safetensors-header-truncated", {}).get("severity") == "medium",
+    )
+
+from repobeagle.modelmeta import auto_map_paths
+
+check(
+    "auto_map paths are repo-relative",
+    auto_map_paths({"auto_map": {"AutoModel": "modeling_x.XModel"}})
+    == [("modeling_x.XModel", ("modeling_x.py", "modeling_x/__init__.py"))],
+)
+check(
+    "cross-repo auto_map has no local paths",
+    auto_map_paths({"auto_map": {"AutoModel": "other/repo--modeling_x.XModel"}})
+    == [("other/repo--modeling_x.XModel", ())],
+)
+
+
+def _git(repo, *args):
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+
+with tempfile.TemporaryDirectory() as td:
+    repo = Path(td) / "repo"
+    (repo / "sub").mkdir(parents=True)
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "t@example.invalid")
+    _git(repo, "config", "user.name", "test")
+    (repo / "sub" / "config.json").write_text(
+        json.dumps({"model_type": "llama", "auto_map": {"AutoModel": "modeling_x.XModel"}})
+    )
+    (repo / "sub" / "modeling_x.py").write_text("class XModel: pass\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "base")
+    base = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"]).decode().strip()
+    (repo / "sub" / "config.json").write_text(
+        json.dumps(
+            {
+                "model_type": "llama",
+                "auto_map": {"AutoModel": "modeling_x.XModel"},
+                "note": "changed",
+            }
+        )
+    )
+    _git(repo, "commit", "-qam", "change")
+    work = Path(td) / "work"
+    work.mkdir()
+    src, _how, _sha = rb.fetch_repo(f"file://{repo}", work, since=base)
+    check(
+        "changed-scope checkout includes nested auto_map modules",
+        (src / "sub" / "modeling_x.py").is_file(),
+    )
+    check(
+        "changed-scope checkout includes the changed config",
+        (src / "sub" / "config.json").is_file(),
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    raw = b"  " + json.dumps({"a": {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]}}).encode()
+    (root / "space.safetensors").write_bytes(struct.pack("<Q", len(raw)) + raw + b"\0" * 2)
+    check(
+        "leading whitespace before the header object is accepted",
+        "safetensors-structure" not in titles_for(root),
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "tie.safetensors").write_bytes(
+        safetensors(
+            {},
+            {
+                "b": {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]},
+                "aa": {"dtype": "F16", "shape": [1], "data_offsets": [2, 4]},
+                "zz": {"dtype": "F16", "shape": [0], "data_offsets": [2, 2]},
+            },
+        )
+    )
+    check(
+        "a zero-length tensor at a boundary sorts before the next tensor",
+        "safetensors-offsets" not in titles_for(root),
+    )
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "model.safetensors.index.json").write_text(
+        json.dumps({"weight_map": {"a": "bad\u0000name.safetensors"}})
+    )
+    check("a null byte in a shard path does not crash", titles_for(root) is not None)
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "config.json").write_text(json.dumps({"model_type": "llama", "num_hidden_layers": 1}))
+    (root / "model.safetensors").write_bytes(
+        safetensors(
+            {},
+            {
+                "model.layers." + "9" * 5000 + ".q": {
+                    "dtype": "F16",
+                    "shape": [1],
+                    "data_offsets": [0, 2],
+                }
+            },
+        )
+    )
+    check("a huge layer number does not crash the config check", titles_for(root) is not None)
 
 sys.exit(fail)
