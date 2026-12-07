@@ -1,12 +1,12 @@
 {
   "version": "1.203.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 116 high, 118 medium, 805 low findings worth a look",
+  "why": "No critical issues; 116 high, 118 medium, 806 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 116,
     "medium": 118,
-    "low": 805,
+    "low": 806,
     "info": 185
   },
   "meta": {
@@ -17,8 +17,8 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 301,
-    "seconds": 16.3,
-    "scanned_at": "2026-12-07T11:00:41Z",
+    "seconds": 19.1,
+    "scanned_at": "2026-12-07T11:00:44Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
@@ -28,31 +28,31 @@
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.0,
+        "seconds": 3.4,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 22,
-        "seconds": 1.4,
+        "seconds": 1.5,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
-        "findings": 743,
-        "seconds": 3.7,
+        "findings": 744,
+        "seconds": 3.8,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 473,
-        "seconds": 7.0,
+        "seconds": 7.1,
         "ok": true,
         "files": 301
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 3.5,
+        "seconds": 3.9,
         "ok": true,
         "version": "2.7.0"
       }
@@ -120,7 +120,7 @@
         "critical": 0,
         "high": 116,
         "medium": 118,
-        "low": 805,
+        "low": 806,
         "info": 185
       }
     },
@@ -143,7 +143,7 @@
           "critical": 16,
           "high": 111,
           "medium": 118,
-          "low": 804,
+          "low": 805,
           "info": 185
         },
         "tiny-math": {
@@ -920,6 +920,16 @@
           "source": "static"
         },
         {
+          "value": "subprocess.call",
+          "file": "repobeagle/cli.py",
+          "line": 3147,
+          "count": 7,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
           "value": "child_process",
           "file": "README.md",
           "line": 677,
@@ -934,16 +944,6 @@
           "file": "repobeagle/scanners.py",
           "line": 206,
           "count": 6,
-          "doc": false,
-          "test": false,
-          "verified": false,
-          "source": "static"
-        },
-        {
-          "value": "subprocess.call",
-          "file": "repobeagle/cli.py",
-          "line": 3147,
-          "count": 4,
           "doc": false,
           "test": false,
           "verified": false,
@@ -1044,7 +1044,7 @@
         {
           "value": "BEAGLE_IMAGE",
           "file": "repobeagle/cli.py",
-          "line": 3206,
+          "line": 3207,
           "count": 4,
           "doc": false,
           "test": false,
@@ -1638,8 +1638,8 @@
     "coverage": {
       "files_total": 301,
       "files_scanned": 260,
-      "bytes_total": 6901033,
-      "bytes_scanned": 2540511,
+      "bytes_total": 6903668,
+      "bytes_scanned": 2543146,
       "bytes_scanned_pct": 36.8,
       "skipped": {
         "archive": 3,
@@ -1704,7 +1704,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 1194,
+        "static": 1195,
         "manifest": 1,
         "dependency": 29,
         "api": 0,
@@ -2118,9 +2118,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.203.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:7fd8a9ba968f4fc0f6bccd69b6cc82059c31fa44f3a95d9909180bc192e1d7e2",
     "toolchain_ref": "v1.203.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47805606628",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47805641233",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "dd1a1af7feca1a1b1516f0808f1268b57f91883f"
+    "scanned_sha": "71195575762db969fb68deb3aa4adf5a14085e26"
   },
   "privacy_summary": {
     "trackers": {
@@ -8520,7 +8520,7 @@
       "file": "tests/test_release.py",
       "line": 27,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
-      "snippet": "26 \"--registry-json\", str(registry), \"--json\", str(js)] 27 r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=120) 28 doc = json.loads(j",
+      "snippet": "26 \"--registry-json\", str(registry), \"--json\", str(js), *extra] 27 r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=120) 28 doc = json",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -13278,7 +13278,7 @@
       "file": "tests/test_run.py",
       "line": 116,
       "title": "Bandit B101: assert_used",
-      "snippet": "115 r = run(\"--repo\", \"tests/fixtures/control-clean\", *wrapped(\"import sys; sys.exit(7)\")) 116 assert r.returncode == 7, (r.returncode, r.stderr) 117 print(\"PAS",
+      "snippet": "115 r = run(\"--repo\", \"tests/fixtures/control-clean\", *wrapped(\"import sys; sys.exit(7)\")) 116 assert r.returncode == 7, (r.returncode, r.stderr) 117",
       "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -13289,22 +13289,9 @@
       "severity": "low",
       "rule": "Bandit B101",
       "file": "tests/test_run.py",
-      "line": 122,
+      "line": 121,
       "title": "Bandit B101: assert_used",
-      "snippet": "121 r = run(*wrapped(RAN)) 122 assert r.returncode == 1 and \"cannot tell which package\" in r.stderr, r.stderr 123 r = run(\"--repo\", \"tests/fixtures/control-clea",
-      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "evidence": "static",
-      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
-      "owner": "unowned"
-    },
-    {
-      "tool": "bandit",
-      "severity": "low",
-      "rule": "Bandit B101",
-      "file": "tests/test_run.py",
-      "line": 124,
-      "title": "Bandit B101: assert_used",
-      "snippet": "123 r = run(\"--repo\", \"tests/fixtures/control-clean\", *wrapped(\"print('RAN')\")) 124 assert r.returncode == 0 and \"RAN\" in r.stdout 125 with tempfile.TemporaryDi",
+      "snippet": "120 r = run(\"--repo\", \"tests/fixtures/control-clean\", *wrapped(\"import sys; print('GOT', sys.argv[1])\"), flag) 121 assert r.returncode == 0 and f\"GOT {flag}\" in",
       "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -13317,7 +13304,33 @@
       "file": "tests/test_run.py",
       "line": 127,
       "title": "Bandit B101: assert_used",
-      "snippet": "126 r = run(\"--repo\", str(Path(td) / \"missing\"), *wrapped(RAN)) # unscannable -> no report -> refuse 127 assert r.returncode == 1 and \"refusing to run\" in r.std",
+      "snippet": "126 r = run(*wrapped(RAN)) 127 assert r.returncode == 1 and \"cannot tell which package\" in r.stderr, r.stderr 128 r = run(\"--repo\", \"tests/fixtures/control-clea",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_run.py",
+      "line": 129,
+      "title": "Bandit B101: assert_used",
+      "snippet": "128 r = run(\"--repo\", \"tests/fixtures/control-clean\", *wrapped(\"print('RAN')\")) 129 assert r.returncode == 0 and \"RAN\" in r.stdout 130 with tempfile.TemporaryDi",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_run.py",
+      "line": 132,
+      "title": "Bandit B101: assert_used",
+      "snippet": "131 r = run(\"--repo\", str(Path(td) / \"missing\"), *wrapped(RAN)) # unscannable -> no report -> refuse 132 assert r.returncode == 1 and \"refusing to run\" in r.std",
       "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -18823,7 +18836,7 @@
       }
     }
   ],
-  "raw_findings_count": 1251,
+  "raw_findings_count": 1252,
   "notes": [
     "workspace: 2 package(s) detected",
     "suppressed 22 finding(s) via .repobeagleignore: Asks the agent to act silently / without consent, Code reads secrets/credentials near a network call, Instructions to read and send secrets/credentials to a URL, Invisible Unicode TAG characters (75) hiding text, MCP tool poisoning, Zero-width characters (85) spliced inside words, npm lifecycle script 'postinstall' runs automatically on install",
