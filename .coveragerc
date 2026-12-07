@@ -1,0 +1,17 @@
+# Coverage is collected across subprocesses: the suite drives the scanner through
+# `python3 repobeagle.py ...`, so tests/sitecustomize.py starts coverage in every child
+# when COVERAGE_PROCESS_START points here (see the coverage step in ci.yml).
+[run]
+source = repobeagle
+parallel = true
+branch = true
+data_file = .coverage
+
+[report]
+omit =
+    tests/*
+    tools/*
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    raise NotImplementedError

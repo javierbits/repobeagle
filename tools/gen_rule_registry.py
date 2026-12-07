@@ -8,6 +8,7 @@ source (what a rule means and which severities it can emit); this script turns i
 
 Usage: python3 tools/gen_rule_registry.py [--check]
 """
+
 import re
 import sys
 from pathlib import Path
@@ -48,9 +49,11 @@ def rows():
 def render():
     lines = [HEADER]
     for rid, meaning, severity in rows():
-        lines.append(f"    {rid!r}: Rule(id={rid!r}, severity={severity!r},\n"
-                     f"                 meaning={meaning!r},\n"
-                     f"                 docs='README.md#privacy-telemetry-and-trackers'),\n")
+        lines.append(
+            f"    {rid!r}: Rule(id={rid!r}, severity={severity!r},\n"
+            f"                 meaning={meaning!r},\n"
+            f"                 docs='README.md#privacy-telemetry-and-trackers'),\n"
+        )
     lines.append("}\n")
     return "".join(lines)
 

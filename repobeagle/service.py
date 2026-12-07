@@ -1,26 +1,22 @@
-import argparse, base64, concurrent.futures, difflib, hashlib, hmac, json, os, platform, queue, re, shlex, shutil, signal, subprocess, sys, tempfile, threading, time, unicodedata, uuid, zipfile
-import urllib.error, urllib.parse, urllib.request
-from datetime import date, datetime, timezone
-from fnmatch import fnmatchcase
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
 from pathlib import Path
 
-
 # --- cross-module imports ---
-
 from .core import VERSION, _atomic_write
 from .fetch import cosign_sign_blob
 from .report import html_report
 from .scanners import ScanFailure, scan_json_report, tree_digest
 from .watch import WATCH_MAX_BODY, WatchError, WatchStore
-
-
-
-
-
-
-
 
 # ---------------------------------------------------------------------------
 # Hosted attestation service: `repobeagle serve` (scan API + permalinks)
@@ -52,10 +48,10 @@ SERVICE_PART_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 SERVICE_REF_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 
 
-SERVICE_IP_WINDOW = 3600            # seconds: per-IP request budget window
+SERVICE_IP_WINDOW = 3600  # seconds: per-IP request budget window
 
 
-SERVICE_REPO_WINDOW = 3600          # seconds: per-repository scan budget window
+SERVICE_REPO_WINDOW = 3600  # seconds: per-repository scan budget window
 
 
 class ServiceError(Exception):
@@ -88,7 +84,7 @@ class WindowBudget:
                 return max(1, int(self.window - (now - hits[0])) + 1)
             hits.append(now)
             self.hits[key] = hits
-            if len(self.hits) > 20000:   # bound memory on a busy public endpoint
+            if len(self.hits) > 20000:  # bound memory on a busy public endpoint
                 self.hits = {k: v for k, v in self.hits.items() if v and now - v[-1] < self.window}
             return None
 
@@ -104,22 +100,34 @@ class ServiceState:
 
     def __init__(self, a):
         self.args = a
-        self.cache = Path(getattr(a, "cache", None) or (
-            Path(os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache"))
-            / "repobeagle" / "service"))
+        self.cache = Path(
+            getattr(a, "cache", None)
+            or (
+                Path(
+                    os.environ.get("XDG_CACHE_HOME")
+                    or (Path(os.environ.get("HOME") or "/tmp") / ".cache")
+                )
+                / "repobeagle"
+                / "service"
+            )
+        )
         self.cache.mkdir(parents=True, exist_ok=True)
         self.sign = bool(getattr(a, "sign", False))
         self.key = getattr(a, "key", None)
         self.root = Path(a.root).resolve() if getattr(a, "root", None) else None
         self.ip_budget = WindowBudget(getattr(a, "ip_budget", 30), SERVICE_IP_WINDOW)
         self.repo_budget = WindowBudget(getattr(a, "repo_budget", 20), SERVICE_REPO_WINDOW)
-        self.concurrency = threading.BoundedSemaphore(max(1, int(getattr(a, "concurrency", 1) or 1)))
+        self.concurrency = threading.BoundedSemaphore(
+            max(1, int(getattr(a, "concurrency", 1) or 1))
+        )
         self.locks: dict[tuple[str, str], threading.Lock] = {}
         self.locks_guard = threading.Lock()
         self.watch = WatchStore(
-            self.cache, public_url=getattr(a, "public_url", None) or "",
+            self.cache,
+            public_url=getattr(a, "public_url", None) or "",
             allow_private=bool(getattr(a, "watch_allow_private", False)),
-            timeout=getattr(a, "watch_timeout", 8) or 8)
+            timeout=getattr(a, "watch_timeout", 8) or 8,
+        )
 
     def _lock(self, slug, sha):
         with self.locks_guard:
@@ -138,7 +146,10 @@ class ServiceState:
         slug = _service_slug(owner, repo)
         if owner == "local":
             if self.root is None:
-                raise ServiceError(404, "local repositories are not enabled on this service (start with --root DIR)")
+                raise ServiceError(
+                    404,
+                    "local repositories are not enabled on this service (start with --root DIR)",
+                )
             path = (self.root / repo).resolve()
             if path != self.root and self.root not in path.parents:
                 raise ServiceError(400, f"local/{repo} escapes --root")
@@ -152,7 +163,9 @@ class ServiceState:
             return slug, url, self._resolve_short_sha(slug, ref)
         pattern = ref or "HEAD"
         try:
-            r = subprocess.run(["git", "ls-remote", url, pattern], capture_output=True, text=True, timeout=60)
+            r = subprocess.run(
+                ["git", "ls-remote", url, pattern], capture_output=True, text=True, timeout=60
+            )
         except Exception as ex:
             raise ServiceError(502, f"cannot reach {slug}: {str(ex)[:120]}")
         if r.returncode != 0 or not r.stdout.strip():
@@ -166,8 +179,9 @@ class ServiceState:
         headers = {"User-Agent": "repobeagle", "Accept": "application/vnd.github+json"}
         if token:
             headers["Authorization"] = f"Bearer {token}"
-        req = urllib.request.Request(f"{api}/repos/{slug}/commits/{urllib.parse.quote(ref, safe='')}",
-                                     headers=headers)
+        req = urllib.request.Request(
+            f"{api}/repos/{slug}/commits/{urllib.parse.quote(ref, safe='')}", headers=headers
+        )
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 sha = str(json.loads(resp.read().decode()).get("sha") or "")
@@ -186,7 +200,9 @@ class ServiceState:
             d = json.loads(data)
         except (OSError, ValueError):
             return None
-        return data if isinstance(d, dict) and d.get("verdict") in ("GREEN", "YELLOW", "RED") else None
+        return (
+            data if isinstance(d, dict) and d.get("verdict") in ("GREEN", "YELLOW", "RED") else None
+        )
 
     def _previous_report(self, slug, sha):
         """The most recently scanned cached report for this repo, excluding the current SHA."""
@@ -226,8 +242,12 @@ class ServiceState:
         meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
         meta["scanned_repo"] = slug
         meta["scanned_sha"] = sha
-        meta["service"] = {"name": "repobeagle", "version": VERSION,
-                           "signed": bool(self.sign), "mode": "local" if local else "github"}
+        meta["service"] = {
+            "name": "repobeagle",
+            "version": VERSION,
+            "signed": bool(self.sign),
+            "mode": "local" if local else "github",
+        }
         d["meta"] = meta
         return json.dumps(d, indent=2).encode()
 
@@ -260,39 +280,47 @@ class ServiceState:
                 return cached, "hit"
             retry = self.repo_budget.check(slug)
             if retry is not None:
-                raise ServiceError(429, f"scan budget for {slug} exhausted",
-                                   {"Retry-After": str(retry)})
+                raise ServiceError(
+                    429, f"scan budget for {slug} exhausted", {"Retry-After": str(retry)}
+                )
             previous = self._previous_report(slug, sha)
             with self.concurrency:
                 try:
-                    data = scan_json_report(target, None if local else sha,
-                                             profile=getattr(self.args, "profile", "balanced"),
-                                             no_docker=getattr(self.args, "no_docker", False),
-                                             no_osv=getattr(self.args, "no_osv", False),
-                                             no_trust=getattr(self.args, "no_trust", False),
-                                             privacy_only=getattr(self.args, "privacy_only", False),
-                                             jobs=getattr(self.args, "jobs", 1),
-                                             timeout=getattr(self.args, "timeout", 1800))
+                    data = scan_json_report(
+                        target,
+                        None if local else sha,
+                        profile=getattr(self.args, "profile", "balanced"),
+                        no_docker=getattr(self.args, "no_docker", False),
+                        no_osv=getattr(self.args, "no_osv", False),
+                        no_trust=getattr(self.args, "no_trust", False),
+                        privacy_only=getattr(self.args, "privacy_only", False),
+                        jobs=getattr(self.args, "jobs", 1),
+                        timeout=getattr(self.args, "timeout", 1800),
+                    )
                 except ScanFailure as ex:
                     raise ServiceError(504 if ex.timed_out else 503, str(ex))
                 data = self._inject_provenance(data, slug, sha, local)
             base.mkdir(parents=True, exist_ok=True)
             data, signed = self._sign(base, data, slug, sha)
             if self.sign and not signed:
-                print(f"serve: {slug}@{sha[:7]}: report cached unsigned (a later --sign request retries)",
-                      file=sys.stderr)
+                print(
+                    f"serve: {slug}@{sha[:7]}: report cached unsigned (a later --sign request retries)",
+                    file=sys.stderr,
+                )
         # Delivery happens after the per-SHA lock: the report is already cached, so a slow
         # receiver must not hold up another request for the same immutable SHA.
         if previous is not None:
             try:
                 self.watch.notify(slug, sha, data, previous)
-            except Exception as ex:   # watchers must never fail the scan response
-                print(f"serve: {slug}@{sha[:7]}: watch delivery failed: {type(ex).__name__}: {ex}",
-                      file=sys.stderr)
+            except Exception as ex:  # watchers must never fail the scan response
+                print(
+                    f"serve: {slug}@{sha[:7]}: watch delivery failed: {type(ex).__name__}: {ex}",
+                    file=sys.stderr,
+                )
         return data, "miss"
 
     def bundle(self, slug, target, sha, local):
-        data, state = self.report(slug, target, sha, local)
+        _data, state = self.report(slug, target, sha, local)
         bundle = self._bundle(slug, sha)
         if bundle is None:
             raise ServiceError(404, f"{slug}@{sha[:7]} is served unsigned")
@@ -314,11 +342,12 @@ def _service_html(state, owner, repo):
 
 def _service_handler(state):
     """BaseHTTPRequestHandler subclass bound to one ServiceState; stdlib only, one thread per request."""
+
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         server_version = f"repobeagle/{VERSION}"
 
-        def log_message(self, fmt, *args):   # noqa: A003 - stdlib signature
+        def log_message(self, fmt, *args):
             print(f"serve: {self.address_string()} - {fmt % args}", file=sys.stderr)
 
         def _send(self, code, body=b"", ctype="application/json", headers=None):
@@ -335,37 +364,65 @@ def _service_handler(state):
             self.wfile.write(body)
 
         def _json(self, code, obj, headers=None):
-            self._send(code, json.dumps(obj, sort_keys=True).encode() + b"\n", "application/json", headers)
+            self._send(
+                code, json.dumps(obj, sort_keys=True).encode() + b"\n", "application/json", headers
+            )
 
         def _budget(self, ip):
             retry = state.ip_budget.check(ip)
             if retry is not None:
-                raise ServiceError(429, "too many requests from this address", {"Retry-After": str(retry)})
+                raise ServiceError(
+                    429, "too many requests from this address", {"Retry-After": str(retry)}
+                )
 
         def _report(self, owner, repo, ref):
             slug, target, sha = state.resolve(owner, repo, ref or "")
             data, hit = state.report(slug, target, sha, owner == "local")
             signed = state._bundle(slug, sha) is not None
-            self._send(200, data, "application/json",
-                       {"X-Repobeagle-Cache": hit, "X-Repobeagle-Commit": sha,
-                        "X-Repobeagle-Signed": "true" if signed else "false",
-                        "X-Repobeagle-Verify": f"/o/{slug}"})
+            self._send(
+                200,
+                data,
+                "application/json",
+                {
+                    "X-Repobeagle-Cache": hit,
+                    "X-Repobeagle-Commit": sha,
+                    "X-Repobeagle-Signed": "true" if signed else "false",
+                    "X-Repobeagle-Verify": f"/o/{slug}",
+                },
+            )
 
         def do_GET(self):
             path = urllib.parse.urlsplit(self.path).path
             ip = str(self.client_address[0])
             try:
                 if path == "/healthz":
-                    return self._json(200, {"ok": True, "service": "repobeagle", "version": VERSION,
-                                            "signing": "on" if state.sign else "off",
-                                            "watch": state.watch.count()})
+                    return self._json(
+                        200,
+                        {
+                            "ok": True,
+                            "service": "repobeagle",
+                            "version": VERSION,
+                            "signing": "on" if state.sign else "off",
+                            "watch": state.watch.count(),
+                        },
+                    )
                 if path == "/":
-                    return self._json(200, {"service": "repobeagle", "version": VERSION,
-                                            "endpoints": ["/v1/scan/<owner>/<repo>[/<ref>]",
-                                                          "/v1/scan/<owner>/<repo>/<ref>/bundle",
-                                                          "/o/<owner>/<repo>",
-                                                          "/v1/watch", "/v1/watch/<id>[.json|.rss]",
-                                                          "/v1/watch/<id>/unsubscribe", "/healthz"]})
+                    return self._json(
+                        200,
+                        {
+                            "service": "repobeagle",
+                            "version": VERSION,
+                            "endpoints": [
+                                "/v1/scan/<owner>/<repo>[/<ref>]",
+                                "/v1/scan/<owner>/<repo>/<ref>/bundle",
+                                "/o/<owner>/<repo>",
+                                "/v1/watch",
+                                "/v1/watch/<id>[.json|.rss]",
+                                "/v1/watch/<id>/unsubscribe",
+                                "/healthz",
+                            ],
+                        },
+                    )
                 un = urllib.parse.unquote
                 m = SERVICE_WATCH_FEED_RE.match(path)
                 if m:
@@ -374,7 +431,9 @@ def _service_handler(state):
                 m = SERVICE_WATCH_UNSUB_RE.match(path)
                 if m:
                     rec = state.watch.unsubscribe(m.group(1))
-                    return self._json(200, {"unsubscribed": True, "id": rec["id"], "repo": rec["repo"]})
+                    return self._json(
+                        200, {"unsubscribed": True, "id": rec["id"], "repo": rec["repo"]}
+                    )
                 m = SERVICE_WATCH_ID_RE.match(path)
                 if m:
                     return self._json(200, state.watch.get(m.group(1)))
@@ -394,8 +453,11 @@ def _service_handler(state):
                     return self._report(un(m.group(1)), un(m.group(2)), un(m.group(3) or ""))
                 m = SERVICE_PAGE_RE.match(path)
                 if m:
-                    return self._send(200, _service_html(state, un(m.group(1)), un(m.group(2))),
-                                      "text/html; charset=utf-8")
+                    return self._send(
+                        200,
+                        _service_html(state, un(m.group(1)), un(m.group(2))),
+                        "text/html; charset=utf-8",
+                    )
                 raise ServiceError(404, "no such route; see /")
             except ServiceError as ex:
                 self._json(ex.code, {"error": ex.message}, ex.headers)
@@ -412,7 +474,7 @@ def _service_handler(state):
                 self.close_connection = True
                 raise ServiceError(400, "invalid Content-Length")
             if length < 0 or length > WATCH_MAX_BODY:
-                self.close_connection = True   # unread bytes must not be parsed as the next request
+                self.close_connection = True  # unread bytes must not be parsed as the next request
                 raise ServiceError(413, f"body must be at most {WATCH_MAX_BODY} bytes")
             raw = self.rfile.read(length) if length else b""
             try:
@@ -434,7 +496,9 @@ def _service_handler(state):
                 unknown = set(payload) - {"repo", "channel", "url"}
                 if unknown:
                     raise ServiceError(400, f"unknown field(s): {', '.join(sorted(unknown))}")
-                record = state.watch.subscribe(payload.get("repo"), payload.get("channel"), payload.get("url"))
+                record = state.watch.subscribe(
+                    payload.get("repo"), payload.get("channel"), payload.get("url")
+                )
                 return self._json(201, record)
             except ServiceError as ex:
                 self._json(ex.code, {"error": ex.message}, ex.headers)
@@ -453,7 +517,9 @@ def _service_handler(state):
                     raise ServiceError(404, "no such route; see /")
                 self._budget(ip)
                 record = state.watch.unsubscribe(m.group(1))
-                return self._json(200, {"unsubscribed": True, "id": record["id"], "repo": record["repo"]})
+                return self._json(
+                    200, {"unsubscribed": True, "id": record["id"], "repo": record["repo"]}
+                )
             except ServiceError as ex:
                 self._json(ex.code, {"error": ex.message}, ex.headers)
             except WatchError as ex:
@@ -461,6 +527,7 @@ def _service_handler(state):
             except Exception as ex:
                 print(f"serve: {type(ex).__name__}: {ex}", file=sys.stderr)
                 self._json(500, {"error": f"internal error ({type(ex).__name__})"})
+
     return Handler
 
 
@@ -480,8 +547,11 @@ def cmd_serve(a):
     host, port = str(httpd.server_address[0]), int(httpd.server_address[1])
     shown = f"[{host}]" if ":" in host else host
     state.set_public_url(getattr(a, "public_url", None) or f"http://{shown}:{port}")
-    print(f"repobeagle serve {VERSION}: http://{shown}:{port} "
-          f"(cache {state.cache}, signing {'on' if state.sign else 'off'})", flush=True)
+    print(
+        f"repobeagle serve {VERSION}: http://{shown}:{port} "
+        f"(cache {state.cache}, signing {'on' if state.sign else 'off'})",
+        flush=True,
+    )
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

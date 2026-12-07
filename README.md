@@ -54,7 +54,7 @@ pipx install .                 # or: python3 -m venv .venv && .venv/bin/pip inst
 repobeagle scan tests/fixtures/trap-npm --no-docker
 ```
 
-Requirements: `python3 >= 3.10` plus whichever host tools the scan shells out to (`gitleaks`, `semgrep`, `guarddog`, `bandit`, `osv-scanner`); install them with `pipx install semgrep guarddog bandit` and `brew install gitleaks osv-scanner`, or skip `--no-docker` and let the image supply them. A missing tool degrades to a note and is listed in the report; it never widens a verdict silently. The wheel ships the custom semgrep rules and the version under `<prefix>/share/repobeagle/` (the scanner falls back to them when no repository `rules/` directory is next to the module), and the console script is `repobeagle`.
+Requirements: `python3 >= 3.11` plus whichever host tools the scan shells out to (`gitleaks`, `semgrep`, `guarddog`, `bandit`, `osv-scanner`); install them with `pipx install semgrep guarddog bandit` and `brew install gitleaks osv-scanner`, or skip `--no-docker` and let the image supply them. A missing tool degrades to a note and is listed in the report; it never widens a verdict silently. The wheel ships the custom semgrep rules and the version under `<prefix>/share/repobeagle/` (the scanner falls back to them when no repository `rules/` directory is next to the module), and the console script is `repobeagle`.
 
 macOS: `install.sh` now detects `Darwin` and installs `gitleaks`/`osv-scanner`/`cosign` with Homebrew instead of downloading Linux binaries (it still uses Docker Desktop when available, which runs the same arm64 image). `pipx install .` is the light path on macOS arm64 and needs no container.
 
@@ -776,11 +776,13 @@ python3 tests/test_fuzz.py                      # bounded Hypothesis targets (10
 python3 tests/test_rule_fixtures.py             # every declared rule fires on its trap and stays silent on control-clean
 ```
 
-CI enforces all of it:
+CI enforces all of it. `main` is protected by a ruleset: a pull request and the checks
+below are required, direct and force pushes are refused, and history stays linear.
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
-| `ci.yml` | every push / PR | `py_compile`, `ruff --select E9,F63,F7,F82`, `mypy`, and `tests/run_tests.sh --offline` (hermetic: no image, no network scanners) |
+| `ci.yml` | every push / PR | `py_compile`, full `ruff` lint + `ruff format --check`, `mypy`, `actionlint`, `zizmor`, `shellcheck`, a self-scan of this repository, `tests/run_tests.sh --offline` with a 70% coverage floor, and the 3.11 matrix (hermetic: no image, no network scanners) |
+| `dependency-review.yml` | PR | fails when the PR adds a dependency with a known vulnerability |
 | `toolchain.yml` | Dockerfile/constraints/lock/scanner changes | builds the image and asserts the pinned toolchain and identical `meta.tools` across runs |
 | `arch.yml` | scanner, Dockerfile, rule or fixture changes | builds the image for amd64 and arm64 (QEMU), scans the same fixture on both and fails unless the normalized core and `meta.tools` are equal |
 | `sarif.yml` | scanner or fixture changes | exports a fixture report as SARIF, uploads it to code scanning twice and fails if the second upload duplicates alerts |

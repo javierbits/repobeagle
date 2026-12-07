@@ -1,4 +1,5 @@
 """`repobeagle run`: parse the runner, resolve the package repo, and apply the run/refuse policy."""
+
 import json
 import os
 import subprocess
@@ -15,8 +16,15 @@ RAN = "print('RAN')"
 
 
 def run(*args, stdin=""):
-    return subprocess.run([sys.executable, "repobeagle.py", "run", *args], cwd=ROOT, capture_output=True,
-                          text=True, timeout=900, input=stdin, env=dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp()))
+    return subprocess.run(
+        [sys.executable, "repobeagle.py", "run", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=900,
+        input=stdin,
+        env=dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp()),
+    )
 
 
 def wrapped(*args):
@@ -34,9 +42,18 @@ def test_parse_run_package():
         (["uvx", "ruff"], ("pypi", "ruff")),
         (["cargo", "install", "ripgrep", "--locked"], ("crates", "ripgrep")),
         (["hf", "download", "owner/model"], ("huggingface", "https://huggingface.co/owner/model")),
-        (["hf", "download", "--local-dir", "/tmp/x", "owner/model"], ("huggingface", "https://huggingface.co/owner/model")),
-        (["hf", "download", "--repo-type", "dataset", "owner/data"], ("huggingface", "https://huggingface.co/datasets/owner/data")),
-        (["huggingface-cli", "download", "https://huggingface.co/spaces/a/b/"], ("huggingface", "https://huggingface.co/spaces/a/b")),
+        (
+            ["hf", "download", "--local-dir", "/tmp/x", "owner/model"],
+            ("huggingface", "https://huggingface.co/owner/model"),
+        ),
+        (
+            ["hf", "download", "--repo-type", "dataset", "owner/data"],
+            ("huggingface", "https://huggingface.co/datasets/owner/data"),
+        ),
+        (
+            ["huggingface-cli", "download", "https://huggingface.co/spaces/a/b/"],
+            ("huggingface", "https://huggingface.co/spaces/a/b"),
+        ),
         (["python3", "-c", "pass"], (None, None)),
         (["npx"], (None, None)),
         (["hf", "upload", "owner/model"], (None, None)),
@@ -44,10 +61,13 @@ def test_parse_run_package():
     ]
     for argv, want in cases:
         assert rb.parse_run_package(argv) == want, (argv, rb.parse_run_package(argv), want)
-    assert rb._hf_download_spec(["hf", "download", "--revision", "v1.2", "owner/model"]) == \
-        ("https://huggingface.co/owner/model", "v1.2")
-    assert rb._hf_download_spec(["hf", "download", "--repo-type=dataset", "--revision=refs/pr/1", "o/d"]) == \
-        ("https://huggingface.co/datasets/o/d", "refs/pr/1")
+    assert rb._hf_download_spec(["hf", "download", "--revision", "v1.2", "owner/model"]) == (
+        "https://huggingface.co/owner/model",
+        "v1.2",
+    )
+    assert rb._hf_download_spec(
+        ["hf", "download", "--repo-type=dataset", "--revision=refs/pr/1", "o/d"]
+    ) == ("https://huggingface.co/datasets/o/d", "refs/pr/1")
     assert rb._repo_url("git+https://github.com/a/b.git") == "https://github.com/a/b"
     assert rb._repo_url("https://github.com/a/b/") == "https://github.com/a/b"
     assert rb._repo_url("https://gitlab.com/a/b.git") == "https://gitlab.com/a/b"
@@ -58,21 +78,31 @@ def test_parse_run_package():
 def test_registry_lookup_and_cache():
     calls = []
     payloads = {
-        "https://registry.npmjs.org/pkg": {"repository": {"url": "git+https://github.com/acme/pkg.git"}},
-        "https://pypi.org/pypi/tool/json": {"info": {"project_urls": {"Source": "https://github.com/acme/tool"},
-                                                    "home_page": "https://acme.dev/tool"}},
-        "https://crates.io/api/v1/crates/rip": {"crate": {"repository": "https://github.com/acme/rip"}},
+        "https://registry.npmjs.org/pkg": {
+            "repository": {"url": "git+https://github.com/acme/pkg.git"}
+        },
+        "https://pypi.org/pypi/tool/json": {
+            "info": {
+                "project_urls": {"Source": "https://github.com/acme/tool"},
+                "home_page": "https://acme.dev/tool",
+            }
+        },
+        "https://crates.io/api/v1/crates/rip": {
+            "crate": {"repository": "https://github.com/acme/rip"}
+        },
     }
     orig = rb._registry_fetch
+
     def fake(url):
         calls.append(url)
         return payloads[url]
+
     try:
         rb._registry_fetch = fake
         with tempfile.TemporaryDirectory() as td:
             os.environ["XDG_CACHE_HOME"] = td
             try:
-                rb._RULE_IDS  # no-op; keep caches independent
+                _ = rb._RULE_IDS  # no-op; keep caches independent
                 assert rb.registry_repo("npm", "pkg") == "https://github.com/acme/pkg"
                 assert rb.registry_repo("pypi", "tool") == "https://github.com/acme/tool"
                 assert rb.registry_repo("crates", "rip") == "https://github.com/acme/rip"
@@ -103,23 +133,39 @@ def test_policy_and_passthrough():
     r = run("--repo", "tests/fixtures/trap-npm", "--force", *wrapped(RAN))
     assert r.returncode == 0 and "RAN" in r.stdout, (r.returncode, r.stdout, r.stderr)
 
-    r = run("--repo", "tests/fixtures/trap-markdown", *wrapped(RAN))     # YELLOW, not a TTY
-    assert r.returncode == 1 and "RAN" not in r.stdout and "without --yes/--force" in r.stderr, r.stderr
+    r = run("--repo", "tests/fixtures/trap-markdown", *wrapped(RAN))  # YELLOW, not a TTY
+    assert r.returncode == 1 and "RAN" not in r.stdout and "without --yes/--force" in r.stderr, (
+        r.stderr
+    )
 
     r = run("--repo", "tests/fixtures/trap-markdown", "--yes", *wrapped(RAN))
     assert r.returncode == 0 and "RAN" in r.stdout, (r.returncode, r.stderr)
 
     r = run("--repo", "tests/fixtures/trap-npm", "--dry-run", *wrapped(RAN))
-    assert r.returncode == 0 and "RAN" not in r.stdout and ": RED (" in r.stderr, (r.returncode, r.stderr)
+    assert r.returncode == 0 and "RAN" not in r.stdout and ": RED (" in r.stderr, (
+        r.returncode,
+        r.stderr,
+    )
 
     r = run("--repo", "tests/fixtures/control-clean", *wrapped("import sys; sys.exit(7)"))
     assert r.returncode == 7, (r.returncode, r.stderr)
 
     # Flags after `--` belong to the wrapped command, including ones the top-level parser also has.
     for flag in ("--version", "-V", "--list-personas"):
-        r = run("--repo", "tests/fixtures/control-clean", *wrapped("import sys; print('GOT', sys.argv[1])"), flag)
-        assert r.returncode == 0 and f"GOT {flag}" in r.stdout and "RepoBeagle" not in r.stdout, (flag, r.stdout, r.stderr)
-    print("PASS GREEN runs, RED refuses/--force, YELLOW needs --yes, --dry-run, exit code passthrough")
+        r = run(
+            "--repo",
+            "tests/fixtures/control-clean",
+            *wrapped("import sys; print('GOT', sys.argv[1])"),
+            flag,
+        )
+        assert r.returncode == 0 and f"GOT {flag}" in r.stdout and "RepoBeagle" not in r.stdout, (
+            flag,
+            r.stdout,
+            r.stderr,
+        )
+    print(
+        "PASS GREEN runs, RED refuses/--force, YELLOW needs --yes, --dry-run, exit code passthrough"
+    )
 
 
 def test_unknown_runner_and_explicit_repo():
@@ -128,8 +174,14 @@ def test_unknown_runner_and_explicit_repo():
     r = run("--repo", "tests/fixtures/control-clean", *wrapped("print('RAN')"))
     assert r.returncode == 0 and "RAN" in r.stdout
     with tempfile.TemporaryDirectory() as td:
-        r = run("--repo", str(Path(td) / "missing"), *wrapped(RAN))   # unscannable -> no report -> refuse
-        assert r.returncode == 1 and "refusing to run" in r.stderr and "RAN" not in r.stdout,             (r.returncode, r.stdout, r.stderr)
+        r = run(
+            "--repo", str(Path(td) / "missing"), *wrapped(RAN)
+        )  # unscannable -> no report -> refuse
+        assert r.returncode == 1 and "refusing to run" in r.stderr and "RAN" not in r.stdout, (
+            r.returncode,
+            r.stdout,
+            r.stderr,
+        )
     print("PASS unknown runner needs --repo; --repo accepts arbitrary commands")
 
 

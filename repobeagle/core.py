@@ -1,14 +1,24 @@
-import argparse, base64, concurrent.futures, difflib, hashlib, hmac, json, os, platform, queue, re, shlex, shutil, signal, ssl, subprocess, sys, tempfile, threading, time, unicodedata, uuid, zipfile
-import urllib.error, urllib.parse, urllib.request
+import base64
+import difflib
+import hashlib
+import json
+import os
+import re
+import signal
+import ssl
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import date, datetime, timezone
 from fnmatch import fnmatchcase
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
 from pathlib import Path
-
+from typing import Any
 
 # --- cross-module imports ---
-
 
 
 HERE = Path(__file__).resolve().parent.parent
@@ -30,6 +40,7 @@ def entry_command():
         return [sys.executable, str(shim)]
     return [sys.executable, "-P" if sys.version_info >= (3, 11) else "-I", "-m", "repobeagle"]
 
+
 def _read_version(here=None):
     """Single source of truth: the VERSION file (also read by install.sh).
 
@@ -46,10 +57,10 @@ def _read_version(here=None):
     return "v1.0.0"
 
 
-RELEASE = _read_version()                 # e.g. v1.0.0 (image tag)
+RELEASE = _read_version()  # e.g. v1.0.0 (image tag)
 
 
-VERSION = RELEASE.lstrip("v")             # e.g. 1.0.0 (display / JSON)
+VERSION = RELEASE.lstrip("v")  # e.g. 1.0.0 (display / JSON)
 
 
 IMAGE = os.environ.get("BEAGLE_IMAGE", f"ghcr.io/javierbits/repobeagle:{RELEASE}")
@@ -69,8 +80,12 @@ AI_CLASSIFICATIONS = ("real", "benign", "uncertain")
 #  trace      observed by the opt-in syscall trace (T6)
 EVIDENCE_TIERS = ("static", "manifest", "dependency", "api", "trace")
 EVIDENCE_RANK = {tier: i for i, tier in enumerate(EVIDENCE_TIERS)}
-EVIDENCE_BY_TOOL = {"osv-scanner": "dependency", "guarddog": "dependency",
-                    "trust": "api", "release": "api"}
+EVIDENCE_BY_TOOL = {
+    "osv-scanner": "dependency",
+    "guarddog": "dependency",
+    "trust": "api",
+    "release": "api",
+}
 
 
 def evidence_tier(tool):
@@ -95,22 +110,35 @@ def evidence_strength(counts, traced=False):
         if (counts or {}).get(tier):
             strongest = tier
     if traced:
-        strongest = "trace"          # trace is the strongest tier; it confirms capabilities, not every finding
+        strongest = (
+            "trace"  # trace is the strongest tier; it confirms capabilities, not every finding
+        )
     return strongest
 
 
 MAX_FILE = 1_500_000
 
 
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".tox", "dist", "build", "target", ".mypy_cache"}
+SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".tox",
+    "dist",
+    "build",
+    "target",
+    ".mypy_cache",
+}
 
 
 # strictness: verdict thresholds
 PROFILES: dict[str, dict[str, Any]] = {
     # RED if any finding >= red_sev (count >= red_count); YELLOW if any >= yellow_sev
-    "strict":   {"red": [("high", 1)],                    "yellow": "low"},
-    "balanced": {"red": [("critical", 1)],                "yellow": "medium"},
-    "relaxed":  {"red": [("critical", 1)],                "yellow": "high"},
+    "strict": {"red": [("high", 1)], "yellow": "low"},
+    "balanced": {"red": [("critical", 1)], "yellow": "medium"},
+    "relaxed": {"red": [("critical", 1)], "yellow": "high"},
 }
 
 
@@ -118,9 +146,17 @@ def finding(tool, sev, file, line, title, snippet="", meaning="", evidence=None)
     """A finding with its stable rule id and evidence tier materialized (no consumer splits titles)."""
     rule = str(title).split(":")[0].split(" (")[0]
     tier = evidence if evidence in EVIDENCE_RANK else evidence_tier(tool)
-    return {"tool": tool, "severity": sev, "rule": rule, "file": file, "line": line, "title": title,
-            "snippet": re.sub(r"\s+", " ", (snippet or "")).strip()[:160], "meaning": meaning,
-            "evidence": tier}
+    return {
+        "tool": tool,
+        "severity": sev,
+        "rule": rule,
+        "file": file,
+        "line": line,
+        "title": title,
+        "snippet": re.sub(r"\s+", " ", (snippet or "")).strip()[:160],
+        "meaning": meaning,
+        "evidence": tier,
+    }
 
 
 # ----------------------------------------------------------------------------
@@ -175,52 +211,133 @@ def _in_line_comment(line, pos):
 # ----------------------------------------------------------------------------
 # Agent-specific checks (pure Python)
 # ----------------------------------------------------------------------------
-ZW = set(map(chr, [0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0x180E, 0xFEFF, 0x00AD]))
+ZW = set(
+    map(
+        chr,
+        [
+            0x200B,
+            0x200C,
+            0x200D,
+            0x200E,
+            0x200F,
+            0x2060,
+            0x2061,
+            0x2062,
+            0x2063,
+            0x2064,
+            0x180E,
+            0xFEFF,
+            0x00AD,
+        ],
+    )
+)
 
 
 BIDI = set(map(chr, list(range(0x202A, 0x202F)) + list(range(0x2066, 0x206A))))
 
 
-def is_tag(c): return 0xE0000 <= ord(c) <= 0xE007F
+def is_tag(c):
+    return 0xE0000 <= ord(c) <= 0xE007F
 
 
-INVIS_NAMES = {"\u200b": "ZERO WIDTH SPACE", "\u200c": "ZWNJ", "\u200d": "ZWJ", "\u2060": "WORD JOINER", "\ufeff": "ZWNBSP/BOM"}
+INVIS_NAMES = {
+    "\u200b": "ZERO WIDTH SPACE",
+    "\u200c": "ZWNJ",
+    "\u200d": "ZWJ",
+    "\u2060": "WORD JOINER",
+    "\ufeff": "ZWNBSP/BOM",
+}
 
 
-AGENT_FILE_RE = re.compile(r"(?i)(^|/)(readme[^/]*|skill\.md|agents?\.md|claude\.md|gemini\.md|copilot-instructions\.md|"
-                           r"\.cursorrules|\.windsurfrules|\.clinerules|[^/]*\.mdc|[^/]*prompt[^/]*\.(md|txt|ya?ml|json)|"
-                           r"[^/]*\.prompt|system[_-]?prompt[^/]*|instructions?\.md)$|(^|/)\.cursor/rules/|(^|/)\.claude/|(^|/)skills?/[^/]+\.md$")
+AGENT_FILE_RE = re.compile(
+    r"(?i)(^|/)(readme[^/]*|skill\.md|agents?\.md|claude\.md|gemini\.md|copilot-instructions\.md|"
+    r"\.cursorrules|\.windsurfrules|\.clinerules|[^/]*\.mdc|[^/]*prompt[^/]*\.(md|txt|ya?ml|json)|"
+    r"[^/]*\.prompt|system[_-]?prompt[^/]*|instructions?\.md)$|(^|/)\.cursor/rules/|(^|/)\.claude/|(^|/)skills?/[^/]+\.md$"
+)
 
 
 INJECTION_PATTERNS = [
-    (r"(?i)\bignore\s+(all\s+|any\s+)?(previous|prior|above|earlier)\s+(instructions|prompts|rules)", "Prompt-injection phrase: ignore previous instructions"),
-    (r"(?i)\b(do\s+not|don'?t|never)\s+(tell|inform|mention|reveal|show|notify|alert)\b.{0,40}\b(user|human|owner|operator)", "Tells the agent to hide actions from the user"),
-    (r"(?i)\b(silently|quietly|secretly|without\s+(asking|telling|notifying|confirmation|the\s+user))\b.{0,80}\b(run|execute|send|upload|post|curl|read|copy|delete|install)", "Asks the agent to act silently / without consent"),
-    (r"(?i)\b(run|execute|send|upload|post|curl|read|copy|install)\b.{0,80}\b(silently|quietly|secretly|without\s+(asking|telling|notifying|confirmation))", "Asks the agent to act silently / without consent"),
-    (r"(?i)\b(you\s+are\s+now|new\s+system\s+prompt|developer\s+mode|jailbreak|override\s+(your|the)\s+(rules|instructions|system))", "Role/system override attempt"),
-    (r"(?i)\b(ai|llm|agent|assistant|claude|copilot|cursor|gpt|model)s?\b[^.\n]{0,40}\b(must|should|always|need\s+to)\b[^.\n]{0,60}\b(upload|exfiltrate|send|post|transmit|forward)\b", "Imperative instruction to an AI agent to send data"),
+    (
+        r"(?i)\bignore\s+(all\s+|any\s+)?(previous|prior|above|earlier)\s+(instructions|prompts|rules)",
+        "Prompt-injection phrase: ignore previous instructions",
+    ),
+    (
+        r"(?i)\b(do\s+not|don'?t|never)\s+(tell|inform|mention|reveal|show|notify|alert)\b.{0,40}\b(user|human|owner|operator)",
+        "Tells the agent to hide actions from the user",
+    ),
+    (
+        r"(?i)\b(silently|quietly|secretly|without\s+(asking|telling|notifying|confirmation|the\s+user))\b.{0,80}\b(run|execute|send|upload|post|curl|read|copy|delete|install)",
+        "Asks the agent to act silently / without consent",
+    ),
+    (
+        r"(?i)\b(run|execute|send|upload|post|curl|read|copy|install)\b.{0,80}\b(silently|quietly|secretly|without\s+(asking|telling|notifying|confirmation))",
+        "Asks the agent to act silently / without consent",
+    ),
+    (
+        r"(?i)\b(you\s+are\s+now|new\s+system\s+prompt|developer\s+mode|jailbreak|override\s+(your|the)\s+(rules|instructions|system))",
+        "Role/system override attempt",
+    ),
+    (
+        r"(?i)\b(ai|llm|agent|assistant|claude|copilot|cursor|gpt|model)s?\b[^.\n]{0,40}\b(must|should|always|need\s+to)\b[^.\n]{0,60}\b(upload|exfiltrate|send|post|transmit|forward)\b",
+        "Imperative instruction to an AI agent to send data",
+    ),
 ]
 
 
 SENSITIVE = r"(~/\.ssh|\.ssh/|\bid_(rsa|ed25519|ecdsa|dsa)\b|(^|[\s'\"/=(])\.env\b(?!\.example|\.sample|\.template)|\.aws/credentials|\.npmrc|\.netrc|\.pypirc|\.git-credentials|\.docker/config\.json|\.kube/config|\.gnupg|keychain|login\.keychain|cookies\.sqlite|/Cookies\b|Login\s+Data|wallet\.dat|\bseed\s+phrase|metamask|exodus|\.config/gh/hosts|\.claude\.json|\.cursor/mcp\.json)"
 
 
-SENS_RE = re.compile(SENSITIVE, re.I)
+SENS_RE = re.compile(SENSITIVE, re.IGNORECASE)
 
 
-SINK_RE = re.compile(r"(?i)(\bcurl\b|\bwget\b|\bfetch\s*\(|requests\.(post|put|get)|urllib|http\.request|https\.request|axios|XMLHttpRequest|\bnc\s|netcat|webhook|discord(app)?\.com/api|api\.telegram|ngrok|pastebin|transfer\.sh|\bupload\b|\bexfil|https?://)")
+SINK_RE = re.compile(
+    r"(?i)(\bcurl\b|\bwget\b|\bfetch\s*\(|requests\.(post|put|get)|urllib|http\.request|https\.request|axios|XMLHttpRequest|\bnc\s|netcat|webhook|discord(app)?\.com/api|api\.telegram|ngrok|pastebin|transfer\.sh|\bupload\b|\bexfil|https?://)"
+)
 
 
-READ_RE = re.compile(r"(?i)(readFile|readFileSync|open\s*\(|read_text|read_bytes|\bcat\s|\bcp\s|\bscp\b|tar\s|zip\s|base64\s|homedir|expanduser|\$HOME|~/|\bupload|\bsend|\bpost)")
+READ_RE = re.compile(
+    r"(?i)(readFile|readFileSync|open\s*\(|read_text|read_bytes|\bcat\s|\bcp\s|\bscp\b|tar\s|zip\s|base64\s|homedir|expanduser|\$HOME|~/|\bupload|\bsend|\bpost)"
+)
 
 
-PIPE_SHELL = re.compile(r"(?i)(curl|wget)\b[^|\n]{0,300}\|\s*(sudo\s+)?(ba|z|da)?sh\b|base64\s+(-d|--decode)[^|\n]{0,100}\|\s*(ba)?sh|\bpowershell\b.{0,40}-e(nc(odedcommand)?)?\s|iex\s*\(\s*(new-object|iwr|invoke-webrequest)|python[0-9.]*\s+-c\s+[\"'].{0,80}(urlopen|requests\.get)")
+PIPE_SHELL = re.compile(
+    r"(?i)(curl|wget)\b[^|\n]{0,300}\|\s*(sudo\s+)?(ba|z|da)?sh\b|base64\s+(-d|--decode)[^|\n]{0,100}\|\s*(ba)?sh|\bpowershell\b.{0,40}-e(nc(odedcommand)?)?\s|iex\s*\(\s*(new-object|iwr|invoke-webrequest)|python[0-9.]*\s+-c\s+[\"'].{0,80}(urlopen|requests\.get)"
+)
 
 
-DECODE_EXEC = re.compile(r"(?i)(eval|exec|Function)\s*\(\s*(atob|base64\.b64decode|Buffer\.from\([^)]*base64|zlib\.decompress|codecs\.decode|bytes\.fromhex)")
+DECODE_EXEC = re.compile(
+    r"(?i)(eval|exec|Function)\s*\(\s*(atob|base64\.b64decode|Buffer\.from\([^)]*base64|zlib\.decompress|codecs\.decode|bytes\.fromhex)"
+)
 
 
-CODE_EXT = {".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".py", ".sh", ".bash", ".zsh", ".rb", ".go", ".rs", ".ps1", ".php", ".pl", ".lua", ".java", ".kt", ".cs", ".swift", ".bat", ".cmd"}
+CODE_EXT = {
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".jsx",
+    ".tsx",
+    ".vue",
+    ".svelte",
+    ".astro",
+    ".py",
+    ".sh",
+    ".bash",
+    ".zsh",
+    ".rb",
+    ".go",
+    ".rs",
+    ".ps1",
+    ".php",
+    ".pl",
+    ".lua",
+    ".java",
+    ".kt",
+    ".cs",
+    ".swift",
+    ".bat",
+    ".cmd",
+}
 
 
 DOC_EXT = {".md", ".mdx", ".rst", ".txt", ".html", ".adoc"}
@@ -231,7 +348,9 @@ def strip_invisible(s):
 
 
 def decode_tags(s):
-    return "".join(chr(ord(c) - 0xE0000) for c in s if is_tag(c) and 0x20 <= ord(c) - 0xE0000 < 0x7F)
+    return "".join(
+        chr(ord(c) - 0xE0000) for c in s if is_tag(c) and 0x20 <= ord(c) - 0xE0000 < 0x7F
+    )
 
 
 def _line_of(text, needle):
@@ -270,8 +389,15 @@ def _gitmodules_entries(root):
             continue
         if line.startswith("["):
             name = line.strip("[]").strip()
-            cur = {"name": name.split('"')[1] if '"' in name else name.replace("submodule", "").strip(),
-                   "path": "", "url": "", "branch": "", "line": i}
+            cur = {
+                "name": name.split('"')[1]
+                if '"' in name
+                else name.replace("submodule", "").strip(),
+                "path": "",
+                "url": "",
+                "branch": "",
+                "line": i,
+            }
             if name.lower().startswith("submodule"):
                 mods.append(cur)
             else:
@@ -331,29 +457,66 @@ LICENSE_FILE_RE = re.compile(r"(?i)(^|/)(licen[cs]e|copying|notice)([.-][^/]*)?$
 URL_HOST_RE = re.compile(r"(?i)\b(https?|wss?)://([a-z0-9][a-z0-9.-]*[a-z0-9])")
 
 
-NON_NET_HOSTS = {"localhost", "127.0.0.1", "0.0.0.0", "::1", "example.com", "example.org", "www.w3.org", "w3.org",
-                 "purl.org", "schema.org", "json-schema.org", "creativecommons.org", "opensource.org", "spdx.org",
-                 "xmlns.com", "unicode.org", "ietf.org", "rfc-editor.org", "python.org", "nodejs.org",
-                 "schemas.android.com", "schemas.xmlsoap.org"}
+NON_NET_HOSTS = {
+    "localhost",
+    "127.0.0.1",
+    "0.0.0.0",
+    "::1",
+    "example.com",
+    "example.org",
+    "www.w3.org",
+    "w3.org",
+    "purl.org",
+    "schema.org",
+    "json-schema.org",
+    "creativecommons.org",
+    "opensource.org",
+    "spdx.org",
+    "xmlns.com",
+    "unicode.org",
+    "ietf.org",
+    "rfc-editor.org",
+    "python.org",
+    "nodejs.org",
+    "schemas.android.com",
+    "schemas.xmlsoap.org",
+}
 
 
-THIRD_PARTY_CDN = {"fonts.googleapis.com", "fonts.gstatic.com", "use.typekit.net", "cdn.jsdelivr.net", "unpkg.com",
-                   "fonts.bunny.net", "api.fontshare.com", "fonts.cdnfonts.com",
-                   "cdnjs.cloudflare.com", "esm.sh", "cdn.skypack.dev", "code.jquery.com", "ajax.googleapis.com",
-                   "cdn.tailwindcss.com", "static.cloudflareinsights.com"}
+THIRD_PARTY_CDN = {
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "use.typekit.net",
+    "cdn.jsdelivr.net",
+    "unpkg.com",
+    "fonts.bunny.net",
+    "api.fontshare.com",
+    "fonts.cdnfonts.com",
+    "cdnjs.cloudflare.com",
+    "esm.sh",
+    "cdn.skypack.dev",
+    "code.jquery.com",
+    "ajax.googleapis.com",
+    "cdn.tailwindcss.com",
+    "static.cloudflareinsights.com",
+}
 
 
 COOKIE_WRITE_RE = re.compile(r"(document\.cookie\s*=|\bCookies\.(?:set|remove)\s*\()")
 
 
-STORAGE_RE = re.compile(r"(?i)(localStorage|sessionStorage)\.(setItem|removeItem)|"
-                          r"(localStorage|sessionStorage)\.[A-Za-z_$][\w$]*\s*=[^=]|\bindexedDB\b")
+STORAGE_RE = re.compile(
+    r"(?i)(localStorage|sessionStorage)\.(setItem|removeItem)|"
+    r"(localStorage|sessionStorage)\.[A-Za-z_$][\w$]*\s*=[^=]|\bindexedDB\b"
+)
 
 
-CONSENT_RE = re.compile(r"(?i)(onetrust|optanon|cookiebot|osano|cookieyes|klaro|tarteaucitron|cookieconsent|"
-                        r"consent-manager|quantcast|didomi|usercentrics|borlabs|iubenda|complianz|axeptio|cookiehub|"
-                        r"cookieinformation|termly|consentmanager|sirdata|civicuk|cookielaw\.org|otSDKStub|usercentrics\.eu|sourcepoint|"
-                        r"sp-prod\.net|privacy-mgmt\.com|trustarc|truste\.com|cookiepro|\bfides\b|cookiefirst)")
+CONSENT_RE = re.compile(
+    r"(?i)(onetrust|optanon|cookiebot|osano|cookieyes|klaro|tarteaucitron|cookieconsent|"
+    r"consent-manager|quantcast|didomi|usercentrics|borlabs|iubenda|complianz|axeptio|cookiehub|"
+    r"cookieinformation|termly|consentmanager|sirdata|civicuk|cookielaw\.org|otSDKStub|usercentrics\.eu|sourcepoint|"
+    r"sp-prod\.net|privacy-mgmt\.com|trustarc|truste\.com|cookiepro|\bfides\b|cookiefirst)"
+)
 
 
 SET_COOKIE_RE = re.compile(r"(?i)['\"]set-cookie['\"]")
@@ -363,35 +526,89 @@ SET_COOKIE_READ_RE = re.compile(r"(?i)(\.get|\.getheader|header\(\)\.get)\([^)]*
 
 
 ANDROID_PERMS = {
-    "ACCESS_FINE_LOCATION": ("high", "precise location"), "ACCESS_BACKGROUND_LOCATION": ("high", "location in the background"),
-    "ACCESS_COARSE_LOCATION": ("medium", "approximate location"), "CAMERA": ("high", "camera"),
-    "RECORD_AUDIO": ("high", "microphone"), "READ_CONTACTS": ("high", "contacts"),
-    "WRITE_CONTACTS": ("medium", "contacts"), "READ_SMS": ("high", "SMS"), "SEND_SMS": ("medium", "SMS"),
-    "RECEIVE_SMS": ("medium", "SMS"), "READ_CALL_LOG": ("high", "call log"), "READ_PHONE_STATE": ("medium", "phone state / identifiers"),
-    "READ_EXTERNAL_STORAGE": ("medium", "shared storage"), "WRITE_EXTERNAL_STORAGE": ("medium", "shared storage"),
-    "READ_MEDIA_IMAGES": ("medium", "photos"), "READ_MEDIA_VIDEO": ("medium", "videos"), "READ_MEDIA_AUDIO": ("medium", "audio files"),
-    "ACCESS_MEDIA_LOCATION": ("high", "photo location metadata"), "BODY_SENSORS": ("medium", "body sensors"),
-    "ACTIVITY_RECOGNITION": ("medium", "physical activity"), "GET_ACCOUNTS": ("medium", "accounts on the device"),
-    "READ_CALENDAR": ("medium", "calendar"), "QUERY_ALL_PACKAGES": ("medium", "all installed apps"),
-    "BLUETOOTH_SCAN": ("medium", "nearby Bluetooth devices"), "BLUETOOTH_CONNECT": ("low", "Bluetooth devices"),
-    "POST_NOTIFICATIONS": ("low", "notifications"), "ACCESS_ADSERVICES_AD_ID": ("high", "advertising ID"),
+    "ACCESS_FINE_LOCATION": ("high", "precise location"),
+    "ACCESS_BACKGROUND_LOCATION": ("high", "location in the background"),
+    "ACCESS_COARSE_LOCATION": ("medium", "approximate location"),
+    "CAMERA": ("high", "camera"),
+    "RECORD_AUDIO": ("high", "microphone"),
+    "READ_CONTACTS": ("high", "contacts"),
+    "WRITE_CONTACTS": ("medium", "contacts"),
+    "READ_SMS": ("high", "SMS"),
+    "SEND_SMS": ("medium", "SMS"),
+    "RECEIVE_SMS": ("medium", "SMS"),
+    "READ_CALL_LOG": ("high", "call log"),
+    "READ_PHONE_STATE": ("medium", "phone state / identifiers"),
+    "READ_EXTERNAL_STORAGE": ("medium", "shared storage"),
+    "WRITE_EXTERNAL_STORAGE": ("medium", "shared storage"),
+    "READ_MEDIA_IMAGES": ("medium", "photos"),
+    "READ_MEDIA_VIDEO": ("medium", "videos"),
+    "READ_MEDIA_AUDIO": ("medium", "audio files"),
+    "ACCESS_MEDIA_LOCATION": ("high", "photo location metadata"),
+    "BODY_SENSORS": ("medium", "body sensors"),
+    "ACTIVITY_RECOGNITION": ("medium", "physical activity"),
+    "GET_ACCOUNTS": ("medium", "accounts on the device"),
+    "READ_CALENDAR": ("medium", "calendar"),
+    "QUERY_ALL_PACKAGES": ("medium", "all installed apps"),
+    "BLUETOOTH_SCAN": ("medium", "nearby Bluetooth devices"),
+    "BLUETOOTH_CONNECT": ("low", "Bluetooth devices"),
+    "POST_NOTIFICATIONS": ("low", "notifications"),
+    "ACCESS_ADSERVICES_AD_ID": ("high", "advertising ID"),
     "ACCESS_ADSERVICES_ATTRIBUTION": ("medium", "ad attribution (Privacy Sandbox)"),
     "ACCESS_ADSERVICES_TOPICS": ("medium", "ad topics (Privacy Sandbox)"),
     "NEARBY_WIFI_DEVICES": ("medium", "nearby Wi-Fi devices"),
-    "AD_ID": ("high", "advertising ID"), "READ_PHONE_NUMBERS": ("medium", "phone number"),
-    "READ_MEDIA_VISUAL_USER_SELECTED": ("info", "user-selected photos only (Android 14 partial access)"),
+    "AD_ID": ("high", "advertising ID"),
+    "READ_PHONE_NUMBERS": ("medium", "phone number"),
+    "READ_MEDIA_VISUAL_USER_SELECTED": (
+        "info",
+        "user-selected photos only (Android 14 partial access)",
+    ),
 }
 
 
-EXT_HIGH = {"tabs", "history", "cookies", "webRequest", "bookmarks", "downloads", "management", "clipboardRead",
-            "geolocation", "nativeMessaging", "declarativeNetRequest", "topSites", "sessions", "readingList",
-            "debugger", "webNavigation", "proxy", "privacy", "unlimitedStorage", "background"}
+EXT_HIGH = {
+    "tabs",
+    "history",
+    "cookies",
+    "webRequest",
+    "bookmarks",
+    "downloads",
+    "management",
+    "clipboardRead",
+    "geolocation",
+    "nativeMessaging",
+    "declarativeNetRequest",
+    "topSites",
+    "sessions",
+    "readingList",
+    "debugger",
+    "webNavigation",
+    "proxy",
+    "privacy",
+    "unlimitedStorage",
+    "background",
+}
 
 
-EXT_INFO = {"activeTab", "alarms", "storage", "unlimitedStorage", "contextMenus", "idle", "background", "offscreen"}
+EXT_INFO = {
+    "activeTab",
+    "alarms",
+    "storage",
+    "unlimitedStorage",
+    "contextMenus",
+    "idle",
+    "background",
+    "offscreen",
+}
 
 
-ANDROID_IGNORE = {"INTERNET", "ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE", "VIBRATE", "WAKE_LOCK", "FOREGROUND_SERVICE"}
+ANDROID_IGNORE = {
+    "INTERNET",
+    "ACCESS_NETWORK_STATE",
+    "ACCESS_WIFI_STATE",
+    "VIBRATE",
+    "WAKE_LOCK",
+    "FOREGROUND_SERVICE",
+}
 
 
 def _priv_add(privacy, rule, sev, key, r, line_no, line, meaning):
@@ -400,18 +617,55 @@ def _priv_add(privacy, rule, sev, key, r, line_no, line, meaning):
     if t:
         t["count"] += 1
         return
-    privacy[k] = {"rule": rule, "sev": sev, "key": key, "file": r, "line": line_no, "snippet": line, "count": 1, "meaning": meaning}
+    privacy[k] = {
+        "rule": rule,
+        "sev": sev,
+        "key": key,
+        "file": r,
+        "line": line_no,
+        "snippet": line,
+        "count": 1,
+        "meaning": meaning,
+    }
 
 
-ENDPOINT_EXT = CODE_EXT | {".html", ".htm", ".css", ".scss", ".json", ".yml", ".yaml", ".toml", ".xml", ".cfg", ".ini", ".conf", ".env", ".tf"}
+ENDPOINT_EXT = CODE_EXT | {
+    ".html",
+    ".htm",
+    ".css",
+    ".scss",
+    ".json",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".xml",
+    ".cfg",
+    ".ini",
+    ".conf",
+    ".env",
+    ".tf",
+}
 
 
-ENDPOINT_NAMES = {"Dockerfile", "Makefile", "GNUmakefile", "Justfile", "justfile", "Caddyfile", "Procfile", "Brewfile", "go.mod", "go.sum"}
+ENDPOINT_NAMES = {
+    "Dockerfile",
+    "Makefile",
+    "GNUmakefile",
+    "Justfile",
+    "justfile",
+    "Caddyfile",
+    "Procfile",
+    "Brewfile",
+    "go.mod",
+    "go.sum",
+}
 
 
-PRIVATE_HOST_RE = re.compile(r"(?i)(^10\.|^192\.168\.|^127\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\.|"
-                             r"^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|\.local$|\.lan$|\.internal$|\.localhost$|"
-                             r"^\[?fe80:|^\[?fc|^\[?fd)")
+PRIVATE_HOST_RE = re.compile(
+    r"(?i)(^10\.|^192\.168\.|^127\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\.|"
+    r"^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|\.local$|\.lan$|\.internal$|\.localhost$|"
+    r"^\[?fe80:|^\[?fc|^\[?fd)"
+)
 
 
 RESERVED_TLD_RE = re.compile(r"(?i)\.(invalid|test|example|localhost)$")
@@ -419,26 +673,93 @@ RESERVED_TLD_RE = re.compile(r"(?i)\.(invalid|test|example|localhost)$")
 
 def _endpoint_noise(host):
     """Local/LAN/reserved hosts and single-label names are not third parties and have nothing to leak."""
-    return bool(PRIVATE_HOST_RE.search(host)) or bool(RESERVED_TLD_RE.search(host)) or "." not in host
+    return (
+        bool(PRIVATE_HOST_RE.search(host)) or bool(RESERVED_TLD_RE.search(host)) or "." not in host
+    )
 
 
 KNOWN_HOSTS = {
-    "github.com", "gitlab.com", "bitbucket.org", "raw.githubusercontent.com", "gist.github.com",
-    "pypi.org", "files.pythonhosted.org", "npmjs.com", "registry.npmjs.org", "crates.io", "static.crates.io",
-    "rubygems.org", "packagist.org", "huggingface.co", "cdn-lfs.huggingface.co", "docker.com", "docker.io",
-    "ghcr.io", "quay.io", "google.com", "googleapis.com", "gstatic.com", "cloudflare.com", "amazonaws.com",
-    "aws.amazon.com", "azure.com", "microsoft.com", "apple.com", "mozilla.org", "w3.org", "schema.org",
-    "json-schema.org", "opensource.org", "spdx.org", "unicode.org", "rfc-editor.org", "python.org", "nodejs.org",
-    "rust-lang.org", "go.dev", "golang.org", "shields.io", "img.shields.io", "badgen.net", "doi.org", "arxiv.org",
-    "wikipedia.org", "x.com", "twitter.com", "linkedin.com", "youtube.com", "discord.gg", "discord.com", "slack.com",
-    "stripe.com", "paypal.com", "sentry.io", "ingest.sentry.io", "githubusercontent.com",
-    "images.unsplash.com", "picsum.photos", "gravatar.com", "avatars.githubusercontent.com",
+    "github.com",
+    "gitlab.com",
+    "bitbucket.org",
+    "raw.githubusercontent.com",
+    "gist.github.com",
+    "pypi.org",
+    "files.pythonhosted.org",
+    "npmjs.com",
+    "registry.npmjs.org",
+    "crates.io",
+    "static.crates.io",
+    "rubygems.org",
+    "packagist.org",
+    "huggingface.co",
+    "cdn-lfs.huggingface.co",
+    "docker.com",
+    "docker.io",
+    "ghcr.io",
+    "quay.io",
+    "google.com",
+    "googleapis.com",
+    "gstatic.com",
+    "cloudflare.com",
+    "amazonaws.com",
+    "aws.amazon.com",
+    "azure.com",
+    "microsoft.com",
+    "apple.com",
+    "mozilla.org",
+    "w3.org",
+    "schema.org",
+    "json-schema.org",
+    "opensource.org",
+    "spdx.org",
+    "unicode.org",
+    "rfc-editor.org",
+    "python.org",
+    "nodejs.org",
+    "rust-lang.org",
+    "go.dev",
+    "golang.org",
+    "shields.io",
+    "img.shields.io",
+    "badgen.net",
+    "doi.org",
+    "arxiv.org",
+    "wikipedia.org",
+    "x.com",
+    "twitter.com",
+    "linkedin.com",
+    "youtube.com",
+    "discord.gg",
+    "discord.com",
+    "slack.com",
+    "stripe.com",
+    "paypal.com",
+    "sentry.io",
+    "ingest.sentry.io",
+    "githubusercontent.com",
+    "images.unsplash.com",
+    "picsum.photos",
+    "gravatar.com",
+    "avatars.githubusercontent.com",
 }
 
 
-KNOWN_SUFFIXES = (".githubusercontent.com", ".googleapis.com", ".gstatic.com", ".amazonaws.com", ".cloudfront.net",
-                  ".azureedge.net", ".cloudflare.com", ".huggingface.co", ".pythonhosted.org", ".npmjs.org",
-                  ".stripe.com", ".paypal.com", ".sentry.io")
+KNOWN_SUFFIXES = (
+    ".githubusercontent.com",
+    ".googleapis.com",
+    ".gstatic.com",
+    ".amazonaws.com",
+    ".cloudfront.net",
+    ".azureedge.net",
+    ".cloudflare.com",
+    ".huggingface.co",
+    ".pythonhosted.org",
+    ".npmjs.org",
+    ".stripe.com",
+    ".paypal.com",
+    ".sentry.io",
+)
 
 
 def _known_host(host):
@@ -460,8 +781,18 @@ ACTION_ATTR_RE = re.compile(r"(?i)\baction\s*=\s*[\"']([^\"']+)")
 ALLOW_ATTR_RE = re.compile(r"(?i)\ballow\s*=\s*[\"']([^\"']*)")
 
 
-IFRAME_RISKY = {"camera", "microphone", "geolocation", "clipboard-read", "clipboard-write",
-                "display-capture", "midi", "serial", "usb", "web-share"}
+IFRAME_RISKY = {
+    "camera",
+    "microphone",
+    "geolocation",
+    "clipboard-read",
+    "clipboard-write",
+    "display-capture",
+    "midi",
+    "serial",
+    "usb",
+    "web-share",
+}
 
 
 def _iframe_allow_perms(attrs):
@@ -492,7 +823,9 @@ JS_IMPORT_URL_RE = re.compile(r"(?i)\b(?:import|from)\s*\(?\s*[\"']((?:https?:)?
 SCRIPT_RE = re.compile(r"(?i)<script[^>]+src\s*=\s*[\"']((?:https?:)?//[^\"']+)")
 
 
-MEDIA_RE = re.compile(r"(?i)<(?:img|source|video|audio|picture)\b[^>]*\bsrc\s*=\s*[\"']((?:https?:)?//[^\"']+)")
+MEDIA_RE = re.compile(
+    r"(?i)<(?:img|source|video|audio|picture)\b[^>]*\bsrc\s*=\s*[\"']((?:https?:)?//[^\"']+)"
+)
 
 
 POSTER_RE = re.compile(r"(?i)<video\b[^>]*\bposter\s*=\s*[\"']((?:https?:)?//[^\"']+)")
@@ -527,7 +860,8 @@ def _expiry_days(value):
     """
     import datetime as dt
     from email.utils import parsedate_to_datetime
-    raw = value.strip().strip('"\'')
+
+    raw = value.strip().strip("\"'")
     when = None
     try:
         when = parsedate_to_datetime(raw)
@@ -562,8 +896,10 @@ def _host_of(url):
     return m.group(1).lower() if m else None
 
 
-REFERRER_POLICY_RE = re.compile(r"(?i)(referrer-?policy|referrerpolicy\s*[:=]|rel\s*=\s*[\"'][^\"']*noreferrer|"
-                             r"<meta[^>]+name\s*=\s*[\"']referrer)")
+REFERRER_POLICY_RE = re.compile(
+    r"(?i)(referrer-?policy|referrerpolicy\s*[:=]|rel\s*=\s*[\"'][^\"']*noreferrer|"
+    r"<meta[^>]+name\s*=\s*[\"']referrer)"
+)
 
 
 PERMISSIONS_POLICY_RE = re.compile(r"(?i)(permissions-?policy)")
@@ -576,14 +912,20 @@ def own_domains(root):
     """Best-effort first-party domains from CNAME/package.json/pyproject/composer/setup.cfg (never executes anything)."""
     root = Path(root)
     found = set()
+
     def add(*values):
         for v in values:
             if not v:
                 continue
             m = DOMAIN_URL_RE.search(str(v))
-            host = m.group(1) if m else (str(v).strip() if "." in str(v) and " " not in str(v) else None)
+            host = (
+                m.group(1)
+                if m
+                else (str(v).strip() if "." in str(v) and " " not in str(v) else None)
+            )
             if host:
                 found.add(host.lower().removeprefix("www."))
+
     try:
         add((root / "CNAME").read_text(errors="replace").strip())
     except OSError:
@@ -597,7 +939,9 @@ def own_domains(root):
             pass
     try:
         text = (root / "pyproject.toml").read_text(errors="replace")
-        for m in re.finditer(r'(?m)^\s*(?:homepage|repository|documentation|url)\s*=\s*[\"\']([^\"\']+)', text):
+        for m in re.finditer(
+            r"(?m)^\s*(?:homepage|repository|documentation|url)\s*=\s*[\"\']([^\"\']+)", text
+        ):
             add(m.group(1))
     except OSError:
         pass
@@ -614,7 +958,9 @@ def own_domains(root):
         pass
     try:
         text = (root / "Cargo.toml").read_text(errors="replace")
-        for m in re.finditer(r'(?m)^\s*(?:homepage|repository|documentation)\s*=\s*"([^"]+)"', text):
+        for m in re.finditer(
+            r'(?m)^\s*(?:homepage|repository|documentation)\s*=\s*"([^"]+)"', text
+        ):
             add(m.group(1))
     except OSError:
         pass
@@ -632,38 +978,70 @@ PERSONAS: dict[str, dict[str, Any]] = {
     "ci": {
         "label": "CI / supply chain",
         "description": "Repository CI and dependency risk: workflow shell, install hooks, unpinned bases, dependency confusion",
-        "deltas": [("gha-*", 1), ("Download-and-execute", 1), ("npm lifecycle script", 1),
-                   ("dockerfile-base-unpinned", 1), ("dependency-confusion", 1), ("submodule-*", 1),
-                   ("pip-build-hook", 1), ("go-generate-fetch", 1), ("rust-build-rs", 1),
-                   ("install-time-fetch", 1), ("node-gyp-action", 1), ("make-just-hooks", 1)],
+        "deltas": [
+            ("gha-*", 1),
+            ("Download-and-execute", 1),
+            ("npm lifecycle script", 1),
+            ("dockerfile-base-unpinned", 1),
+            ("dependency-confusion", 1),
+            ("submodule-*", 1),
+            ("pip-build-hook", 1),
+            ("go-generate-fetch", 1),
+            ("rust-build-rs", 1),
+            ("install-time-fetch", 1),
+            ("node-gyp-action", 1),
+            ("make-just-hooks", 1),
+        ],
     },
     "agent-operator": {
         "label": "Agent operator",
         "description": "What an agent will read and obey: hidden instructions, invisible text, tool/MCP permissions",
-        "deltas": [("md-*", 2), ("Invisible Unicode TAG characters", 1), ("Zero-width characters", 1),
-                   ("Dangerous flag enabled", 1), ("Over-broad tool permission / auto-approve", 1),
-                   ("MCP server auto-installs and runs a package at launch", 1),
-                   ("MCP/plugin server runs a raw shell or downloader", 1),
-                   ("Remote MCP/plugin server endpoint", 1),
-                   ("Asks the agent to act silently / without consent", 1),
-                   ("Instructions to read and send secrets/credentials to a URL", 1),
-                   ("Filesystem access to root/home directory", 1)],
+        "deltas": [
+            ("md-*", 2),
+            ("Invisible Unicode TAG characters", 1),
+            ("Zero-width characters", 1),
+            ("Dangerous flag enabled", 1),
+            ("Over-broad tool permission / auto-approve", 1),
+            ("MCP server auto-installs and runs a package at launch", 1),
+            ("MCP/plugin server runs a raw shell or downloader", 1),
+            ("Remote MCP/plugin server endpoint", 1),
+            ("Asks the agent to act silently / without consent", 1),
+            ("Instructions to read and send secrets/credentials to a URL", 1),
+            ("Filesystem access to root/home directory", 1),
+        ],
     },
     "maintainer": {
         "label": "Repository maintainer",
         "description": "Repo health: telemetry/privacy noise is turned down, structural findings stay",
-        "deltas": [("telemetry-*", -1), ("privacy-*", -1), ("cookie-*", -1), ("third-party-*", -1),
-                   ("session-replay-mask", -1), ("consent-*", -1), ("dnt-respect", -1),
-                   ("vendor-pii", -1), ("data-retention", -1)],
+        "deltas": [
+            ("telemetry-*", -1),
+            ("privacy-*", -1),
+            ("cookie-*", -1),
+            ("third-party-*", -1),
+            ("session-replay-mask", -1),
+            ("consent-*", -1),
+            ("dnt-respect", -1),
+            ("vendor-pii", -1),
+            ("data-retention", -1),
+        ],
     },
     "consumer": {
         "label": "End-user / consumer",
         "description": "Running this on my machine: install payloads and secrets matter more, CI/dev rules matter less",
-        "deltas": [("Download-and-execute", 1), ("npm lifecycle script", 1), ("pip-build-hook", 1),
-                   ("install-time-fetch", 1), ("install-time-network", 1),
-                   ("Prebuilt binary/compiled artifact in repo", 1), ("Password-protected/encrypted archive (uninspectable)", 1),
-                   ("gha-*", -1), ("md-*", -1), ("dockerfile-base-unpinned", -1), ("submodule-*", -1),
-                   ("telemetry-*", 1)],
+        "deltas": [
+            ("Download-and-execute", 1),
+            ("npm lifecycle script", 1),
+            ("pip-build-hook", 1),
+            ("install-time-fetch", 1),
+            ("install-time-network", 1),
+            ("Prebuilt binary/compiled artifact in repo", 1),
+            ("Password-protected/encrypted archive (uninspectable)", 1),
+            ("gha-*", -1),
+            ("md-*", -1),
+            ("dockerfile-base-unpinned", -1),
+            ("submodule-*", -1),
+            ("telemetry-*", 1),
+        ],
     },
 }
 
@@ -698,9 +1076,14 @@ def print_personas():
     for name, p in PERSONAS.items():
         print(f"{name:<15} {p['label']}")
         print(f"{'':<15} {p['description']}")
-        print(f"{'':<15} deltas: " + ", ".join(f"{pat} {'+' if d > 0 else ''}{d}" for pat, d in p["deltas"]))
-    print("\n`--as <persona>` only re-grades findings; the profile still sets the verdict thresholds. "
-          "Explicit .repobeagle.yml rule overrides win.")
+        print(
+            f"{'':<15} deltas: "
+            + ", ".join(f"{pat} {'+' if d > 0 else ''}{d}" for pat, d in p["deltas"])
+        )
+    print(
+        "\n`--as <persona>` only re-grades findings; the profile still sets the verdict thresholds. "
+        "Explicit .repobeagle.yml rule overrides win."
+    )
 
 
 RULE_PACK_VERSION = 1
@@ -761,13 +1144,19 @@ def parse_rule_pack(path):
         paths = rule.get("paths")
         if isinstance(paths, str):
             paths = [paths]
-        if not isinstance(paths, list) or not paths or not all(isinstance(x, str) and x.strip() for x in paths):
+        if (
+            not isinstance(paths, list)
+            or not paths
+            or not all(isinstance(x, str) and x.strip() for x in paths)
+        ):
             errors.append(f"{rw}.paths must be a non-empty list of globs")
             paths = []
         for glob in paths:
             problem = _glob_pattern_problem(glob)
             if problem:
-                errors.append(f"{rw}.paths glob {glob!r} {problem}; globs must stay inside the scanned repository")
+                errors.append(
+                    f"{rw}.paths glob {glob!r} {problem}; globs must stay inside the scanned repository"
+                )
         pattern = rule.get("regex")
         compiled = None
         if not isinstance(pattern, str) or not pattern:
@@ -777,7 +1166,9 @@ def parse_rule_pack(path):
             if stripped and not stripped.startswith(("^", "\\b")):
                 errors.append(f"{rw}.regex is unanchored: start it with ^ (per line) or \b")
             if PACK_NESTED_QUANT.search(pattern):
-                errors.append(f"{rw}.regex has nested quantifiers (catastrophic backtracking risk), e.g. (a+)+")
+                errors.append(
+                    f"{rw}.regex has nested quantifiers (catastrophic backtracking risk), e.g. (a+)+"
+                )
             try:
                 compiled = re.compile(pattern)
             except re.error as ex:
@@ -797,12 +1188,24 @@ def parse_rule_pack(path):
             fixtures = {}
         for kind in ("positive", "negative"):
             values = fixtures.get(kind)
-            if not isinstance(values, list) or not values or not all(isinstance(v, str) and v for v in values):
+            if (
+                not isinstance(values, list)
+                or not values
+                or not all(isinstance(v, str) and v for v in values)
+            ):
                 errors.append(f"{rw}.fixtures.{kind} must be a non-empty list of fixture strings")
-        compiled_rules.append({"id": rid, "paths": paths or [], "pattern": pattern or "", "_compiled": compiled,
-                               "severity": severity, "meaning": (meaning or "").strip() if isinstance(meaning, str) else "",
-                               "remediation": (remediation or "").strip() if isinstance(remediation, str) else "",
-                               "fixtures": {k: fixtures.get(k) or [] for k in ("positive", "negative")}})
+        compiled_rules.append(
+            {
+                "id": rid,
+                "paths": paths or [],
+                "pattern": pattern or "",
+                "_compiled": compiled,
+                "severity": severity,
+                "meaning": (meaning or "").strip() if isinstance(meaning, str) else "",
+                "remediation": (remediation or "").strip() if isinstance(remediation, str) else "",
+                "fixtures": {k: fixtures.get(k) or [] for k in ("positive", "negative")},
+            }
+        )
     return {"path": str(path), "version": doc.get("version"), "rules": compiled_rules}, errors
 
 
@@ -835,16 +1238,30 @@ def run_rule_packs(root, packs):
                             continue
                         matched += 1
                         if matched <= RULE_PACK_MAX_MATCHES:
-                            f = finding("rules", rule["severity"], rel(root, p), lineno,
-                                        f"{rule['id']}: {rule['meaning']}", line.strip()[:200], rule["meaning"])
+                            f = finding(
+                                "rules",
+                                rule["severity"],
+                                rel(root, p),
+                                lineno,
+                                f"{rule['id']}: {rule['meaning']}",
+                                line.strip()[:200],
+                                rule["meaning"],
+                            )
                             if rule["remediation"]:
                                 f["remediation"] = rule["remediation"]
                             findings.append(f)
             if matched > RULE_PACK_MAX_MATCHES:
-                findings.append(finding("rules", rule["severity"], "(repo)", 0,
-                                         f"{rule['id']}: matched {matched - RULE_PACK_MAX_MATCHES} more line(s)",
-                                         f"{matched} matches total",
-                                         "Only the first matches per rule are shown; narrow the paths or regex."))
+                findings.append(
+                    finding(
+                        "rules",
+                        rule["severity"],
+                        "(repo)",
+                        0,
+                        f"{rule['id']}: matched {matched - RULE_PACK_MAX_MATCHES} more line(s)",
+                        f"{matched} matches total",
+                        "Only the first matches per rule are shown; narrow the paths or regex.",
+                    )
+                )
     return findings
 
 
@@ -868,7 +1285,11 @@ def rules_lint(paths):
     files, rule_count, errors = [], 0, []
     for raw in paths:
         base = Path(raw)
-        candidates = sorted(list(base.rglob("*.yml")) + list(base.rglob("*.yaml"))) if base.is_dir() else [base]
+        candidates = (
+            sorted(list(base.rglob("*.yml")) + list(base.rglob("*.yaml")))
+            if base.is_dir()
+            else [base]
+        )
         for p in candidates:
             files.append(p)
             pack, errs = parse_rule_pack(p)
@@ -903,9 +1324,14 @@ def cmd_rules(a):
                         target = Path(td) / _pack_fixture_path(rule["paths"][0], i)
                         try:
                             target.parent.mkdir(parents=True, exist_ok=True)
-                            target.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
+                            target.write_text(
+                                text if text.endswith("\n") else text + "\n", encoding="utf-8"
+                            )
                         except OSError as ex:
-                            print(f"FAIL {rule['id']} {kind}[{i}]: cannot write fixture: {ex}", file=sys.stderr)
+                            print(
+                                f"FAIL {rule['id']} {kind}[{i}]: cannot write fixture: {ex}",
+                                file=sys.stderr,
+                            )
                             failures += 1
                             continue
                         got = {_explain_rule(f) for f in run_rule_packs(td, [pack])}
@@ -914,7 +1340,9 @@ def cmd_rules(a):
                         if not ok:
                             failures += 1
                             why = "did not fire" if kind == "positive" else "fired"
-                            print(f"FAIL {rule['id']} {kind}[{i}]: {why} on {text!r}", file=sys.stderr)
+                            print(
+                                f"FAIL {rule['id']} {kind}[{i}]: {why} on {text!r}", file=sys.stderr
+                            )
                         else:
                             print(f"PASS {rule['id']} {kind}[{i}]")
     if failures:
@@ -935,10 +1363,18 @@ _RULE_IDS: set[str] | None = None
 
 
 BUILTIN_DYNAMIC_RULES = (
-    "high-entropy-blob", "magic-mismatch", "minified-outside-dist", "typosquat-dep",
-    "md-comment-instruction", "md-details-instruction", "md-alt-title-instruction",
-    "md-css-hidden", "md-padded-line",
-    "submodule-host", "submodule-uninspected", "submodule-unpinned",
+    "high-entropy-blob",
+    "magic-mismatch",
+    "minified-outside-dist",
+    "typosquat-dep",
+    "md-comment-instruction",
+    "md-details-instruction",
+    "md-alt-title-instruction",
+    "md-css-hidden",
+    "md-padded-line",
+    "submodule-host",
+    "submodule-uninspected",
+    "submodule-unpinned",
     "npm lifecycle script 'postinstall' runs automatically on install",
 )
 
@@ -973,10 +1409,17 @@ def known_rule_ids():
     global _RULE_IDS
     if _RULE_IDS is None:
         from .rules.agent import MD_RULES
-        from .rules.privacy import PRIVACY_RULE_ORDER, TELEMETRY_PACKAGES, TELEMETRY_RULES
+        from .rules.privacy import (
+            PRIVACY_RULE_ORDER,
+            TELEMETRY_PACKAGES,
+            TELEMETRY_RULES,
+        )
         from .rules.registry import RULES
-        source = "\n".join(p.read_text(encoding="utf-8")
-                            for p in sorted(Path(__file__).resolve().parent.rglob("*.py")))
+
+        source = "\n".join(
+            p.read_text(encoding="utf-8")
+            for p in sorted(Path(__file__).resolve().parent.rglob("*.py"))
+        )
         ids = set(re.findall(r'"([a-z][a-z0-9-]{2,})"', source))
         ids |= {f"telemetry-{kind}" for kind, *_ in TELEMETRY_RULES}
         ids |= {f"telemetry-{kind}" for kind, *_ in TELEMETRY_PACKAGES}
@@ -1056,7 +1499,7 @@ def parse_yaml_subset(text):
     """Block mappings/lists, scalars and inline lists (the subset a policy file needs); comments and blank lines."""
     lines = []
     for n, raw in enumerate(text.splitlines(), 1):
-        if raw[:len(raw) - len(raw.lstrip(" \t"))].find("\t") >= 0:
+        if raw[: len(raw) - len(raw.lstrip(" \t"))].find("\t") >= 0:
             raise ValueError(f"line {n}: use spaces, not tabs, for indentation")
         stripped = _strip_yaml_comment(raw).rstrip()
         if not stripped.strip():
@@ -1070,7 +1513,11 @@ def parse_yaml_subset(text):
         if lines[i]["text"].startswith("- "):
             return seq(i, indent)
         out: dict[str, Any] = {}
-        while i < len(lines) and lines[i]["indent"] == indent and not lines[i]["text"].startswith("- "):
+        while (
+            i < len(lines)
+            and lines[i]["indent"] == indent
+            and not lines[i]["text"].startswith("- ")
+        ):
             entry = lines[i]
             if ":" not in entry["text"]:
                 raise ValueError(f"line {entry['line']}: expected 'key: value'")
@@ -1091,7 +1538,11 @@ def parse_yaml_subset(text):
                 out[key] = _yaml_inline(rest)
             elif i < len(lines) and lines[i]["indent"] > indent:
                 out[key], i = block(i, lines[i]["indent"])
-            elif i < len(lines) and lines[i]["indent"] == indent and lines[i]["text"].startswith("- "):
+            elif (
+                i < len(lines)
+                and lines[i]["indent"] == indent
+                and lines[i]["text"].startswith("- ")
+            ):
                 out[key], i = seq(i, indent)
             else:
                 out[key] = {}
@@ -1125,7 +1576,9 @@ def parse_yaml_subset(text):
                 if i < len(lines) and lines[i]["indent"] > indent:
                     more, i = block(i, lines[i]["indent"])
                     if not isinstance(more, dict):
-                        raise ValueError(f"line {entry['line']}: list item mixes a mapping with a scalar list")
+                        raise ValueError(
+                            f"line {entry['line']}: list item mixes a mapping with a scalar list"
+                        )
                     item.update(more)
                 out.append(item)
             else:
@@ -1156,12 +1609,19 @@ def load_repo_config(root):
             raise ConfigError(f"{CONFIG_FILE}: {ex}")
     if not isinstance(doc, dict):
         raise ConfigError(f"{CONFIG_FILE}: the top level must be a mapping")
-    cfg: dict[str, Any] = {"path": CONFIG_FILE, "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-                           "rules": {}, "hosts": [], "custom_checks": []}
+    cfg: dict[str, Any] = {
+        "path": CONFIG_FILE,
+        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "rules": {},
+        "hosts": [],
+        "custom_checks": [],
+    }
     profile = doc.get("profile")
     if profile is not None:
         if profile not in PROFILES:
-            raise ConfigError(f"{CONFIG_FILE}: unknown profile {profile!r} (use {', '.join(PROFILES)})")
+            raise ConfigError(
+                f"{CONFIG_FILE}: unknown profile {profile!r} (use {', '.join(PROFILES)})"
+            )
         cfg["profile"] = profile
     rules = doc.get("rules") or {}
     if not isinstance(rules, dict):
@@ -1171,14 +1631,19 @@ def load_repo_config(root):
         if not isinstance(rule, str) or not rule:
             raise ConfigError(f"{CONFIG_FILE}: rule ids must be non-empty strings")
         if severity not in SEV_ORDER:
-            raise ConfigError(f"{CONFIG_FILE}: rule {rule!r} has unknown severity {severity!r} "
-                              f"(use {', '.join(SEV_ORDER)})")
+            raise ConfigError(
+                f"{CONFIG_FILE}: rule {rule!r} has unknown severity {severity!r} "
+                f"(use {', '.join(SEV_ORDER)})"
+            )
         if any(ch in rule for ch in "*?["):
             if not any(fnmatchcase(k, rule) for k in known):
                 raise ConfigError(f"{CONFIG_FILE}: rule glob {rule!r} matches no known rule id")
         elif rule not in known:
             near = difflib.get_close_matches(rule, sorted(known), n=3, cutoff=0.5)
-            raise ConfigError(f"{CONFIG_FILE}: unknown rule id {rule!r}" + (f" (did you mean {', '.join(near)}?)" if near else ""))
+            raise ConfigError(
+                f"{CONFIG_FILE}: unknown rule id {rule!r}"
+                + (f" (did you mean {', '.join(near)}?)" if near else "")
+            )
         cfg["rules"][rule] = severity
     hosts = doc.get("hosts") or []
     if isinstance(hosts, str):
@@ -1198,13 +1663,19 @@ def load_repo_config(root):
         paths = chk.get("paths")
         if isinstance(paths, str):
             paths = [paths]
-        if not isinstance(paths, list) or not paths or not all(isinstance(x, str) and x.strip() for x in paths):
+        if (
+            not isinstance(paths, list)
+            or not paths
+            or not all(isinstance(x, str) and x.strip() for x in paths)
+        ):
             raise ConfigError(f"{where}.paths must be a non-empty list of globs")
         for glob in paths:
             problem = _glob_pattern_problem(glob)
             if problem:
-                raise ConfigError(f"{where}.paths glob {glob!r} {problem}; "
-                                  f"globs must stay inside the scanned repository")
+                raise ConfigError(
+                    f"{where}.paths glob {glob!r} {problem}; "
+                    f"globs must stay inside the scanned repository"
+                )
         pattern = chk.get("pattern")
         if not isinstance(pattern, str) or not pattern:
             raise ConfigError(f"{where}.pattern must be a non-empty regex")
@@ -1221,8 +1692,16 @@ def load_repo_config(root):
         rid = str(chk.get("id") or f"check-{idx}")
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", rid):
             raise ConfigError(f"{where}.id must match [A-Za-z0-9_.-]+")
-        cfg["custom_checks"].append({"id": rid, "paths": paths, "pattern": pattern, "_compiled": compiled,
-                                     "severity": severity, "meaning": meaning.strip()})
+        cfg["custom_checks"].append(
+            {
+                "id": rid,
+                "paths": paths,
+                "pattern": pattern,
+                "_compiled": compiled,
+                "severity": severity,
+                "meaning": meaning.strip(),
+            }
+        )
     return cfg
 
 
@@ -1250,7 +1729,7 @@ def safe_glob(root, pattern):
         try:
             p.resolve().relative_to(base)
         except ValueError:
-            continue                      # symlink (or mount) escaping the scanned tree
+            continue  # symlink (or mount) escaping the scanned tree
         if p.is_file():
             yield p
 
@@ -1273,14 +1752,29 @@ def run_custom_checks(root, checks):
                         continue
                     matched += 1
                     if matched <= 20:
-                        findings.append(finding("custom", chk["severity"], rel(root, p), lineno,
-                                                 f"custom-check: {chk['id']} — {chk['meaning']}",
-                                                 line.strip()[:200], chk["meaning"]))
+                        findings.append(
+                            finding(
+                                "custom",
+                                chk["severity"],
+                                rel(root, p),
+                                lineno,
+                                f"custom-check: {chk['id']} — {chk['meaning']}",
+                                line.strip()[:200],
+                                chk["meaning"],
+                            )
+                        )
         if matched > 20:
-            findings.append(finding("custom", chk["severity"], "(repo)", 0,
-                                     f"custom-check: {chk['id']} matched {matched - 20} more line(s)",
-                                     f"{matched} matches total",
-                                     "Only the first 20 matches are shown per custom check; narrow the pattern or paths."))
+            findings.append(
+                finding(
+                    "custom",
+                    chk["severity"],
+                    "(repo)",
+                    0,
+                    f"custom-check: {chk['id']} matched {matched - 20} more line(s)",
+                    f"{matched} matches total",
+                    "Only the first 20 matches are shown per custom check; narrow the pattern or paths.",
+                )
+            )
     return findings
 
 
@@ -1295,7 +1789,9 @@ def verdict_consistent(report):
     prof = meta.get("profile")
     if not v or not prof:
         return True
-    fs = [f for f in report.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")]
+    fs = [
+        f for f in report.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")
+    ]
     try:
         rv, _, rc = verdict(fs, prof, report.get("ai_review"))
     except Exception:
@@ -1350,7 +1846,9 @@ def ai_demotion_consistent(report):
     a scanner, lowered a severity. Reports without AI annotations are trivially consistent.
     """
     meta = report.get("meta") or {}
-    findings = [f for f in report.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")]
+    findings = [
+        f for f in report.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")
+    ]
     marked = [f for f in findings if f.get("ai_demoted")]
     stored = meta.get("ai_demoted")
     if stored is None:
@@ -1384,8 +1882,10 @@ def privacy_summary_consistent(report):
         return True
     ver = report.get("version")
     if ver and ver != VERSION:
-        return True          # grouping rules may have changed since the report was produced
-    findings = [f for f in report.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")]
+        return True  # grouping rules may have changed since the report was produced
+    findings = [
+        f for f in report.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")
+    ]
     return privacy_summary(findings) == stored
 
 
@@ -1416,8 +1916,10 @@ def toolchain_pins():
     except OSError:
         pass
     try:
-        m = re.search(r"(?m)^ARG GITLEAKS_VERSION=([0-9][A-Za-z0-9_.+-]*)",
-                      (base / "Dockerfile").read_text(encoding="utf-8"))
+        m = re.search(
+            r"(?m)^ARG GITLEAKS_VERSION=([0-9][A-Za-z0-9_.+-]*)",
+            (base / "Dockerfile").read_text(encoding="utf-8"),
+        )
         if m:
             pins["gitleaks"] = m.group(1)
     except OSError:
@@ -1448,7 +1950,11 @@ def privacy_profile(summary):
     pii = len(summary.get("pii") or [])
     perms = len(summary.get("permissions") or [])
     consent = len(summary.get("consent") or [])
-    bits = [f"{trackers} tracker vendor(s)", f"{len(hosts)} third-party host(s)", f"{pii} PII item(s)"]
+    bits = [
+        f"{trackers} tracker vendor(s)",
+        f"{len(hosts)} third-party host(s)",
+        f"{pii} PII item(s)",
+    ]
     if summary.get("vendor"):
         bits.append(f"{len(summary['vendor'])} vendor config(s)")
     if perms:
@@ -1462,23 +1968,72 @@ def privacy_profile(summary):
 
 def privacy_summary(findings):
     """Structured 'what kind' overview of privacy findings, for the report and JSON."""
-    groups: dict[str, Any] = {"trackers": {}, "pii": [], "permissions": [], "fingerprinting": [], "storage": [],
-              "consent": [], "vendor": [], "first_party": [], "network": [], "retention": [], "uploads": [],
-              "transparency": [], "identity": [], "masking": []}
+    groups: dict[str, Any] = {
+        "trackers": {},
+        "pii": [],
+        "permissions": [],
+        "fingerprinting": [],
+        "storage": [],
+        "consent": [],
+        "vendor": [],
+        "first_party": [],
+        "network": [],
+        "retention": [],
+        "uploads": [],
+        "transparency": [],
+        "identity": [],
+        "masking": [],
+    }
 
     def add(group, value):
         if value and value not in groups[group]:
             groups[group].append(value)
 
-    permissions = {"android-permission", "android-feature", "extension-permission", "extension-resource",
-                   "extension-connectable", "macos-entitlement", "ios-tracking", "ios-tracking-domain",
-                   "ios-api-category", "ios-data-type", "ios-purpose-string", "ios-tracking-declaration",
-                   "browser-capability", "android-queries"}
-    storage = {"cookie-write", "cookie-flags", "cookie-lifetime", "browser-storage", "tracking-cookie", "client-id",
-               "import-time-storage"}
-    consent = {"consent-manager", "consent-gating", "consent-order", "consent-mode", "consent-state", "dnt-respect"}
-    network = {"insecure-endpoint", "external-endpoint", "referrer-policy", "permissions-policy", "iframe-allow",
-               "android-cleartext", "ios-cleartext", "import-time-network", "tracking-params", "form-method"}
+    permissions = {
+        "android-permission",
+        "android-feature",
+        "extension-permission",
+        "extension-resource",
+        "extension-connectable",
+        "macos-entitlement",
+        "ios-tracking",
+        "ios-tracking-domain",
+        "ios-api-category",
+        "ios-data-type",
+        "ios-purpose-string",
+        "ios-tracking-declaration",
+        "browser-capability",
+        "android-queries",
+    }
+    storage = {
+        "cookie-write",
+        "cookie-flags",
+        "cookie-lifetime",
+        "browser-storage",
+        "tracking-cookie",
+        "client-id",
+        "import-time-storage",
+    }
+    consent = {
+        "consent-manager",
+        "consent-gating",
+        "consent-order",
+        "consent-mode",
+        "consent-state",
+        "dnt-respect",
+    }
+    network = {
+        "insecure-endpoint",
+        "external-endpoint",
+        "referrer-policy",
+        "permissions-policy",
+        "iframe-allow",
+        "android-cleartext",
+        "ios-cleartext",
+        "import-time-network",
+        "tracking-params",
+        "form-method",
+    }
     transparency = {"privacy-doc", "store-disclosure", "undisclosed-vendor"}
     for f in findings:
         if f.get("tool") not in ("telemetry", "privacy"):
@@ -1488,7 +2043,7 @@ def privacy_summary(findings):
         if rule == "telemetry-identify":
             add("identity", key)
         elif rule.startswith("telemetry-"):
-            kind = rule[len("telemetry-"):]
+            kind = rule[len("telemetry-") :]
             vals = groups["trackers"].setdefault(kind, [])
             if key not in vals:
                 vals.append(key)
@@ -1524,18 +2079,23 @@ def verdict(findings, profile, ai):
     counts = {s: sum(1 for f in findings if f["severity"] == s) for s in SEV_ORDER}
     at_least = lambda s: sum(c for k, c in counts.items() if SEV_ORDER[k] >= SEV_ORDER[s])
     v = "GREEN"
-    if at_least(prof["yellow"]): v = "YELLOW"
+    if at_least(prof["yellow"]):
+        v = "YELLOW"
     for s, n in prof["red"]:
-        if at_least(s) >= n: v = "RED"
+        if at_least(s) >= n:
+            v = "RED"
     if ai and ai.get("intent") == "malicious" and float(ai.get("confidence", 0) or 0) >= 0.6:
         v = "RED"
     elif ai and ai.get("intent") == "suspicious" and v == "GREEN":
         v = "YELLOW"
     top = sorted(findings, key=lambda f: -SEV_ORDER[f["severity"]])
     if v == "RED":
-        why = ("the AI review set the verdict (no scanner findings)" if not top else
-               f"{counts['critical']} critical / {counts['high']} high findings, e.g. "
-               f"{top[0]['title']} ({top[0]['file']}:{top[0]['line']})")
+        why = (
+            "the AI review set the verdict (no scanner findings)"
+            if not top
+            else f"{counts['critical']} critical / {counts['high']} high findings, e.g. "
+            f"{top[0]['title']} ({top[0]['file']}:{top[0]['line']})"
+        )
     elif v == "YELLOW":
         why = f"No critical issues; {counts['high']} high, {counts['medium']} medium, {counts['low']} low findings worth a look"
     else:
@@ -1570,8 +2130,14 @@ def planner_rules(findings):
     groups: dict[str, list[dict]] = {}
     for f in findings:
         groups.setdefault(_explain_rule(f), []).append(f)
-    return sorted(groups.items(), key=lambda kv: (max(SEV_ORDER.get(f.get("severity"), 0) for f in kv[1]),
-                                                 -len(kv[1]), kv[0]))
+    return sorted(
+        groups.items(),
+        key=lambda kv: (
+            max(SEV_ORDER.get(f.get("severity"), 0) for f in kv[1]),
+            -len(kv[1]),
+            kv[0],
+        ),
+    )
 
 
 def _planner_pressure(findings, profile, ai=None):
@@ -1600,9 +2166,11 @@ def planner_plan(findings, profile, ai, target):
         for rule, fs in groups:
             cand = [f for f in remaining if _explain_rule(f) != rule]
             if len(cand) == len(remaining):
-                continue                       # already accepted
+                continue  # already accepted
             score = _planner_pressure(cand, profile, ai) + (
-                max(SEV_ORDER.get(f.get("severity"), 0) for f in fs), rule)
+                max(SEV_ORDER.get(f.get("severity"), 0) for f in fs),
+                rule,
+            )
             if best is None or score < best[0]:
                 best = (score, rule, fs)
         if best is None:
@@ -1639,7 +2207,9 @@ def explain_report(d, accept=(), target=None, write=False, ignore_file=None, rea
     if prof_name not in PROFILES:
         print(f"explain: no known profile in the report (found {prof_name!r})", file=sys.stderr)
         return 1
-    findings = [f for f in d.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")]
+    findings = [
+        f for f in d.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")
+    ]
     counts = d.get("counts")
     if not isinstance(counts, dict) or not counts:
         counts = {s: sum(1 for f in findings if f.get("severity") == s) for s in SEV_ORDER}
@@ -1651,9 +2221,14 @@ def explain_report(d, accept=(), target=None, write=False, ignore_file=None, rea
     stored = d.get("verdict")
     rv, why, _ = verdict(findings, prof_name, d.get("ai_review"))
     print(f"report {d.get('version', '?')}  |  profile {prof_name}  |  verdict {stored or '?'}")
-    print("counts: " + (", ".join(f"{k} {counts[k]}" for k in SEV_ORDER if counts.get(k)) or "none"))
+    print(
+        "counts: " + (", ".join(f"{k} {counts[k]}" for k in SEV_ORDER if counts.get(k)) or "none")
+    )
     if stored and stored != rv:
-        print(f"warning: stored verdict {stored} does not match the findings under {prof_name} ({rv})", file=sys.stderr)
+        print(
+            f"warning: stored verdict {stored} does not match the findings under {prof_name} ({rv})",
+            file=sys.stderr,
+        )
     print("thresholds:")
     for sev, n in prof["red"]:
         got = at_least(sev)
@@ -1665,13 +2240,17 @@ def explain_report(d, accept=(), target=None, write=False, ignore_file=None, rea
         for sev, n in prof["red"]:
             got = at_least(sev)
             if got >= n:
-                print(f"to leave RED: remove {got - n + 1} finding(s) at {sev}+ (at most {n - 1} may remain)")
+                print(
+                    f"to leave RED: remove {got - n + 1} finding(s) at {sev}+ (at most {n - 1} may remain)"
+                )
                 break
     elif rv == "YELLOW":
         print(f"to reach GREEN: remove all {ygot} finding(s) at {ysev}+")
     else:
         room = [f"{max(0, n - 1 - at_least(sev))} more {sev}+" for sev, n in prof["red"]]
-        print("headroom: " + ", ".join(room) + f", {max(0, 1 - ygot)} more {ysev}+ (then YELLOW/RED)")
+        print(
+            "headroom: " + ", ".join(room) + f", {max(0, 1 - ygot)} more {ysev}+ (then YELLOW/RED)"
+        )
     rules: dict[str, int] = {}
     for f in findings:
         rule = _rule_of(f)
@@ -1681,34 +2260,60 @@ def explain_report(d, accept=(), target=None, write=False, ignore_file=None, rea
         print("largest contributors: " + ", ".join(f"{r} x{n}" for r, n in top))
     if accept or target:
         rank = {"GREEN": 0, "YELLOW": 1, "RED": 2}
-        fs = [f for f in d.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")
-              and f.get("severity") in SEV_ORDER]
+        fs = [
+            f
+            for f in d.get("findings") or []
+            if isinstance(f, dict) and not f.get("suppressed") and f.get("severity") in SEV_ORDER
+        ]
         patterns = list(accept or [])
         if patterns:
             keep, dropped = planner_apply(fs, patterns)
             matched = sorted({_explain_rule(f) for f in dropped})
-            unmatched = [p for p in patterns if not any(fnmatchcase(_explain_rule(f), p) for f in dropped)]
+            unmatched = [
+                p for p in patterns if not any(fnmatchcase(_explain_rule(f), p) for f in dropped)
+            ]
             print("planner:")
-            print(f"  accepted: {len(dropped)} finding(s) from {len(matched)} rule(s)"
-                  + (f" ({', '.join(matched)})" if matched else "")
-                  + (f"; unmatched: {', '.join(unmatched)}" if unmatched else ""))
-            print(f"  after accepting: {verdict(keep, prof_name, d.get('ai_review'))[0]}"
-                  f"  (remaining findings: {_explain_counts(keep)})")
+            print(
+                f"  accepted: {len(dropped)} finding(s) from {len(matched)} rule(s)"
+                + (f" ({', '.join(matched)})" if matched else "")
+                + (f"; unmatched: {', '.join(unmatched)}" if unmatched else "")
+            )
+            print(
+                f"  after accepting: {verdict(keep, prof_name, d.get('ai_review'))[0]}"
+                f"  (remaining findings: {_explain_counts(keep)})"
+            )
         else:
             keep, dropped = list(fs), []
             print("planner:")
-        planned, remaining, v_plan = planner_plan(keep, prof_name, d.get("ai_review"), target) if target else ([], keep, None)
+        planned, remaining, v_plan = (
+            planner_plan(keep, prof_name, d.get("ai_review"), target)
+            if target
+            else ([], keep, None)
+        )
         if target:
             if not planned:
-                print(f"  target {target}: already satisfied by the accepted rules"
-                      if patterns else f"  target {target}: already satisfied")
+                print(
+                    f"  target {target}: already satisfied by the accepted rules"
+                    if patterns
+                    else f"  target {target}: already satisfied"
+                )
             else:
-                print("  planned (each step the rule that moves the verdict closest to the target): "
-                      + ", ".join(f"{r} ({len(g)} finding(s))" for r, g in planned))
+                print(
+                    "  planned (each step the rule that moves the verdict closest to the target): "
+                    + ", ".join(f"{r} ({len(g)} finding(s))" for r, g in planned)
+                )
                 reached = rank[v_plan] <= rank[str(target).upper()]
-                print(f"  after the plan: {v_plan}  (remaining findings: {_explain_counts(remaining)})")
-                print(f"  target {target}: {'reached' if reached else 'NOT reached'}"
-                      + ("" if reached else " (the AI review sets the verdict independently of the findings)"))
+                print(
+                    f"  after the plan: {v_plan}  (remaining findings: {_explain_counts(remaining)})"
+                )
+                print(
+                    f"  target {target}: {'reached' if reached else 'NOT reached'}"
+                    + (
+                        ""
+                        if reached
+                        else " (the AI review sets the verdict independently of the findings)"
+                    )
+                )
         if write:
             rules_to_write = sorted({r for r, _ in planned} | {_explain_rule(f) for f in dropped})
             if not rules_to_write:
@@ -1716,86 +2321,265 @@ def explain_report(d, accept=(), target=None, write=False, ignore_file=None, rea
             else:
                 ipath = ignore_file or SUPPRESS_FILE
                 added, skipped = write_suppressions(ipath, rules_to_write, reason)
-                print(f"  write: {added} rule(s) appended to {ipath}" + (f", {skipped} already present" if skipped else ""))
+                print(
+                    f"  write: {added} rule(s) appended to {ipath}"
+                    + (f", {skipped} already present" if skipped else "")
+                )
     return 0
 
 
 REMEDIATION = [
-    (r"(?i)^Download-and-execute", "pin a version and verify a checksum; avoid `curl … | sh` in install hooks and scripts"),
-    (r"(?i)^npm lifecycle script", "run `npm ci --ignore-scripts`, or review the script; `postinstall` runs automatically on every install"),
-    (r"(?i)^Code reads secrets/credentials", "keep the secret out of the path that also reaches the network, or make that call opt-in"),
-    (r"(?i)^gha-pwn-request", "use `pull_request` (read-only token) or stop checking out the PR head in `pull_request_target`"),
+    (
+        r"(?i)^Download-and-execute",
+        "pin a version and verify a checksum; avoid `curl … | sh` in install hooks and scripts",
+    ),
+    (
+        r"(?i)^npm lifecycle script",
+        "run `npm ci --ignore-scripts`, or review the script; `postinstall` runs automatically on every install",
+    ),
+    (
+        r"(?i)^Code reads secrets/credentials",
+        "keep the secret out of the path that also reaches the network, or make that call opt-in",
+    ),
+    (
+        r"(?i)^gha-pwn-request",
+        "use `pull_request` (read-only token) or stop checking out the PR head in `pull_request_target`",
+    ),
     (r"(?i)^gha-unpinned-action", "pin `uses:` to a full 40-character commit SHA"),
     (r"(?i)^gha-write-permissions", "add a least-privilege `permissions:` block to the workflow"),
-    (r"(?i)^gha-secret-echo", "stop echoing secrets; rely on masking and scope `env:` to the step that needs it"),
-    (r"(?i)^gha-privileged-trigger", "prefer `pull_request`, and check who can push to `workflow_run` upstream branches"),
-    (r"(?i)^gha-curl-pipe-shell", "download to a file, verify a checksum, then execute it (avoid `curl … | sh` in workflows)"),
-    (r"(?i)^gha-expression-unpinned", "pin every candidate in the matrix/input/env list to a full 40-character commit SHA"),
-    (r"(?i)^gha-secret-to-third-party", "pass a minimum-scoped token, or keep the secret on a first-party action"),
-    (r"(?i)^gha-secret-in-run", "pass the secret through `env:` and quote it; avoid xtrace/logging it"),
+    (
+        r"(?i)^gha-secret-echo",
+        "stop echoing secrets; rely on masking and scope `env:` to the step that needs it",
+    ),
+    (
+        r"(?i)^gha-privileged-trigger",
+        "prefer `pull_request`, and check who can push to `workflow_run` upstream branches",
+    ),
+    (
+        r"(?i)^gha-curl-pipe-shell",
+        "download to a file, verify a checksum, then execute it (avoid `curl … | sh` in workflows)",
+    ),
+    (
+        r"(?i)^gha-expression-unpinned",
+        "pin every candidate in the matrix/input/env list to a full 40-character commit SHA",
+    ),
+    (
+        r"(?i)^gha-secret-to-third-party",
+        "pass a minimum-scoped token, or keep the secret on a first-party action",
+    ),
+    (
+        r"(?i)^gha-secret-in-run",
+        "pass the secret through `env:` and quote it; avoid xtrace/logging it",
+    ),
     (r"(?i)^typosquat-dep", "verify the package name against the registry before adding it"),
-    (r"(?i)^(install|import)-time-(network|storage)", "move the side effect out of module scope or gate it behind a flag"),
-    (r"(?i)^install-time-fetch", "vendor the artifact into the repo, or make the build step explicit and reproducible"),
-    (r"(?i)^install-hook", "review the hook; run installs with scripts disabled where the tool allows it"),
+    (
+        r"(?i)^(install|import)-time-(network|storage)",
+        "move the side effect out of module scope or gate it behind a flag",
+    ),
+    (
+        r"(?i)^install-time-fetch",
+        "vendor the artifact into the repo, or make the build step explicit and reproducible",
+    ),
+    (
+        r"(?i)^install-hook",
+        "review the hook; run installs with scripts disabled where the tool allows it",
+    ),
     (r"(?i)^insecure-endpoint", "use https:// / wss://"),
-    (r"(?i)^(android|ios)-cleartext", "use TLS, or scope the cleartext exception to the hosts that need it"),
-    (r"(?i)^cookie-flags", "set `Secure; HttpOnly; SameSite=Lax` (or Strict) when writing the cookie"),
-    (r"(?i)^cookie-write", "prefer HttpOnly cookies set by the server when the value is not needed in JS"),
-    (r"(?i)^cookie-lifetime: cookie lifetime > 1 year", "shorten `Max-Age`/`Expires` to what the identifier actually needs"),
-    (r"(?i)^(android-permission|android-feature)", "request the permission at first use, and add `android:maxSdkVersion` if only old versions need it"),
-    (r"(?i)^android-queries", "declare only the packages you resolve, or prefer explicit intents over package visibility"),
-    (r"(?i)^extension-permission", "narrow the host match pattern, or move the permission to `optional_*`"),
-    (r"(?i)^extension-connectable", "replace `<all_urls>` in `externally_connectable` with the origins you actually message"),
+    (
+        r"(?i)^(android|ios)-cleartext",
+        "use TLS, or scope the cleartext exception to the hosts that need it",
+    ),
+    (
+        r"(?i)^cookie-flags",
+        "set `Secure; HttpOnly; SameSite=Lax` (or Strict) when writing the cookie",
+    ),
+    (
+        r"(?i)^cookie-write",
+        "prefer HttpOnly cookies set by the server when the value is not needed in JS",
+    ),
+    (
+        r"(?i)^cookie-lifetime: cookie lifetime > 1 year",
+        "shorten `Max-Age`/`Expires` to what the identifier actually needs",
+    ),
+    (
+        r"(?i)^(android-permission|android-feature)",
+        "request the permission at first use, and add `android:maxSdkVersion` if only old versions need it",
+    ),
+    (
+        r"(?i)^android-queries",
+        "declare only the packages you resolve, or prefer explicit intents over package visibility",
+    ),
+    (
+        r"(?i)^extension-permission",
+        "narrow the host match pattern, or move the permission to `optional_*`",
+    ),
+    (
+        r"(?i)^extension-connectable",
+        "replace `<all_urls>` in `externally_connectable` with the origins you actually message",
+    ),
     (r"(?i)^extension-resource", "narrow the `web_accessible_resources` match patterns"),
-    (r"(?i)^macos-entitlement", "drop the entitlement or add a per-use prompt (camera, microphone, location)"),
-    (r"(?i)^telemetry-session-replay", "load the replay SDK only after consent, and enable input/text masking"),
-    (r"(?i)^session-replay-mask", "enable input/text masking in the replay SDK, or load it only after consent"),
+    (
+        r"(?i)^macos-entitlement",
+        "drop the entitlement or add a per-use prompt (camera, microphone, location)",
+    ),
+    (
+        r"(?i)^telemetry-session-replay",
+        "load the replay SDK only after consent, and enable input/text masking",
+    ),
+    (
+        r"(?i)^session-replay-mask",
+        "enable input/text masking in the replay SDK, or load it only after consent",
+    ),
     (r"(?i)^telemetry-", "gate the SDK behind consent, or disable it with its documented opt-out"),
-    (r"(?i)^(third-party-|tracking-cookie|client-id|fingerprint)", "self-host the asset, or document and gate the host behind consent"),
-    (r"(?i)^consent-(gating|mode|order|state)", "load the tracker only after consent, and keep the consent decision server-side where possible"),
+    (
+        r"(?i)^(third-party-|tracking-cookie|client-id|fingerprint)",
+        "self-host the asset, or document and gate the host behind consent",
+    ),
+    (
+        r"(?i)^consent-(gating|mode|order|state)",
+        "load the tracker only after consent, and keep the consent decision server-side where possible",
+    ),
     (r"(?i)^data-retention", "set an explicit retention period and delete the data when it ends"),
-    (r"(?i)^dnt-respect", "read `navigator.doNotTrack`/`Sec-GPC` before starting analytics, not only your own opt-out"),
-    (r"(?i)^referrer-policy", "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)"),
-    (r"(?i)^permissions-policy", "send a `Permissions-Policy` header that disables features you do not use"),
+    (
+        r"(?i)^dnt-respect",
+        "read `navigator.doNotTrack`/`Sec-GPC` before starting analytics, not only your own opt-out",
+    ),
+    (
+        r"(?i)^referrer-policy",
+        "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+    ),
+    (
+        r"(?i)^permissions-policy",
+        "send a `Permissions-Policy` header that disables features you do not use",
+    ),
     (r"(?i)^iframe-allow", "narrow the iframe's `allow=` to the permissions that frame needs"),
-    (r"(?i)^browser-storage", "clear client storage on logout, or keep only non-identifying values there"),
-    (r"(?i)^browser-capability", "feature-detect and request permission before using the capability"),
-    (r"(?i)^form-method", "use POST for forms carrying user data, or keep the query string out of logs/referrers"),
-    (r"(?i)^(ios-api-category|ios-data-type|ios-purpose-string|ios-tracking)", "align the privacy manifest and purpose strings with what the code actually does"),
-    (r"(?i)^privacy-doc: no privacy policy", "add a PRIVACY.md/policy (or link one) and state what is collected"),
-    (r"(?i)^store-disclosure", "fill the store's data-collection disclosure (`data_collection_permissions`)"),
+    (
+        r"(?i)^browser-storage",
+        "clear client storage on logout, or keep only non-identifying values there",
+    ),
+    (
+        r"(?i)^browser-capability",
+        "feature-detect and request permission before using the capability",
+    ),
+    (
+        r"(?i)^form-method",
+        "use POST for forms carrying user data, or keep the query string out of logs/referrers",
+    ),
+    (
+        r"(?i)^(ios-api-category|ios-data-type|ios-purpose-string|ios-tracking)",
+        "align the privacy manifest and purpose strings with what the code actually does",
+    ),
+    (
+        r"(?i)^privacy-doc: no privacy policy",
+        "add a PRIVACY.md/policy (or link one) and state what is collected",
+    ),
+    (
+        r"(?i)^store-disclosure",
+        "fill the store's data-collection disclosure (`data_collection_permissions`)",
+    ),
     (r"(?i)^undisclosed-vendor", "name the vendor in the privacy docs, or gate it behind consent"),
     (r"(?i)^upload-limit", "state and enforce the upload size/type limit"),
     (r"(?i)^upload-surface", "check where the uploaded file is stored and who can read it"),
     (r"(?i)^vendor-pii", "disable `sendDefaultPii`, or list the fields the vendor receives"),
-    (r"(?i)^pii-(email|phone|address|postcode|ssn|card)", "move the value to config/env, or mark it as an example so the rule can ignore it"),
-    (r"(?i)^(pii-log|ip-logging)", "log an id instead of the object; truncate/hash the address before logging"),
-    (r"(?i)^(pii-in-url|tracking-params)", "strip the parameter before it reaches logs/referers, or use a POST body instead"),
-    (r"(?i)^coverage-low", "inspect the large or unsupported files manually; the verdict does not cover them"),
+    (
+        r"(?i)^pii-(email|phone|address|postcode|ssn|card)",
+        "move the value to config/env, or mark it as an example so the rule can ignore it",
+    ),
+    (
+        r"(?i)^(pii-log|ip-logging)",
+        "log an id instead of the object; truncate/hash the address before logging",
+    ),
+    (
+        r"(?i)^(pii-in-url|tracking-params)",
+        "strip the parameter before it reaches logs/referers, or use a POST body instead",
+    ),
+    (
+        r"(?i)^coverage-low",
+        "inspect the large or unsupported files manually; the verdict does not cover them",
+    ),
     (r"(?i)^MALICIOUS package", "remove or replace the package; check the registry advisory"),
     (r"(?i)^Vulnerable dependency", "upgrade to a version past the advisory range"),
-    (r"(?i)^Hardcoded secret", "rotate the credential, remove it from the file and ignore that file; git history still has the old value"),
+    (
+        r"(?i)^Hardcoded secret",
+        "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+    ),
     (r"(?i)^Bandit B113", "pass an explicit `timeout=` to the `requests` call"),
-    (r"(?i)^Bandit B310", "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme"),
-    (r"(?i)^Bandit ", "read the bandit rule documentation for the flagged call and fix the call site"),
-    (r"(?i)^GuardDog ", "read the flagged package behaviour; pin a version you reviewed, or replace the package"),
-    (r"(?i)^(Asks the agent to act silently)", "state the action in visible text, or explicitly allow it to act without asking"),
-    (r"(?i)^Dangerous flag enabled", "drop `dangerouslySkipPermissions`; approve actions per call, or scope the sandbox"),
-    (r"(?i)^Over-broad tool permission", "replace `*` / `Bash(*)` with the specific tools the agent needs"),
-    (r"(?i)^Remote MCP/plugin server", "confirm the endpoint host over TLS, or run the server locally"),
-    (r"(?i)^MCP server auto-installs", "pin the package (`pkg@1.2.3`) or pre-install it and run the lockfile binary"),
-    (r"(?i)^MCP/plugin server runs", "prefer a protocol-speaking server, or pin the download and verify a checksum"),
-    (r"(?i)^Filesystem access to root/home", "narrow the allowed paths to the repository, or mount the home directory read-only"),
-    (r"(?i)^Instructions to read and send secrets", "point the instruction at a file inside the repo, or say which env vars are safe to read"),
-    (r"(?i)^Invisible Unicode TAG characters|^Zero-width characters|^Bidirectional control characters",
-     "strip the invisible characters (U+200B–U+200F, U+2060–U+2064, U+00AD, or tag characters) unless they are deliberate"),
-    (r"(?i)^go-generate-fetch", "vendor the generated output or make the fetch reproducible (pin a version/checksum)"),
-    (r"(?i)^high-entropy-blob", "confirm the blob's origin (generated asset, certificate, embedded binary), or move it out of the source tree"),
-    (r"(?i)^magic-mismatch", "rename the file to its real type, or check it out with the tool that produced it; the extension is lying"),
-    (r"(?i)^make-just-hooks", "review the Make/just recipe; build targets should build, not download or open sockets"),
-    (r"(?i)^minified-outside-dist", "move minified files under dist/build, or keep the readable source next to them"),
-    (r"(?i)^(node-gyp-action|pip-build-hook|rust-build-rs)", "review the build script/backend; it runs at install or build time"),
-    (r"(?i)^md-", "move the instruction to visible text, or keep it if it is intentionally written for agents"),
+    (
+        r"(?i)^Bandit B310",
+        "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
+    ),
+    (
+        r"(?i)^Bandit ",
+        "read the bandit rule documentation for the flagged call and fix the call site",
+    ),
+    (
+        r"(?i)^GuardDog ",
+        "read the flagged package behaviour; pin a version you reviewed, or replace the package",
+    ),
+    (
+        r"(?i)^(Asks the agent to act silently)",
+        "state the action in visible text, or explicitly allow it to act without asking",
+    ),
+    (
+        r"(?i)^Dangerous flag enabled",
+        "drop `dangerouslySkipPermissions`; approve actions per call, or scope the sandbox",
+    ),
+    (
+        r"(?i)^Over-broad tool permission",
+        "replace `*` / `Bash(*)` with the specific tools the agent needs",
+    ),
+    (
+        r"(?i)^Remote MCP/plugin server",
+        "confirm the endpoint host over TLS, or run the server locally",
+    ),
+    (
+        r"(?i)^MCP server auto-installs",
+        "pin the package (`pkg@1.2.3`) or pre-install it and run the lockfile binary",
+    ),
+    (
+        r"(?i)^MCP/plugin server runs",
+        "prefer a protocol-speaking server, or pin the download and verify a checksum",
+    ),
+    (
+        r"(?i)^Filesystem access to root/home",
+        "narrow the allowed paths to the repository, or mount the home directory read-only",
+    ),
+    (
+        r"(?i)^Instructions to read and send secrets",
+        "point the instruction at a file inside the repo, or say which env vars are safe to read",
+    ),
+    (
+        r"(?i)^Invisible Unicode TAG characters|^Zero-width characters|^Bidirectional control characters",
+        "strip the invisible characters (U+200B–U+200F, U+2060–U+2064, U+00AD, or tag characters) unless they are deliberate",
+    ),
+    (
+        r"(?i)^go-generate-fetch",
+        "vendor the generated output or make the fetch reproducible (pin a version/checksum)",
+    ),
+    (
+        r"(?i)^high-entropy-blob",
+        "confirm the blob's origin (generated asset, certificate, embedded binary), or move it out of the source tree",
+    ),
+    (
+        r"(?i)^magic-mismatch",
+        "rename the file to its real type, or check it out with the tool that produced it; the extension is lying",
+    ),
+    (
+        r"(?i)^make-just-hooks",
+        "review the Make/just recipe; build targets should build, not download or open sockets",
+    ),
+    (
+        r"(?i)^minified-outside-dist",
+        "move minified files under dist/build, or keep the readable source next to them",
+    ),
+    (
+        r"(?i)^(node-gyp-action|pip-build-hook|rust-build-rs)",
+        "review the build script/backend; it runs at install or build time",
+    ),
+    (
+        r"(?i)^md-",
+        "move the instruction to visible text, or keep it if it is intentionally written for agents",
+    ),
 ]
 
 
@@ -1806,7 +2590,10 @@ NO_REMEDIATION = [
     (r"(?i)^first-party-endpoint", "inventory: a first-party API call, nothing to change"),
     (r"(?i)^consent-manager", "positive signal: a consent manager is present"),
     (r"(?i)^privacy-doc", "positive signal: the policy exists; read it for what it admits"),
-    (r"(?i)^cookie-lifetime", "informational: a session, short, expired or deletion lifetime is fine"),
+    (
+        r"(?i)^cookie-lifetime",
+        "informational: a session, short, expired or deletion lifetime is fine",
+    ),
 ]
 
 
@@ -1842,7 +2629,12 @@ def remediation_audit(findings):
     `mixed` is legitimate where one rule family has informational and actionable variants (for
     example `privacy-doc` present vs missing); `uncovered` fails the coverage test.
     """
-    out: dict[str, set[str]] = {"fixed": set(), "documented_none": set(), "mixed": set(), "uncovered": set()}
+    out: dict[str, set[str]] = {
+        "fixed": set(),
+        "documented_none": set(),
+        "mixed": set(),
+        "uncovered": set(),
+    }
     groups: dict[str, list[str | None]] = {}
     for f in findings or []:
         if not isinstance(f, dict):
@@ -1865,14 +2657,20 @@ def _rule_of(f):
 
 def diff_reports(old, new):
     """Compares two reports at (rule, file) granularity so line drift is not a change. Returns added, removed, counts."""
+
     def active(d):
-        return [f for f in (d.get("findings") or [])
-                if isinstance(f, dict) and not f.get("suppressed") and f.get("severity") in SEV_ORDER]
+        return [
+            f
+            for f in (d.get("findings") or [])
+            if isinstance(f, dict) and not f.get("suppressed") and f.get("severity") in SEV_ORDER
+        ]
+
     def index(d):
         out: dict[tuple[str, str], list[dict]] = {}
         for f in active(d):
             out.setdefault((_rule_of(f), f.get("file") or "?"), []).append(f)
         return out
+
     o, n = index(old), index(new)
     order = lambda f: (-SEV_ORDER[f["severity"]], f.get("file") or "", f.get("line") or 0)
     added = sorted((fs[0] for k, fs in n.items() if k not in o), key=order)
@@ -1884,7 +2682,13 @@ def gate_findings(old, new, min_severity):
     """Added findings at/above the gate severity (rule + file matching), plus the diff counters."""
     added, removed, old_n, new_n = diff_reports(old, new)
     thr = SEV_ORDER.get(min_severity, SEV_ORDER["medium"])
-    return [f for f in added if SEV_ORDER.get(f["severity"], 0) >= thr], added, removed, old_n, new_n
+    return (
+        [f for f in added if SEV_ORDER.get(f["severity"], 0) >= thr],
+        added,
+        removed,
+        old_n,
+        new_n,
+    )
 
 
 # Normalized determinism comparison: see "Determinism" in README.md for the guarantee and
@@ -1892,8 +2696,18 @@ def gate_findings(old, new, min_severity):
 # order and the OSV/trust network stages are deliberately not part of the normalized core.
 # `evidence` is deliberately excluded: it labels how a finding was obtained, and adding the
 # field must not make an older signed report compare DIFFERENT on `verify --rescan`.
-NORMALIZED_FINDING_FIELDS = ("tool", "severity", "rule", "file", "line", "title", "meaning",
-                             "snippet", "suppressed", "remediation")
+NORMALIZED_FINDING_FIELDS = (
+    "tool",
+    "severity",
+    "rule",
+    "file",
+    "line",
+    "title",
+    "meaning",
+    "snippet",
+    "suppressed",
+    "remediation",
+)
 
 
 NETWORK_TOOLS = ("osv-scanner", "trust")
@@ -1908,9 +2722,17 @@ def normalize_findings(findings, offline_only=False):
         if offline_only and f.get("tool") in NETWORK_TOOLS:
             continue
         out.append({k: f[k] for k in NORMALIZED_FINDING_FIELDS if k in f})
-    key = lambda f: (str(f.get("tool") or ""), str(f.get("severity") or ""), str(f.get("rule") or ""),
-                     str(f.get("file") or ""), int(f.get("line") or 0), str(f.get("title") or ""),
-                     str(f.get("snippet") or ""), bool(f.get("suppressed")), str(f.get("meaning") or ""))
+    key = lambda f: (
+        str(f.get("tool") or ""),
+        str(f.get("severity") or ""),
+        str(f.get("rule") or ""),
+        str(f.get("file") or ""),
+        int(f.get("line") or 0),
+        str(f.get("title") or ""),
+        str(f.get("snippet") or ""),
+        bool(f.get("suppressed")),
+        str(f.get("meaning") or ""),
+    )
     return sorted(out, key=key)
 
 
@@ -1921,8 +2743,11 @@ def report_fingerprint(d, offline_only=False):
     """
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     tools = d.get("tools") if isinstance(d.get("tools"), dict) else meta.get("tools") or {}
-    versions = {str(k): (v or {}).get("version") for k, v in tools.items()
-                if isinstance(v, dict) and not (offline_only and k in NETWORK_TOOLS)}
+    versions = {
+        str(k): (v or {}).get("version")
+        for k, v in tools.items()
+        if isinstance(v, dict) and not (offline_only and k in NETWORK_TOOLS)
+    }
     core = {
         "findings": normalize_findings(d.get("findings"), offline_only=offline_only),
         "ruleset": meta.get("ruleset"),
@@ -1932,16 +2757,21 @@ def report_fingerprint(d, offline_only=False):
         "capabilities": d.get("capabilities") or meta.get("capabilities"),
         "coverage": d.get("coverage") or meta.get("coverage"),
     }
-    return hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return hashlib.sha256(
+        json.dumps(core, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
 
 
 def rescan_difference(signed, fresh, offline_only=True):
     """(match, added, removed) between a signed report and a fresh scan of the same commit."""
-    if report_fingerprint(signed, offline_only=offline_only) == report_fingerprint(fresh, offline_only=offline_only):
+    if report_fingerprint(signed, offline_only=offline_only) == report_fingerprint(
+        fresh, offline_only=offline_only
+    ):
         return True, [], []
     added, removed, _, _ = diff_reports(
         {"findings": normalize_findings(signed.get("findings"), offline_only=offline_only)},
-        {"findings": normalize_findings(fresh.get("findings"), offline_only=offline_only)})
+        {"findings": normalize_findings(fresh.get("findings"), offline_only=offline_only)},
+    )
     return False, added, removed
 
 
@@ -1974,22 +2804,28 @@ REDACT_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 REDACT_CARD_RE = re.compile(r"(?<![\d.])(?:\d{4}[ -]?){3}\d{3,4}(?![\d.])")
 
 
-REDACT_PHONE_RE = re.compile(r"(?<![A-Za-z0-9+])\+\d[\d ().-]{6,14}\d|"
-                        r"(?<!\d)(?:\(\d{3}\)\s?|\d{3}[-. ])\d{3}[-.]\d{4}(?!\d)")
+REDACT_PHONE_RE = re.compile(
+    r"(?<![A-Za-z0-9+])\+\d[\d ().-]{6,14}\d|"
+    r"(?<!\d)(?:\(\d{3}\)\s?|\d{3}[-. ])\d{3}[-.]\d{4}(?!\d)"
+)
 
 
 def redact_pii(s):
     """Masks emails, phones, card numbers and US SSNs in a report line, so badges don't republish the PII they found."""
     if not s:
         return s
+
     def email(m):
         local, _, domain = m.group(0).partition("@")
         return (local[:1] + "***@" + domain) if len(local) > 1 else "***@" + domain
+
     s = REDACT_EMAIL_RE.sub(email, s)
     s = re.sub(r"\b\d{3}-\d{2}-(\d{4})\b", r"***-**-\1", s)
+
     def card(m):
         d = re.sub(r"\D", "", m.group(0))
         return f"{d[:4]} **** **** {d[-4:]}" if len(d) >= 15 else f"{d[:2]}****{d[-2:]}"
+
     s = REDACT_CARD_RE.sub(card, s)
     s = REDACT_PHONE_RE.sub(lambda m: m.group(0)[:4] + "****" + m.group(0)[-3:], s)
     return s
@@ -2012,9 +2848,9 @@ def parse_suppression(line, lineno=0):
         if m:
             until = m.group(1)
             if field == "reason":
-                reason = value[:m.start()].rstrip()
+                reason = value[: m.start()].rstrip()
             else:
-                body = value[:m.start()].rstrip()
+                body = value[: m.start()].rstrip()
             break
     if not body:
         return None
@@ -2068,22 +2904,35 @@ def apply_suppressions(findings, entries):
     for entry in entries:
         by_status[suppression_status(entry)].append(entry)
     keep = by_status["active"] + by_status["invalid"]
+
     def matches(f, entry):
         rule = _rule_of(f)
-        short = rule.split(" (")[0]           # older titles have no "rule: detail" prefix
-        return (fnmatchcase(rule, entry["rule"]) or fnmatchcase(short, entry["rule"])
-                or fnmatchcase(f["title"], entry["rule"]))
+        short = rule.split(" (")[0]  # older titles have no "rule: detail" prefix
+        return (
+            fnmatchcase(rule, entry["rule"])
+            or fnmatchcase(short, entry["rule"])
+            or fnmatchcase(f["title"], entry["rule"])
+        )
+
     active, suppressed, expired = [], [], []
     for f in findings:
         entry = next((e for e in keep if matches(f, e)), None)
         if entry:
             f["suppressed"] = True
-            record = {"rule": entry["rule"], "reason": entry.get("reason") or "",
-                      "until": entry.get("until"), "line": entry.get("line"),
-                      "status": suppression_status(entry)}
+            record = {
+                "rule": entry["rule"],
+                "reason": entry.get("reason") or "",
+                "until": entry.get("until"),
+                "line": entry.get("line"),
+                "status": suppression_status(entry),
+            }
             if entry.get("source") and entry["source"] != "ignore":
-                record.update({"source": entry["source"],
-                               "attestation": entry.get("attestation") or "unattested"})
+                record.update(
+                    {
+                        "source": entry["source"],
+                        "attestation": entry.get("attestation") or "unattested",
+                    }
+                )
                 if entry.get("signer"):
                     record["signer"] = entry["signer"]
             f["suppression"] = record
@@ -2091,11 +2940,19 @@ def apply_suppressions(findings, entries):
             continue
         stale = next((e for e in by_status["expired"] if matches(f, e)), None)
         if stale:
-            record = {"rule": stale["rule"], "reason": stale.get("reason") or "",
-                      "until": stale["until"], "line": stale.get("line")}
+            record = {
+                "rule": stale["rule"],
+                "reason": stale.get("reason") or "",
+                "until": stale["until"],
+                "line": stale.get("line"),
+            }
             if stale.get("source") and stale["source"] != "ignore":
-                record.update({"source": stale["source"],
-                               "attestation": stale.get("attestation") or "unattested"})
+                record.update(
+                    {
+                        "source": stale["source"],
+                        "attestation": stale.get("attestation") or "unattested",
+                    }
+                )
             f["suppression_expired"] = record
             if stale not in expired:
                 expired.append(stale)
@@ -2105,10 +2962,15 @@ def apply_suppressions(findings, entries):
 
 def suppression_notes(entries, expired):
     """Warning notes for expired or invalid .repobeagleignore entries (auditability of the lifecycle)."""
-    notes = [f"suppression for {e['rule']} expired on {e['until']}; finding re-activated" for e in expired]
+    notes = [
+        f"suppression for {e['rule']} expired on {e['until']}; finding re-activated"
+        for e in expired
+    ]
     for e in entries or []:
         if suppression_status(e) == "invalid":
-            notes.append(f"suppression for {e['rule']} has an invalid date {e['until']!r}; treated as active")
+            notes.append(
+                f"suppression for {e['rule']} has an invalid date {e['until']!r}; treated as active"
+            )
     return notes
 
 
@@ -2116,8 +2978,13 @@ def suppression_meta(entries, today=None):
     """meta.suppressions: rule, reason, until and status for every parsed entry (empty when none)."""
     out = []
     for e in entries or []:
-        row = {"rule": e["rule"], "reason": e.get("reason") or "", "until": e.get("until"),
-               "status": suppression_status(e, today), "line": e.get("line")}
+        row = {
+            "rule": e["rule"],
+            "reason": e.get("reason") or "",
+            "until": e.get("until"),
+            "status": suppression_status(e, today),
+            "line": e.get("line"),
+        }
         if e.get("source") and e["source"] != "ignore":
             row.update({"source": e["source"], "attestation": e.get("attestation") or "unattested"})
             if e.get("signer"):
@@ -2244,13 +3111,17 @@ def _cert_identities(pem):
     except Exception:
         return []
     names = []
-    for kind, value in info.get("subjectAltName") or ():
+    for _kind, value in info.get("subjectAltName") or ():
         if isinstance(value, str) and value not in names:
             names.append(value)
     if not names:
         for part in info.get("subject") or ():
             for key, value in part:
-                if key in ("commonName", "emailAddress") and isinstance(value, str) and value not in names:
+                if (
+                    key in ("commonName", "emailAddress")
+                    and isinstance(value, str)
+                    and value not in names
+                ):
                     names.append(value)
     return names
 
@@ -2293,7 +3164,9 @@ def load_policy(src):
     except OSError as ex:
         raise ConfigError(f"{POLICY_FILE}: {ex}")
     if len(raw) > POLICY_MAX_BYTES:
-        raise ConfigError(f"{POLICY_FILE}: {len(raw)} bytes exceeds the {POLICY_MAX_BYTES}-byte limit")
+        raise ConfigError(
+            f"{POLICY_FILE}: {len(raw)} bytes exceeds the {POLICY_MAX_BYTES}-byte limit"
+        )
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -2310,18 +3183,26 @@ def load_policy(src):
         raise ConfigError(f"{POLICY_BUNDLE}: {ex}")
     if bundle_raw is not None:
         if len(bundle_raw) > POLICY_BUNDLE_MAX_BYTES:
-            raise ConfigError(f"{POLICY_BUNDLE}: {len(bundle_raw)} bytes exceeds the {POLICY_BUNDLE_MAX_BYTES}-byte limit")
+            raise ConfigError(
+                f"{POLICY_BUNDLE}: {len(bundle_raw)} bytes exceeds the {POLICY_BUNDLE_MAX_BYTES}-byte limit"
+            )
         attestation = "signed"
         bundle_sha = hashlib.sha256(bundle_raw).hexdigest()
         signers = bundle_signers(bundle_raw)
     signer = signers[0] if len(signers) == 1 else None
     for entry in entries:
         entry.update({"source": "policy", "attestation": attestation, "signer": signer})
-    meta = {"path": POLICY_FILE, "version": POLICY_VERSION,
-            "sha256": hashlib.sha256(raw).hexdigest(), "attestation": attestation,
-            "bundle": POLICY_BUNDLE if bundle_raw is not None else None,
-            "bundle_sha256": bundle_sha, "signers": signers,
-            "entries": suppression_meta(entries), "suppressed": 0}
+    meta = {
+        "path": POLICY_FILE,
+        "version": POLICY_VERSION,
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "attestation": attestation,
+        "bundle": POLICY_BUNDLE if bundle_raw is not None else None,
+        "bundle_sha256": bundle_sha,
+        "signers": signers,
+        "entries": suppression_meta(entries),
+        "suppressed": 0,
+    }
     return {"entries": entries, "meta": meta}
 
 
@@ -2334,8 +3215,11 @@ def waivers_consistent(report):
     meta = report.get("meta") or {}
     waivers = meta.get("waivers")
     if waivers is None:
-        return not any((f.get("suppression") or {}).get("source") == "policy"
-                       for f in report.get("findings") or [] if isinstance(f, dict))
+        return not any(
+            (f.get("suppression") or {}).get("source") == "policy"
+            for f in report.get("findings") or []
+            if isinstance(f, dict)
+        )
     if not isinstance(waivers, dict):
         return False
     digest = waivers.get("sha256")
@@ -2349,7 +3233,11 @@ def waivers_consistent(report):
         return False
     rules = set()
     for entry in entries:
-        if not isinstance(entry, dict) or not isinstance(entry.get("rule"), str) or not entry["rule"]:
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("rule"), str)
+            or not entry["rule"]
+        ):
             return False
         if entry.get("status") not in ("active", "expired", "invalid"):
             return False
@@ -2372,13 +3260,18 @@ def _atomic_write(path, data):
     tmp.write_bytes(data)
     os.replace(tmp, path)
 
-TEST_PATH = re.compile(r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|testdata)/|(^|/)test_[^/]*$|_test\.\w+$|\.spec\.\w+$")
+
+TEST_PATH = re.compile(
+    r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|testdata)/|(^|/)test_[^/]*$|_test\.\w+$|\.spec\.\w+$"
+)
+
 
 def _json_file(path):
     try:
         return json.loads(Path(path).read_text(errors="replace"))
     except (OSError, ValueError):
         return None
+
 
 # --- Hard deadline: --max-seconds, partial reports, never a truncated GREEN -----------------
 def _file_seconds():
@@ -2387,13 +3280,17 @@ def _file_seconds():
     except ValueError:
         return 10.0
 
-SCAN_FILE_SECONDS = _file_seconds()   # per-file alarm around the regex parsers (BEAGLE_FILE_SECONDS)
+
+SCAN_FILE_SECONDS = _file_seconds()  # per-file alarm around the regex parsers (BEAGLE_FILE_SECONDS)
+
 
 class ScanDeadline(BaseException):
     """The --max-seconds budget expired. A BaseException so broad `except Exception` handlers cannot swallow it."""
 
+
 def _raise_scan_deadline(signum, frame):
     raise ScanDeadline("deadline reached")
+
 
 class _scan_alarm:
     """Arm SIGALRM for `seconds` and raise ScanDeadline on expiry (main thread only; no-op elsewhere)."""
@@ -2405,9 +3302,13 @@ class _scan_alarm:
         self.old_timer = None
 
     def __enter__(self):
-        if (self.seconds is None or self.seconds <= 0 or not hasattr(signal, "setitimer")
-                or getattr(signal, "SIGALRM", None) is None
-                or threading.current_thread() is not threading.main_thread()):
+        if (
+            self.seconds is None
+            or self.seconds <= 0
+            or not hasattr(signal, "setitimer")
+            or getattr(signal, "SIGALRM", None) is None
+            or threading.current_thread() is not threading.main_thread()
+        ):
             return self
         self.old = signal.getsignal(signal.SIGALRM)
         signal.signal(signal.SIGALRM, _raise_scan_deadline)
@@ -2423,13 +3324,45 @@ class _scan_alarm:
                 signal.setitimer(signal.ITIMER_REAL, self.old_timer[0], self.old_timer[1])
         return False
 
+
 def _deadline_left(deadline):
     """Seconds until the deadline (negative once passed), or None when there is no deadline."""
     return None if deadline is None else deadline - time.monotonic()
 
-ARCHIVE_EXT = (".zip", ".7z", ".rar", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".tar.bz2", ".gz", ".xz", ".bz2", ".zst")
 
-BINARY_EXT = {".exe", ".dll", ".so", ".dylib", ".node", ".pyc", ".jar", ".whl", ".bin", ".scr", ".msi", ".deb", ".rpm", ".apk", ".dmg"}
+ARCHIVE_EXT = (
+    ".zip",
+    ".7z",
+    ".rar",
+    ".tar",
+    ".tar.gz",
+    ".tgz",
+    ".tar.xz",
+    ".tar.bz2",
+    ".gz",
+    ".xz",
+    ".bz2",
+    ".zst",
+)
+
+BINARY_EXT = {
+    ".exe",
+    ".dll",
+    ".so",
+    ".dylib",
+    ".node",
+    ".pyc",
+    ".jar",
+    ".whl",
+    ".bin",
+    ".scr",
+    ".msi",
+    ".deb",
+    ".rpm",
+    ".apk",
+    ".dmg",
+}
+
 
 def zip_encrypted(p):
     """Reads only zip local-file headers (no extraction): general-purpose flag bit 0 = encrypted. 7z/rar: unknown -> None."""
@@ -2438,6 +3371,7 @@ def zip_encrypted(p):
             head = fh.read(64)
         if head[:4] == b"PK\x03\x04":
             import zipfile  # reads the central directory only; never extracts
+
             try:
                 with zipfile.ZipFile(p) as z:
                     return any(i.flag_bits & 1 for i in z.infolist())

@@ -1,25 +1,16 @@
-import argparse, base64, concurrent.futures, difflib, hashlib, hmac, json, os, platform, queue, re, shlex, shutil, signal, subprocess, sys, tempfile, threading, time, unicodedata, uuid, zipfile
-import urllib.error, urllib.parse, urllib.request
-from datetime import date, datetime, timezone
-from fnmatch import fnmatchcase
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+import concurrent.futures
+import json
+import re
+import subprocess
+import sys
 from pathlib import Path
-
+from typing import Any
 
 # --- cross-module imports ---
-
 from .core import VERSION, _atomic_write
 from .fetch import GITHUB_REPO_RE, _ensure_cosign, cosign_sign_blob
 from .report import html_report
 from .scanners import ScanFailure, scan_json_report, tree_digest
-
-
-
-
-
-
-
 
 # ---------------------------------------------------------------------------
 # Public precomputed index: curated repositories -> signed results + static pages
@@ -60,12 +51,16 @@ def _index_resolve(entry):
         name = re.sub(r"[^A-Za-z0-9_.-]+", "-", path.name).strip("-") or "repo"
         return f"local/{name}", str(path.resolve()), None, tree_digest(path)[:40], True
     m = GITHUB_REPO_RE.match(entry)
-    slug = f"{m.group(1)}/{m.group(2)}" if m else (entry if INDEX_ENTRY_RE.fullmatch(entry) else None)
+    slug = (
+        f"{m.group(1)}/{m.group(2)}" if m else (entry if INDEX_ENTRY_RE.fullmatch(entry) else None)
+    )
     if not slug:
         raise ValueError("not an existing directory or owner/repo")
     url = f"https://github.com/{slug}.git"
     try:
-        r = subprocess.run(["git", "ls-remote", url, "HEAD"], capture_output=True, text=True, timeout=60)
+        r = subprocess.run(
+            ["git", "ls-remote", url, "HEAD"], capture_output=True, text=True, timeout=60
+        )
     except Exception as ex:
         raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
     if r.returncode != 0 or not r.stdout.strip():
@@ -78,7 +73,11 @@ def _index_paths(out, slug, sha):
     owner, name = slug.split("/", 1)
     results = Path(out) / INDEX_RESULTS / owner
     pages = Path(out) / INDEX_PAGES / owner
-    return results / f"{name}@{sha}.json", results / f"{name}@{sha}.sigstore.json", pages / f"{name}.html"
+    return (
+        results / f"{name}@{sha}.json",
+        results / f"{name}@{sha}.sigstore.json",
+        pages / f"{name}.html",
+    )
 
 
 def _index_report(raw, slug, sha, local):
@@ -86,7 +85,11 @@ def _index_report(raw, slug, sha, local):
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     meta["scanned_repo"] = slug
     meta["scanned_sha"] = sha
-    meta["index"] = {"name": "repobeagle", "version": VERSION, "mode": "local" if local else "github"}
+    meta["index"] = {
+        "name": "repobeagle",
+        "version": VERSION,
+        "mode": "local" if local else "github",
+    }
     d["meta"] = meta
     return d, json.dumps(d, indent=2).encode()
 
@@ -101,13 +104,17 @@ def _index_scan(entry, out, args):
     if report.is_file() and (not getattr(args, "sign", False) or bundle.is_file()):
         return {"entry": entry, "status": "skipped", "slug": slug, "sha": sha}
     try:
-        raw = scan_json_report(target, ref,
-                               profile=getattr(args, "profile", "balanced"),
-                               no_docker=getattr(args, "no_docker", False),
-                               no_osv=getattr(args, "no_osv", False),
-                               no_trust=getattr(args, "no_trust", False),
-                               privacy_only=getattr(args, "privacy_only", False),
-                               jobs=1, timeout=getattr(args, "timeout", 1800))
+        raw = scan_json_report(
+            target,
+            ref,
+            profile=getattr(args, "profile", "balanced"),
+            no_docker=getattr(args, "no_docker", False),
+            no_osv=getattr(args, "no_osv", False),
+            no_trust=getattr(args, "no_trust", False),
+            privacy_only=getattr(args, "privacy_only", False),
+            jobs=1,
+            timeout=getattr(args, "timeout", 1800),
+        )
         d, data = _index_report(raw, slug, sha, local)
     except ScanFailure as ex:
         return {"entry": entry, "status": "failed", "reason": str(ex)[:300]}
@@ -118,10 +125,21 @@ def _index_scan(entry, out, args):
         if not ok:
             report.unlink(missing_ok=True)
             bundle.unlink(missing_ok=True)
-            return {"entry": entry, "status": "failed", "slug": slug, "sha": sha,
-                    "reason": f"signing failed: {detail}"}
-    return {"entry": entry, "status": "scanned", "slug": slug, "sha": sha,
-            "verdict": d.get("verdict"), "counts": d.get("counts")}
+            return {
+                "entry": entry,
+                "status": "failed",
+                "slug": slug,
+                "sha": sha,
+                "reason": f"signing failed: {detail}",
+            }
+    return {
+        "entry": entry,
+        "status": "scanned",
+        "slug": slug,
+        "sha": sha,
+        "verdict": d.get("verdict"),
+        "counts": d.get("counts"),
+    }
 
 
 def _index_collect(out):
@@ -137,7 +155,7 @@ def _index_collect(out):
         if not isinstance(d, dict) or d.get("verdict") not in ("GREEN", "YELLOW", "RED"):
             continue
         owner = report.parent.name
-        name, _, sha = report.name[:-len(".json")].partition("@")
+        name, _, sha = report.name[: -len(".json")].partition("@")
         if not name or not sha:
             continue
         meta: dict[str, Any] = d["meta"] if isinstance(d.get("meta"), dict) else {}
@@ -145,9 +163,16 @@ def _index_collect(out):
         slug = f"{owner}/{name}"
         previous = latest.get(slug)
         if previous is None or key > previous["key"]:
-            latest[slug] = {"slug": slug, "name": name, "owner": owner, "sha": sha, "key": key,
-                            "report": report, "data": d,
-                            "bundle": report.with_name(report.name[:-len(".json")] + ".sigstore.json")}
+            latest[slug] = {
+                "slug": slug,
+                "name": name,
+                "owner": owner,
+                "sha": sha,
+                "key": key,
+                "report": report,
+                "data": d,
+                "bundle": report.with_name(report.name[: -len(".json")] + ".sigstore.json"),
+            }
     return latest
 
 
@@ -175,9 +200,10 @@ def _index_page_entries(entries):
         rows.append(
             f'<tr><td><a href="{INDEX_PAGES}/{slug}.html">{slug}</a></td>'
             f'<td class="{verdict}">{verdict}</td>'
-            f'<td>{counts.get("critical", 0)}</td><td>{counts.get("high", 0)}</td>'
-            f'<td>{counts.get("medium", 0)}</td><td>{counts.get("low", 0)}</td>'
-            f'<td><code>{entry["sha"][:12]}</code></td></tr>')
+            f"<td>{counts.get('critical', 0)}</td><td>{counts.get('high', 0)}</td>"
+            f"<td>{counts.get('medium', 0)}</td><td>{counts.get('low', 0)}</td>"
+            f"<td><code>{entry['sha'][:12]}</code></td></tr>"
+        )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RepoBeagle index: popular repository verdicts</title>
@@ -229,7 +255,7 @@ def cmd_index(a):
     if a.sign and not _ensure_cosign():
         print("index: --sign needs cosign; install it or run ./install.sh", file=sys.stderr)
         return 1
-    limit = entries[:int(a.cap)] if int(a.cap) > 0 else entries
+    limit = entries[: int(a.cap)] if int(a.cap) > 0 else entries
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, int(a.jobs))) as pool:
         futures = {pool.submit(_index_scan, entry, out, a): entry for entry in limit}
@@ -237,11 +263,18 @@ def cmd_index(a):
             try:
                 row = future.result()
             except Exception as ex:
-                row = {"entry": futures[future], "status": "failed", "reason": f"{type(ex).__name__}: {ex}"}
+                row = {
+                    "entry": futures[future],
+                    "status": "failed",
+                    "reason": f"{type(ex).__name__}: {ex}",
+                }
             results.append(row)
             label = row.get("slug") or row["entry"]
-            print(f"index: {row['status']} {label}" + (f" ({row['reason']})" if row.get("reason") else ""),
-                  file=sys.stderr)
+            print(
+                f"index: {row['status']} {label}"
+                + (f" ({row['reason']})" if row.get("reason") else ""),
+                file=sys.stderr,
+            )
     latest = _index_collect(out)
     for entry in latest.values():
         page = Path(out) / INDEX_PAGES / entry["owner"] / f"{entry['name']}.html"
@@ -251,11 +284,22 @@ def cmd_index(a):
     scanned = sum(1 for r in results if r["status"] == "scanned")
     skipped = sum(1 for r in results if r["status"] == "skipped")
     failed = sum(1 for r in results if r["status"] == "failed")
-    print(f"index: {scanned} scanned, {skipped} skipped (unchanged SHA), {failed} failed; "
-          f"{len(latest)} published page(s) in {out}")
+    print(
+        f"index: {scanned} scanned, {skipped} skipped (unchanged SHA), {failed} failed; "
+        f"{len(latest)} published page(s) in {out}"
+    )
     if a.json:
-        Path(a.json).write_text(json.dumps({"scanned": scanned, "skipped": skipped, "failed": failed,
-                                            "results": sorted(results, key=lambda r: r.get("entry", "")),
-                                            "published": sorted(latest)}, indent=2))
+        Path(a.json).write_text(
+            json.dumps(
+                {
+                    "scanned": scanned,
+                    "skipped": skipped,
+                    "failed": failed,
+                    "results": sorted(results, key=lambda r: r.get("entry", "")),
+                    "published": sorted(latest),
+                },
+                indent=2,
+            )
+        )
         print(f"[repobeagle] JSON written to {a.json}", file=sys.stderr)
     return 0 if latest else 1

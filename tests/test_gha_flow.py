@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """T13 workflow data-flow: finite matrix/input/env expansion, secret flows, bounded fallback."""
+
 import json
 import subprocess
 import sys
@@ -33,19 +34,43 @@ def test_fixture_matrix():
     exp = [f for f in fs if f["rule"] == "gha-expression-unpinned"]
     sec = [f for f in fs if f["rule"] == "gha-secret-to-third-party"]
     run = [f for f in fs if f["rule"] == "gha-secret-in-run"]
-    check("a matrix-built uses with an unpinned entry fires", len(exp) == 1
-          and "actions/checkout@v4" in exp[0]["snippet"] and "acme/deploy@v1" in exp[0]["snippet"], exp)
+    check(
+        "a matrix-built uses with an unpinned entry fires",
+        len(exp) == 1
+        and "actions/checkout@v4" in exp[0]["snippet"]
+        and "acme/deploy@v1" in exp[0]["snippet"],
+        exp,
+    )
     job_doc = rb.parse_yaml_subset(text)
-    check("the pinned matrix job does not fire", len(exp) == 1 and "acme/deploy@v1" in exp[0]["snippet"], exp)
-    check("a secret passed to a third-party action fires once",
-          len(sec) == 1 and "acme/deploy" in sec[0]["title"], sec)
-    check("a secret passed to actions/checkout stays quiet",
-          not any("actions/checkout" in f["title"] and not f["title"].startswith("gha-expression") for f in sec), sec)
-    check("a secret interpolated into a shell command is info",
-          len(run) == 1 and run[0]["severity"] == "info", run)
+    check(
+        "the pinned matrix job does not fire",
+        len(exp) == 1 and "acme/deploy@v1" in exp[0]["snippet"],
+        exp,
+    )
+    check(
+        "a secret passed to a third-party action fires once",
+        len(sec) == 1 and "acme/deploy" in sec[0]["title"],
+        sec,
+    )
+    check(
+        "a secret passed to actions/checkout stays quiet",
+        not any(
+            "actions/checkout" in f["title"] and not f["title"].startswith("gha-expression")
+            for f in sec
+        ),
+        sec,
+    )
+    check(
+        "a secret interpolated into a shell command is info",
+        len(run) == 1 and run[0]["severity"] == "info",
+        run,
+    )
     run_body = job_doc["jobs"]["deploy"]["steps"][2]["run"]
-    check("the block-scalar run body is parsed", "deploy.sh" in run_body and "${{ secrets.DEPLOY_KEY }}" in run_body,
-          run_body)
+    check(
+        "the block-scalar run body is parsed",
+        "deploy.sh" in run_body and "${{ secrets.DEPLOY_KEY }}" in run_body,
+        run_body,
+    )
 
 
 def test_pinned_and_inputs_env():
@@ -63,8 +88,11 @@ jobs:
       - uses: ${{{{ matrix.action }}}}
 """
     fs = rb.analyze_workflow(pinned, "pinned.yml")
-    check("a fully pinned matrix produces no expression finding",
-          not [f for f in fs if f["rule"] == "gha-expression-unpinned"], fs)
+    check(
+        "a fully pinned matrix produces no expression finding",
+        not [f for f in fs if f["rule"] == "gha-expression-unpinned"],
+        fs,
+    )
 
     call = """name: call
 on:
@@ -84,7 +112,11 @@ jobs:
 """
     fs = rb.analyze_workflow(call, "call.yml")
     exp = [f for f in fs if f["rule"] == "gha-expression-unpinned"]
-    check("workflow_call input defaults resolve", any("acme/tool@v1" in f["snippet"] for f in exp), exp)
+    check(
+        "workflow_call input defaults resolve",
+        any("acme/tool@v1" in f["snippet"] for f in exp),
+        exp,
+    )
     check("job env values resolve", any("actions/checkout@v4" in f["snippet"] for f in exp), exp)
 
     unknown = """name: unknown
@@ -96,35 +128,71 @@ jobs:
       - uses: ${{ fromJSON(needs.pick.outputs.action) }}
 """
     fs = rb.analyze_workflow(unknown, "unknown.yml")
-    check("an unresolvable expression assumes worst and says so",
-          any(f["rule"] == "gha-expression-unpinned" and "cannot be resolved" in f["title"] for f in fs), fs)
+    check(
+        "an unresolvable expression assumes worst and says so",
+        any(
+            f["rule"] == "gha-expression-unpinned" and "cannot be resolved" in f["title"]
+            for f in fs
+        ),
+        fs,
+    )
 
     big = "name: big\non: [workflow_dispatch]\njobs:\n  b:\n    runs-on: ubuntu-latest\n    strategy:\n"
     big += "      matrix:\n" + "".join(f"        k{i}: [a, b]\n" for i in range(10))
     big += "    steps:\n      - uses: ${{ matrix.k0 }}\n"
     fs = rb.analyze_workflow(big, "big.yml")
-    check("a matrix over the expansion cap assumes worst",
-          any(f["rule"] == "gha-expression-unpinned" and "too large" in f["title"] for f in fs), fs)
+    check(
+        "a matrix over the expansion cap assumes worst",
+        any(f["rule"] == "gha-expression-unpinned" and "too large" in f["title"] for f in fs),
+        fs,
+    )
 
 
 def test_parser_and_scan():
     doc = rb.parse_yaml_subset("steps:\n  - run: |\n      echo one\n      echo ${{ secrets.X }}\n")
-    check("YAML subset supports block scalars in list items",
-          doc["steps"][0]["run"] == "echo one\necho ${{ secrets.X }}", doc)
+    check(
+        "YAML subset supports block scalars in list items",
+        doc["steps"][0]["run"] == "echo one\necho ${{ secrets.X }}",
+        doc,
+    )
 
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "flow.json"
-        r = subprocess.run([sys.executable, "repobeagle.py", "scan", "tests/fixtures/trap-gha-flow",
-                            "--no-docker", "--no-osv", "--no-trust", "--no-cache", "--no-color",
-                            "--json", str(out)], cwd=ROOT, capture_output=True, text=True, timeout=300)
+        r = subprocess.run(
+            [
+                sys.executable,
+                "repobeagle.py",
+                "scan",
+                "tests/fixtures/trap-gha-flow",
+                "--no-docker",
+                "--no-osv",
+                "--no-trust",
+                "--no-cache",
+                "--no-color",
+                "--json",
+                str(out),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
         d = json.loads(out.read_text(encoding="utf-8"))
         rs = {f["rule"] for f in d["findings"]}
-        check("the scan integrates the data-flow findings",
-              r.returncode in (0, 1, 2) and {"gha-expression-unpinned", "gha-secret-to-third-party",
-                                             "gha-secret-in-run"} <= rs, sorted(rs))
-        check("literal findings still fire alongside data-flow",
-              "gha-unpinned-action" in rs, sorted(rs))
-        check("the JSON stays consistent", rb.verdict_consistent(d) and rb.privacy_mode_consistent(d))
+        check(
+            "the scan integrates the data-flow findings",
+            r.returncode in (0, 1, 2)
+            and {"gha-expression-unpinned", "gha-secret-to-third-party", "gha-secret-in-run"} <= rs,
+            sorted(rs),
+        )
+        check(
+            "literal findings still fire alongside data-flow",
+            "gha-unpinned-action" in rs,
+            sorted(rs),
+        )
+        check(
+            "the JSON stays consistent", rb.verdict_consistent(d) and rb.privacy_mode_consistent(d)
+        )
 
 
 if __name__ == "__main__":

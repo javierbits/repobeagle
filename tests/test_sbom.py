@@ -1,4 +1,5 @@
 """CycloneDX 1.6 SBOM export: npm/pip/cargo fixtures validate against the vendored schema."""
+
 import json
 import subprocess
 import sys
@@ -23,7 +24,12 @@ FIXTURES = {
     "pip": ("tests/fixtures/sbom-pip", "pkg:pypi/flask@2.0.0"),
     "cargo": ("tests/fixtures/sbom-cargo", "pkg:cargo/time@0.1.45"),
 }
-META = {"target": "sbom-fixture", "commit": "a" * 40, "profile": "balanced", "ruleset": "0123456789ab"}
+META = {
+    "target": "sbom-fixture",
+    "commit": "a" * 40,
+    "profile": "balanced",
+    "ruleset": "0123456789ab",
+}
 
 
 def errors(doc):
@@ -31,7 +37,12 @@ def errors(doc):
 
 
 def report(findings=()):
-    return {"verdict": "YELLOW", "counts": {"high": 1, "low": 2}, "meta": META, "findings": list(findings)}
+    return {
+        "verdict": "YELLOW",
+        "counts": {"high": 1, "low": 2},
+        "meta": META,
+        "findings": list(findings),
+    }
 
 
 def test_schema_and_purls():
@@ -43,33 +54,64 @@ def test_schema_and_purls():
         assert want in purls, (eco, purls)
         assert purls == sorted(purls), eco
         assert len(purls) == len(set(purls)), ("duplicate purls", eco)
-        assert not any(c["name"] == "" or c["name"] == "sbom-fixture" for c in doc["components"]), \
-            ("the project itself is metadata.component, not a library component", eco)
-        assert all(c["bom-ref"] == c["purl"] and c["type"] == "library" for c in doc["components"]), eco
+        assert not any(c["name"] == "" or c["name"] == "sbom-fixture" for c in doc["components"]), (
+            "the project itself is metadata.component, not a library component",
+            eco,
+        )
+        assert all(
+            c["bom-ref"] == c["purl"] and c["type"] == "library" for c in doc["components"]
+        ), eco
         assert doc["serialNumber"].startswith("urn:uuid:"), eco
-        assert doc["metadata"]["component"] == {"type": "application", "name": "sbom-fixture", "version": META["commit"]}
+        assert doc["metadata"]["component"] == {
+            "type": "application",
+            "name": "sbom-fixture",
+            "version": META["commit"],
+        }
         props = {p["name"]: p["value"] for p in doc["metadata"]["properties"]}
         assert props["repobeagle:verdict"] == "YELLOW" and props["repobeagle:profile"] == "balanced"
-        assert props["repobeagle:counts.high"] == "1" and props["repobeagle:commit"] == META["commit"]
+        assert (
+            props["repobeagle:counts.high"] == "1" and props["repobeagle:commit"] == META["commit"]
+        )
         assert doc["vulnerabilities"] == []
         print(f"PASS sbom schema+purls {eco}")
 
 
 def test_osv_findings_become_vulnerabilities():
-    doc = rb.sbom_report(ROOT / FIXTURES["npm"][0], report([
-        {"tool": "osv-scanner", "severity": "high", "title": "Vulnerable dependency: lodash@4.17.21",
-         "snippet": "GHSA-aaaa-bbbb-cccc, CVE-2021-23337", "remediation": "Upgrade lodash to 4.17.21+."},
-        {"tool": "osv-scanner", "severity": "low", "title": "Vulnerable dependency: not-in-the-lockfile@9.9.9",
-         "snippet": "GHSA-unknown"},
-        {"tool": "osv-scanner", "severity": "critical", "suppressed": True,
-         "title": "Vulnerable dependency: lodash@4.17.21", "snippet": "GHSA-suppressed"},
-    ]))
+    doc = rb.sbom_report(
+        ROOT / FIXTURES["npm"][0],
+        report(
+            [
+                {
+                    "tool": "osv-scanner",
+                    "severity": "high",
+                    "title": "Vulnerable dependency: lodash@4.17.21",
+                    "snippet": "GHSA-aaaa-bbbb-cccc, CVE-2021-23337",
+                    "remediation": "Upgrade lodash to 4.17.21+.",
+                },
+                {
+                    "tool": "osv-scanner",
+                    "severity": "low",
+                    "title": "Vulnerable dependency: not-in-the-lockfile@9.9.9",
+                    "snippet": "GHSA-unknown",
+                },
+                {
+                    "tool": "osv-scanner",
+                    "severity": "critical",
+                    "suppressed": True,
+                    "title": "Vulnerable dependency: lodash@4.17.21",
+                    "snippet": "GHSA-suppressed",
+                },
+            ]
+        ),
+    )
     assert not errors(doc), errors(doc)
     by_id = {v["id"]: v for v in doc["vulnerabilities"]}
     assert set(by_id) == {"GHSA-aaaa-bbbb-cccc", "CVE-2021-23337"}, by_id
     for v in by_id.values():
         assert v["affects"] == [{"ref": "pkg:npm/lodash@4.17.21"}], v
-        assert v["ratings"][0]["severity"] == "high" and v["ratings"][0]["source"]["name"] == "OSV", v
+        assert (
+            v["ratings"][0]["severity"] == "high" and v["ratings"][0]["source"]["name"] == "OSV"
+        ), v
         assert v["recommendation"] == "Upgrade lodash to 4.17.21+.", v
     assert not any("not-in-the-lockfile" in json.dumps(v) for v in by_id.values())
     assert not any(v["id"] == "GHSA-suppressed" for v in doc["vulnerabilities"])
@@ -96,16 +138,35 @@ def test_cli_writes_sbom():
     with tempfile.TemporaryDirectory() as td:
         out = Path(td, "sbom.json")
         proc = subprocess.run(
-            [sys.executable, "repobeagle.py", "scan", FIXTURES["cargo"][0], "--no-color", "--no-docker",
-             "--no-osv", "--no-trust", "--sbom", str(out), "--json", str(Path(td, "r.json"))],
-            cwd=ROOT, capture_output=True, text=True, timeout=300,
+            [
+                sys.executable,
+                "repobeagle.py",
+                "scan",
+                FIXTURES["cargo"][0],
+                "--no-color",
+                "--no-docker",
+                "--no-osv",
+                "--no-trust",
+                "--sbom",
+                str(out),
+                "--json",
+                str(Path(td, "r.json")),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=300,
         )
         assert proc.returncode == 0, (proc.returncode, proc.stdout[-800:], proc.stderr[-800:])
         doc = json.loads(out.read_text(encoding="utf-8"))
         assert not errors(doc), errors(doc)
-        assert [c["purl"] for c in doc["components"]] == \
-            ["pkg:cargo/serde@1.0.210", "pkg:cargo/time@0.1.45"], doc["components"]
-        assert doc["metadata"]["component"]["name"] == "tests/fixtures/sbom-cargo", doc["metadata"]["component"]
+        assert [c["purl"] for c in doc["components"]] == [
+            "pkg:cargo/serde@1.0.210",
+            "pkg:cargo/time@0.1.45",
+        ], doc["components"]
+        assert doc["metadata"]["component"]["name"] == "tests/fixtures/sbom-cargo", doc["metadata"][
+            "component"
+        ]
     print("PASS sbom --sbom CLI export")
 
 

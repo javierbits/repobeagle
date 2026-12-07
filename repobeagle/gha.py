@@ -12,6 +12,7 @@ Only simple single-variable expressions are resolved, only finite sets, and only
 cap. Anything else degrades to the literal behavior (or "assume worst" for an expression
 that names an unknown action) and says so in the finding.
 """
+
 import re
 from typing import Any
 
@@ -56,7 +57,9 @@ def _values(value):
 
 def _matrix_contexts(job):
     """[{key: value}] from strategy.matrix (lists + include), capped; None when unbounded."""
-    matrix = (job.get("strategy") or {}).get("matrix") if isinstance(job.get("strategy"), dict) else None
+    matrix = (
+        (job.get("strategy") or {}).get("matrix") if isinstance(job.get("strategy"), dict) else None
+    )
     if not isinstance(matrix, dict):
         return [{}]
     keys = [k for k in matrix if k not in ("include", "exclude")]
@@ -126,7 +129,13 @@ def _step_contexts(job, inputs):
     job_env: dict[str, Any] = raw_env if isinstance(raw_env, dict) else {}
     out = []
     for matrix in contexts:
-        out.append({"matrix": matrix, "inputs": inputs, "env": {str(k): str(v) for k, v in job_env.items()}})
+        out.append(
+            {
+                "matrix": matrix,
+                "inputs": inputs,
+                "env": {str(k): str(v) for k, v in job_env.items()},
+            }
+        )
     return out
 
 
@@ -145,7 +154,9 @@ def analyze_workflow(text, relpath):
     found: list[dict] = []
 
     def add(sev, rule, line, title, snippet, meaning):
-        found.append(finding("agent-checks", sev, relpath, line, f"{rule}: {title}", snippet, meaning))
+        found.append(
+            finding("agent-checks", sev, relpath, line, f"{rule}: {title}", snippet, meaning)
+        )
 
     for job_name in sorted(jobs):
         job = jobs[job_name]
@@ -166,8 +177,13 @@ def analyze_workflow(text, relpath):
             uses = step.get("uses")
             raw_step_env = step.get("env")
             step_env: dict[str, Any] = raw_step_env if isinstance(raw_step_env, dict) else {}
-            step_ctx = [{**ctx, "env": {**ctx.get("env", {}), **{str(k): str(v) for k, v in step_env.items()}}}
-                        for ctx in contexts]
+            step_ctx = [
+                {
+                    **ctx,
+                    "env": {**ctx.get("env", {}), **{str(k): str(v) for k, v in step_env.items()}},
+                }
+                for ctx in contexts
+            ]
             refs: list[str] | None = None
             expression = bool(uses) and "${{" in str(uses)
             resolved = True
@@ -175,7 +191,7 @@ def analyze_workflow(text, relpath):
                 if expression:
                     union: set[str] = set()
                     for ctx in step_ctx:
-                        got, _, ok = _uses_refs(uses, ctx)
+                        got, _, _ok = _uses_refs(uses, ctx)
                         if got is None:
                             resolved = False
                             break
@@ -184,22 +200,36 @@ def analyze_workflow(text, relpath):
                 else:
                     refs = [str(uses)]
             if expression and not bounded:
-                add("low", "gha-expression-unpinned", _line_of(text, str(uses)),
+                add(
+                    "low",
+                    "gha-expression-unpinned",
+                    _line_of(text, str(uses)),
                     f"matrix in `{job_name}` is too large to expand; assuming worst",
-                    str(uses), "The matrix values exceed the expansion cap; the action reference is judged conservatively.")
+                    str(uses),
+                    "The matrix values exceed the expansion cap; the action reference is judged conservatively.",
+                )
             elif expression and not resolved:
-                add("low", "gha-expression-unpinned", _line_of(text, str(uses)),
+                add(
+                    "low",
+                    "gha-expression-unpinned",
+                    _line_of(text, str(uses)),
                     "action reference cannot be resolved to a finite set; assuming worst",
-                    str(uses), "Only simple ${{ matrix.x }}/inputs.x/env.x expressions expand; review this reference.")
+                    str(uses),
+                    "Only simple ${{ matrix.x }}/inputs.x/env.x expressions expand; review this reference.",
+                )
             elif expression and refs:
                 unpinned = [r for r in refs if not _pinned(r)]
                 if unpinned:
                     third = any(_third_party(r) for r in unpinned)
-                    add("medium" if third else "low", "gha-expression-unpinned", _line_of(text, str(uses)),
+                    add(
+                        "medium" if third else "low",
+                        "gha-expression-unpinned",
+                        _line_of(text, str(uses)),
                         f"{len(unpinned)} unpinned action(s) built from an expression",
                         f"{uses} -> {', '.join(unpinned[:6])}",
                         "A matrix/input/env-built action name hides the tag behind an expression; pin every value to a "
-                        "40-character commit SHA (or a sha256 digest for docker://).")
+                        "40-character commit SHA (or a sha256 digest for docker://).",
+                    )
             # Secrets passed to a third-party action.
             with_ = step.get("with")
             if isinstance(with_, dict):
@@ -213,18 +243,27 @@ def analyze_workflow(text, relpath):
                         third = bool(third_refs)
                         shown = ", ".join(third_refs[:4]) or (str(uses) if refs else "?")
                     if third:
-                        add("medium", "gha-secret-to-third-party", _line_of(text, str(uses)),
+                        add(
+                            "medium",
+                            "gha-secret-to-third-party",
+                            _line_of(text, str(uses)),
                             f"secret passed to third-party action {shown}",
                             ", ".join(f"{k}: {with_.get(k)}" for k in secret_keys[:4]),
                             "The third-party action controls the process that receives the secret; prefer a first-party "
-                            "action, or pass the minimum-scoped token. actions/* and github/* stay quiet.")
+                            "action, or pass the minimum-scoped token. actions/* and github/* stay quiet.",
+                        )
             # Secrets interpolated into a shell command.
             run = step.get("run")
             run_secret = SECRET_RE.search(run) if isinstance(run, str) else None
             if run_secret:
                 secret = run_secret.group(0)
-                add("info", "gha-secret-in-run", _line_of(text, secret),
+                add(
+                    "info",
+                    "gha-secret-in-run",
+                    _line_of(text, secret),
                     "secret interpolated into a shell command",
-                    secret, "Shell interpolation is easy to leak (xtrace, logs, word-splitting into arguments); "
-                            "pass it through env: and quote it.")
+                    secret,
+                    "Shell interpolation is easy to leak (xtrace, logs, word-splitting into arguments); "
+                    "pass it through env: and quote it.",
+                )
     return found

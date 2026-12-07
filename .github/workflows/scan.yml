@@ -96,19 +96,22 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       TOOLS_REF: ${{ inputs.tools-ref }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
+          persist-credentials: false
           fetch-depth: 0            # full sha so the commit status always resolves
       - name: Check out the repobeagle toolchain
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           repository: javierbits/repobeagle
           ref: ${{ inputs.tools-ref }}
           path: .repobeagle-tools
+          persist-credentials: false
 
       - name: Install repobeagle (pinned image + osv-scanner)
         run: bash .repobeagle-tools/install.sh
@@ -172,7 +175,7 @@ jobs:
           TARGET=.
           if [ -n "$SCAN_REF" ] || [ -n "$CHANGED_SINCE" ]; then TARGET="https://github.com/$GITHUB_REPOSITORY"; fi
           set +e
-          python3 "$TOOLS/repobeagle.py" scan $TARGET "${S[@]}" --json "$OUT/beagle.json" --no-color
+          python3 "$TOOLS/repobeagle.py" scan "$TARGET" "${S[@]}" --json "$OUT/beagle.json" --no-color
           rc=$?
           set -e
           if [ ! -s "$OUT/beagle.json" ] || [ "$rc" -gt 2 ]; then
@@ -198,7 +201,7 @@ jobs:
       - name: Upload findings to GitHub code scanning
         if: inputs.upload-sarif
         continue-on-error: true            # needs security-events: write and code scanning enabled
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6  # v3
         with:
           sarif_file: ${{ env.OUT }}/beagle.sarif
 
@@ -208,7 +211,7 @@ jobs:
             --endpoint "$OUT/badge.json" --svg "$OUT/badge.svg" \
             --link "$RUN_URL"
       - name: Install cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac  # v3
       - name: Sign the report (keyless)
         continue-on-error: true            # a missing bundle means "unverified", never "verified"
         run: cosign sign-blob --yes --bundle "$OUT/report.sigstore.json" "$OUT/beagle.json"

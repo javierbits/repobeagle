@@ -1,4 +1,5 @@
 """Agent skill drift guard: documented commands/flags exist, recipes run, fields are real."""
+
 import json
 import os
 import re
@@ -15,13 +16,18 @@ TEXT = SKILL.read_text(encoding="utf-8")
 
 
 def run(args, timeout=600):
-    return subprocess.run([sys.executable, "repobeagle.py", *args], cwd=ROOT, capture_output=True,
-                          text=True, timeout=timeout,
-                          env=dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp()))
+    return subprocess.run(
+        [sys.executable, "repobeagle.py", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        env=dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp()),
+    )
 
 
 def test_frontmatter_and_manifest():
-    m = re.match(r"^---\n(.*?)\n---\n", TEXT, re.S)
+    m = re.match(r"^---\n(.*?)\n---\n", TEXT, re.DOTALL)
     assert m, "SKILL.md must start with YAML frontmatter"
     meta = dict(line.split(":", 1) for line in m.group(1).splitlines() if ":" in line)
     assert meta.get("name", "").strip() == "repobeagle"
@@ -47,7 +53,7 @@ def test_commands_and_flags_exist():
         except ValueError as ex:
             raise AssertionError(f"unparsable documented command {line!r}: {ex}")
         if "--" in argv:
-            argv = argv[:argv.index("--")]
+            argv = argv[: argv.index("--")]
         if argv[1] in ("--version", "-V"):
             out = run(["--version"])
             assert "RepoBeagle" in out.stdout, (line, out.stdout, out.stderr)
@@ -59,7 +65,9 @@ def test_commands_and_flags_exist():
         assert "usage:" in help_text, f"no help for documented subcommand {sub!r}: {line}"
         for token in argv[1:]:
             if token.startswith("--") and token not in help_text:
-                raise AssertionError(f"documented flag {token!r} does not exist for `{sub}`: {line}")
+                raise AssertionError(
+                    f"documented flag {token!r} does not exist for `{sub}`: {line}"
+                )
         checked += 1
     assert checked >= 10, f"only {checked} documented invocations parsed"
     print(f"PASS every documented subcommand/flag exists ({checked} invocations)")
@@ -72,8 +80,14 @@ def test_recipes_run():
         report = str(Path(td) / "report.json")
         for recipe in recipes:
             argv = [x.replace("{json}", report) for x in shlex.split(recipe)]
-            proc = subprocess.run([sys.executable, "repobeagle.py", *argv[1:]], cwd=ROOT, capture_output=True,
-                                  text=True, timeout=900, env=dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp()))
+            proc = subprocess.run(
+                [sys.executable, "repobeagle.py", *argv[1:]],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=900,
+                env=dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp()),
+            )
             assert proc.returncode in (0, 1, 2), (recipe, proc.returncode, proc.stderr[-400:])
             if argv[1] == "--version":
                 assert "RepoBeagle" in proc.stdout, proc.stdout
@@ -81,7 +95,9 @@ def test_recipes_run():
                 assert "ran" in proc.stdout, proc.stdout
             if "--json" in argv:
                 doc = json.loads(Path(report).read_text(encoding="utf-8"))
-                assert doc["verdict"] in ("GREEN", "YELLOW", "RED") and doc["findings"] is not None, doc.keys()
+                assert (
+                    doc["verdict"] in ("GREEN", "YELLOW", "RED") and doc["findings"] is not None
+                ), doc.keys()
     print(f"PASS every recipe runs against the fixtures ({len(recipes)})")
 
 
@@ -91,11 +107,25 @@ def test_documented_fields_are_real():
     report = None
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "report.json"
-        r = run(["scan", "tests/fixtures/trap-gha", "--strict", "--no-docker", "--no-osv", "--no-trust",
-                 "--no-cache", "--no-color", "--json", str(out)])
+        r = run(
+            [
+                "scan",
+                "tests/fixtures/trap-gha",
+                "--strict",
+                "--no-docker",
+                "--no-osv",
+                "--no-trust",
+                "--no-cache",
+                "--no-color",
+                "--json",
+                str(out),
+            ]
+        )
         assert out.exists(), r.stderr[-400:]
         report = json.loads(out.read_text(encoding="utf-8"))
-    source = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "repobeagle").rglob("*.py")))
+    source = "\n".join(
+        p.read_text(encoding="utf-8") for p in sorted((ROOT / "repobeagle").rglob("*.py"))
+    )
 
     def present(path):
         node = report

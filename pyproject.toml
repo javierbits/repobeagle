@@ -7,7 +7,7 @@ name = "repobeagle"
 dynamic = ["version"]
 description = "Static safety gate for untrusted repositories and model weights: never executes repo code"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 keywords = ["security", "static-analysis", "supply-chain", "privacy", "sarif", "mcp"]
@@ -44,3 +44,38 @@ version = {attr = "repobeagle.VERSION"}
 "share/repobeagle/cards" = ["cards/card.html", "cards/style.css"]
 "share/repobeagle/cards/assets" = ["cards/assets/official-circuit-beagle-512.png"]
 "share/repobeagle/cards/logos" = ["cards/logos/github.svg", "cards/logos/huggingface.svg"]
+
+[tool.ruff]
+# Lint scope: the scanner, its tools and the tests. Fixtures deliberately contain odd
+# code: they are the scanner's input, not the linter's subject.
+line-length = 100
+target-version = "py310"
+# Generated files keep their generator's exact text (tools/ruleset.py --check compares it).
+extend-exclude = [
+  "tests/fixtures",
+  "build",
+  "dist",
+  "repobeagle/rules/registry.py",
+  "repobeagle/rules/version.py",
+]
+
+[tool.ruff.lint]
+# E4/E7/E9/F are correctness (syntax, undefined names, unused imports); B is bugbear;
+# I import order; UP pyupgrade; RUF ruff's own correctness rules.
+select = ["E4", "E7", "E9", "F", "B", "I", "UP", "RUF"]
+# Two deliberate house styles: compound statements on one line (`a: b` / `x; y`) and
+# lambdas as table values. A full E7 pass would rewrite them everywhere for no gain.
+# B904: the CLI converts exceptions into SystemExit/ValueError at its boundary; chaining
+# the internal exception would surface implementation detail, not help the operator.
+ignore = ["E701", "E702", "E731", "B904", "RUF001", "RUF005"]
+
+[tool.ruff.lint.per-file-ignores]
+# Entry points and test scripts set sys.path before importing the scanner.
+"repobeagle.py" = ["E402"]
+"tools/*.py" = ["E402"]
+"tests/*.py" = ["E402"]
+# Rule modules consume the core namespace wholesale on purpose.
+"repobeagle/rules/*.py" = ["F403", "F405"]
+# The package facade re-exports the whole public surface on purpose.
+"repobeagle/__init__.py" = ["F401", "F403", "F405", "F811"]
+"repobeagle/rules/__init__.py" = ["E402", "F401", "F403"]

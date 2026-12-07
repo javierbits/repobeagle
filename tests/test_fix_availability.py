@@ -1,4 +1,5 @@
 """Fixed-version availability: explicit OSV `fixed` events become `fixed_in`, otherwise say so."""
+
 import json
 import os
 import sys
@@ -40,7 +41,7 @@ def scan_osv(payload, latest=None, calls=None):
 
 def test_fixed_event_yields_fixed_in():
     lookups = []
-    fs, note = scan_osv(FIXED, latest=None, calls=lookups)
+    fs, _note = scan_osv(FIXED, latest=None, calls=lookups)
     assert not lookups, "no registry lookup when OSV lists a fixed version"
     f = fs[0]
     assert f["fixed_in"] == ["4.17.21"], f
@@ -51,11 +52,13 @@ def test_fixed_event_yields_fixed_in():
 
 def test_unfixed_event_states_it_and_uses_one_lookup():
     lookups = []
-    fs, note = scan_osv(UNFIXED, latest={"dist-tags": {"latest": "9.9.9"}}, calls=lookups)
+    fs, _note = scan_osv(UNFIXED, latest={"dist-tags": {"latest": "9.9.9"}}, calls=lookups)
     assert len(lookups) == 1, lookups
     f = fs[0]
     assert f["fixed_in"] == [], f
-    assert f["fixed_note"] == "no fixed version listed by OSV; latest published left-pad is 9.9.9", f
+    assert (
+        f["fixed_note"] == "no fixed version listed by OSV; latest published left-pad is 9.9.9"
+    ), f
     assert f["latest_version"] == "9.9.9"
     assert f["remediation"] == "no fixed version listed by OSV; latest published left-pad is 9.9.9"
     assert "no fixed version listed" in f["meaning"]
@@ -72,7 +75,7 @@ def test_lookup_cap_and_unrelated_affected_packages():
             aff["package"]["name"] = "cap-two"
     orig = rb.FIX_LOOKUPS_MAX
     old_cache = os.environ.get("XDG_CACHE_HOME")
-    os.environ["XDG_CACHE_HOME"] = tempfile.mkdtemp()      # cold cache: the cap counts real fetches
+    os.environ["XDG_CACHE_HOME"] = tempfile.mkdtemp()  # cold cache: the cap counts real fetches
     lookups = []
     try:
         rb.FIX_LOOKUPS_MAX = 1
@@ -87,12 +90,33 @@ def test_lookup_cap_and_unrelated_affected_packages():
     notes = [f["fixed_note"] for f in fs]
     assert any("latest published" in n for n in notes), notes
     assert any("lookup skipped" in n for n in notes), notes
-    unrelated = [{"id": "X", "affected": [{"package": {"name": "other"}, "ranges": [
-        {"events": [{"fixed": "1.0.0"}]}]}]}]
-    assert rb.osv_fixed_versions(unrelated, "lodash") == [], "unrelated affected package must not leak"
-    multi = [{"affected": [{"package": {"name": "lodash"}, "ranges": [
-        {"events": [{"fixed": "4.17.21"}]}, {"events": [{"fixed": "4.9.0"}]}]}]}]
-    assert rb.osv_fixed_versions(multi, "lodash") == ["4.9.0", "4.17.21"], "fixed versions sorted numerically"
+    unrelated = [
+        {
+            "id": "X",
+            "affected": [
+                {"package": {"name": "other"}, "ranges": [{"events": [{"fixed": "1.0.0"}]}]}
+            ],
+        }
+    ]
+    assert rb.osv_fixed_versions(unrelated, "lodash") == [], (
+        "unrelated affected package must not leak"
+    )
+    multi = [
+        {
+            "affected": [
+                {
+                    "package": {"name": "lodash"},
+                    "ranges": [
+                        {"events": [{"fixed": "4.17.21"}]},
+                        {"events": [{"fixed": "4.9.0"}]},
+                    ],
+                }
+            ]
+        }
+    ]
+    assert rb.osv_fixed_versions(multi, "lodash") == ["4.9.0", "4.17.21"], (
+        "fixed versions sorted numerically"
+    )
     print("PASS lookup caps, unrelated affected packages ignored, versions sorted numerically")
 
 

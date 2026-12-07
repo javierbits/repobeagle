@@ -6,6 +6,7 @@ scans a mirror (DIR/<owner>/<repo>) for airgapped or hermetic runs. `--since` ta
 previous org JSON: unchanged default-branch SHAs are not rescanned, changed/new repos are
 scanned and only added findings are reported as deltas.
 """
+
 import csv
 import json
 import os
@@ -19,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from .core import SEV_ORDER, VERSION, entry_command, gate_findings
+from .core import VERSION, entry_command, gate_findings
 
 MAX_BYTES = 4_000_000
 WEIGHTS = {"critical": 8, "high": 4, "medium": 2, "low": 1, "info": 0}
@@ -51,7 +52,9 @@ def _api(path):
             detail = json.loads(ex.read() or b"{}").get("message") or ""
         except (ValueError, OSError):
             pass
-        raise OrgError(f"GitHub API {ex.code} for {path}" + (f": {detail}" if detail else "")) from ex
+        raise OrgError(
+            f"GitHub API {ex.code} for {path}" + (f": {detail}" if detail else "")
+        ) from ex
     if len(body) > MAX_BYTES:
         raise OrgError(f"GitHub API response larger than {MAX_BYTES} bytes for {path}")
     try:
@@ -65,7 +68,9 @@ def enumerate_repos(owner, max_repos):
     notes: list[str] = []
     page = 1
     while len(repos) < max_repos:
-        data = _api(f"/orgs/{urllib.parse.quote(owner)}/repos?per_page=100&page={page}&type=all&sort=full_name")
+        data = _api(
+            f"/orgs/{urllib.parse.quote(owner)}/repos?per_page=100&page={page}&type=all&sort=full_name"
+        )
         if not isinstance(data, list):
             raise OrgError(f"GitHub API returned no repository list for {owner}")
         for row in data:
@@ -108,7 +113,15 @@ def _flags(a):
         flags.append("--strict")
     elif getattr(a, "relaxed", False):
         flags.append("--relaxed")
-    for flag in ("no_docker", "no_osv", "offline_vulnerabilities", "no_trust", "no_cache", "fast", "privacy_only"):
+    for flag in (
+        "no_docker",
+        "no_osv",
+        "offline_vulnerabilities",
+        "no_trust",
+        "no_cache",
+        "fast",
+        "privacy_only",
+    ):
         if getattr(a, flag, False):
             flags.append("--" + flag.replace("_", "-"))
     if getattr(a, "max_seconds", None) is not None:
@@ -133,7 +146,10 @@ def _scan_one(repo, a, outdir):
         d = json.loads(report.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         tail = ((r.stderr or "") + (r.stdout or "")).strip().splitlines()
-        return {"report": None, "error": (tail[-1] if tail else f"scan exited {r.returncode}")[:240]}
+        return {
+            "report": None,
+            "error": (tail[-1] if tail else f"scan exited {r.returncode}")[:240],
+        }
     if not isinstance(d, dict):
         return {"report": None, "error": "scan wrote a non-object report"}
     return {"report": d, "json": str(report)}
@@ -152,8 +168,11 @@ def load_baseline(path, owner):
         raise OrgError(f"--since file {path} is not a repobeagle org JSON")
     if d.get("owner") and d["owner"] != owner:
         raise OrgError(f"--since file is for owner {d['owner']!r}, not {owner!r}")
-    return {e["repo"]: e for e in d.get("entries") or []
-            if isinstance(e, dict) and isinstance(e.get("repo"), str)}
+    return {
+        e["repo"]: e
+        for e in d.get("entries") or []
+        if isinstance(e, dict) and isinstance(e.get("repo"), str)
+    }
 
 
 def cmd_org(a):
@@ -206,109 +225,209 @@ def cmd_org(a):
         full = repo["full_name"]
         base: dict[str, Any] = baseline.get(full) or {}
         old_report = Path(base["report"]) if isinstance(base, dict) and base.get("report") else None
-        unchanged = (bool(base) and repo.get("_sha") and base.get("sha") == repo["_sha"]
-                     and old_report is not None and old_report.is_file())
+        unchanged = (
+            bool(base)
+            and repo.get("_sha")
+            and base.get("sha") == repo["_sha"]
+            and old_report is not None
+            and old_report.is_file()
+        )
         if repo.get("_error"):
-            entries.append({"repo": full, "private": bool(repo.get("private")), "archived": bool(repo.get("archived")),
-                            "default_branch": repo.get("default_branch"), "sha": repo.get("_sha"),
-                            "status": "unknown", "verdict": "unknown", "counts": {}, "weight": 0,
-                            "error": repo["_error"], "report": None})
+            entries.append(
+                {
+                    "repo": full,
+                    "private": bool(repo.get("private")),
+                    "archived": bool(repo.get("archived")),
+                    "default_branch": repo.get("default_branch"),
+                    "sha": repo.get("_sha"),
+                    "status": "unknown",
+                    "verdict": "unknown",
+                    "counts": {},
+                    "weight": 0,
+                    "error": repo["_error"],
+                    "report": None,
+                }
+            )
         elif unchanged:
-            entries.append({"repo": full, "private": bool(repo.get("private")), "archived": bool(repo.get("archived")),
-                            "default_branch": repo.get("default_branch"), "sha": repo["_sha"],
-                            "status": "unchanged", "verdict": base.get("verdict") or "unknown",
-                            "counts": base.get("counts") or {}, "weight": _weight(base.get("counts")),
-                            "error": None, "report": base.get("report")})
+            entries.append(
+                {
+                    "repo": full,
+                    "private": bool(repo.get("private")),
+                    "archived": bool(repo.get("archived")),
+                    "default_branch": repo.get("default_branch"),
+                    "sha": repo["_sha"],
+                    "status": "unchanged",
+                    "verdict": base.get("verdict") or "unknown",
+                    "counts": base.get("counts") or {},
+                    "weight": _weight(base.get("counts")),
+                    "error": None,
+                    "report": base.get("report"),
+                }
+            )
         else:
             # The new report may overwrite the baseline report path; snapshot the baseline
             # bytes before scanning so the delta is computed against the previous run.
             repo["_old_report"] = None
             if isinstance(base, dict) and base.get("report") and Path(base["report"]).is_file():
                 try:
-                    repo["_old_report"] = json.loads(Path(base["report"]).read_text(encoding="utf-8"))
+                    repo["_old_report"] = json.loads(
+                        Path(base["report"]).read_text(encoding="utf-8")
+                    )
                 except (OSError, ValueError):
                     pass
             to_scan.append(repo)
     if to_scan:
+
         def run(repo):
             got = _scan_one(repo, a, outdir)
             return repo, got
+
         with ThreadPoolExecutor(max_workers=min(int(a.jobs), 16)) as pool:
             results = list(pool.map(run, to_scan))
         for repo, got in results:
             full = repo["full_name"]
             d = got.get("report")
             if not isinstance(d, dict):
-                entries.append({"repo": full, "private": bool(repo.get("private")),
-                                "archived": bool(repo.get("archived")), "default_branch": repo.get("default_branch"),
-                                "sha": repo.get("_sha"), "status": "unknown", "verdict": "unknown",
-                                "counts": {}, "weight": 0, "error": got.get("error") or "no report",
-                                "report": None})
+                entries.append(
+                    {
+                        "repo": full,
+                        "private": bool(repo.get("private")),
+                        "archived": bool(repo.get("archived")),
+                        "default_branch": repo.get("default_branch"),
+                        "sha": repo.get("_sha"),
+                        "status": "unknown",
+                        "verdict": "unknown",
+                        "counts": {},
+                        "weight": 0,
+                        "error": got.get("error") or "no report",
+                        "report": None,
+                    }
+                )
                 continue
             counts = d.get("counts") or {}
-            entry = {"repo": full, "private": bool(repo.get("private")), "archived": bool(repo.get("archived")),
-                     "default_branch": repo.get("default_branch"), "sha": repo["_sha"],
-                     "status": "scanned", "verdict": d.get("verdict") or "unknown", "counts": counts,
-                     "weight": _weight(counts), "error": None, "report": got["json"],
-                     "new": bool(baseline) and full not in baseline}
+            entry = {
+                "repo": full,
+                "private": bool(repo.get("private")),
+                "archived": bool(repo.get("archived")),
+                "default_branch": repo.get("default_branch"),
+                "sha": repo["_sha"],
+                "status": "scanned",
+                "verdict": d.get("verdict") or "unknown",
+                "counts": counts,
+                "weight": _weight(counts),
+                "error": None,
+                "report": got["json"],
+                "new": bool(baseline) and full not in baseline,
+            }
             old = repo.get("_old_report")
             if isinstance(old, dict):
                 try:
                     _, added, removed, _, _ = gate_findings(old, d, "info")
                 except Exception:
                     added, removed = [], []
-                entry["delta"] = {"added_count": len(added), "removed_count": len(removed),
-                                  "added": [_slim(f) for f in added[:100]]}
+                entry["delta"] = {
+                    "added_count": len(added),
+                    "removed_count": len(removed),
+                    "added": [_slim(f) for f in added[:100]],
+                }
             entries.append(entry)
-    entries.sort(key=lambda e: (-VERDICT_RANK.get(e["verdict"], 0), -e["weight"], e["repo"].lower()))
+    entries.sort(
+        key=lambda e: (-VERDICT_RANK.get(e["verdict"], 0), -e["weight"], e["repo"].lower())
+    )
     removed = sorted(set(baseline) - {e["repo"] for e in entries})
-    worst = "RED" if any(e["verdict"] == "RED" for e in entries) else (
-        "YELLOW" if any(e["verdict"] == "YELLOW" for e in entries) else (
-            "GREEN" if entries and all(e["verdict"] == "GREEN" for e in entries) else "unknown"))
-    counts = {v: sum(1 for e in entries if e["verdict"] == v) for v in ("GREEN", "YELLOW", "RED", "unknown")}
-    summary = {"version": VERSION, "kind": "org", "owner": owner,
-               "verdict": worst, "counts": counts, "entries": entries, "removed": removed,
-               "notes": notes, "meta": {
-                   "repos": len(repos), "scanned": sum(1 for e in entries if e["status"] == "scanned"),
-                   "unchanged": sum(1 for e in entries if e["status"] == "unchanged"),
-                   "unknown": sum(1 for e in entries if e["status"] == "unknown"),
-                   "since": getattr(a, "since", None), "local_root": getattr(a, "local_root", None),
-                   "token": bool(_token()), "jobs": int(a.jobs), "reports": str(outdir),
-                   "weights": WEIGHTS}}
+    worst = (
+        "RED"
+        if any(e["verdict"] == "RED" for e in entries)
+        else (
+            "YELLOW"
+            if any(e["verdict"] == "YELLOW" for e in entries)
+            else (
+                "GREEN" if entries and all(e["verdict"] == "GREEN" for e in entries) else "unknown"
+            )
+        )
+    )
+    counts = {
+        v: sum(1 for e in entries if e["verdict"] == v)
+        for v in ("GREEN", "YELLOW", "RED", "unknown")
+    }
+    summary = {
+        "version": VERSION,
+        "kind": "org",
+        "owner": owner,
+        "verdict": worst,
+        "counts": counts,
+        "entries": entries,
+        "removed": removed,
+        "notes": notes,
+        "meta": {
+            "repos": len(repos),
+            "scanned": sum(1 for e in entries if e["status"] == "scanned"),
+            "unchanged": sum(1 for e in entries if e["status"] == "unchanged"),
+            "unknown": sum(1 for e in entries if e["status"] == "unknown"),
+            "since": getattr(a, "since", None),
+            "local_root": getattr(a, "local_root", None),
+            "token": bool(_token()),
+            "jobs": int(a.jobs),
+            "reports": str(outdir),
+            "weights": WEIGHTS,
+        },
+    }
     if getattr(a, "json", None):
         Path(a.json).write_text(json.dumps(summary, indent=2), encoding="utf-8")
     if getattr(a, "csv", None):
         with open(a.csv, "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
-            w.writerow(["repo", "verdict", "weight", "status", "critical", "high", "medium", "low", "sha"])
+            w.writerow(
+                ["repo", "verdict", "weight", "status", "critical", "high", "medium", "low", "sha"]
+            )
             for e in entries:
                 c = e.get("counts") or {}
-                w.writerow([e["repo"], e["verdict"], e["weight"], e["status"],
-                            c.get("critical", 0), c.get("high", 0), c.get("medium", 0), c.get("low", 0), e.get("sha") or ""])
+                w.writerow(
+                    [
+                        e["repo"],
+                        e["verdict"],
+                        e["weight"],
+                        e["status"],
+                        c.get("critical", 0),
+                        c.get("high", 0),
+                        c.get("medium", 0),
+                        c.get("low", 0),
+                        e.get("sha") or "",
+                    ]
+                )
     use_color = not getattr(a, "no_color", False)
     C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
-    print(f"repobeagle org {owner}: {len(entries)} repo(s) "
-          f"({summary['meta']['scanned']} scanned, {summary['meta']['unchanged']} unchanged, "
-          f"{summary['meta']['unknown']} unknown)" + (" [since baseline]" if a.since else ""))
+    print(
+        f"repobeagle org {owner}: {len(entries)} repo(s) "
+        f"({summary['meta']['scanned']} scanned, {summary['meta']['unchanged']} unchanged, "
+        f"{summary['meta']['unknown']} unknown)" + (" [since baseline]" if a.since else "")
+    )
     print(f"  {'VERDICT':<8} {'WEIGHT':>6}  {'REPO':<42} STATUS")
     for e in entries:
         vc = {"RED": "1;41;97", "YELLOW": "1;43;30", "GREEN": "1;42;30"}.get(e["verdict"], "1")
         label = e["verdict"].ljust(8)
-        print(f"  {C(vc, label)} {e['weight']:>6}  {e['repo']:<42} {e['status']}"
-              + ("  new" if e.get("new") else "") + (f"  ({e['error']})" if e.get("error") else ""))
+        print(
+            f"  {C(vc, label)} {e['weight']:>6}  {e['repo']:<42} {e['status']}"
+            + ("  new" if e.get("new") else "")
+            + (f"  ({e['error']})" if e.get("error") else "")
+        )
     deltas = [e for e in entries if (e.get("delta") or {}).get("added_count")]
     if deltas:
         print("\nDeltas since the baseline (added findings only):")
         for e in deltas:
             print(f"  {e['repo']}: +{e['delta']['added_count']} finding(s)")
             for f in e["delta"]["added"][:10]:
-                print(f"    + {str(f.get('severity')).upper():<8} {f.get('rule')} {f.get('file')}:{f.get('line')}")
+                print(
+                    f"    + {str(f.get('severity')).upper():<8} {f.get('rule')} {f.get('file')}:{f.get('line')}"
+                )
             if e["delta"]["added_count"] > 10:
                 print(f"    ... {e['delta']['added_count'] - 10} more (see --json)")
     if removed:
         print("\nRemoved since the baseline: " + ", ".join(removed))
     for note in notes:
         print(f"  note: {note}")
-    print(f"\n{counts['RED']} RED / {counts['YELLOW']} YELLOW / {counts['GREEN']} GREEN / "
-          f"{counts['unknown']} unknown; reports in {outdir}/")
+    print(
+        f"\n{counts['RED']} RED / {counts['YELLOW']} YELLOW / {counts['GREEN']} GREEN / "
+        f"{counts['unknown']} unknown; reports in {outdir}/"
+    )
     return {"RED": 2, "YELLOW": 1, "GREEN": 0}.get(worst, 1)

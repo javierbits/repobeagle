@@ -136,12 +136,22 @@ Run these before opening a PR:
 tests/run_tests.sh --offline     # fixtures only; must be green
 tests/run_tests.sh               # also clones a few real repos; run when behaviour changed
 python3 -m pip install -r requirements-dev.txt
+python3 -m py_compile repobeagle.py repobeagle/*.py tools/*.py tests/*.py
+ruff check .                     # selection and documented ignores live in pyproject.toml
+ruff format --check .            # formatting is enforced
 mypy                             # mypy.ini covers repobeagle.py and tools; check_untyped_defs is on
-python3 -m py_compile repobeagle.py tools/make_badge.py tests/test_*.py
-ruff check --select E9,F63,F7,F82 repobeagle.py tools tests/*.py
+python3 tools/ruleset.py --check
+python3 tools/gen_rule_registry.py --check
+shellcheck -x --severity=warning install.sh tests/run_tests.sh tests/test_cleanup.sh
 ```
 
-`.github/workflows/ci.yml` runs the same compile/lint/mypy/offline steps on push and PRs.
+`.github/workflows/ci.yml` runs the same compile/lint/format/mypy/offline steps on push,
+PRs and merge-queue entries, together with a coverage floor (`.coveragerc`, 70%), a
+self-scan of this repository, `actionlint` and `zizmor` over `.github/workflows/`, and
+the Python 3.11 compatibility matrix (3.10 is past support and two behaviours are 3.11-only). Those job names are required status checks on
+`main`: a PR that does not go green cannot merge. `dependency-review.yml` fails a PR that
+adds a dependency with a known vulnerability; Dependabot keeps the pinned actions and dev
+tools current.
 `tests/run_tests.sh --offline` also runs `tests/test_rule_fixtures.py` (every declared rule
 must fire on its trap fixture and stay silent on `control-clean`) and the bounded
 `tests/test_fuzz.py` targets (skipped with a note when hypothesis is not installed).
@@ -154,8 +164,8 @@ suite already asserts rule ids, not just verdicts. If a legitimate repository wo
 your rule, add a `.repobeagleignore` example or narrow the pattern instead of lowering the
 severity.
 
-Known gaps, tracked as issues: no enforced formatter (#5, the syntax lint catches errors,
-not style).
+Coverage spans the scanner subprocesses the suite spawns (`tests/sitecustomize.py`);
+`coverage report` after `tests/run_tests.sh --offline` prints the per-module split.
 
 ## Commit messages: Conventional Commits are required
 

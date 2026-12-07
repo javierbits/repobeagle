@@ -9,6 +9,7 @@ package is named even when its source repo no longer pins it), check the registr
 newer release with --stale, and batch-scan the known source repositories for context.
 Everything is capped and per-ecosystem failures degrade to notes.
 """
+
 import json
 import os
 import re
@@ -17,9 +18,10 @@ import sys
 import tempfile
 import urllib.parse
 import urllib.request
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .core import VERSION, entry_command
 
@@ -35,6 +37,7 @@ def _env(key, default):
 
 def _now():
     from datetime import datetime, timezone
+
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -108,9 +111,15 @@ def _npm_packages(root, notes):
             if key in seen:
                 continue
             seen.add(key)
-            out.append({"ecosystem": "npm", "name": str(d["name"]), "version": str(d["version"]),
-                        "repository": normalize_repo(d.get("repository") or d.get("homepage")),
-                        "source": str(pkg)})
+            out.append(
+                {
+                    "ecosystem": "npm",
+                    "name": str(d["name"]),
+                    "version": str(d["version"]),
+                    "repository": normalize_repo(d.get("repository") or d.get("homepage")),
+                    "source": str(pkg),
+                }
+            )
     return out
 
 
@@ -123,8 +132,15 @@ def _pip_packages(text, notes):
     out = []
     for row in data if isinstance(data, list) else []:
         if isinstance(row, dict) and row.get("name") and row.get("version"):
-            out.append({"ecosystem": "pip", "name": str(row["name"]), "version": str(row["version"]),
-                        "repository": None, "source": "pip list"})
+            out.append(
+                {
+                    "ecosystem": "pip",
+                    "name": str(row["name"]),
+                    "version": str(row["version"]),
+                    "repository": None,
+                    "source": "pip list",
+                }
+            )
     return out
 
 
@@ -137,8 +153,15 @@ def _cargo_packages(text, notes):
     out = []
     for pkg in (data.get("packages") or []) if isinstance(data, dict) else []:
         if isinstance(pkg, dict) and pkg.get("name") and pkg.get("version"):
-            out.append({"ecosystem": "cargo", "name": str(pkg["name"]), "version": str(pkg["version"]),
-                        "repository": normalize_repo(pkg.get("repository")), "source": "cargo metadata"})
+            out.append(
+                {
+                    "ecosystem": "cargo",
+                    "name": str(pkg["name"]),
+                    "version": str(pkg["version"]),
+                    "repository": normalize_repo(pkg.get("repository")),
+                    "source": "cargo metadata",
+                }
+            )
     return out
 
 
@@ -160,8 +183,12 @@ def collect(a, lookup: Callable[[str, str], str | None]):
                 notes.append(f"audit: cannot read --pip-json: {ex}")
         else:
             try:
-                r = subprocess.run([sys.executable, "-m", "pip", "list", "--format=json"],
-                                   capture_output=True, text=True, timeout=120)
+                r = subprocess.run(
+                    [sys.executable, "-m", "pip", "list", "--format=json"],
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                )
                 if r.returncode == 0:
                     packages += _pip_packages(r.stdout, notes)
                 else:
@@ -176,8 +203,13 @@ def collect(a, lookup: Callable[[str, str], str | None]):
                 notes.append(f"audit: cannot read --cargo-json: {ex}")
         else:
             try:
-                r = subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-deps"],
-                                   cwd=a.root, capture_output=True, text=True, timeout=120)
+                r = subprocess.run(
+                    ["cargo", "metadata", "--format-version", "1", "--no-deps"],
+                    cwd=a.root,
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                )
                 if r.returncode == 0:
                     packages += _cargo_packages(r.stdout, notes)
                 else:
@@ -192,7 +224,7 @@ def collect(a, lookup: Callable[[str, str], str | None]):
     packages.sort(key=lambda p: (ECOSYSTEMS.index(p["ecosystem"]), p["name"].lower(), p["version"]))
     if len(packages) > int(a.max_packages):
         notes.append(f"audit: capped at {int(a.max_packages)} package(s) (of {len(packages)})")
-        packages = packages[:int(a.max_packages)]
+        packages = packages[: int(a.max_packages)]
     if not getattr(a, "no_scan", False):
         for p in packages:
             if not p.get("repository"):
@@ -211,17 +243,29 @@ def query_osv(packages, a, notes):
     base = _env("OSV_API", "https://api.osv.dev").rstrip("/")
     for p in packages:
         try:
-            data = _http_json(base + "/v1/query", {"package": {"name": p["name"],
-                                                               "ecosystem": OSV_ECOSYSTEM[p["ecosystem"]]},
-                                                   "version": p["version"]})
+            data = _http_json(
+                base + "/v1/query",
+                {
+                    "package": {"name": p["name"], "ecosystem": OSV_ECOSYSTEM[p["ecosystem"]]},
+                    "version": p["version"],
+                },
+            )
         except Exception as ex:
-            notes.append(f"audit: OSV query unavailable ({type(ex).__name__}); vulnerability results incomplete")
+            notes.append(
+                f"audit: OSV query unavailable ({type(ex).__name__}); vulnerability results incomplete"
+            )
             return
         vulns = data.get("vulns") if isinstance(data, dict) else None
         if isinstance(vulns, list) and vulns:
-            p["vulnerabilities"] = [{"id": str(v.get("id") or "?"),
-                                     "aliases": [str(x) for x in (v.get("aliases") or [])][:5],
-                                     "modified": v.get("modified")} for v in vulns if isinstance(v, dict)][:50]
+            p["vulnerabilities"] = [
+                {
+                    "id": str(v.get("id") or "?"),
+                    "aliases": [str(x) for x in (v.get("aliases") or [])][:5],
+                    "modified": v.get("modified"),
+                }
+                for v in vulns
+                if isinstance(v, dict)
+            ][:50]
             p["retrieved_at"] = _now()
 
 
@@ -238,11 +282,11 @@ def registry_latest(ecosystem, name):
     if ecosystem == "pip":
         base = _env("PYPI_API", "https://pypi.org").rstrip("/")
         d = _http_json(base + "/pypi/" + urllib.parse.quote(name) + "/json")
-        return ((d.get("info") or {}).get("version") if isinstance(d, dict) else None)
+        return (d.get("info") or {}).get("version") if isinstance(d, dict) else None
     if ecosystem == "cargo":
         base = _env("CRATES_API", "https://crates.io").rstrip("/")
         d = _http_json(base + "/api/v1/crates/" + urllib.parse.quote(name))
-        return ((d.get("crate") or {}).get("max_version") if isinstance(d, dict) else None)
+        return (d.get("crate") or {}).get("max_version") if isinstance(d, dict) else None
     return None
 
 
@@ -253,7 +297,9 @@ def check_stale(packages, notes):
             latest = registry_latest(p["ecosystem"], p["name"])
         except Exception as ex:
             if not failed:
-                notes.append(f"audit: registry latest-version lookup unavailable ({type(ex).__name__})")
+                notes.append(
+                    f"audit: registry latest-version lookup unavailable ({type(ex).__name__})"
+                )
                 failed = True
             continue
         if not latest:
@@ -261,7 +307,8 @@ def check_stale(packages, notes):
         p["latest_version"] = str(latest)
         now, new = _ver(p["version"]), _ver(latest)
         p["stale"] = bool(now is not None and new is not None and now < new) or (
-            now is None or new is None) and str(p["version"]) != str(latest)
+            (now is None or new is None) and str(p["version"]) != str(latest)
+        )
         if p["stale"]:
             p["retrieved_at"] = _now()
 
@@ -277,8 +324,10 @@ def scan_repositories(packages, a, notes):
         return {}
     repos = sorted({p["repository"] for p in packages if p.get("repository")})
     if len(repos) > int(a.max_repos):
-        notes.append(f"audit: scanning {int(a.max_repos)} of {len(repos)} source repos (--max-repos cap)")
-        repos = repos[:int(a.max_repos)]
+        notes.append(
+            f"audit: scanning {int(a.max_repos)} of {len(repos)} source repos (--max-repos cap)"
+        )
+        repos = repos[: int(a.max_repos)]
     results: dict[str, dict] = {}
 
     def scan(repo):
@@ -292,8 +341,17 @@ def scan_repositories(packages, a, notes):
         outdir = Path(tempfile.mkdtemp(prefix="repobeagle-audit-"))
         try:
             report = outdir / "report.json"
-            argv = entry_command() + ["scan", target, "--json", str(report), "--no-color",
-                                      "--no-osv", "--no-trust", "--jobs", "1"]
+            argv = entry_command() + [
+                "scan",
+                target,
+                "--json",
+                str(report),
+                "--no-color",
+                "--no-osv",
+                "--no-trust",
+                "--jobs",
+                "1",
+            ]
             for flag in ("no_docker", "fast"):
                 if getattr(a, flag, False):
                     argv.append("--" + flag.replace("_", "-"))
@@ -311,6 +369,7 @@ def scan_repositories(packages, a, notes):
             return repo, {"verdict": d.get("verdict") or "unknown", "counts": d.get("counts") or {}}
         finally:
             import shutil
+
             shutil.rmtree(outdir, ignore_errors=True)
 
     if repos:
@@ -322,13 +381,17 @@ def scan_repositories(packages, a, notes):
 
 def cmd_audit(a):
     if not getattr(a, "installed", False):
-        print("audit: only --installed is implemented (e.g. repobeagle audit --installed)", file=sys.stderr)
+        print(
+            "audit: only --installed is implemented (e.g. repobeagle audit --installed)",
+            file=sys.stderr,
+        )
         return 1
     if int(a.max_packages) < 1 or int(a.max_repos) < 1:
         print("audit: --max-packages/--max-repos must be greater than 0", file=sys.stderr)
         return 1
     # registry_repo lives in cli (shared with `run`); pass it in to avoid an import cycle.
     from .cli import registry_repo
+
     packages, notes = collect(a, registry_repo)
     query_osv(packages, a, notes)
     if getattr(a, "stale", False):
@@ -344,33 +407,56 @@ def cmd_audit(a):
     worst = max(scan_verdicts, key=lambda v: rank.get(v, 0), default="GREEN")
     verdict = "RED" if vulns else worst
     counts = {eco: sum(1 for p in packages if p["ecosystem"] == eco) for eco in ECOSYSTEMS}
-    summary = {"version": VERSION, "kind": "audit-installed", "verdict": verdict,
-               "packages": packages, "counts": {"packages": len(packages), **counts,
-                                                 "vulnerable": vulns, "stale": stale,
-                                                 "repos_scanned": len(scans)},
-               "notes": notes, "meta": {"root": str(a.root), "ecosystems": sorted(set(a.ecosystem or ECOSYSTEMS)),
-                                         "max_packages": int(a.max_packages), "max_repos": int(a.max_repos),
-                                         "stale_checked": bool(a.stale), "osv": not a.no_osv,
-                                         "repo_scans": not a.no_scan}}
+    summary = {
+        "version": VERSION,
+        "kind": "audit-installed",
+        "verdict": verdict,
+        "packages": packages,
+        "counts": {
+            "packages": len(packages),
+            **counts,
+            "vulnerable": vulns,
+            "stale": stale,
+            "repos_scanned": len(scans),
+        },
+        "notes": notes,
+        "meta": {
+            "root": str(a.root),
+            "ecosystems": sorted(set(a.ecosystem or ECOSYSTEMS)),
+            "max_packages": int(a.max_packages),
+            "max_repos": int(a.max_repos),
+            "stale_checked": bool(a.stale),
+            "osv": not a.no_osv,
+            "repo_scans": not a.no_scan,
+        },
+    }
     if getattr(a, "json", None):
         Path(a.json).write_text(json.dumps(summary, indent=2), encoding="utf-8")
     use_color = not getattr(a, "no_color", False)
     C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
     vc = {"RED": "1;41;97", "YELLOW": "1;43;30", "GREEN": "1;42;30"}.get(verdict, "1")
-    print(f"repobeagle audit --installed: {len(packages)} package(s) "
-          f"({counts['npm']} npm, {counts['pip']} pip, {counts['cargo']} cargo)")
-    print(f"  {C(vc, verdict)}  vulnerable {vulns}, stale {stale}, source repos scanned {len(scans)}")
+    print(
+        f"repobeagle audit --installed: {len(packages)} package(s) "
+        f"({counts['npm']} npm, {counts['pip']} pip, {counts['cargo']} cargo)"
+    )
+    print(
+        f"  {C(vc, verdict)}  vulnerable {vulns}, stale {stale}, source repos scanned {len(scans)}"
+    )
     for p in packages:
         if p.get("vulnerabilities"):
             ids = ", ".join(v["id"] for v in p["vulnerabilities"][:4])
             print(f"  VULNERABLE {p['name']}@{p['version']} ({p['ecosystem']})  {ids}")
         if p.get("stale"):
-            print(f"  STALE      {p['name']} {p['version']} -> {p.get('latest_version')} ({p['ecosystem']})")
+            print(
+                f"  STALE      {p['name']} {p['version']} -> {p.get('latest_version')} ({p['ecosystem']})"
+            )
     for p in packages:
         if (p.get("repo_scan") or {}).get("error"):
             print(f"  scan?      {p['name']}@{p['version']}: {p['repo_scan']['error']}")
     if scans:
-        worst_repo = max(scans.items(), key=lambda kv: rank.get((kv[1].get("verdict") or "unknown"), 0))
+        worst_repo = max(
+            scans.items(), key=lambda kv: rank.get((kv[1].get("verdict") or "unknown"), 0)
+        )
         print(f"  repo scans: worst {worst_repo[1].get('verdict') or 'unknown'} ({worst_repo[0]})")
     for n in notes[:20]:
         print(f"  note: {n}")

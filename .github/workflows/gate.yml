@@ -42,7 +42,7 @@ on:
       tools-ref:
         description: "repobeagle toolchain ref to run (stdlib only; no image pull)"
         required: false
-        default: "main"
+        default: "v1.203.0"
         type: string
       fail-on-new-red:
         description: "Fail the job on an entry that is RED and not RED in the baseline (every RED without one)"
@@ -56,16 +56,20 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
       - name: Check out the repobeagle toolchain
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           repository: javierbits/repobeagle
           ref: ${{ inputs.tools-ref }}
           path: .repobeagle-tools
+          persist-credentials: false
       - name: Run the registry gate
         continue-on-error: ${{ !inputs.fail-on-new-red }}
         run: |
@@ -85,7 +89,7 @@ jobs:
           PROFILE: ${{ inputs.profile }}
       - name: Upload the per-entry verdicts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: repobeagle-gate
           path: |

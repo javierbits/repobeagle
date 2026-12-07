@@ -1,17 +1,27 @@
-import argparse, base64, concurrent.futures, difflib, hashlib, hmac, json, os, platform, queue, re, shlex, shutil, signal, subprocess, sys, tempfile, threading, time, unicodedata, uuid, zipfile
-import urllib.error, urllib.parse, urllib.request
-from datetime import date, datetime, timezone
-from fnmatch import fnmatchcase
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
 from pathlib import Path
 
-
 # --- cross-module imports ---
-
-from .core import ARCHIVE_EXT, BINARY_EXT, IMAGE, VERSION, _atomic_write, iter_files, zip_encrypted
+from .core import (
+    ARCHIVE_EXT,
+    BINARY_EXT,
+    IMAGE,
+    VERSION,
+    _atomic_write,
+    iter_files,
+    zip_encrypted,
+)
 from .modelmeta import GGUF_MAX_BYTES, WEIGHT_EXT, lfs_pointer, parse_header
-
 
 # --- revisions: a caller-supplied value must never be parsed by git as an option ---------------
 REV_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@^~+-]*$")
@@ -20,29 +30,25 @@ REV_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@^~+-]*$")
 def check_rev(rev, flag):
     """Validate a branch/tag/commit before it reaches git (no leading `-`, no whitespace)."""
     if not isinstance(rev, str) or not REV_RE.match(rev):
-        raise SystemExit(f"invalid {flag} {rev!r}: must start with a letter or digit and use only "
-                         f"A-Za-z0-9._/@^~+-")
+        raise SystemExit(
+            f"invalid {flag} {rev!r}: must start with a letter or digit and use only "
+            f"A-Za-z0-9._/@^~+-"
+        )
     return rev
-
-
-
-
-
-
-
-
-
-
 
 
 # --- Safe archive extraction: scan archive targets without extracting on the host ---------------
 ARCHIVE_MAX_ENTRIES = int(os.environ.get("BEAGLE_ARCHIVE_MAX_ENTRIES", "5000") or 5000)
 
 
-ARCHIVE_MAX_ENTRY_BYTES = int(os.environ.get("BEAGLE_ARCHIVE_MAX_ENTRY_BYTES", str(64 * 1024 * 1024)))
+ARCHIVE_MAX_ENTRY_BYTES = int(
+    os.environ.get("BEAGLE_ARCHIVE_MAX_ENTRY_BYTES", str(64 * 1024 * 1024))
+)
 
 
-ARCHIVE_MAX_TOTAL_BYTES = int(os.environ.get("BEAGLE_ARCHIVE_MAX_TOTAL_BYTES", str(512 * 1024 * 1024)))
+ARCHIVE_MAX_TOTAL_BYTES = int(
+    os.environ.get("BEAGLE_ARCHIVE_MAX_TOTAL_BYTES", str(512 * 1024 * 1024))
+)
 
 
 TAR_EXTS = (".tar", ".tar.gz", ".tgz", ".tar.xz", ".tar.bz2")
@@ -98,20 +104,36 @@ def safe_extract(archive, dest):
     entry count, per-entry size and total bytes, and stops cleanly when a cap is hit. Returns a summary;
     the archive itself is never extracted on the host beyond `dest`.
     """
-    import bz2, gzip, lzma, stat, tarfile
+    import bz2
+    import gzip
+    import lzma
+    import stat
+    import tarfile
+
     archive = Path(archive)
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     kind = archive_kind(archive)
-    summary = {"archive": str(archive), "format": kind, "encrypted": False, "entries": 0,
-               "extracted": 0, "bytes": 0, "truncated": False, "skipped": []}
+    summary = {
+        "archive": str(archive),
+        "format": kind,
+        "encrypted": False,
+        "entries": 0,
+        "extracted": 0,
+        "bytes": 0,
+        "truncated": False,
+        "skipped": [],
+    }
 
     def skip(name, reason):
         if len(summary["skipped"]) < 25:
             summary["skipped"].append({"name": str(name), "reason": reason})
 
     def room():
-        return summary["bytes"] < ARCHIVE_MAX_TOTAL_BYTES and summary["extracted"] < ARCHIVE_MAX_ENTRIES
+        return (
+            summary["bytes"] < ARCHIVE_MAX_TOTAL_BYTES
+            and summary["extracted"] < ARCHIVE_MAX_ENTRIES
+        )
 
     if kind == "zip":
         if zip_encrypted(archive):
@@ -126,11 +148,15 @@ def safe_extract(archive, dest):
                     summary["truncated"] = True
                     skip(name, "size/entry budget reached")
                     continue
-                relp = _safe_member_path(name.rstrip("/")) if info.is_dir() else _safe_member_path(name)
+                relp = (
+                    _safe_member_path(name.rstrip("/"))
+                    if info.is_dir()
+                    else _safe_member_path(name)
+                )
                 if relp is None:
                     skip(name, "absolute or '..' path")
                     continue
-                mode = (info.external_attr >> 16)
+                mode = info.external_attr >> 16
                 if stat.S_ISLNK(mode):
                     skip(name, "symlink (recorded, not created)")
                     continue
@@ -210,19 +236,34 @@ def safe_extract(archive, dest):
     return summary
 
 
-
-
 # ----------------------------------------------------------------------------
 # Orchestration
 # ----------------------------------------------------------------------------
-CONTEXT_FILES = ("package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "pyproject.toml", "setup.cfg",
-                 "requirements.txt", "poetry.lock", "Pipfile", "Cargo.toml", "Cargo.lock", "go.mod", "go.sum",
-                 "composer.json", "pubspec.yaml", "CNAME", ".repobeagleignore")
+CONTEXT_FILES = (
+    "package.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "pyproject.toml",
+    "setup.cfg",
+    "requirements.txt",
+    "poetry.lock",
+    "Pipfile",
+    "Cargo.toml",
+    "Cargo.lock",
+    "go.mod",
+    "go.sum",
+    "composer.json",
+    "pubspec.yaml",
+    "CNAME",
+    ".repobeagleignore",
+)
 
 
 # --- Model headers: LFS weights stay undownloaded, their metadata prefix does not ----------------
-MODEL_HEADER_MAX_FILES = int(os.environ.get("BEAGLE_MODEL_HEADER_MAX_FILES")
-                             or os.environ.get("BEAGLE_GGUF_MAX_FILES") or 8)
+MODEL_HEADER_MAX_FILES = int(
+    os.environ.get("BEAGLE_MODEL_HEADER_MAX_FILES") or os.environ.get("BEAGLE_GGUF_MAX_FILES") or 8
+)
 
 
 def _lfs_base_url(target):
@@ -240,9 +281,10 @@ def _lfs_base_url(target):
     parts = [p for p in u.path.split("/") if p]
     if len(parts) < 2:
         return ""
-    repo = "/".join(parts[:3] if parts[0].lower() in ("datasets", "spaces") and len(parts) >= 3 else parts[:2])
-    if repo.endswith(".git"):
-        repo = repo[:-4]
+    repo = "/".join(
+        parts[:3] if parts[0].lower() in ("datasets", "spaces") and len(parts) >= 3 else parts[:2]
+    )
+    repo = repo.removesuffix(".git")
     return urllib.parse.urlunsplit((u.scheme, u.netloc, "/" + repo, "", ""))
 
 
@@ -263,10 +305,14 @@ def _lfs_download(base, oid, size, timeout=30):
     parts = urllib.parse.urlsplit(base)
     if parts.scheme not in ("https", "http"):
         raise ValueError(f"LFS batch URL must be http(s): {base!r}")
-    body = json.dumps({"operation": "download", "transfers": ["basic"],
-                       "objects": [{"oid": oid, "size": size}]}).encode()
-    headers = {"Accept": "application/vnd.git-lfs+json", "Content-Type": "application/vnd.git-lfs+json",
-               "User-Agent": f"repobeagle/{VERSION}"}
+    body = json.dumps(
+        {"operation": "download", "transfers": ["basic"], "objects": [{"oid": oid, "size": size}]}
+    ).encode()
+    headers = {
+        "Accept": "application/vnd.git-lfs+json",
+        "Content-Type": "application/vnd.git-lfs+json",
+        "User-Agent": f"repobeagle/{VERSION}",
+    }
     token = _lfs_token(parts.hostname, parts.scheme)
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -304,7 +350,9 @@ def materialize_model_headers(root, target):
     Other weight containers get a smaller sample for format identification. Failures leave
     the pointer in place, and the check reports the metadata as uninspected instead of guessing.
     """
-    if os.environ.get("BEAGLE_MODEL_HEADERS", os.environ.get("BEAGLE_GGUF_HEADERS", "1")).lower() in ("0", "false", "no", "off"):
+    if os.environ.get(
+        "BEAGLE_MODEL_HEADERS", os.environ.get("BEAGLE_GGUF_HEADERS", "1")
+    ).lower() in ("0", "false", "no", "off"):
         return 0
     base = _lfs_base_url(target)
     if not base:
@@ -365,52 +413,119 @@ def fetch_repo(target, work, ref=None, since=None):
     if os.path.isfile(target):
         for flag, value in (("--ref", ref), ("--since", since)):
             if value:
-                raise SystemExit(f"{flag} {value!r} needs a git URL; an archive target is scanned as-is")
+                raise SystemExit(
+                    f"{flag} {value!r} needs a git URL; an archive target is scanned as-is"
+                )
         if not str(target).lower().endswith(ARCHIVE_EXT):
             raise SystemExit(f"refusing target {target!r}: not a directory, archive or git URL")
         summary = safe_extract(target, dest)
         uninspectable = summary["format"] is None or summary["encrypted"]
-        if uninspectable:                          # keep the existing findings for what cannot be expanded
+        if uninspectable:  # keep the existing findings for what cannot be expanded
             dest.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(target, dest / Path(target).name)
-            summary["note"] = ("encrypted zip: contents not inspected" if summary["encrypted"]
-                               else f"{summary['format'] or 'unsupported'} archive: contents not inspected")
+            summary["note"] = (
+                "encrypted zip: contents not inspected"
+                if summary["encrypted"]
+                else f"{summary['format'] or 'unsupported'} archive: contents not inspected"
+            )
         summary["archive"] = Path(target).name
         (Path(work) / "archive.json").write_text(json.dumps(summary), encoding="utf-8")
-        return dest, f"archive ({summary['format'] or 'uninspectable'}, extracted under limits)", None
+        return (
+            dest,
+            f"archive ({summary['format'] or 'uninspectable'}, extracted under limits)",
+            None,
+        )
     if os.path.isdir(target):
         for flag, value in (("--ref", ref), ("--since", since)):
             if value:
-                raise SystemExit(f"{flag} {value!r} needs a git URL; a local directory is copied as-is")
+                raise SystemExit(
+                    f"{flag} {value!r} needs a git URL; a local directory is copied as-is"
+                )
         shutil.copytree(target, dest, symlinks=True, ignore=shutil.ignore_patterns(".git"))
         return dest, "local path (copied)", None
     if not re.match(r"^(https?://|git@|ssh://|file://)", target):
-        raise SystemExit(f"refusing target {target!r}: use an https/ssh/file git URL or an existing local directory")
+        raise SystemExit(
+            f"refusing target {target!r}: use an https/ssh/file git URL or an existing local directory"
+        )
     ref = check_rev(ref, "--ref") if ref else None
     since = check_rev(since, "--since") if since else None
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1", GIT_ALLOW_PROTOCOL="https:http:ssh:file",
-               GIT_CONFIG_NOSYSTEM="1", GIT_ASKPASS="/bin/false", SSH_ASKPASS="/bin/false")
-    G = ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.symlinks=false", "-c", "core.fsmonitor=false",
-         "-c", "protocol.file.allow=never", "-c", "credential.helper="]
+    env = dict(
+        os.environ,
+        GIT_TERMINAL_PROMPT="0",
+        GIT_LFS_SKIP_SMUDGE="1",
+        GIT_ALLOW_PROTOCOL="https:http:ssh:file",
+        GIT_CONFIG_NOSYSTEM="1",
+        GIT_ASKPASS="/bin/false",
+        SSH_ASKPASS="/bin/false",
+    )
+    G = [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.symlinks=false",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "protocol.file.allow=never",
+        "-c",
+        "credential.helper=",
+    ]
     tmo = int(os.environ.get("BEAGLE_CLONE_TIMEOUT", "1800"))
+
     def git(args, cwd=None):
         try:
-            r = subprocess.run(G + args, env=env, cwd=cwd, capture_output=True, text=True, timeout=tmo)
+            r = subprocess.run(
+                G + args, env=env, cwd=cwd, capture_output=True, text=True, timeout=tmo
+            )
         except subprocess.TimeoutExpired:
             raise SystemExit("git timed out (set BEAGLE_CLONE_TIMEOUT to raise the limit)")
         if r.returncode != 0:
             err = r.stderr.strip()
-            if re.search(r"(could not read username|authentication failed|repository not found|terminal prompts disabled)", err, re.I):
-                err += (" (the repository may be private, gated, disabled or renamed; set HF_TOKEN / "
-                        "GITHUB_TOKEN for an authenticated fetch, or check the URL)")
+            if re.search(
+                r"(could not read username|authentication failed|repository not found|terminal prompts disabled)",
+                err,
+                re.IGNORECASE,
+            ):
+                err += (
+                    " (the repository may be private, gated, disabled or renamed; set HF_TOKEN / "
+                    "GITHUB_TOKEN for an authenticated fetch, or check the URL)"
+                )
             raise SystemExit("git failed: " + err[-500:])
         return r.stdout
+
     def resolve(rev):
-        git(["fetch", "--depth", "1", "--filter=blob:none", "--no-tags", "--end-of-options", "origin", rev], cwd=dest)
+        git(
+            [
+                "fetch",
+                "--depth",
+                "1",
+                "--filter=blob:none",
+                "--no-tags",
+                "--end-of-options",
+                "origin",
+                rev,
+            ],
+            cwd=dest,
+        )
         return git(["rev-parse", "--verify", "FETCH_HEAD^{commit}"], cwd=dest).strip()
+
     # 1) blobless shallow clone: commits + trees only, no file contents yet
-    git(["clone", "--depth", "1", "--filter=blob:none", "--no-checkout", "--no-recurse-submodules",
-         "--single-branch", "--no-tags", "--", target, str(dest)])
+    git(
+        [
+            "clone",
+            "--depth",
+            "1",
+            "--filter=blob:none",
+            "--no-checkout",
+            "--no-recurse-submodules",
+            "--single-branch",
+            "--no-tags",
+            "--",
+            target,
+            str(dest),
+        ]
+    )
     tip = git(["rev-parse", "HEAD"], cwd=dest).strip()
     if ref:
         # 2a) pin an exact branch/tag/commit: fetch just that object, then work from it
@@ -424,38 +539,63 @@ def fetch_repo(target, work, ref=None, since=None):
     if base:
         # 4a) changed-files scope: materialize only what the diff touched, plus root manifests for context.
         # Renames are followed to their new path and counted; deletions have no content but are recorded.
-        tokens = [t for t in git(["diff", "--name-status", "-z", "--diff-filter=AMRD", base, tip],
-                                  cwd=dest).split("\x00") if t]
+        tokens = [
+            t
+            for t in git(
+                ["diff", "--name-status", "-z", "--diff-filter=AMRD", base, tip], cwd=dest
+            ).split("\x00")
+            if t
+        ]
         changed, renamed, deleted = [], 0, 0
         i = 0
         while i < len(tokens):
-            code = tokens[i]; i += 1
+            code = tokens[i]
+            i += 1
             if code[:1] in ("R", "C"):
                 if i + 1 >= len(tokens):
                     break
-                new = tokens[i + 1]; i += 2
+                new = tokens[i + 1]
+                i += 2
                 renamed += 1
                 if new in present:
                     changed.append(new)
             elif code[:1] in ("A", "M", "T"):
                 if i >= len(tokens):
                     break
-                path = tokens[i]; i += 1
+                path = tokens[i]
+                i += 1
                 if path in present:
                     changed.append(path)
             elif code[:1] == "D":
-                deleted += 1; i += 1
+                deleted += 1
+                i += 1
         changed = list(dict.fromkeys(changed))
-        keep = [p for p in dict.fromkeys(changed + [c for c in CONTEXT_FILES if c in present]) if not binary(p)]
+        keep = [
+            p
+            for p in dict.fromkeys(changed + [c for c in CONTEXT_FILES if c in present])
+            if not binary(p)
+        ]
         for i in range(0, len(keep), 100):
-            git(["checkout", "-q", tip, "--"] + keep[i:i + 100], cwd=dest)
+            git(["checkout", "-q", tip, "--"] + keep[i : i + 100], cwd=dest)
         headers = materialize_model_headers(dest, target)
-        (Path(work) / "scope.json").write_text(json.dumps(
-            {"scope": "changed", "since": since, "changed_files": len(changed), "renamed_files": renamed,
-             "deleted_files": deleted, "listed_files": len(names), "checked_out": len(keep)}))
-        how = (f"git clone --depth 1 --filter=blob:none @ {ref or 'HEAD'} + diff since {since} "
-               f"({len(changed)} changed files, {renamed} renamed, {deleted} deleted, "
-               f"{len(skipped)} archives/binaries listed, not downloaded)")
+        (Path(work) / "scope.json").write_text(
+            json.dumps(
+                {
+                    "scope": "changed",
+                    "since": since,
+                    "changed_files": len(changed),
+                    "renamed_files": renamed,
+                    "deleted_files": deleted,
+                    "listed_files": len(names),
+                    "checked_out": len(keep),
+                }
+            )
+        )
+        how = (
+            f"git clone --depth 1 --filter=blob:none @ {ref or 'HEAD'} + diff since {since} "
+            f"({len(changed)} changed files, {renamed} renamed, {deleted} deleted, "
+            f"{len(skipped)} archives/binaries listed, not downloaded)"
+        )
         if headers:
             how += f" + {headers} model header(s) fetched"
         shutil.rmtree(dest / ".git", ignore_errors=True)
@@ -476,9 +616,15 @@ def fetch_repo(target, work, ref=None, since=None):
 
 
 def docker_ok():
-    if not shutil.which("docker"): return False
+    if not shutil.which("docker"):
+        return False
     try:
-        return subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True, timeout=30).returncode == 0
+        return (
+            subprocess.run(
+                ["docker", "image", "inspect", IMAGE], capture_output=True, timeout=30
+            ).returncode
+            == 0
+        )
     except Exception:
         return False
 
@@ -487,9 +633,30 @@ def run_in_docker(src, out, jobs=1, fast=False):
     uid = os.getuid() if os.getuid() != 0 else 65534
     gid = os.getgid() if os.getuid() != 0 else 65534
     os.chmod(out, 0o777)
-    cmd = ["docker", "run", "--rm", "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,size=1g",
-           "--user", f"{uid}:{gid}", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "512",
-           "--memory", os.environ.get("BEAGLE_MEMORY", "6g"), "-e", "HOME=/tmp", "-e", f"BEAGLE_JOBS={jobs}"]
+    cmd = [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--read-only",
+        "--tmpfs",
+        "/tmp:rw,exec,size=1g",
+        "--user",
+        f"{uid}:{gid}",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--pids-limit",
+        "512",
+        "--memory",
+        os.environ.get("BEAGLE_MEMORY", "6g"),
+        "-e",
+        "HOME=/tmp",
+        "-e",
+        f"BEAGLE_JOBS={jobs}",
+    ]
     if fast:
         cmd += ["-e", "BEAGLE_FAST=1"]
     cmd += ["-v", f"{src}:/src:ro", "-v", f"{out}:/out:rw", IMAGE, "/src", "/out"]
@@ -500,25 +667,21 @@ def run_in_docker(src, out, jobs=1, fast=False):
         raise SystemExit("container scan failed: " + (r.stderr or r.stdout)[-600:])
 
 
-
-
-
-
-
-
-
-
 # ----------------------------------------------------------------------------
 # Verify a published badge report: repobeagle verify <github-repo>
 # ----------------------------------------------------------------------------
-VERIFY_IDENTITY = (r"^https://github\.com/javierbits/repobeagle/\.github/workflows/(scan|service|index)\.yml"
-                   r"@refs/(heads/main|tags/v[0-9]+\.[0-9]+\.[0-9]+)$")
+VERIFY_IDENTITY = (
+    r"^https://github\.com/javierbits/repobeagle/\.github/workflows/(scan|service|index)\.yml"
+    r"@refs/(heads/main|tags/v[0-9]+\.[0-9]+\.[0-9]+)$"
+)
 
 
 VERIFY_ISSUER = "https://token.actions.githubusercontent.com"
 
 
-GITHUB_REPO_RE = re.compile(r"^(?:https?://|git@|ssh://git@)github\.com[/:]([^/]+)/([^/#?]+?)(?:\.git)?/?$")
+GITHUB_REPO_RE = re.compile(
+    r"^(?:https?://|git@|ssh://git@)github\.com[/:]([^/]+)/([^/#?]+?)(?:\.git)?/?$"
+)
 
 
 def _fetch(url, dest):
@@ -531,7 +694,9 @@ def _fetch_badge_file(slug, branch, name, dest):
     """Fetch a badge-branch file via the GitHub contents API: no CDN cache, so no
     stale/negative-cached copies right after a push. Falls back to raw on 403 (rate limit)."""
     api = f"https://api.github.com/repos/{slug}/contents/{name}?ref={branch}"
-    req = urllib.request.Request(api, headers={"User-Agent": "repobeagle", "Accept": "application/vnd.github.raw"})
+    req = urllib.request.Request(
+        api, headers={"User-Agent": "repobeagle", "Accept": "application/vnd.github.raw"}
+    )
     try:
         with urllib.request.urlopen(req, timeout=30) as resp, open(dest, "wb") as fh:
             fh.write(resp.read())
@@ -542,11 +707,13 @@ def _fetch_badge_file(slug, branch, name, dest):
     _fetch(f"https://raw.githubusercontent.com/{slug}/{branch}/{name}", dest)
 
 
-COSIGN_FALLBACK = "3.1.3"   # pinned if the GitHub latest API is unreachable; any v3 works
+COSIGN_FALLBACK = "3.1.3"  # pinned if the GitHub latest API is unreachable; any v3 works
 
 
 def _cosign_arch():
-    return {"aarch64": "arm64", "arm64": "arm64", "x86_64": "amd64", "amd64": "amd64"}.get(platform.machine().lower())
+    return {"aarch64": "arm64", "arm64": "arm64", "x86_64": "amd64", "amd64": "amd64"}.get(
+        platform.machine().lower()
+    )
 
 
 def _ensure_cosign():
@@ -569,7 +736,7 @@ def _ensure_cosign():
         with urllib.request.urlopen(req, timeout=600) as resp, open(dest + ".part", "wb") as fh:
             shutil.copyfileobj(resp, fh)
         os.chmod(dest + ".part", 0o755)
-        os.replace(dest + ".part", dest)   # atomic: never leave a half-written binary on PATH
+        os.replace(dest + ".part", dest)  # atomic: never leave a half-written binary on PATH
     except Exception as ex:
         print(f"verify: cosign install failed ({str(ex)[:140]})", file=sys.stderr)
         return None
@@ -581,7 +748,10 @@ def rescan_image(meta):
     img = str(meta.get("image_ref") or "")
     if img:
         return img, f"using the report's image {img}"
-    return IMAGE, f"the report records no image_ref; using this install's image {IMAGE}, findings may differ"
+    return (
+        IMAGE,
+        f"the report records no image_ref; using this install's image {IMAGE}, findings may differ",
+    )
 
 
 def cosign_sign_blob(report_path, bundle_path, key=None, timeout=180):
@@ -601,7 +771,9 @@ def cosign_sign_blob(report_path, bundle_path, key=None, timeout=180):
     return True, ""
 
 
-def cosign_verify_blob(blob_path, bundle_path, identity_regexp=None, issuer=None, key=None, timeout=180):
+def cosign_verify_blob(
+    blob_path, bundle_path, identity_regexp=None, issuer=None, key=None, timeout=180
+):
     """Verify a blob against a Sigstore bundle. Returns (ok, detail); installs cosign on first use.
 
     key -> local-key signature (tlog check skipped, as for a key-signed report); otherwise a keyless
@@ -618,8 +790,9 @@ def cosign_verify_blob(blob_path, bundle_path, identity_regexp=None, issuer=None
             return False, "keyless verification needs --certificate-identity-regexp"
         if not issuer:
             return False, "keyless verification needs an OIDC issuer"
-        cmd.extend(["--certificate-identity-regexp", identity_regexp,
-                    "--certificate-oidc-issuer", issuer])
+        cmd.extend(
+            ["--certificate-identity-regexp", identity_regexp, "--certificate-oidc-issuer", issuer]
+        )
     cmd.append(str(blob_path))
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -636,18 +809,28 @@ def _local_image_digest(image):
     if not shutil.which("docker"):
         return None
     try:
-        r = subprocess.run(["docker", "image", "inspect", image, "--format", "{{index .RepoDigests 0}}"],
-                           capture_output=True, text=True, timeout=30)
+        r = subprocess.run(
+            ["docker", "image", "inspect", image, "--format", "{{index .RepoDigests 0}}"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
     except Exception:
         return None
     out = (r.stdout or "").strip()
-    return "sha256:" + out.split("sha256:", 1)[1] if r.returncode == 0 and "sha256:" in out else None
+    return (
+        "sha256:" + out.split("sha256:", 1)[1] if r.returncode == 0 and "sha256:" in out else None
+    )
+
 
 WEB_MAX_BYTES = 2_000_000
 
 WEB_UA = f"repobeagle/{VERSION} (+https://github.com/javierbits/repobeagle)"
 
+
 def _web_get(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": WEB_UA, "Accept": "text/html,text/css,*/*"})
+    req = urllib.request.Request(
+        url, headers={"User-Agent": WEB_UA, "Accept": "text/html,text/css,*/*"}
+    )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read(WEB_MAX_BYTES + 1), resp.geturl()

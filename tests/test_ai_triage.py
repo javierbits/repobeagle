@@ -5,6 +5,7 @@ A local OpenAI-compatible stub answers both the intent review and the triage req
 suite needs no network or model. The stub also asserts the request is redacted: the tests
 check the payload the model actually received, not the report the scanner printed.
 """
+
 import json
 import os
 import shutil
@@ -59,7 +60,12 @@ class Handler(BaseHTTPRequestHandler):
                 out.append({"id": item.get("id"), "classification": cls, "reason": why})
             reply = {"findings": out}
         else:
-            reply = {"intent": "benign", "confidence": 0.9, "summary": "stub review", "key_concerns": []}
+            reply = {
+                "intent": "benign",
+                "confidence": 0.9,
+                "summary": "stub review",
+                "key_concerns": [],
+            }
         data = json.dumps({"choices": [{"message": {"content": json.dumps(reply)}}]}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -75,9 +81,25 @@ def scan(*args, env=None):
     e = {k: v for k, v in os.environ.items() if k not in ("BEAGLE_LLM_URL", "REPO_GUARD_LLM_URL")}
     e.update(env or {})
     e["XDG_CACHE_HOME"] = tempfile.mkdtemp()
-    return subprocess.run([sys.executable, "repobeagle.py", "scan", FIXTURE, "--no-docker", "--no-osv",
-                           "--no-trust", "--no-cache", "--no-color", *args],
-                          cwd=ROOT, capture_output=True, text=True, timeout=300, env=e)
+    return subprocess.run(
+        [
+            sys.executable,
+            "repobeagle.py",
+            "scan",
+            FIXTURE,
+            "--no-docker",
+            "--no-osv",
+            "--no-trust",
+            "--no-cache",
+            "--no-color",
+            *args,
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        env=e,
+    )
 
 
 def test_triage_is_advisory():
@@ -85,8 +107,11 @@ def test_triage_is_advisory():
         plain = Path(td) / "plain.json"
         r = scan("--json", str(plain))
         base = json.loads(plain.read_text(encoding="utf-8"))
-        check("baseline scan is YELLOW and has no AI fields", base["verdict"] == "YELLOW"
-              and not any("ai" in f for f in base["findings"]), base["verdict"])
+        check(
+            "baseline scan is YELLOW and has no AI fields",
+            base["verdict"] == "YELLOW" and not any("ai" in f for f in base["findings"]),
+            base["verdict"],
+        )
 
         srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -97,21 +122,38 @@ def test_triage_is_advisory():
             r = scan("--json", str(triaged), env={"BEAGLE_LLM_URL": url})
             d = json.loads(triaged.read_text(encoding="utf-8"))
             marked = [f for f in d["findings"] if isinstance(f.get("ai"), dict)]
-            env_hit = [f for f in marked if str(f.get("title", "")).startswith("md-comment-instruction")]
-            check("AI triage annotates a comment-only .env reference as benign with a reason",
-                  r.returncode == 1 and bool(env_hit)
-                  and env_hit[0]["ai"]["classification"] == "benign"
-                  and ".env" in env_hit[0]["ai"]["reason"] and "comment" in env_hit[0]["ai"]["reason"],
-                  (r.returncode, env_hit[:1]))
-            check("triage without --ai-demote leaves the verdict and counts unchanged",
-                  d["verdict"] == base["verdict"] and d["counts"] == base["counts"]
-                  and "ai_demoted" not in d["meta"], (d["verdict"], d["counts"]))
+            env_hit = [
+                f for f in marked if str(f.get("title", "")).startswith("md-comment-instruction")
+            ]
+            check(
+                "AI triage annotates a comment-only .env reference as benign with a reason",
+                r.returncode == 1
+                and bool(env_hit)
+                and env_hit[0]["ai"]["classification"] == "benign"
+                and ".env" in env_hit[0]["ai"]["reason"]
+                and "comment" in env_hit[0]["ai"]["reason"],
+                (r.returncode, env_hit[:1]),
+            )
+            check(
+                "triage without --ai-demote leaves the verdict and counts unchanged",
+                d["verdict"] == base["verdict"]
+                and d["counts"] == base["counts"]
+                and "ai_demoted" not in d["meta"],
+                (d["verdict"], d["counts"]),
+            )
             tri = [c for c in calls if "triaging" in c["system"]]
-            check("the model receives the surrounding code, not only the finding line",
-                  bool(tri) and any("assistant:" in c["user"] for c in tri), tri[-1]["user"][:200] if tri else "")
-            check("findings still carry the stable rule id and original severity",
-                  env_hit and env_hit[0].get("rule") == "md-comment-instruction"
-                  and env_hit[0]["severity"] == "medium", env_hit[:1])
+            check(
+                "the model receives the surrounding code, not only the finding line",
+                bool(tri) and any("assistant:" in c["user"] for c in tri),
+                tri[-1]["user"][:200] if tri else "",
+            )
+            check(
+                "findings still carry the stable rule id and original severity",
+                env_hit
+                and env_hit[0].get("rule") == "md-comment-instruction"
+                and env_hit[0]["severity"] == "medium",
+                env_hit[:1],
+            )
         finally:
             srv.shutdown()
 
@@ -124,21 +166,36 @@ def test_triage_is_advisory():
             r = scan("--json", str(demoted), "--ai-demote", env={"BEAGLE_LLM_URL": url})
             dd = json.loads(demoted.read_text(encoding="utf-8"))
             changed = [f for f in dd["findings"] if f.get("ai_demoted")]
-            check("--ai-demote lowers benign findings to info and records the change",
-                  r.returncode == 0 and dd["verdict"] == "GREEN" and len(changed) == len(base["findings"])
-                  and all(f["severity"] == "info" and f["ai"]["original_severity"] in ("medium", "low")
-                          for f in changed)
-                  and dd["meta"]["ai_demoted"]["findings"] == len(changed),
-                  (r.returncode, dd["verdict"], dd["meta"].get("ai_demoted"), changed[:1]))
-            check("the printed report labels the AI demotion",
-                  "ai: benign (demoted from medium)" in r.stdout, r.stdout[-500:])
-            check("the signed report's AI metadata is self-consistent", rb.ai_demotion_consistent(dd))
+            check(
+                "--ai-demote lowers benign findings to info and records the change",
+                r.returncode == 0
+                and dd["verdict"] == "GREEN"
+                and len(changed) == len(base["findings"])
+                and all(
+                    f["severity"] == "info" and f["ai"]["original_severity"] in ("medium", "low")
+                    for f in changed
+                )
+                and dd["meta"]["ai_demoted"]["findings"] == len(changed),
+                (r.returncode, dd["verdict"], dd["meta"].get("ai_demoted"), changed[:1]),
+            )
+            check(
+                "the printed report labels the AI demotion",
+                "ai: benign (demoted from medium)" in r.stdout,
+                r.stdout[-500:],
+            )
+            check(
+                "the signed report's AI metadata is self-consistent", rb.ai_demotion_consistent(dd)
+            )
             bad = json.loads(json.dumps(dd))
             bad["meta"]["ai_demoted"]["findings"] += 1
-            check("a mismatched demotion count is rejected", rb.ai_demotion_consistent(bad) is False)
+            check(
+                "a mismatched demotion count is rejected", rb.ai_demotion_consistent(bad) is False
+            )
             bad = json.loads(json.dumps(dd))
             bad["findings"][0]["severity"] = "medium"
-            check("a demoted finding above info is rejected", rb.ai_demotion_consistent(bad) is False)
+            check(
+                "a demoted finding above info is rejected", rb.ai_demotion_consistent(bad) is False
+            )
             bad = json.loads(json.dumps(dd))
             bad["meta"].pop("ai_demoted")
             check("demotion metadata missing is rejected", rb.ai_demotion_consistent(bad) is False)
@@ -154,11 +211,20 @@ def test_triage_is_advisory():
             with tempfile.TemporaryDirectory() as src:
                 p = Path(src) / "code.js"
                 p.write_text("// reads .env only in this comment\nconst x = 1;\n", encoding="utf-8")
-                f = rb.finding("agent-checks", "medium", "code.js", 1, "md-comment-instruction: comment",
-                                "the .env reference is in a comment")
+                f = rb.finding(
+                    "agent-checks",
+                    "medium",
+                    "code.js",
+                    1,
+                    "md-comment-instruction: comment",
+                    "the .env reference is in a comment",
+                )
                 note = rb.ai_triage(src, [f])
-            check("an unknown model label is normalized to uncertain",
-                  f.get("ai", {}).get("classification") == "uncertain" and bool(note), (f.get("ai"), note))
+            check(
+                "an unknown model label is normalized to uncertain",
+                f.get("ai", {}).get("classification") == "uncertain" and bool(note),
+                (f.get("ai"), note),
+            )
         finally:
             if old is None:
                 os.environ.pop("BEAGLE_LLM_URL", None)
@@ -179,15 +245,32 @@ def test_redaction_and_fallback():
         with tempfile.TemporaryDirectory() as src:
             p = Path(src) / "f.txt"
             p.write_text("contact secret@example.com\nboom(secret@example.com)\n", encoding="utf-8")
-            f = rb.finding("semgrep", "medium", "f.txt", 2, "x: boom",
-                            "snippet mentions secret@example.com", "meaning")
+            f = rb.finding(
+                "semgrep",
+                "medium",
+                "f.txt",
+                2,
+                "x: boom",
+                "snippet mentions secret@example.com",
+                "meaning",
+            )
             rb.ai_triage(src, [f])
         tri = [c for c in calls[before:] if "triaging" in c["system"]][-1]
-        check("triage redacts PII before sending it", "secret@example.com" not in tri["user"]
-              and "s***@example.com" in tri["user"], tri["user"][-300:])
-        check("an absurdly long model reason is capped",
-              len(f["ai"]["reason"]) <= rb.AI_TRIAGE_REASON_MAX, str(len(f["ai"]["reason"])))
-        check("temperature is 0 (deterministic stub request)", tri["body"].get("temperature") == 0, str(tri["body"].get("temperature")))
+        check(
+            "triage redacts PII before sending it",
+            "secret@example.com" not in tri["user"] and "s***@example.com" in tri["user"],
+            tri["user"][-300:],
+        )
+        check(
+            "an absurdly long model reason is capped",
+            len(f["ai"]["reason"]) <= rb.AI_TRIAGE_REASON_MAX,
+            str(len(f["ai"]["reason"])),
+        )
+        check(
+            "temperature is 0 (deterministic stub request)",
+            tri["body"].get("temperature") == 0,
+            str(tri["body"].get("temperature")),
+        )
     finally:
         for k, v in old.items():
             if v is None:
@@ -204,12 +287,20 @@ def test_redaction_and_fallback():
         r = scan("--json", str(out), env={"BEAGLE_LLM_URL": "http://127.0.0.1:9"})
         d = json.loads(out.read_text(encoding="utf-8"))
         notes = "\n".join(d.get("notes") or [])
-        check("an unreachable model still writes a valid report with no annotations",
-              r.returncode == 1 and d["verdict"] == base["verdict"]
-              and not any("ai" in f for f in d["findings"])
-              and "AI review failed" in notes and "AI triage failed" in notes, notes[-400:])
-        check("an unreachable model never changes the verdict or counts",
-              d["counts"] == base["counts"], (d["counts"], base["counts"]))
+        check(
+            "an unreachable model still writes a valid report with no annotations",
+            r.returncode == 1
+            and d["verdict"] == base["verdict"]
+            and not any("ai" in f for f in d["findings"])
+            and "AI review failed" in notes
+            and "AI triage failed" in notes,
+            notes[-400:],
+        )
+        check(
+            "an unreachable model never changes the verdict or counts",
+            d["counts"] == base["counts"],
+            (d["counts"], base["counts"]),
+        )
 
 
 def test_verify_rejects_tampered_ai_metadata():
@@ -223,26 +314,73 @@ def test_verify_rejects_tampered_ai_metadata():
     try:
         Handler.mode = "all-benign"
         report = work / "report.json"
-        scan("--json", str(report), "--ai-demote", env={"BEAGLE_LLM_URL": f"http://127.0.0.1:{srv.server_address[1]}"})
-        subprocess.run([cosign, "generate-key-pair"], cwd=keys, capture_output=True, text=True, check=True,
-                       env=dict(os.environ, COSIGN_PASSWORD=""))
+        scan(
+            "--json",
+            str(report),
+            "--ai-demote",
+            env={"BEAGLE_LLM_URL": f"http://127.0.0.1:{srv.server_address[1]}"},
+        )
+        subprocess.run(
+            [cosign, "generate-key-pair"],
+            cwd=keys,
+            capture_output=True,
+            text=True,
+            check=True,
+            env=dict(os.environ, COSIGN_PASSWORD=""),
+        )
         bad = work / "bad.json"
         doc = json.loads(report.read_text(encoding="utf-8"))
         doc["meta"]["ai_demoted"]["findings"] = 0
         bad.write_text(json.dumps(doc), encoding="utf-8")
         for p in (report, bad):
-            subprocess.run([cosign, "sign-blob", "--yes", "--key", str(keys / "cosign.key"), "--bundle",
-                            str(p.with_suffix(".sigstore.json")), str(p)], capture_output=True, text=True,
-                           check=True, env=dict(os.environ, COSIGN_PASSWORD=""))
-        base = [sys.executable, "repobeagle.py", "verify", "--key", str(keys / "cosign.pub"), "--no-color"]
-        r = subprocess.run(base + ["--report", str(report), "--bundle", str(report.with_suffix(".sigstore.json"))],
-                           cwd=ROOT, capture_output=True, text=True, timeout=120)
-        check("verify accepts a consistent AI-demoted report", r.returncode == 0 and "demoted to info" in r.stdout,
-              (r.returncode, r.stdout[-300:], r.stderr[-300:]))
-        r = subprocess.run(base + ["--report", str(bad), "--bundle", str(bad.with_suffix(".sigstore.json"))],
-                           cwd=ROOT, capture_output=True, text=True, timeout=120)
-        check("verify rejects mismatched AI-demotion metadata", r.returncode == 1 and "REJECTED" in r.stderr,
-              (r.returncode, r.stdout[-300:], r.stderr[-300:]))
+            subprocess.run(
+                [
+                    cosign,
+                    "sign-blob",
+                    "--yes",
+                    "--key",
+                    str(keys / "cosign.key"),
+                    "--bundle",
+                    str(p.with_suffix(".sigstore.json")),
+                    str(p),
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+                env=dict(os.environ, COSIGN_PASSWORD=""),
+            )
+        base = [
+            sys.executable,
+            "repobeagle.py",
+            "verify",
+            "--key",
+            str(keys / "cosign.pub"),
+            "--no-color",
+        ]
+        r = subprocess.run(
+            base + ["--report", str(report), "--bundle", str(report.with_suffix(".sigstore.json"))],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        check(
+            "verify accepts a consistent AI-demoted report",
+            r.returncode == 0 and "demoted to info" in r.stdout,
+            (r.returncode, r.stdout[-300:], r.stderr[-300:]),
+        )
+        r = subprocess.run(
+            base + ["--report", str(bad), "--bundle", str(bad.with_suffix(".sigstore.json"))],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        check(
+            "verify rejects mismatched AI-demotion metadata",
+            r.returncode == 1 and "REJECTED" in r.stderr,
+            (r.returncode, r.stdout[-300:], r.stderr[-300:]),
+        )
     finally:
         srv.shutdown()
         shutil.rmtree(work, ignore_errors=True)

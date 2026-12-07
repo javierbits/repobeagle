@@ -3,6 +3,7 @@
 
 `git fetch origin <rev>` parsed `--upload-pack=<cmd>` as an option (RCE on the scanning host).
 """
+
 import subprocess
 import sys
 import tempfile
@@ -48,14 +49,20 @@ with tempfile.TemporaryDirectory() as td:
         work = base / f"w-{len(rejected)}"
         work.mkdir()
         try:
-            fetch_repo(url, work, ref=bad if flag == "--ref" else None,
-                       since=bad if flag == "--since" else None)
+            fetch_repo(
+                url,
+                work,
+                ref=bad if flag == "--ref" else None,
+                since=bad if flag == "--since" else None,
+            )
         except SystemExit as ex:
             rejected.append(flag in str(ex) and "invalid" in str(ex).lower())
         else:
             rejected.append(False)
-    check("fetch: option-shaped --ref/--since are rejected before git runs",
-          all(rejected) and not marker.exists())
+    check(
+        "fetch: option-shaped --ref/--since are rejected before git runs",
+        all(rejected) and not marker.exists(),
+    )
 
     work = base / "w-ok"
     work.mkdir()
@@ -63,9 +70,27 @@ with tempfile.TemporaryDirectory() as td:
     check("fetch: a real ref still resolves", dest.is_dir() and len(commit or "") == 40)
 
     out = base / "r.json"
-    r = subprocess.run([sys.executable, str(ROOT / "repobeagle.py"), "scan", url, "--ref", injected,
-                        "--no-docker", "--no-osv", "--no-trust", "--no-color", "--json", str(out)],
-                       capture_output=True, text=True, timeout=300)
-    check("scan CLI: an injected --ref fails loudly instead of running the command",
-          r.returncode != 0 and not marker.exists() and "invalid" in (r.stderr + r.stdout).lower())
+    r = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "repobeagle.py"),
+            "scan",
+            url,
+            "--ref",
+            injected,
+            "--no-docker",
+            "--no-osv",
+            "--no-trust",
+            "--no-color",
+            "--json",
+            str(out),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    check(
+        "scan CLI: an injected --ref fails loudly instead of running the command",
+        r.returncode != 0 and not marker.exists() and "invalid" in (r.stderr + r.stdout).lower(),
+    )
 sys.exit(fail)

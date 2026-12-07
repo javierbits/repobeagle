@@ -9,6 +9,7 @@ release-scoped by design (report shape is covered by the schema/other tests).
 
 Run with --update to regenerate the goldens (then review the diff).
 """
+
 import json
 import os
 import subprocess
@@ -46,10 +47,20 @@ def check(name, ok, detail=""):
 def snapshot(d):
     """Canonical, environment-independent view of a report (see docstring)."""
     meta = d.get("meta") or {}
-    findings = [f for f in (d.get("findings") or [])
-                if isinstance(f, dict) and f.get("tool") in BUILTIN_TOOLS]
-    findings.sort(key=lambda f: (f.get("tool") or "", f.get("severity") or "", str(f.get("title") or ""),
-                                 f.get("file") or "", int(f.get("line") or 0)))
+    findings = [
+        f
+        for f in (d.get("findings") or [])
+        if isinstance(f, dict) and f.get("tool") in BUILTIN_TOOLS
+    ]
+    findings.sort(
+        key=lambda f: (
+            f.get("tool") or "",
+            f.get("severity") or "",
+            str(f.get("title") or ""),
+            f.get("file") or "",
+            int(f.get("line") or 0),
+        )
+    )
     snap = {
         "findings": findings,
         "privacy_summary": d.get("privacy_summary") or {},
@@ -62,12 +73,31 @@ def scan(fixture):
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as fh:
         out = Path(fh.name)
     try:
-        r = subprocess.run([sys.executable, str(SCANNER), "scan", f"tests/fixtures/{fixture}",
-                            "--no-docker", "--no-osv", "--no-trust", "--no-cache", "--no-color",
-                            "--json", str(out)],
-                           cwd=ROOT, capture_output=True, text=True, timeout=900,
-                           env=dict(os.environ, XDG_CACHE_HOME=tempfile.mkdtemp(),
-                                    BEAGLE_NO_UPDATE_CHECK="1", BEAGLE_TODAY="2026-12-06"))
+        r = subprocess.run(
+            [
+                sys.executable,
+                str(SCANNER),
+                "scan",
+                f"tests/fixtures/{fixture}",
+                "--no-docker",
+                "--no-osv",
+                "--no-trust",
+                "--no-cache",
+                "--no-color",
+                "--json",
+                str(out),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=900,
+            env=dict(
+                os.environ,
+                XDG_CACHE_HOME=tempfile.mkdtemp(),
+                BEAGLE_NO_UPDATE_CHECK="1",
+                BEAGLE_TODAY="2026-12-06",
+            ),
+        )
         assert out.exists() and out.stat().st_size, (r.returncode, (r.stderr or r.stdout)[-500:])
         return json.loads(out.read_text(encoding="utf-8"))
     finally:
@@ -88,12 +118,21 @@ def main():
         detail = ""
         if expected is not None and expected != text:
             import difflib
-            diff = [ln for ln in difflib.unified_diff(expected.splitlines(), text.splitlines(),
-                                                      "golden", "current", lineterm="", n=1)
-                    if ln.startswith(("+", "-")) and not ln.startswith(("+++", "---"))]
+
+            diff = [
+                ln
+                for ln in difflib.unified_diff(
+                    expected.splitlines(), text.splitlines(), "golden", "current", lineterm="", n=1
+                )
+                if ln.startswith(("+", "-")) and not ln.startswith(("+++", "---"))
+            ]
             detail = " | ".join(diff[:6])[:600] or "whitespace/trailing newline differs"
-        check(f"report snapshot: {fixture}", expected == text,
-              detail or ("missing golden: run tests/test_snapshots.py --update" if expected is None else ""))
+        check(
+            f"report snapshot: {fixture}",
+            expected == text,
+            detail
+            or ("missing golden: run tests/test_snapshots.py --update" if expected is None else ""),
+        )
     return fail
 
 
