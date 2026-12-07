@@ -35,6 +35,12 @@ INDEX_HTML = "index.html"
 
 INDEX_ENTRY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
+# Model repositories on the Hugging Face Hub: a full URL or an explicit `hf:` prefix, so a
+# bare `owner/repo` stays a GitHub slug.
+HF_ENTRY_RE = re.compile(
+    r"^(?:hf:|(?:https?://)?(?:www\.)?huggingface\.co/)([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$",
+    re.I)
+
 
 def _index_entries(args):
     lines = list(getattr(args, "entries", []) or [])
@@ -53,6 +59,33 @@ def _index_entries(args):
     return clean
 
 
+def _hf_head(slug):
+    """The model repository's current main commit from the Hub API (git ls-remote rate-limits)."""
+    headers = {"Accept": "application/json", "User-Agent": f"repobeagle/{VERSION}"}
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(f"https://huggingface.co/api/models/{slug}", headers=headers)
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                sha = str(json.loads(r.read(1 << 20).decode()).get("sha") or "").strip().lower()
+            break
+        except urllib.error.HTTPError as ex:
+            if ex.code == 404:
+                raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
+            if attempt == 4:
+                raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
+            time.sleep(min(30, 2 ** (attempt + 1)))
+        except Exception as ex:
+            if attempt == 4:
+                raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
+            time.sleep(min(30, 2 ** (attempt + 1)))
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("cannot resolve HEAD")
+    return sha
+
+
 def _index_resolve(entry):
     """(slug, scan target, ref, sha, local) or ValueError. Directories are local/<name>."""
     path = Path(entry)
@@ -60,6 +93,11 @@ def _index_resolve(entry):
         name = re.sub(r"[^A-Za-z0-9_.-]+", "-", path.name).strip("-") or "repo"
         return f"local/{name}", str(path.resolve()), None, tree_digest(path)[:40], True
     m = GITHUB_REPO_RE.match(entry)
+    hf = HF_ENTRY_RE.match(entry)
+    if hf:
+        slug = f"{hf.group(1)}/{hf.group(2)}"
+        url = f"https://huggingface.co/{slug}"
+        return slug, url, None, _hf_head(slug), False
     slug = f"{m.group(1)}/{m.group(2)}" if m else (entry if INDEX_ENTRY_RE.fullmatch(entry) else None)
     if not slug:
         raise ValueError("not an existing directory or owner/repo")
@@ -86,7 +124,9 @@ def _index_report(raw, slug, sha, local):
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     meta["scanned_repo"] = slug
     meta["scanned_sha"] = sha
-    meta["index"] = {"name": "repobeagle", "version": VERSION, "mode": "local" if local else "github"}
+    host = (urllib.parse.urlsplit(str(meta.get("target") or "")).hostname or "").lower()
+    mode = "local" if local else ("huggingface" if host.endswith("huggingface.co") else "github")
+    meta["index"] = {"name": "repobeagle", "version": VERSION, "mode": mode}
     d["meta"] = meta
     return d, json.dumps(d, indent=2).encode()
 
@@ -160,7 +200,11 @@ def _index_repo_page(out, entry):
     if signed:
         links += f' · <a href="{rel.replace(".json", ".sigstore.json")}">Sigstore bundle</a>'
     if not slug.startswith("local/"):
-        links += f' · <a href="https://github.com/{slug}">repository</a>'
+        meta = entry["data"].get("meta") if isinstance(entry["data"].get("meta"), dict) else {}
+        target = re.sub(r"\.git$", "", str(meta.get("target") or ""))
+        href = target if target.startswith(("http://", "https://")) else f"https://github.com/{slug}"
+        label = "model page" if "huggingface.co" in href else "repository"
+        links += f' · <a href="{href}">{label}</a>'
     links += f' · <a href="../../{INDEX_HTML}">all results</a></p>'
     return page.replace("</body>", links + "</body>", 1).encode()
 
