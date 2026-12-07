@@ -1,8 +1,15 @@
+import base64
 import concurrent.futures
 import json
+import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +33,14 @@ INDEX_HTML = "index.html"
 
 INDEX_ENTRY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
+# Model repositories on the Hugging Face Hub: a full URL or an explicit `hf:` prefix, so a
+# bare `owner/repo` stays a GitHub slug.
+HF_ENTRY_RE = re.compile(
+    r"^(?:hf:|(?:https?://)?(?:www\.)?huggingface\.co/)"
+    r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$",
+    re.I,
+)
+
 
 def _index_entries(args):
     lines = list(getattr(args, "entries", []) or [])
@@ -44,6 +59,33 @@ def _index_entries(args):
     return clean
 
 
+def _hf_head(slug):
+    """The model repository's current main commit from the Hub API (git ls-remote rate-limits)."""
+    headers = {"Accept": "application/json", "User-Agent": f"repobeagle/{VERSION}"}
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(f"https://huggingface.co/api/models/{slug}", headers=headers)
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                sha = str(json.loads(r.read(1 << 20).decode()).get("sha") or "").strip().lower()
+            break
+        except urllib.error.HTTPError as ex:
+            if ex.code == 404:
+                raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
+            if attempt == 4:
+                raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
+            time.sleep(min(30, 2 ** (attempt + 1)))
+        except Exception as ex:
+            if attempt == 4:
+                raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
+            time.sleep(min(30, 2 ** (attempt + 1)))
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("cannot resolve HEAD")
+    return sha
+
+
 def _index_resolve(entry):
     """(slug, scan target, ref, sha, local) or ValueError. Directories are local/<name>."""
     path = Path(entry)
@@ -51,6 +93,10 @@ def _index_resolve(entry):
         name = re.sub(r"[^A-Za-z0-9_.-]+", "-", path.name).strip("-") or "repo"
         return f"local/{name}", str(path.resolve()), None, tree_digest(path)[:40], True
     m = GITHUB_REPO_RE.match(entry)
+    hf = HF_ENTRY_RE.match(entry)
+    if hf:
+        hf_slug = f"{hf.group(1)}/{hf.group(2)}"
+        return hf_slug, f"https://huggingface.co/{hf_slug}", None, _hf_head(hf_slug), False
     slug = (
         f"{m.group(1)}/{m.group(2)}" if m else (entry if INDEX_ENTRY_RE.fullmatch(entry) else None)
     )
@@ -85,10 +131,17 @@ def _index_report(raw, slug, sha, local):
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     meta["scanned_repo"] = slug
     meta["scanned_sha"] = sha
+    host = (urllib.parse.urlsplit(str(meta.get("target") or "")).hostname or "").lower()
+    if local:
+        mode = "local"
+    elif host.endswith("huggingface.co"):
+        mode = "huggingface"
+    else:
+        mode = "github"
     meta["index"] = {
         "name": "repobeagle",
         "version": VERSION,
-        "mode": "local" if local else "github",
+        "mode": mode,
     }
     d["meta"] = meta
     return d, json.dumps(d, indent=2).encode()
@@ -185,56 +238,182 @@ def _index_repo_page(out, entry):
     if signed:
         links += f' · <a href="{rel.replace(".json", ".sigstore.json")}">Sigstore bundle</a>'
     if not slug.startswith("local/"):
-        links += f' · <a href="https://github.com/{slug}">repository</a>'
+        meta = entry["data"].get("meta") if isinstance(entry["data"].get("meta"), dict) else {}
+        target = re.sub(r"\.git$", "", str(meta.get("target") or ""))
+        if target.startswith(("http://", "https://")):
+            href = target
+        else:
+            href = f"https://github.com/{slug}"
+        label = "model page" if "huggingface.co" in href else "repository"
+        links += f' · <a href="{href}">{label}</a>'
     links += f' · <a href="../../{INDEX_HTML}">all results</a></p>'
     return page.replace("</body>", links + "</body>", 1).encode()
 
 
+def _index_logo():
+    """Inline the repo logo so the published page stays a single self-contained file."""
+    path = Path(__file__).resolve().parent.parent / "assets" / "icon.png"
+    try:
+        return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
+    except OSError:
+        return ""
+
+
 def _index_page_entries(entries):
     signed = any(entry["bundle"].is_file() for entry in entries.values())
+    by_verdict = {"GREEN": 0, "YELLOW": 0, "RED": 0}
+    totals = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    sources = {"Hugging Face": 0, "GitHub": 0, "Local": 0}
     rows = []
     for slug in sorted(entries):
         entry = entries[slug]
         counts = entry["data"].get("counts") or {}
         verdict = str(entry["data"].get("verdict"))
+        if verdict in by_verdict:
+            by_verdict[verdict] += 1
+        for key in totals:
+            totals[key] += int(counts.get(key) or 0)
+        meta = entry["data"].get("meta") if isinstance(entry["data"].get("meta"), dict) else {}
+        host = (urllib.parse.urlsplit(str(meta.get("target") or "")).hostname or "").lower()
+        if host.endswith("huggingface.co"):
+            source = "Hugging Face"
+        elif host.endswith("github.com"):
+            source = "GitHub"
+        elif slug.startswith("local/"):
+            source = "Local"
+        else:
+            source = host or "unknown"
+        sources[source] = sources.get(source, 0) + 1
+        scanned = str(meta.get("scanned_at") or "")[:10]
         rows.append(
-            f'<tr><td><a href="{INDEX_PAGES}/{slug}.html">{slug}</a></td>'
-            f'<td class="{verdict}">{verdict}</td>'
-            f"<td>{counts.get('critical', 0)}</td><td>{counts.get('high', 0)}</td>"
-            f"<td>{counts.get('medium', 0)}</td><td>{counts.get('low', 0)}</td>"
-            f"<td><code>{entry['sha'][:12]}</code></td></tr>"
+            f'<tr data-v="{verdict}" data-text="{slug} {verdict} {source}">'
+            f'<td><a href="{INDEX_PAGES}/{slug}.html">{slug}</a></td>'
+            f'<td><span class="src">{source}</span></td>'
+            f'<td><span class="pill {verdict}">{verdict}</span></td>'
+            f'<td class="num">{counts.get("critical", 0)}</td>'
+            f'<td class="num">{counts.get("high", 0)}</td>'
+            f'<td class="num">{counts.get("medium", 0)}</td>'
+            f'<td class="num">{counts.get("low", 0)}</td>'
+            f"<td><code>{entry['sha'][:12]}</code><br><small>{scanned}</small></td></tr>"
         )
+    logo = _index_logo()
+    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    source_line = " · ".join(f"{n} {name}" for name, n in sources.items() if n)
+    signed_note = (
+        "Every linked report is Sigstore-signed by the official RepoBeagle index workflow; "
+        "verify it with <code>repobeagle verify</code>."
+        if signed
+        else "This index was built without signing (local build)."
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RepoBeagle index: popular repository verdicts</title>
+<title>RepoBeagle index: repository and model verdicts</title>
 <style>
-:root {{ color-scheme: light dark; font-family: system-ui, sans-serif; }}
-body {{ max-width: 64rem; margin: 2rem auto; padding: 0 1rem; }}
-table {{ border-collapse: collapse; width: 100%; }}
-th, td {{ padding: .35rem .5rem; border-bottom: 1px solid #8884; text-align: left; }}
-td.GREEN {{ color: #1a7f37; font-weight: 600; }}
-td.YELLOW {{ color: #9a6700; font-weight: 600; }}
-td.RED {{ color: #cf222e; font-weight: 600; }}
-input {{ width: 100%; padding: .5rem; margin: 1rem 0; font: inherit; }}
+:root {{ color-scheme: light dark; --fg: #1f2328; --muted: #59636e; --bg: #ffffff;
+  --surface: #f6f8fa; --border: #d1d9e0; --accent: #0969da; --green: #1a7f37;
+  --yellow: #9a6700; --red: #cf222e; --radius: 10px; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --fg: #e6edf3; --muted: #9198a1;
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --accent: #4493f8;
+  --green: #3fb950; --yellow: #d29922; --red: #f85149; }} }}
+* {{ box-sizing: border-box; }}
+body {{ margin: 0; background: var(--bg); color: var(--fg);
+  font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }}
+a {{ color: var(--accent); text-decoration: none; }}
+a:hover {{ text-decoration: underline; }}
+header {{ display: flex; gap: 1rem; align-items: center; max-width: 72rem;
+  margin: 2rem auto 0; padding: 0 1.25rem; }}
+.logo {{ width: 64px; height: 64px; border-radius: var(--radius); background: #000;
+  flex: none; }}
+h1 {{ margin: 0; font-size: 1.55rem; letter-spacing: -.02em; }}
+.tag {{ margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }}
+main {{ max-width: 72rem; margin: 1.5rem auto 3rem; padding: 0 1.25rem; }}
+.stats {{ display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  margin: 1.5rem 0; }}
+.stat {{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: .8rem 1rem; }}
+.stat .n {{ display: block; font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; }}
+.stat .l {{ color: var(--muted); font-size: .85rem; }}
+.n.GREEN, td .GREEN {{ color: var(--green); }}
+.n.YELLOW {{ color: var(--yellow); }}
+.n.RED {{ color: var(--red); }}
+.toolbar {{ display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+  justify-content: space-between; margin: 1rem 0; }}
+.search {{ flex: 1 1 18rem; }}
+input {{ width: 100%; padding: .55rem .7rem; font: inherit; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }}
+.chips {{ display: flex; gap: .35rem; flex-wrap: wrap; }}
+.chips button {{ font: inherit; font-size: .82rem; padding: .35rem .65rem; cursor: pointer;
+  color: var(--fg); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; }}
+.chips button.on {{ border-color: var(--accent); color: var(--accent); }}
+table {{ border-collapse: collapse; width: 100%; font-size: .92rem; }}
+th, td {{ padding: .5rem .6rem; border-bottom: 1px solid var(--border); text-align: left;
+  vertical-align: top; }}
+th {{ color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }}
+td.num {{ font-variant-numeric: tabular-nums; }}
+.pill {{ display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .78rem;
+  font-weight: 650; border: 1px solid currentColor; }}
+.pill.GREEN {{ color: var(--green); }}
+.pill.YELLOW {{ color: var(--yellow); }}
+.pill.RED {{ color: var(--red); }}
+.src {{ color: var(--muted); font-size: .82rem; }}
+small {{ color: var(--muted); }}
+.note {{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: .75rem 1rem; color: var(--muted); font-size: .88rem; }}
+footer {{ max-width: 72rem; margin: 0 auto 2.5rem; padding: 0 1.25rem; color: var(--muted);
+  font-size: .85rem; }}
+@media (max-width: 640px) {{ .hide-sm {{ display: none; }} }}
 </style></head><body>
-<h1>RepoBeagle index</h1>
-<p>Static verdicts for a curated set of repositories.
-{"Every linked report is Sigstore-signed by the official RepoBeagle index workflow; verify it with <code>repobeagle verify</code>." if signed else "This index was built without signing (local build)."}</p>
-<label for="q">Filter by repository or verdict</label>
-<input id="q" placeholder="e.g. flask, RED, owner/" autocomplete="off">
-<table><thead><tr><th>repository</th><th>verdict</th><th>critical</th><th>high</th>
-<th>medium</th><th>low</th><th>scanned</th></tr></thead>
+<header>
+{f'<img class="logo" src="{logo}" width="64" height="64" alt="RepoBeagle logo">' if logo else ""}
+<div><h1>RepoBeagle</h1><p class="tag">Static safety verdicts for untrusted repositories and model weights</p></div>
+</header>
+<main>
+<section class="stats">
+<div class="stat"><span class="n">{len(entries)}</span><span class="l">repositories</span></div>
+<div class="stat"><span class="n GREEN">{by_verdict["GREEN"]}</span><span class="l">GREEN</span></div>
+<div class="stat"><span class="n YELLOW">{by_verdict["YELLOW"]}</span><span class="l">YELLOW</span></div>
+<div class="stat"><span class="n RED">{by_verdict["RED"]}</span><span class="l">RED</span></div>
+<div class="stat"><span class="n">{totals["critical"]}</span><span class="l">critical findings</span></div>
+</section>
+<p class="note">{signed_note}<br>{source_line} · high {totals["high"]} · medium {totals["medium"]} · low {totals["low"]}</p>
+<div class="toolbar">
+<label class="search" for="q">Filter by repository or verdict
+<input id="q" placeholder="e.g. LiquidAI, flask, RED, bge" autocomplete="off"></label>
+<div class="chips" id="v">
+<button data-v="" class="on">All</button><button data-v="GREEN">GREEN</button>
+<button data-v="YELLOW">YELLOW</button><button data-v="RED">RED</button>
+</div>
+</div>
+<table><thead><tr><th>repository</th><th>source</th><th>verdict</th><th>crit</th><th>high</th>
+<th>med</th><th>low</th><th>scanned</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody></table>
-<p><small>Generated by RepoBeagle {VERSION}. Static analysis only; no repository code is executed.</small></p>
+</main>
+<footer>
+Generated by RepoBeagle {VERSION} at {generated}. Static analysis only; no repository code is executed.
+GREEN is evidence, not proof. <a href="https://github.com/javierbits/repobeagle">source</a>
+</footer>
 <script>
-document.getElementById('q').addEventListener('input', function () {{
-  const q = this.value.toLowerCase();
-  document.querySelectorAll('tbody tr').forEach(function (tr) {{
-    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+(function () {{
+  var q = document.getElementById('q'), v = '', chips = document.getElementById('v');
+  function apply() {{
+    var needle = q.value.toLowerCase();
+    document.querySelectorAll('tbody tr').forEach(function (tr) {{
+      var okV = !v || tr.dataset.v === v;
+      var okQ = tr.dataset.text.toLowerCase().includes(needle);
+      tr.style.display = okV && okQ ? '' : 'none';
+    }});
+  }}
+  q.addEventListener('input', apply);
+  chips.addEventListener('click', function (e) {{
+    var b = e.target.closest('button'); if (!b) return;
+    v = b.dataset.v || '';
+    chips.querySelectorAll('button').forEach(function (x) {{ x.classList.toggle('on', x === b); }});
+    apply();
   }});
-}});
+}})();
 </script>
 </body></html>
 """
