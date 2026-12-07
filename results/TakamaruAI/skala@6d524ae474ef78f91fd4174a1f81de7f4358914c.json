@@ -1,0 +1,627 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 2 medium, 15 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 2,
+    "low": 15,
+    "info": 4
+  },
+  "meta": {
+    "target": "https://huggingface.co/TakamaruAI/skala",
+    "ref": null,
+    "commit": "6d524ae474ef78f91fd4174a1f81de7f4358914c",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 22,
+    "seconds": 46.2,
+    "scanned_at": "2026-12-07T17:14:19Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 3.3,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 10.0,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 2.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.5,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 20,
+        "seconds": 19.0,
+        "ok": true,
+        "files": 22
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 2,
+        "low": 15,
+        "info": 4
+      }
+    },
+    "capabilities": {
+      "files": 22,
+      "network": [
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 90,
+          "count": 6,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 22,
+          "count": 5,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 22,
+      "files_scanned": 12,
+      "bytes_total": 2279165,
+      "bytes_scanned": 735443,
+      "bytes_scanned_pct": 32.3,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 10
+      },
+      "unscanned_extensions": [
+        [
+          ".csv",
+          5
+        ],
+        [
+          "(none)",
+          3
+        ],
+        [
+          ".joblib",
+          1
+        ],
+        [
+          ".onnx",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 6
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 21,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "trackers": {
+        "analytics": [
+          "OneSignal"
+        ],
+        "apm": [
+          "OpenTelemetry (OTEL)",
+          "Datadog (APM)"
+        ],
+        "devtool": [
+          "Scarf package analytics"
+        ]
+      },
+      "pii": [
+        "+123****789",
+        "10690",
+        "14101",
+        "90210"
+      ],
+      "storage": [
+        "Partitioned (CHIPS)",
+        "localStorage/sessionStorage"
+      ],
+      "consent": [
+        "trackers but no Do-Not-Track/opt-out reference",
+        "trackers with no consent manager detected"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "uploads": [
+        "uploads accepted with no size cap found",
+        "file upload"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 4 tracker vendor(s), 0 third-party host(s), 4 PII item(s), 2 consent signal(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 1,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "TakamaruAI/skala",
+    "scanned_sha": "6d524ae474ef78f91fd4174a1f81de7f4358914c",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "trackers": {
+      "analytics": [
+        "OneSignal"
+      ],
+      "apm": [
+        "OpenTelemetry (OTEL)",
+        "Datadog (APM)"
+      ],
+      "devtool": [
+        "Scarf package analytics"
+      ]
+    },
+    "pii": [
+      "+123****789",
+      "10690",
+      "14101",
+      "90210"
+    ],
+    "storage": [
+      "Partitioned (CHIPS)",
+      "localStorage/sessionStorage"
+    ],
+    "consent": [
+      "trackers but no Do-Not-Track/opt-out reference",
+      "trackers with no consent manager detected"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "uploads": [
+      "uploads accepted with no size cap found",
+      "file upload"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "telemetry",
+      "severity": "medium",
+      "rule": "telemetry-analytics",
+      "file": "data/generated_prompts.csv",
+      "line": 2320,
+      "title": "telemetry-analytics: OneSignal",
+      "snippet": "\"Design a mobile\u2011first e\u2011commerce platform using Flutter, a Django REST backend, Stripe payments, push notifications with OneSignal, and test the user flow with",
+      "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Seen 2 times; first at data/generated_prompts.csv:2320. No opt-out / disable flag found in the repo.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "telemetry",
+      "severity": "medium",
+      "rule": "telemetry-apm",
+      "file": "data/generated_prompts.csv",
+      "line": 845,
+      "title": "telemetry-apm: OpenTelemetry (OTEL)",
+      "snippet": "implement a distributed tracing system with OpenTelemetry,medium",
+      "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Seen 4 times; first at data/generated_prompts.csv:845. No opt-out / disable flag found in the repo.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Zero-width characters",
+      "file": "data/generated_prompts.csv",
+      "line": 4876,
+      "title": "Zero-width characters (1)",
+      "snippet": "tbh I'm chill \ud83e\uddd8\u2642\ufe0f,simple",
+      "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"tbh I'm chill \ud83e\uddd8\u2642\ufe0f,simple\"",
+      "evidence": "static",
+      "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Zero-width characters",
+      "file": "data/generated_prompts.csv",
+      "line": 4898,
+      "title": "Zero-width characters (1)",
+      "snippet": "\"thx, cya \ud83c\udfc3\u2642\ufe0f\",simple",
+      "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"\"thx, cya \ud83c\udfc3\u2642\ufe0f\",simple\"",
+      "evidence": "static",
+      "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Zero-width characters",
+      "file": "data/generated_prompts.csv",
+      "line": 5241,
+      "title": "Zero-width characters (1)",
+      "snippet": "You good tho? \ud83e\udd37\u2640\ufe0f,simple",
+      "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"You good tho? \ud83e\udd37\u2640\ufe0f,simple\"",
+      "evidence": "static",
+      "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "telemetry",
+      "severity": "low",
+      "rule": "telemetry-apm",
+      "file": "data/generated_prompts.csv",
+      "line": 2197,
+      "title": "telemetry-apm: Datadog (APM)",
+      "snippet": "\"Create a Python Flask service that serves a templated PDF report, authenticates via OAuth2, saves logs to Datadog, and includes unit tests with unittest and mo",
+      "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Detected in this file. No opt-out / disable flag found in the repo.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "telemetry",
+      "severity": "low",
+      "rule": "telemetry-devtool",
+      "file": "artifacts/tokenizer.json",
+      "line": 19144,
+      "title": "telemetry-devtool: Scarf package analytics",
+      "snippet": "\"scarf\": 18982,",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-phone",
+      "file": "data/generated_prompts.csv",
+      "line": 1006,
+      "title": "pii-phone: +123****789",
+      "snippet": "Send a WhatsApp message to +123****789 saying 'Lunch tomorrow?'.,medium",
+      "meaning": "Hardcoded phone number in source/config (personal data); check it is intentional.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "artifacts/tokenizer.json",
+      "line": 10852,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "artifacts/tokenizer.json",
+      "line": 14263,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "data/generated_prompts.csv",
+      "line": 3078,
+      "title": "pii-postcode: 90210",
+      "snippet": "Is there a power outage reported in my neighborhood (zip 90210)?,medium",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 3 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "dnt-respect",
+      "file": "(repo)",
+      "line": 0,
+      "title": "dnt-respect: trackers but no Do-Not-Track/opt-out reference",
+      "snippet": "no DO_NOT_TRACK / navigator.doNotTrack found",
+      "meaning": "Browsers send Do-Not-Track and DO_NOT_TRACK is a de-facto standard; without a reference these signals are ignored.",
+      "evidence": "static",
+      "remediation": "read `navigator.doNotTrack`/`Sec-GPC` before starting analytics, not only your own opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "consent-gating",
+      "file": "(repo)",
+      "line": 0,
+      "title": "consent-gating: trackers with no consent manager detected",
+      "snippet": "no CMP found",
+      "meaning": "Analytics/ads/session replay are present but no OneTrust/Cookiebot/Osano/\u2026 was detected; verify tracking waits for consent.",
+      "evidence": "static",
+      "remediation": "load the tracker only after consent, and keep the consent decision server-side where possible",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "upload-limit",
+      "file": "(repo)",
+      "line": 0,
+      "title": "upload-limit: uploads accepted with no size cap found",
+      "snippet": "no max file/body size setting in the repo",
+      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 32.3% of source bytes were inspected",
+      "snippet": "12/22 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "artifacts/encoder.int8.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 080a120d6f6e6e782e7175616e74697a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "upload-surface",
+      "file": "artifacts/tokenizer.json",
+      "line": 18247,
+      "title": "upload-surface: file upload",
+      "snippet": "\"formidable\": 18085,",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
+      "evidence": "static",
+      "remediation": "check where the uploaded file is stored and who can read it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "cookie-flags",
+      "file": "data/generated_prompts.csv",
+      "line": 371,
+      "title": "cookie-flags: Partitioned (CHIPS)",
+      "snippet": "Write a SQL script that creates a partitioned table for monthly sales data in BigQuery.,medium",
+      "meaning": "Partitioned cookie (CHIPS): stored per top-level site, which limits cross-site tracking.",
+      "evidence": "static",
+      "remediation": "set `Secure; HttpOnly; SameSite=Lax` (or Strict) when writing the cookie",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "browser-storage",
+      "file": "data/generated_prompts.csv",
+      "line": 1939,
+      "title": "browser-storage: localStorage/sessionStorage",
+      "snippet": "\"Build a PWA using Svelte that tracks outdoor activities, syncs data offline with IndexedDB, uses Google Fit API for calorie data, and includes unit tests with ",
+      "meaning": "Data stored in the browser: survives reloads (localStorage) and can be used to track the user. Seen 2 times.",
+      "evidence": "static",
+      "remediation": "clear client storage on logout, or keep only non-identifying values there",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 21,
+  "notes": [
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

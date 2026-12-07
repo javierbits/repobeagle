@@ -1,0 +1,360 @@
+{
+  "version": "1.203.0",
+  "verdict": "GREEN",
+  "why": "No significant findings from any scanner",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "info": 3
+  },
+  "meta": {
+    "target": "https://huggingface.co/Spectrallic/MiniMax-H3-PDMD-4step-int8-convrot",
+    "ref": null,
+    "commit": "f2bc05fb9e0c06c29923a963ea575b9d6cb27acd",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 8,
+    "seconds": 10.0,
+    "scanned_at": "2026-12-07T17:13:16Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 0.7,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 4.6,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 4,
+        "seconds": 0.2,
+        "ok": true,
+        "files": 8
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "info": 3
+      }
+    },
+    "capabilities": {
+      "files": 8,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 24,
+          "count": 7,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "arxiv.org",
+          "file": "README.md",
+          "line": 114,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "noxengine.dev",
+          "file": "README.md",
+          "line": 57,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "pdmd2026.github.io",
+          "file": "README.md",
+          "line": 114,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 8,
+      "files_scanned": 1,
+      "bytes_total": 216386,
+      "bytes_scanned": 6918,
+      "bytes_scanned_pct": 3.2,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 7
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          3
+        ],
+        [
+          ".mp4",
+          2
+        ],
+        [
+          ".safetensors",
+          2
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 4,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "pii": [
+        "docs: 1 address(es) in LICENSE"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "Spectrallic/MiniMax-H3-PDMD-4step-int8-convrot",
+    "scanned_sha": "f2bc05fb9e0c06c29923a963ea575b9d6cb27acd",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "pii": [
+      "docs: 1 address(es) in LICENSE"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "minimax_h3_fl2va_pruned_pdmd_4step_int8_convrot.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "932 tensor(s), metadata keys: nox_merge_base, nox_merge_loras; 95552 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "minimax_h3_ref2va_pruned_pdmd_4step_int8_convrot.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "932 tensor(s), metadata keys: nox_merge_base, nox_merge_loras; 95552 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "pii-email",
+      "file": "LICENSE",
+      "line": 1,
+      "title": "pii-email: docs: 1 address(es) in LICENSE",
+      "snippet": "a***@minimax.io",
+      "meaning": "Docs publish these email addresses (contact/maintainer info); confirm they are meant to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 4,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "No red flags found by static analysis. Still pin versions and install in a venv/container.",
+    "Static scanning can't prove safety; it does not observe runtime behavior."
+  ]
+}

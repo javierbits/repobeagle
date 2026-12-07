@@ -1,0 +1,333 @@
+{
+  "version": "1.203.0",
+  "verdict": "GREEN",
+  "why": "No significant findings from any scanner",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 4,
+    "info": 1
+  },
+  "meta": {
+    "target": "https://huggingface.co/squarehare/LFM3-1.7B-Q4_K_M-FFN-Loop-GGUF",
+    "ref": null,
+    "commit": "bd7f4f7b562ca32f0e02aa9e9c27ce0318656127",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 12,
+    "seconds": 15.5,
+    "scanned_at": "2026-12-07T17:33:21Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 2.0,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 6.5,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 4,
+        "seconds": 0.9,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 1,
+        "seconds": 1.2,
+        "ok": true,
+        "files": 12
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.1,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 4,
+        "info": 1
+      }
+    },
+    "capabilities": {
+      "files": 12,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 16,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 12,
+      "files_scanned": 6,
+      "bytes_total": 8322614,
+      "bytes_scanned": 19728,
+      "bytes_scanned_pct": 0.2,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 6
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          3
+        ],
+        [
+          ".csv",
+          1
+        ],
+        [
+          ".gguf",
+          1
+        ],
+        [
+          ".png",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 4
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 5,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "squarehare/LFM3-1.7B-Q4_K_M-FFN-Loop-GGUF",
+    "scanned_sha": "bd7f4f7b562ca32f0e02aa9e9c27ce0318656127",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {},
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "followup/decoder/score_orders.py",
+      "line": 68,
+      "title": "Bandit B101: assert_used",
+      "snippet": "67 token_lists = [tokenize(letter) for letter in LETTERS] 68 assert all(len(tokens) == 1 for tokens in token_lists) 69 letter_ids = [tokens[0] for tokens in tok",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "followup/decoder/score_orders.py",
+      "line": 81,
+      "title": "Bandit B101: assert_used",
+      "snippet": "80 for row, answer in zip(rows, greedy, strict=True): 81 assert row['id'] == answer['id'] and LETTERS[argmax(row['scores'])] == answer['prediction'], (row, answ",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "score_arc.py",
+      "line": 31,
+      "title": "Bandit B101: assert_used",
+      "snippet": "30 rows.extend((variant, row) for row in eligible[:per_subset]) 31 assert len({r['id'] for _, r in rows}) == len(rows) 32 return rows",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "score_arc.py",
+      "line": 114,
+      "title": "Bandit B101: assert_used",
+      "snippet": "113 \"task_id\": args.task_id or \"\"} 114 assert math.isfinite(metrics[\"seconds_per_item\"]) 115 counts = {name: [sum(p[\"correct\"] for p in predictions if p[\"subset",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-Q4_K_M-FFN-Loop.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229903 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 5,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "No red flags found by static analysis. Still pin versions and install in a venv/container.",
+    "Static scanning can't prove safety; it does not observe runtime behavior."
+  ]
+}

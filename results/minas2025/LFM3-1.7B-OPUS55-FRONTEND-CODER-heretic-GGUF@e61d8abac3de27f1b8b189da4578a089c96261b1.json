@@ -1,0 +1,418 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 4 medium, 1 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 4,
+    "low": 1,
+    "info": 8
+  },
+  "meta": {
+    "target": "https://huggingface.co/minas2025/LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-GGUF",
+    "ref": null,
+    "commit": "e61d8abac3de27f1b8b189da4578a089c96261b1",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 36,
+    "seconds": 93.7,
+    "scanned_at": "2026-12-07T17:29:39Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 11.8,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 5.5,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 34,
+        "seconds": 2.2,
+        "ok": true,
+        "files": 36
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 4,
+        "low": 1,
+        "info": 8
+      }
+    },
+    "capabilities": {
+      "files": 36,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 19,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 36,
+      "files_scanned": 1,
+      "bytes_total": 65847765,
+      "bytes_scanned": 2458,
+      "bytes_scanned_pct": 0.0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 35
+      },
+      "unscanned_extensions": [
+        [
+          ".gguf",
+          34
+        ],
+        [
+          "(none)",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 13,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "minas2025/LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-GGUF",
+    "scanned_sha": "e61d8abac3de27f1b8b189da4578a089c96261b1",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {},
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ3_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:31012e817fac\u2026 size 868802560",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ3_S.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:01fa2fda72b5\u2026 size 854876160",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ3_XS.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:df0b87a5d13b\u2026 size 825630720",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "(many files)",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected x26 total",
+      "snippet": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ3_XXS.gguf, LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ4_NL.gguf, LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ4_XS.gguf, ",
+      "meaning": "23 more files with the same finding (full list in --json raw_findings_count).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
+      "snippet": "1/36 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-BF16.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229338 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-F32.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229338 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ1_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229338 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ1_S.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229338 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ2_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229338 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ2_S.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229338 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ2_XS.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229338 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-OPUS55-FRONTEND-CODER-heretic-IQ2_XXS.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229338 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 35,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

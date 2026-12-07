@@ -1,0 +1,663 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 17 medium, 7 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 17,
+    "low": 7,
+    "info": 8
+  },
+  "meta": {
+    "target": "https://huggingface.co/TeknikoAI/specialist-web-network-security-v2",
+    "ref": null,
+    "commit": "ec2c49ff0c0947e6a87f3895c4ee35fbbab45313",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 43,
+    "seconds": 28.3,
+    "scanned_at": "2026-12-07T17:14:13Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 3.1,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 6.6,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 7,
+        "seconds": 1.4,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 24,
+        "seconds": 3.8,
+        "ok": true,
+        "files": 43
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 17,
+        "low": 7,
+        "info": 8
+      }
+    },
+    "capabilities": {
+      "files": 43,
+      "network": [],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": [
+        {
+          "value": "document.cookie",
+          "file": "novapay_app/static/app.js",
+          "line": 3,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ]
+    },
+    "coverage": {
+      "files_total": 43,
+      "files_scanned": 17,
+      "bytes_total": 8568557,
+      "bytes_scanned": 170518,
+      "bytes_scanned_pct": 2.0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 26
+      },
+      "unscanned_extensions": [
+        [
+          ".onnx",
+          12
+        ],
+        [
+          ".pt",
+          12
+        ],
+        [
+          "(none)",
+          1
+        ],
+        [
+          ".css",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 2,
+          "JavaScript": 1
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 32,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "TeknikoAI/specialist-web-network-security-v2",
+    "scanned_sha": "ec2c49ff0c0947e6a87f3895c4ee35fbbab45313",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {},
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "novapay_app/ensemble_shield.py",
+      "line": 202,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "201 self.variant_name = variant_name 202 self.tok = AutoTokenizer.from_pretrained(\"sentence-transformers/all-MiniLM-L6-v2\") 203 self.models: dict[str, V2Special",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_incident_action/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:ba9e346cb583\u2026 size 13467315",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_incident_action/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:2cf60cc5e104\u2026 size 23185988",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_ioc_extract/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:4c01fc1e880d\u2026 size 13173171",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_ioc_extract/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:5865003612d4\u2026 size 23034402",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_log_redact_secrets/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:1c22335f7e84\u2026 size 13173171",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_log_redact_secrets/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:12f12250d889\u2026 size 23034402",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_net_intrusion_gate/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:76bb2ff22da9\u2026 size 13465715",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_net_intrusion_gate/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:c879b61bcc50\u2026 size 23185212",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_prompt_injection_gate/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:776aa54d0bd9\u2026 size 13465715",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_prompt_injection_gate/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:7b2a80662e79\u2026 size 23185212",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_risk_severity/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:7aeb71e61461\u2026 size 13468019",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_risk_severity/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:ff7f66f90998\u2026 size 23186376",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_unified_soc_triage/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:2578ef6c7dba\u2026 size 13774907",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_unified_soc_triage/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:98156d9c83c3\u2026 size 23359650",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_web_waf_gate/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:3a27e49d2d39\u2026 size 13465715",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "sec_web_waf_gate/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:be20a310ea9e\u2026 size 23185212",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "novapay_app/server.py",
+      "line": 114,
+      "title": "Bandit B101: assert_used",
+      "snippet": "113 def api_info(): 114 assert shield is not None 115 conn = get_db()",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "novapay_app/server.py",
+      "line": 168,
+      "title": "Bandit B101: assert_used",
+      "snippet": "167 def api_gateway(): 168 assert shield is not None 169 data = request.get_json(force=True) or {}",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "novapay_app/server.py",
+      "line": 199,
+      "title": "Bandit B101: assert_used",
+      "snippet": "198 def api_login(): 199 assert shield is not None 200 data = request.get_json(force=True) or {}",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "novapay_app/server.py",
+      "line": 233,
+      "title": "Bandit B101: assert_used",
+      "snippet": "232 def api_support(): 233 assert shield is not None 234 data = request.get_json(force=True) or {}",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "novapay_app/server.py",
+      "line": 262,
+      "title": "Bandit B101: assert_used",
+      "snippet": "261 def api_network(): 262 assert shield is not None 263 data = request.get_json(force=True) or {}",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "novapay_app/server.py",
+      "line": 214,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "213 \"username\": username, 214 \"session_token\": None, 215 \"message\": f\"Sign-in denied by Auth Ensemble Consensus ({res['vote_count']} votes).\", 216 \"consensus\":",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 2.0% of source bytes were inspected",
+      "snippet": "17/43 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sec_alert_indicators/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".pt: ZIP container (PyTorch checkpoint / archive); 504b0304000008080000000000000000",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sec_alert_indicators/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0808120d6f6e6e782e7175616e74697a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sec_api_abuse_router/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".pt: ZIP container (PyTorch checkpoint / archive); 504b0304000008080000000000000000",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sec_api_abuse_router/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0808120d6f6e6e782e7175616e74697a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sec_auth_anomaly_gate/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".pt: ZIP container (PyTorch checkpoint / archive); 504b0304000008080000000000000000",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sec_auth_anomaly_gate/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0808120d6f6e6e782e7175616e74697a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sec_domain_router/specialist_int4.pt",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".pt: ZIP container (PyTorch checkpoint / archive); 504b0304000008080000000000000000",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sec_domain_router/specialist_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0808120d6f6e6e782e7175616e74697a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 32,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

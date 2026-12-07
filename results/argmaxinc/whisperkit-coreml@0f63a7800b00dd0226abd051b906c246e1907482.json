@@ -1,0 +1,530 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 8 medium, 1 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 8,
+    "low": 1,
+    "info": 11
+  },
+  "meta": {
+    "target": "https://huggingface.co/argmaxinc/whisperkit-coreml",
+    "ref": null,
+    "commit": "0f63a7800b00dd0226abd051b906c246e1907482",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (267 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 283,
+    "seconds": 238.9,
+    "scanned_at": "2026-12-07T17:25:01Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 34.6,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 10.2,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 43,
+        "seconds": 162.8,
+        "ok": false,
+        "files": 283
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": false,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 8,
+        "low": 1,
+        "info": 11
+      }
+    },
+    "capabilities": {
+      "files": 283,
+      "network": [
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 18,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "icml.cc",
+          "file": "README.md",
+          "line": 22,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.argmaxinc.com",
+          "file": "README.md",
+          "line": 25,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 283,
+      "files_scanned": 153,
+      "bytes_total": 93004820,
+      "bytes_scanned": 930044,
+      "bytes_scanned_pct": 1.0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 130
+      },
+      "unscanned_extensions": [
+        [
+          ".mil",
+          88
+        ],
+        [
+          ".mlmodel",
+          40
+        ],
+        [
+          "(none)",
+          2
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 20,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": false,
+        "files": 283,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "argmaxinc/whisperkit-coreml",
+    "scanned_sha": "0f63a7800b00dd0226abd051b906c246e1907482",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {},
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "openai_whisper-large-v2/AudioEncoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:45880e77405b\u2026 size 408663",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "openai_whisper-large-v2/TextDecoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:422429d8b627\u2026 size 823118",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "openai_whisper-large-v2_949MB/AudioEncoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:cb08b9e40995\u2026 size 1009715",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "(many files)",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected x32 total",
+      "snippet": "openai_whisper-large-v2_949MB/TextDecoder.mlmodelc/model.mlmodel, openai_whisper-large-v2_turbo/AudioEncoder.mlmodelc/model.mlmodel, openai_whisper-large-v2_tur",
+      "meaning": "29 more files with the same finding (full list in --json raw_findings_count).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/analytics/coremldata.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/analytics/coremldata.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/coremldata.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/coremldata.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/weights/weight.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/weights/weight.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "(many files)",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected) x267 total",
+      "snippet": "distil-whisper_distil-large-v3/MelSpectrogram.mlmodelc/analytics/coremldata.bin, distil-whisper_distil-large-v3/MelSpectrogram.mlmodelc/coremldata.bin, distil-w",
+      "meaning": "264 more files with the same finding (full list in --json raw_findings_count).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 1.0% of source bytes were inspected",
+      "snippet": "153/283 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 080712f9010a290a176d656c73706563",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "distil-whisper_distil-large-v3/TextDecoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 08071296040a160a09696e7075745f69",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "distil-whisper_distil-large-v3_turbo/AudioEncoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 080712f9010a290a176d656c73706563",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "distil-whisper_distil-large-v3_turbo/TextDecoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 08071296040a160a09696e7075745f69",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "openai_whisper-base/AudioEncoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 080712f8010a280a176d656c73706563",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "openai_whisper-base/TextDecoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 08071296040a160a09696e7075745f69",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "openai_whisper-base.en/AudioEncoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 080712f8010a280a176d656c73706563",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "openai_whisper-base.en/TextDecoder.mlmodelc/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 08071296040a160a09696e7075745f69",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "distil-whisper_distil-large-v3_594MB/AudioEncoder.mlmodelc/model.mil",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "openai_whisper-large-v3_947MB/AudioEncoder.mlmodelc/model.mil",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "openai_whisper-large-v3_turbo/TextDecoder.mlmodelc/model.mil",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 311,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 3 slow file(s): distil-whisper_distil-large-v3_594MB/AudioEncoder.mlmodelc/model.mil, openai_whisper-large-v3_947MB/AudioEncoder.mlmodelc/model.mil, openai_whisper-large-v3_turbo/TextDecoder.mlmodelc/model.mil",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

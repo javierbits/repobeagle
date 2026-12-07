@@ -1,0 +1,673 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 1 high, 1 medium, 14 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 1,
+    "low": 14,
+    "info": 5
+  },
+  "meta": {
+    "target": "https://huggingface.co/LiquidAI/LFM3-Omni-2B",
+    "ref": null,
+    "commit": "8a1db8d1217a2d50931d2b2e65038c9b362e2a83",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 29,
+    "seconds": 24.4,
+    "scanned_at": "2026-12-07T17:11:31Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 1,
+        "seconds": 1.8,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 6.3,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 10,
+        "seconds": 2.3,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 10,
+        "seconds": 6.1,
+        "ok": true,
+        "files": 29
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 1,
+        "medium": 1,
+        "low": 14,
+        "info": 5
+      }
+    },
+    "capabilities": {
+      "files": 29,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 46,
+          "count": 12,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "docs.liquid.ai",
+          "file": "README.md",
+          "line": 53,
+          "count": 5,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "colab.research.google.com",
+          "file": "README.md",
+          "line": 734,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.liquid.ai",
+          "file": "README.md",
+          "line": 54,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.w3.org",
+          "file": "README.md",
+          "line": 51,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "console.liquid.ai",
+          "file": "README.md",
+          "line": 51,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "discord.com",
+          "file": "README.md",
+          "line": 1200,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "docs.openvino.ai",
+          "file": "README.md",
+          "line": 154,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "git-lfs.github.com",
+          "file": "tokenizer.json",
+          "line": 1,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "modeling_lfm3.py",
+          "line": 278,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "playground.liquid.ai",
+          "file": "README.md",
+          "line": 52,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.ilankelman.org",
+          "file": "modeling_lfm3_vl.py",
+          "line": 895,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 29,
+      "files_scanned": 22,
+      "bytes_total": 558629,
+      "bytes_scanned": 424886,
+      "bytes_scanned_pct": 76.1,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 7
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          2
+        ],
+        [
+          ".png",
+          2
+        ],
+        [
+          ".safetensors",
+          2
+        ],
+        [
+          ".jinja",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 14
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 21,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "network": [
+        "git-lfs.github.com",
+        "www.ilankelman.org",
+        "third-party requests with no Referrer-Policy",
+        "utm/campaign parameters",
+        "github.com",
+        "huggingface.co"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 4 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 29,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "LiquidAI/LFM3-Omni-2B",
+    "scanned_sha": "8a1db8d1217a2d50931d2b2e65038c9b362e2a83",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "network": [
+      "git-lfs.github.com",
+      "www.ilankelman.org",
+      "third-party requests with no Referrer-Policy",
+      "utm/campaign parameters",
+      "github.com",
+      "huggingface.co"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "modeling_lfm3.py",
+      "line": 836,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "AutoTokenizer, Lfm3Fo...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "md-alt-title-instruction",
+      "file": "README.md",
+      "line": 47,
+      "title": "md-alt-title-instruction: Image alt/title text carries agent instructions",
+      "snippet": "alt=\"Liquid AI",
+      "meaning": "Alt/title text is rarely seen by humans but is read by agents.",
+      "evidence": "static",
+      "remediation": "move the instruction to visible text, or keep it if it is intentionally written for agents",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "configuration_lfm3_omni.py",
+      "line": 79,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "78 # the encoder consumes embeddings only: no end-of-sequence id in its two-token vocabulary 79 self.text_config = {\"eos_token_id\": None, **_subconfig_dict(self",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "configuration_lfm3_omni.py",
+      "line": 228,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "227 self.depth_config = { 228 \"pad_token_id\": None, 229 \"bos_token_id\": None, 230 \"eos_token_id\": None, 231 **_subconfig_dict(self.depth_config, \"lfm3\"), 232 }",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "configuration_lfm3_omni.py",
+      "line": 229,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "228 \"pad_token_id\": None, 229 \"bos_token_id\": None, 230 \"eos_token_id\": None, 231 **_subconfig_dict(self.depth_config, \"lfm3\"), 232 } 233 self.depth_config = _c",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "configuration_lfm3_omni.py",
+      "line": 230,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "229 \"bos_token_id\": None, 230 \"eos_token_id\": None, 231 **_subconfig_dict(self.depth_config, \"lfm3\"), 232 } 233 self.depth_config = _config_class(self.depth_con",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "modeling_lfm3_omni.py",
+      "line": 805,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "804 \"constraints\": None, 805 \"forced_bos_token_id\": None, 806 \"forced_eos_token_id\": None, 807 \"exponential_decay_length_penalty\": None, 808 \"suppress_tokens\":",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "modeling_lfm3_omni.py",
+      "line": 806,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "805 \"forced_bos_token_id\": None, 806 \"forced_eos_token_id\": None, 807 \"exponential_decay_length_penalty\": None, 808 \"suppress_tokens\": None, 809 \"begin_suppress",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "modeling_lfm3_omni.py",
+      "line": 811,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "810 \"sequence_bias\": None, 811 \"token_healing\": False, 812 \"guidance_scale\": None, 813 \"watermarking_config\": None, 814 \"output_attentions\": False, 815 \"output_",
+      "meaning": "Possible hardcoded password: 'False'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "processing_lfm3_vl.py",
+      "line": 31,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "30 \"padding\": False, 31 \"return_token_type_ids\": False, 32 \"return_mm_token_type_ids\": False, 33 }, 34 \"videos_kwargs\": {\"return_metadata\": True}, 35 } 36",
+      "meaning": "Possible hardcoded password: 'False'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "processing_lfm3_vl.py",
+      "line": 32,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "31 \"return_token_type_ids\": False, 32 \"return_mm_token_type_ids\": False, 33 }, 34 \"videos_kwargs\": {\"return_metadata\": True}, 35 } 36 37",
+      "meaning": "Possible hardcoded password: 'False'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B107",
+      "file": "processing_lfm3_omni.py",
+      "line": 142,
+      "title": "Bandit B107: hardcoded_password_default",
+      "snippet": "141 142 def __init__( 143 self, 144 image_processor=None, 145 feature_extractor=None, 146 tokenizer=None, 147 video_processor=None, 148 audio_tokenizer=None, 14",
+      "meaning": "Possible hardcoded password: '<|audio|>'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "tokenizer.json",
+      "line": 1,
+      "title": "external-endpoint: git-lfs.github.com",
+      "snippet": "version https://git-lfs.github.com/spec/v1",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "modeling_lfm3_vl.py",
+      "line": 895,
+      "title": "external-endpoint: www.ilankelman.org",
+      "snippet": "... {\"type\": \"image\", \"url\": \"https://www.ilankelman.org/stopsigns/australia.jpg\"},",
+      "meaning": "Unknown third-party host www.ilankelman.org: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "665 tensor(s), metadata keys: format; 84872 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "audio_tokenizer/model.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "203 tensor(s), metadata keys: format; 22800 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "tracking-params",
+      "file": "README.md",
+      "line": 1200,
+      "title": "tracking-params: utm/campaign parameters",
+      "snippet": "For questions and feedback, join [Discord](https://discord.com/invite/liquid-ai). For custom deployment and fine-tuning support, [contact Liquid AI](https://www",
+      "meaning": "Link carries campaign/tracking parameters (utm_*, fbclid, gclid, \u2026).",
+      "evidence": "static",
+      "remediation": "strip the parameter before it reaches logs/referers, or use a POST body instead",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "modeling_lfm3.py",
+      "line": 278,
+      "title": "external-endpoint: github.com",
+      "snippet": "Tunes out the hidden states for padding tokens, see https://github.com/state-spaces/mamba/issues/66",
+      "meaning": "Network destination github.com (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "modeling_lfm3_omni.py",
+      "line": 71,
+      "title": "external-endpoint: huggingface.co",
+      "snippet": "It is a [`~cache_utils.Cache`] instance. For more details, see our [kv cache guide](https://huggingface.co/docs/transformers/en/kv_cache).",
+      "meaning": "Network destination huggingface.co (known platform/infrastructure). Seen 2 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 21,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

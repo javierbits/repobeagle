@@ -1,0 +1,413 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 2 medium, 8 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 2,
+    "low": 8,
+    "info": 0
+  },
+  "meta": {
+    "target": "https://huggingface.co/AmirhoseinGH/LFM3-1.7B-LiteRT-16K-32K",
+    "ref": null,
+    "commit": "47d10b4100a5ff531f66c339360fbb041069e47e",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded)",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 19,
+    "seconds": 16.7,
+    "scanned_at": "2026-12-07T17:08:03Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 0.6,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 9.4,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 10,
+        "seconds": 2.2,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 0,
+        "seconds": 2.0,
+        "ok": true,
+        "files": 19
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 2,
+        "low": 8,
+        "info": 0
+      }
+    },
+    "capabilities": {
+      "files": 19,
+      "network": [
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 49,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 21,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [
+        {
+          "value": "subprocess.run",
+          "file": "conversion/verify_ctx16384.py",
+          "line": 155,
+          "count": 2,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 19,
+      "files_scanned": 12,
+      "bytes_total": 127009,
+      "bytes_scanned": 103485,
+      "bytes_scanned_pct": 81.5,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 7
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          5
+        ],
+        [
+          ".litertlm",
+          2
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 5
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 10,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "AmirhoseinGH/LFM3-1.7B-LiteRT-16K-32K",
+    "scanned_sha": "47d10b4100a5ff531f66c339360fbb041069e47e",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {},
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "conversion/verify_ctx16384.py",
+      "line": 496,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "495 source_file(args, name) 496 tok = transformers.AutoTokenizer.from_pretrained(str(tok_dir), 497 trust_remote_code=True) 498 rows, ok = [], True",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "conversion/verify_ctx32768.py",
+      "line": 496,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "495 source_file(args, name) 496 tok = transformers.AutoTokenizer.from_pretrained(str(tok_dir), 497 trust_remote_code=True) 498 rows, ok = [], True",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B404",
+      "file": "conversion/verify_ctx16384.py",
+      "line": 72,
+      "title": "Bandit B404: blacklist",
+      "snippet": "71 import re 72 import subprocess 73 import sys",
+      "meaning": "Consider possible security implications associated with the subprocess module.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B404",
+      "file": "conversion/verify_ctx32768.py",
+      "line": 72,
+      "title": "Bandit B404: blacklist",
+      "snippet": "71 import re 72 import subprocess 73 import sys",
+      "meaning": "Consider possible security implications associated with the subprocess module.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "conversion/verify_ctx16384.py",
+      "line": 82,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "81 CPU_THREADS = 4 # litert-lm --cpu-thread-count for every CPU run 82 START_TOKEN = \"<|startoftext|>\" 83 EOS_ID = 124900 # <|im_end|>",
+      "meaning": "Possible hardcoded password: '<|startoftext|>'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "conversion/verify_ctx16384.py",
+      "line": 84,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "83 EOS_ID = 124900 # <|im_end|> 84 PAD_TOKEN = \"<|pad|>\" 85 CONV_LAYERS, ATTENTION_LAYERS = 13, 11",
+      "meaning": "Possible hardcoded password: '<|pad|>'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "conversion/verify_ctx32768.py",
+      "line": 82,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "81 CPU_THREADS = 4 # litert-lm --cpu-thread-count for every CPU run 82 START_TOKEN = \"<|startoftext|>\" 83 EOS_ID = 124900 # <|im_end|>",
+      "meaning": "Possible hardcoded password: '<|startoftext|>'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "conversion/verify_ctx32768.py",
+      "line": 84,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "83 EOS_ID = 124900 # <|im_end|> 84 PAD_TOKEN = \"<|pad|>\" 85 CONV_LAYERS, ATTENTION_LAYERS = 13, 11",
+      "meaning": "Possible hardcoded password: '<|pad|>'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "conversion/verify_ctx16384.py",
+      "line": 155,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "154 # an inherited pipe or socket would hang every run, so give it none. 155 proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, 156 std",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "conversion/verify_ctx32768.py",
+      "line": 155,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "154 # an inherited pipe or socket would hang every run, so give it none. 155 proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, 156 std",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 10,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

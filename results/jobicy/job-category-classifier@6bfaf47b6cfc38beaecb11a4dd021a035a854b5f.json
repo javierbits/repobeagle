@@ -1,0 +1,865 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 1 high, 4 medium, 14 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 4,
+    "low": 14,
+    "info": 6
+  },
+  "meta": {
+    "target": "https://huggingface.co/jobicy/job-category-classifier",
+    "ref": null,
+    "commit": "6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 55,
+    "seconds": 67.9,
+    "scanned_at": "2026-12-07T17:27:12Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 7.3,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 10.2,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 12,
+        "seconds": 1.2,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 12,
+        "seconds": 31.8,
+        "ok": false,
+        "files": 55
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.1,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": false,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 1,
+        "medium": 4,
+        "low": 14,
+        "info": 6
+      }
+    },
+    "capabilities": {
+      "files": 55,
+      "network": [
+        {
+          "value": "api.smartrecruiters.com",
+          "file": "collect_ats.py",
+          "line": 51,
+          "count": 1001,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "jobs.smartrecruiters.com",
+          "file": "training/data_provenance.json",
+          "line": 12,
+          "count": 1000,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "huggingface.co",
+          "file": "download_dataset.py",
+          "line": 23,
+          "count": 20,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 143,
+          "count": 11,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "doi.org",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 145,
+          "count": 6,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "aclanthology.org",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 144,
+          "count": 5,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "arxiv.org",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 143,
+          "count": 5,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "jobicy.com",
+          "file": "README.md",
+          "line": 23,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "proceedings.neurips.cc",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 154,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.kaggle.com",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 154,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.sbert.net",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 39,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "discuss.huggingface.co",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 106,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "transacl.org",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 162,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.aclweb.org",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 167,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "ai.google.com",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 172,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "cims.nyu.edu",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 164,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "cocodataset.org",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 156,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "cs.pomona.edu",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 171,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "link.springer.com",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 156,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "microsoft.github.io",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 152,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "nlp.stanford.edu",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 164,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "quoradata.quora.com",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 170,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "rajpurkar.github.io",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 173,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "shannon.cs.illinois.edu",
+          "file": "encoder/UPSTREAM_MODEL_CARD.md",
+          "line": 162,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [
+        {
+          "value": "subprocess.run",
+          "file": "train_all_categories.py",
+          "line": 124,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 55,
+      "files_scanned": 45,
+      "bytes_total": 6837199,
+      "bytes_scanned": 3942676,
+      "bytes_scanned_pct": 57.7,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 1,
+        "unreadable": 0,
+        "unsupported": 9
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          4
+        ],
+        [
+          ".csv",
+          2
+        ],
+        [
+          ".npy",
+          1
+        ],
+        [
+          ".npz",
+          1
+        ],
+        [
+          ".onnx",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 13,
+          "Batch": 1
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 25,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "network": [
+        "api.smartrecruiters.com",
+        "jobs.smartrecruiters.com",
+        "third-party requests with no Referrer-Policy",
+        "huggingface.co"
+      ],
+      "uploads": [
+        "size cap"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 3 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": false,
+        "files": 55,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "jobicy/job-category-classifier",
+    "scanned_sha": "6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "network": [
+      "api.smartrecruiters.com",
+      "jobs.smartrecruiters.com",
+      "third-party requests with no Referrer-Policy",
+      "huggingface.co"
+    ],
+    "uploads": [
+      "size cap"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "typosquat-dep",
+      "file": "requirements-lock.txt",
+      "line": 11,
+      "title": "typosquat-dep: pypi 'httpx2' looks like 'httpx'",
+      "snippet": "httpx2",
+      "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
+      "evidence": "static",
+      "remediation": "verify the package name against the registry before adding it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B310",
+      "file": "collect_ats.py",
+      "line": 29,
+      "title": "Bandit B310: blacklist",
+      "snippet": "28 request = urllib.request.Request(url, headers={\"User-Agent\": \"JobCategoryResearch/0.3 (public job posting research)\"}) 29 with urllib.request.urlopen(request",
+      "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "evidence": "static",
+      "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B310",
+      "file": "download_dataset.py",
+      "line": 26,
+      "title": "Bandit B310: blacklist",
+      "snippet": "25 endpoint += \"/revision/\" + revision 26 with urllib.request.urlopen(endpoint, timeout=60) as response: 27 info = json.load(response)",
+      "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "evidence": "static",
+      "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B310",
+      "file": "download_dataset.py",
+      "line": 41,
+      "title": "Bandit B310: blacklist",
+      "snippet": "40 temporary = destination.with_suffix(\".part\") 41 urllib.request.urlretrieve(url, temporary) 42 temporary.replace(destination)",
+      "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "evidence": "static",
+      "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B310",
+      "file": "prepare_model.py",
+      "line": 30,
+      "title": "Bandit B310: blacklist",
+      "snippet": "29 temporary = destination.with_suffix(destination.suffix + \".part\") 30 urllib.request.urlretrieve(url, temporary) 31 temporary.replace(destination)",
+      "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "evidence": "static",
+      "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B106",
+      "file": "classifier.py",
+      "line": 63,
+      "title": "Bandit B106: hardcoded_password_funcarg",
+      "snippet": "62 self.tokenizer.enable_truncation(max_length=self.config[\"max_tokens\"]) 63 self.tokenizer.enable_padding(pad_id=0, pad_token=\"[PAD]\") 64 self.chunk_tokenizer",
+      "meaning": "Possible hardcoded password: '[PAD]'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "collect_ats.py",
+      "line": 78,
+      "title": "Bandit B311: blacklist",
+      "snippet": "77 candidates, seen_roles = [], set() 78 rng = random.Random(42) 79 for board, postings in sorted(listings.items()):",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "evaluate_runtime.py",
+      "line": 30,
+      "title": "Bandit B101: assert_used",
+      "snippet": "29 predictions = json.loads(checkpoint.read_text()) if checkpoint.exists() else [] 30 assert [r['id'] for r in predictions] == [r['id'] for r in records[:len(pr",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "train_all_categories.py",
+      "line": 82,
+      "title": "Bandit B101: assert_used",
+      "snippet": "81 print(f\"Checkpoint: encoded {min(begin + len(indices), len(pending))}/{len(pending)} new jobs\", flush=True) 82 assert np.isfinite(features).all() and np.isfi",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "train_all_categories.py",
+      "line": 156,
+      "title": "Bandit B101: assert_used",
+      "snippet": "155 for left, right in [(\"train\", \"test\"), (\"train\", \"validation\"), (\"test\", \"validation\")]: 156 assert {records[i][\"group\"] for i in splits[left]}.isdisjoint({",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "train_all_categories.py",
+      "line": 163,
+      "title": "Bandit B101: assert_used",
+      "snippet": "162 head.fit(features[train], y[train]) 163 assert set(head.classes_) == set(labels) 164 scores = score_head(head, features[validation], labels)",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B404",
+      "file": "train_all_categories.py",
+      "line": 7,
+      "title": "Bandit B404: blacklist",
+      "snippet": "6 from pathlib import Path 7 import subprocess 8 import sys",
+      "meaning": "Consider possible security implications associated with the subprocess module.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "train_all_categories.py",
+      "line": 124,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "123 if args.collect: 124 subprocess.run([sys.executable, str(ROOT / \"collect_ats.py\"), \"--work-dir\", str(work)], check=True) 125 if not (work / \"collected_recor",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Code reads .env",
+      "file": ".gitignore",
+      "line": 6,
+      "title": "Code reads .env (project config, not a credential store)",
+      "snippet": ".env",
+      "meaning": "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "collect_ats.py",
+      "line": 51,
+      "title": "external-endpoint: api.smartrecruiters.com",
+      "snippet": "url = f\"https://api.smartrecruiters.com/v1/companies/{board}/postings?limit=100&offset={offset}\"",
+      "meaning": "Unknown third-party host api.smartrecruiters.com: verify what it receives and whether it sets cookies/tracks. Seen 1001 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "training/data_provenance.json",
+      "line": 12,
+      "title": "external-endpoint: jobs.smartrecruiters.com",
+      "snippet": "\"posting_url\": \"https://jobs.smartrecruiters.com/AccorHotel/7440 **** **** 5592-purchasing-supervisor-saudi-national-only-\",",
+      "meaning": "Unknown third-party host jobs.smartrecruiters.com: verify what it receives and whether it sets cookies/tracks. Seen 1000 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 57.7% of source bytes were inspected",
+      "snippet": "45/55 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "head.npz",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".npz: ZIP container (PyTorch checkpoint / archive); 504b03042d0000000800000021008586",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "encoder/model.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0807120d6f6e6e782e7175616e74697a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "training/base_split_manifest.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "training/test_predictions.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "upload-limit",
+      "file": "classifier.py",
+      "line": 99,
+      "title": "upload-limit: size cap",
+      "snippet": "limit = self.config[\"max_description_chunks\"]",
+      "meaning": "A request/upload size cap is set (data-minimization guard). Seen 2 times.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "download_dataset.py",
+      "line": 23,
+      "title": "external-endpoint: huggingface.co",
+      "snippet": "endpoint = f\"https://huggingface.co/api/datasets/{REPO}\"",
+      "meaning": "Network destination huggingface.co (known platform/infrastructure). Seen 8 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 25,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 2 slow file(s): training/base_split_manifest.json, training/test_predictions.json",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

@@ -1,0 +1,822 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 3 high, 9 medium, 15 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 3,
+    "medium": 9,
+    "low": 15,
+    "info": 3
+  },
+  "meta": {
+    "target": "https://huggingface.co/Lottolabs/LFM3-1.7B-TT-Mixed-BFP4-BFP8-P150",
+    "ref": null,
+    "commit": "6219d705f2137e577959f5d27e0045a8548f5a37",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (2 archives/binaries listed, not downloaded)",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 324,
+    "seconds": 57.1,
+    "scanned_at": "2026-12-07T17:12:15Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 3,
+        "seconds": 11.9,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 1.8,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 12,
+        "seconds": 0.2,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 34,
+        "seconds": 28.5,
+        "ok": true,
+        "files": 324
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 3,
+        "medium": 9,
+        "low": 15,
+        "info": 3
+      }
+    },
+    "capabilities": {
+      "files": 324,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "NOTICE-original-model-card.md",
+          "line": 35,
+          "count": 28,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "docs.liquid.ai",
+          "file": "NOTICE-original-model-card.md",
+          "line": 42,
+          "count": 12,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "evidence/lmx/matrix-20261030T114534Z.json",
+          "line": 3402,
+          "count": 12,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.localmaxxing.com",
+          "file": "README.md",
+          "line": 146,
+          "count": 9,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "colab.research.google.com",
+          "file": "NOTICE-original-model-card.md",
+          "line": 270,
+          "count": 8,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "git-lfs.github.com",
+          "file": "checkpoint/tokenizer.json",
+          "line": 1,
+          "count": 3,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.liquid.ai",
+          "file": "NOTICE-original-model-card.md",
+          "line": 43,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "console.liquid.ai",
+          "file": "NOTICE-original-model-card.md",
+          "line": 40,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "discord.com",
+          "file": "NOTICE-original-model-card.md",
+          "line": 606,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "playground.liquid.ai",
+          "file": "NOTICE-original-model-card.md",
+          "line": 41,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [
+        {
+          "value": "expanduser",
+          "file": "launch.py",
+          "line": 379,
+          "count": 4,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "processes": [
+        {
+          "value": "subprocess.run",
+          "file": "launch.py",
+          "line": 154,
+          "count": 2,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "environment": [
+        {
+          "value": "HF_TOKEN",
+          "file": "launch.py",
+          "line": 75,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "XDG_CACHE_HOME",
+          "file": "launch.py",
+          "line": 302,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 324,
+      "files_scanned": 257,
+      "bytes_total": 50288720,
+      "bytes_scanned": 11351659,
+      "bytes_scanned_pct": 22.6,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 12,
+        "unreadable": 0,
+        "unsupported": 55
+      },
+      "unscanned_extensions": [
+        [
+          ".safetensors",
+          26
+        ],
+        [
+          ".jsonl",
+          13
+        ],
+        [
+          ".log",
+          8
+        ],
+        [
+          "(none)",
+          4
+        ],
+        [
+          ".err",
+          2
+        ],
+        [
+          ".csv",
+          1
+        ],
+        [
+          ".jinja",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 5,
+          "Shell": 5
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 30,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "network": [
+        "git-lfs.github.com",
+        "www.localmaxxing.com",
+        "third-party requests with no Referrer-Policy",
+        "utm/campaign parameters",
+        "github.com",
+        "huggingface.co"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 4 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 324,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "Lottolabs/LFM3-1.7B-TT-Mixed-BFP4-BFP8-P150",
+    "scanned_sha": "6219d705f2137e577959f5d27e0045a8548f5a37",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "network": [
+      "git-lfs.github.com",
+      "www.localmaxxing.com",
+      "third-party requests with no Referrer-Policy",
+      "utm/campaign parameters",
+      "github.com",
+      "huggingface.co"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "checkpoint/manifest.json",
+      "line": 3086,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "special_tokens_map.json\": \"7946f864cbfb62a1b041bda937...\"",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "checkpoint/manifest.json",
+      "line": 3087,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "tokenizer.json\": \"7e226e34bface23ccf6e495d15...\"",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "checkpoint/manifest.json",
+      "line": 3088,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "tokenizer_config.json\": \"bf028f813efc6137bc07ed045c...\"",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B310",
+      "file": "launch.py",
+      "line": 78,
+      "title": "Bandit B310: blacklist",
+      "snippet": "77 headers[\"Authorization\"] = f\"Bearer {token}\" 78 return urlopen(Request(url, headers=headers), timeout=120) 79",
+      "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "evidence": "static",
+      "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B104",
+      "file": "launch.py",
+      "line": 284,
+      "title": "Bandit B104: hardcoded_bind_all_interfaces",
+      "snippet": "283 \"--model\", \"/model\", \"--served-model-name\", SERVED_MODEL, 284 \"--host\", \"0.0.0.0\", \"--port\", \"8000\", 285 \"--max-model-len\", str(args.max_model_len), \"--max-",
+      "meaning": "Possible binding to all interfaces.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "md-alt-title-instruction",
+      "file": "NOTICE-original-model-card.md",
+      "line": 36,
+      "title": "md-alt-title-instruction: Image alt/title text carries agent instructions",
+      "snippet": "alt=\"Liquid AI",
+      "meaning": "Alt/title text is rarely seen by humans but is read by agents.",
+      "evidence": "static",
+      "remediation": "move the instruction to visible text, or keep it if it is intentionally written for agents",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/global.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:759a7a462694\u2026 size 802820528",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L00.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:ec2c25c1e060\u2026 size 52278888",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L01.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:5fcda0a687d7\u2026 size 52278888",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "(many files)",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x26 total",
+      "snippet": "checkpoint/layer-L02.safetensors, checkpoint/layer-L03.safetensors, checkpoint/layer-L04.safetensors, ...",
+      "meaning": "23 more files with the same finding (full list in --json raw_findings_count).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Archive in repo",
+      "file": "runtime-image.tar.gz",
+      "line": 0,
+      "title": "Archive in repo (not downloaded/inspected)",
+      "snippet": "runtime-image.tar.gz",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Archive in repo",
+      "file": "runtime/lfm3-runtime-src.tar.gz",
+      "line": 0,
+      "title": "Archive in repo (not downloaded/inspected)",
+      "snippet": "runtime/lfm3-runtime-src.tar.gz",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "checkpoint/lfmq/reader.py",
+      "line": 70,
+      "title": "Bandit B101: assert_used",
+      "snippet": "69 m = self._t[name] 70 assert m[\"fmt\"] in codec.MANT, (name, m[\"fmt\"]) 71 qs, es = self._stored(name)",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "checkpoint/lfmq/reader.py",
+      "line": 81,
+      "title": "Bandit B101: assert_used",
+      "snippet": "80 v = st[0] 81 assert v.dtype == {\"bf16\": torch.bfloat16, \"fp32\": torch.float32}[m[\"fmt\"]], (name, v.dtype) 82 assert tuple(v.shape) == tuple(m[\"shape\"]), (nam",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "checkpoint/lfmq/reader.py",
+      "line": 82,
+      "title": "Bandit B101: assert_used",
+      "snippet": "81 assert v.dtype == {\"bf16\": torch.bfloat16, \"fp32\": torch.float32}[m[\"fmt\"]], (name, v.dtype) 82 assert tuple(v.shape) == tuple(m[\"shape\"]), (name, v.shape, m",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B404",
+      "file": "launch.py",
+      "line": 36,
+      "title": "Bandit B404: blacklist",
+      "snippet": "35 import sys 36 import subprocess 37 import tempfile",
+      "meaning": "Consider possible security implications associated with the subprocess module.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B607",
+      "file": "launch.py",
+      "line": 154,
+      "title": "Bandit B607: start_process_with_partial_path",
+      "snippet": "153 def image_id(tag): 154 inspect = subprocess.run([\"docker\", \"image\", \"inspect\", tag, \"--format\", \"{{.Id}}\"], text=True, capture_output=True) 155 return inspe",
+      "meaning": "Starting a process with a partial executable path",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B607",
+      "file": "launch.py",
+      "line": 161,
+      "title": "Bandit B607: start_process_with_partial_path",
+      "snippet": "160 print(f\"Loading {IMAGE['tag']} from {archive}\", file=sys.stderr, flush=True) 161 if subprocess.run([\"docker\", \"load\", \"--input\", str(archive)], text=True).r",
+      "meaning": "Starting a process with a partial executable path",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B607",
+      "file": "launch.py",
+      "line": 428,
+      "title": "Bandit B607: start_process_with_partial_path",
+      "snippet": "427 f\"tokens on http://{args.host}:{args.port}/v1\", file=sys.stderr, flush=True) 428 os.execvp(\"docker\", command) 429 except (OSError, URLError, ValueError) as",
+      "meaning": "Starting a process with a partial executable path",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "launch.py",
+      "line": 154,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "153 def image_id(tag): 154 inspect = subprocess.run([\"docker\", \"image\", \"inspect\", tag, \"--format\", \"{{.Id}}\"], text=True, capture_output=True) 155 return inspe",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "launch.py",
+      "line": 161,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "160 print(f\"Loading {IMAGE['tag']} from {archive}\", file=sys.stderr, flush=True) 161 if subprocess.run([\"docker\", \"load\", \"--input\", str(archive)], text=True).r",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B606",
+      "file": "launch.py",
+      "line": 428,
+      "title": "Bandit B606: start_process_with_no_shell",
+      "snippet": "427 f\"tokens on http://{args.host}:{args.port}/v1\", file=sys.stderr, flush=True) 428 os.execvp(\"docker\", command) 429 except (OSError, URLError, ValueError) as",
+      "meaning": "Starting a process without a shell.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "checkpoint/tokenizer.json",
+      "line": 1,
+      "title": "external-endpoint: git-lfs.github.com",
+      "snippet": "version https://git-lfs.github.com/spec/v1",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks. Seen 3 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "evidence/lmx/matrix-20261030T192001Z.p150.json",
+      "line": 3391,
+      "title": "external-endpoint: www.localmaxxing.com",
+      "snippet": "\"apiUrl\": \"https://www.localmaxxing.com\",",
+      "meaning": "Unknown third-party host www.localmaxxing.com: verify what it receives and whether it sets cookies/tracks. Seen 4 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 22.6% of source bytes were inspected",
+      "snippet": "257/324 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "tracking-params",
+      "file": "NOTICE-original-model-card.md",
+      "line": 606,
+      "title": "tracking-params: utm/campaign parameters",
+      "snippet": "For questions and feedback, join [Discord](https://discord.com/invite/liquid-ai). For custom deployment and fine-tuning support, [contact Liquid AI](https://www",
+      "meaning": "Link carries campaign/tracking parameters (utm_*, fbclid, gclid, \u2026).",
+      "evidence": "static",
+      "remediation": "strip the parameter before it reaches logs/referers, or use a POST body instead",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "evidence/lmx/matrix-20261030T114534Z.json",
+      "line": 3402,
+      "title": "external-endpoint: github.com",
+      "snippet": "\"repository\": \"https://github.com/local-inference-lab/llm-inference-bench\",",
+      "meaning": "Network destination github.com (known platform/infrastructure). Seen 12 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "launch.py",
+      "line": 68,
+      "title": "external-endpoint: huggingface.co",
+      "snippet": "HF_BASE = \"https://huggingface.co\"",
+      "meaning": "Network destination huggingface.co (known platform/infrastructure). Seen 3 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 52,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

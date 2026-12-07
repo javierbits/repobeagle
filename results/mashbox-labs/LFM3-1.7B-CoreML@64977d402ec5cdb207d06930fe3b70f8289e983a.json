@@ -1,0 +1,481 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 8 medium, 3 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 8,
+    "low": 3,
+    "info": 3
+  },
+  "meta": {
+    "target": "https://huggingface.co/mashbox-labs/LFM3-1.7B-CoreML",
+    "ref": null,
+    "commit": "64977d402ec5cdb207d06930fe3b70f8289e983a",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (8 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 17,
+    "seconds": 23.4,
+    "scanned_at": "2026-12-07T17:28:38Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 3.0,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 8.1,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 6,
+        "seconds": 2.1,
+        "ok": true,
+        "files": 17
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 8,
+        "low": 3,
+        "info": 3
+      }
+    },
+    "capabilities": {
+      "files": 17,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 21,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "git-lfs.github.com",
+          "file": "tokenizer.json",
+          "line": 1,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "example/Package.swift",
+          "line": 9,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 17,
+      "files_scanned": 10,
+      "bytes_total": 2262993,
+      "bytes_scanned": 141139,
+      "bytes_scanned_pct": 6.2,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 7
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          2
+        ],
+        [
+          ".mil",
+          2
+        ],
+        [
+          ".mlmodel",
+          2
+        ],
+        [
+          ".jinja",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Swift": 2
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 14,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "network": [
+        "git-lfs.github.com",
+        "third-party requests with no Referrer-Policy",
+        "github.com"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 2 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 17,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "mashbox-labs/LFM3-1.7B-CoreML",
+    "scanned_sha": "64977d402ec5cdb207d06930fe3b70f8289e983a",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "network": [
+      "git-lfs.github.com",
+      "third-party requests with no Referrer-Policy",
+      "github.com"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlmodelc/analytics/coremldata.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlmodelc/analytics/coremldata.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlmodelc/coremldata.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlmodelc/coremldata.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlmodelc/weights/weight.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlmodelc/weights/weight.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw.mlmodelc/analytics/coremldata.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "LFM3-1.7B-MASHBOX-4.9bpw.mlmodelc/analytics/coremldata.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw.mlmodelc/coremldata.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "LFM3-1.7B-MASHBOX-4.9bpw.mlmodelc/coremldata.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw.mlmodelc/weights/weight.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "LFM3-1.7B-MASHBOX-4.9bpw.mlmodelc/weights/weight.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "LFM3-1.7B-MASHBOX-4.9bpw.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "tokenizer.json",
+      "line": 1,
+      "title": "external-endpoint: git-lfs.github.com",
+      "snippet": "version https://git-lfs.github.com/spec/v1",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw-8k.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 080912961aa201d5080a066465636f64",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "LFM3-1.7B-MASHBOX-4.9bpw.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".mlmodel: Core ML protobuf; 080912961aa201d5080a066465636f64",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "example/Package.swift",
+      "line": 9,
+      "title": "external-endpoint: github.com",
+      "snippet": ".package(url: \"https://github.com/huggingface/swift-transformers\", exact: \"1.3.5\"),",
+      "meaning": "Network destination github.com (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 14,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

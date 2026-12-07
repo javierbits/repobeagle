@@ -1,0 +1,670 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 10 medium, 8 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 10,
+    "low": 8,
+    "info": 6
+  },
+  "meta": {
+    "target": "https://huggingface.co/Giuliocc/doxa-wording-encoder",
+    "ref": null,
+    "commit": "f6a4865ac6f46721458edcda42febd0fecd0794b",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 43,
+    "seconds": 32.0,
+    "scanned_at": "2026-12-07T17:10:00Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 1.3,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 2.7,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 11,
+        "seconds": 0.5,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 12,
+        "seconds": 19.2,
+        "ok": false,
+        "files": 43
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": false,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 10,
+        "low": 8,
+        "info": 6
+      }
+    },
+    "capabilities": {
+      "files": 43,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 121,
+          "count": 5,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "REPRODUCE.md",
+          "line": 3,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "download.pytorch.org",
+          "file": "REPRODUCE.md",
+          "line": 23,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "doxa.tacitus.me",
+          "file": "training/package_model.py",
+          "line": 168,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "tacitus.me",
+          "file": "training/package_model.py",
+          "line": 168,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 43,
+      "files_scanned": 34,
+      "bytes_total": 2480904,
+      "bytes_scanned": 1194509,
+      "bytes_scanned_pct": 48.1,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 9
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          4
+        ],
+        [
+          ".jsonl",
+          2
+        ],
+        [
+          ".cff",
+          1
+        ],
+        [
+          ".onnx",
+          1
+        ],
+        [
+          ".safetensors",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 5,
+          "JavaScript": 1
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 24,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "trackers": {
+        "devtool": [
+          "Scarf package analytics"
+        ]
+      },
+      "pii": [
+        "10690"
+      ],
+      "network": [
+        "doxa.tacitus.me",
+        "tacitus.me",
+        "third-party requests with no Referrer-Policy",
+        "github.com",
+        "huggingface.co"
+      ],
+      "uploads": [
+        "size cap"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 4 third-party host(s), 1 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": false,
+        "files": 43,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "Giuliocc/doxa-wording-encoder",
+    "scanned_sha": "f6a4865ac6f46721458edcda42febd0fecd0794b",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "trackers": {
+      "devtool": [
+        "Scarf package analytics"
+      ]
+    },
+    "pii": [
+      "10690"
+    ],
+    "network": [
+      "doxa.tacitus.me",
+      "tacitus.me",
+      "third-party requests with no Referrer-Policy",
+      "github.com",
+      "huggingface.co"
+    ],
+    "uploads": [
+      "size cap"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/finalize_export.py",
+      "line": 28,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "27 predictions = [json.loads(line) for line in (repair / \"gather-default-test_predictions.jsonl\").read_text().splitlines()] 28 tokenizer = AutoTokenizer.from_pr",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/repair_export.py",
+      "line": 37,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "36 torch.set_num_interop_threads(1) 37 tokenizer = AutoTokenizer.from_pretrained(work / \"selected-native\", local_files_only=True) 38 model = AutoModelForSequenc",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/repair_export.py",
+      "line": 38,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "37 tokenizer = AutoTokenizer.from_pretrained(work / \"selected-native\", local_files_only=True) 38 model = AutoModelForSequenceClassification.from_pretrained(work",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/train.py",
+      "line": 154,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "153 print(\"Encoding frozen MiniLM controls\", flush=True) 154 encoder = AutoModel.from_pretrained(base_path, local_files_only=True, attn_implementation=\"eager\")",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/train.py",
+      "line": 180,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "179 seed_all() 180 model = AutoModelForSequenceClassification.from_pretrained(base_path, num_labels=2, id2label=CLASSES, 181 label2id={value: key for key, value",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/train.py",
+      "line": 281,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "280 super().__init__() 281 self.encoder = AutoModel.from_pretrained(base_path, local_files_only=True, attn_implementation=\"eager\") 282 self.register_buffer(\"coe",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/train.py",
+      "line": 350,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "349 allow_patterns=[\"config.json\", \"model.safetensors\", \"tokenizer.json\", \"tokenizer_config.json\", \"special_tokens_map.json\", \"vocab.txt\", \"README.md\"]) 350 tok",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/train.py",
+      "line": 354,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "353 best_dir = WORK / \"selected-native\" if args.evaluate_only else fit_candidate(train, validation, tokenizer, base_path) 354 fine_tuned = AutoModelForSequenceC",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "training/train.py",
+      "line": 378,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "377 word_test, char_test = word.transform([row[\"text\"] for row in test]), char.transform([row[\"text\"] for row in test]) 378 encoder = AutoModel.from_pretrained(",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B608",
+      "file": "training/package_model.py",
+      "line": 58,
+      "title": "Bandit B608: hardcoded_sql_expressions",
+      "snippet": "57 table += f\"\\n| Quantized browser model | {quantized['macro_f1']:.3f} | {quantized['accuracy']:.3f} |\" 58 report = f\"\"\"# Contextual wording evaluation 59 60 T",
+      "meaning": "Possible SQL injection vector through string-based query construction.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "training/finalize_export.py",
+      "line": 32,
+      "title": "Bandit B101: assert_used",
+      "snippet": "31 raise RuntimeError(\"Test data changed\") 32 assert [row[\"id\"] for row in test] == [row[\"id\"] for row in predictions] 33 values = logits(test, tokenizer, sourc",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "telemetry",
+      "severity": "low",
+      "rule": "telemetry-devtool",
+      "file": "tokenizer.json",
+      "line": 19130,
+      "title": "telemetry-devtool: Scarf package analytics",
+      "snippet": "\"scarf\": 18982,",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19130. Disable with the env var named in the rule.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 10838,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "training/package_model.py",
+      "line": 168,
+      "title": "external-endpoint: doxa.tacitus.me",
+      "snippet": "[Use DOXA](https://doxa.tacitus.me/) \u00b7 [TACITUS](https://tacitus.me/doxa/)",
+      "meaning": "Unknown third-party host doxa.tacitus.me: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "training/package_model.py",
+      "line": 168,
+      "title": "external-endpoint: tacitus.me",
+      "snippet": "[Use DOXA](https://doxa.tacitus.me/) \u00b7 [TACITUS](https://tacitus.me/doxa/)",
+      "meaning": "Unknown third-party host tacitus.me: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 48.1% of source bytes were inspected",
+      "snippet": "34/43 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "105 tensor(s), metadata keys: format; 12008 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "onnx/model_quantized.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0808120d6f6e6e782e7175616e74697a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "tokenizer.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "upload-limit",
+      "file": "training/train.py",
+      "line": 126,
+      "title": "upload-limit: size cap",
+      "snippet": "with threadpool_limits(limits=1):",
+      "meaning": "A request/upload size cap is set (data-minimization guard). Seen 2 times.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "training/package_model.py",
+      "line": 169,
+      "title": "external-endpoint: github.com",
+      "snippet": "\u00b7 [GitHub](https://github.com/sargonxg/DOXA-by-TACITUS)",
+      "meaning": "Network destination github.com (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "portfolio-task.json",
+      "line": 21,
+      "title": "external-endpoint: huggingface.co",
+      "snippet": "\"card_url\": \"https://huggingface.co/Giuliocc/doxa-wording-encoder/blob/b6e07f2cc0ea82c0c46b89aac65fee8b74660db5/README.md\",",
+      "meaning": "Network destination huggingface.co (known platform/infrastructure). Seen 3 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 24,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

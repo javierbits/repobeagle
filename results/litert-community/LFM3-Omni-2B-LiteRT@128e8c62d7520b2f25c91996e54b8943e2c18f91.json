@@ -1,0 +1,571 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 1 medium, 7 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "low": 7,
+    "info": 9
+  },
+  "meta": {
+    "target": "https://huggingface.co/litert-community/LFM3-Omni-2B-LiteRT",
+    "ref": null,
+    "commit": "128e8c62d7520b2f25c91996e54b8943e2c18f91",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 24,
+    "seconds": 23.8,
+    "scanned_at": "2026-12-07T17:28:30Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 2.8,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 10.1,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 4,
+        "seconds": 1.2,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 12,
+        "seconds": 1.7,
+        "ok": true,
+        "files": 24
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 7,
+        "info": 9
+      }
+    },
+    "capabilities": {
+      "files": 24,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 4,
+          "count": 12,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "commons.wikimedia.org",
+          "file": "fixtures/README.md",
+          "line": 7,
+          "count": 6,
+          "doc": true,
+          "test": true,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 35,
+          "count": 5,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "upload.wikimedia.org",
+          "file": "fixtures/README.md",
+          "line": 10,
+          "count": 2,
+          "doc": true,
+          "test": true,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "git-lfs.github.com",
+          "file": "tokenizer.json",
+          "line": 1,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.apache.org",
+          "file": "fixtures/README.md",
+          "line": 15,
+          "count": 1,
+          "doc": true,
+          "test": true,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.reaganlibrary.gov",
+          "file": "fixtures/fixtures.json",
+          "line": 38,
+          "count": 1,
+          "doc": false,
+          "test": true,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 24,
+      "files_scanned": 12,
+      "bytes_total": 5453436,
+      "bytes_scanned": 110429,
+      "bytes_scanned_pct": 2.0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 12
+      },
+      "unscanned_extensions": [
+        [
+          ".tflite",
+          5
+        ],
+        [
+          ".wav",
+          3
+        ],
+        [
+          "(none)",
+          2
+        ],
+        [
+          ".litertlm",
+          1
+        ],
+        [
+          ".npy",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 4
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 17,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "network": [
+        "git-lfs.github.com",
+        "third-party requests with no Referrer-Policy",
+        "commons.wikimedia.org",
+        "huggingface.co",
+        "upload.wikimedia.org",
+        "www.reaganlibrary.gov"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 5 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 24,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "litert-community/LFM3-Omni-2B-LiteRT",
+    "scanned_sha": "128e8c62d7520b2f25c91996e54b8943e2c18f91",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "network": [
+      "git-lfs.github.com",
+      "third-party requests with no Referrer-Policy",
+      "commons.wikimedia.org",
+      "huggingface.co",
+      "upload.wikimedia.org",
+      "www.reaganlibrary.gov"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B310",
+      "file": "examples/run_omni.py",
+      "line": 307,
+      "title": "Bandit B310: blacklist",
+      "snippet": "306 print(f\"fetching {name} ({m['bytes']:,} B) from {m['url']}\", file=sys.stderr) 307 with urllib.request.urlopen(m[\"url\"], timeout=120) as r, open(part, \"wb\")",
+      "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "evidence": "static",
+      "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "examples/run_omni.py",
+      "line": 291,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "290 return {\"pass\": w <= check[\"max\"], \"wer\": float(f\"{w:.4f}\"), \"max\": check[\"max\"]} 291 return {\"pass\": None} 292",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "examples/run_omni.py",
+      "line": 356,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "355 \"finished\": r[\"finished\"], \"gen_s\": float(f\"{r['gen_s']:.2f}\"), \"wav\": str(wav_path) if len(r[\"wav\"]) else None, 356 \"check\": fx[\"check\"], \"pass\": None} 357",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "runner/lm_graph.py",
+      "line": 85,
+      "title": "Bandit B101: assert_used",
+      "snippet": "84 sigs = list(self.model.get_signature_list()) 85 assert len(sigs) == 1, sigs 86 signature = sigs[0]",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "tokenizer.json",
+      "line": 1,
+      "title": "external-endpoint: git-lfs.github.com",
+      "snippet": "version https://git-lfs.github.com/spec/v1",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 2.0% of source bytes were inspected",
+      "snippet": "12/24 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_codec_decoder_f12_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_codec_decoder_f1_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_depth_frame2_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_depth_step_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_frame_embed_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "fixtures/fixtures.json",
+      "line": 13,
+      "title": "external-endpoint: commons.wikimedia.org",
+      "snippet": "\"provenance\": \"CC0 1.0 photograph from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg, by AdinaVoicu (via Pixab",
+      "meaning": "Unknown third-party host commons.wikimedia.org: test fixture URL. Seen 3 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "fixtures/fixtures.json",
+      "line": 9,
+      "title": "external-endpoint: huggingface.co",
+      "snippet": "\"url\": \"https://huggingface.co/litert-community/d1-omni-600M-LiteRT/resolve/afce506e80dee25c007a88e6ab24fd62fd456eab/fixtures/media/img_cat_02.png\",",
+      "meaning": "Network destination huggingface.co (known platform/infrastructure). Seen 4 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "fixtures/fixtures.json",
+      "line": 37,
+      "title": "external-endpoint: upload.wikimedia.org",
+      "snippet": "\"provenance\": \"19.44 s cut (229.32-248.76 s) of File:Ronald Reagan speaks on the Challenger Space Shuttle Disaster.ogg (https://upload.wikimedia.org/wikipedia/c",
+      "meaning": "Unknown third-party host upload.wikimedia.org: test fixture URL.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "fixtures/fixtures.json",
+      "line": 38,
+      "title": "external-endpoint: www.reaganlibrary.gov",
+      "snippet": "\"transcript\": \"https://www.reaganlibrary.gov/archives/speech/address-nation-explosion-space-shuttle-challenger\"",
+      "meaning": "Unknown third-party host www.reaganlibrary.gov: test fixture URL.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 17,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

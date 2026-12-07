@@ -1,0 +1,1181 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 3 high, 4 medium, 29 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 3,
+    "medium": 4,
+    "low": 29,
+    "info": 3
+  },
+  "meta": {
+    "target": "https://huggingface.co/bartowski/LFM3-1.7B-GGUF",
+    "ref": null,
+    "commit": "9693095706f068e826377eaf576263ebeda926df",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 62,
+    "seconds": 35.1,
+    "scanned_at": "2026-12-07T17:22:42Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 2,
+        "seconds": 3.4,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 5.6,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 53,
+        "seconds": 5.9,
+        "ok": true,
+        "files": 62
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 3,
+        "medium": 4,
+        "low": 29,
+        "info": 3
+      }
+    },
+    "capabilities": {
+      "files": 62,
+      "network": [
+        {
+          "value": "www.greatschools.org",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1998,
+          "count": 42,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.abccorporation.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1938,
+          "count": 37,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 38,
+          "count": 28,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.linkedin.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1927,
+          "count": 20,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 363,
+          "count": 11,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "api.logistics.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 4591,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "api.supplier.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 4561,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "api.warehouse.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 4576,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "open.spotify.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 4933,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "pubs.acs.org",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 21,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "deepmind.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 689,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "developer.apple.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1538,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "eggjs.org",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 329,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "en.wikipedia.org",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1780,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "example.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 5126,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "gist.github.com",
+          "file": "README.md",
+          "line": 193,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "llama.app",
+          "file": "README.md",
+          "line": 132,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "source.unsplash.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 3019,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "api.github.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1210,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "atomic.chat",
+          "file": "README.md",
+          "line": 143,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "ipapi.co",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1114,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "japshop.ru",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1436,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "ko-fi.com",
+          "file": "README.md",
+          "line": 395,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "lmstudio.ai",
+          "file": "README.md",
+          "line": 143,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "maps.provider.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1122,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "regex101.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1509,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "schemas.android.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 430,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.cnbc.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 2683,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.google.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 2397,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.imdb.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 2411,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.jan.ai",
+          "file": "README.md",
+          "line": 143,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.whois.net",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 2693,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.zhihu.com",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 361,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [
+        {
+          "value": "subprocess.check_output",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1116,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "subprocess.check_call",
+          "file": "LFM3-1.7B-calibration-v6.txt",
+          "line": 1116,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 62,
+      "files_scanned": 38,
+      "bytes_total": 17683437,
+      "bytes_scanned": 1217445,
+      "bytes_scanned_pct": 6.9,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 24
+      },
+      "unscanned_extensions": [
+        [
+          ".gguf",
+          23
+        ],
+        [
+          "(none)",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 39,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "trackers": {
+        "devtool": [
+          "Scarf package analytics"
+        ]
+      },
+      "pii": [
+        "log line with PII",
+        "logged object likely containing PII",
+        "***@ta.json",
+        "e***@domain.com",
+        "in@pntd.0000211-schwab1",
+        "j***@email.com",
+        "j***@sample.net",
+        "u***@gourmetcustomer.com",
+        "+1 2****890",
+        "+123****890",
+        "+44 ****456",
+        "+447****456",
+        "+49 ****456",
+        "0987654321",
+        "412-****012",
+        "123 Elm St",
+        "123 Flavor Street",
+        "1234 Elm St",
+        "181 Thompson St",
+        "456 Oak St",
+        "789 Pine St",
+        "2796754904080592191",
+        "94043",
+        "i***@gourmetfoods.com"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 24 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 1,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 62,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "bartowski/LFM3-1.7B-GGUF",
+    "scanned_sha": "9693095706f068e826377eaf576263ebeda926df",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "trackers": {
+      "devtool": [
+        "Scarf package analytics"
+      ]
+    },
+    "pii": [
+      "log line with PII",
+      "logged object likely containing PII",
+      "***@ta.json",
+      "e***@domain.com",
+      "in@pntd.0000211-schwab1",
+      "j***@email.com",
+      "j***@sample.net",
+      "u***@gourmetcustomer.com",
+      "+1 2****890",
+      "+123****890",
+      "+44 ****456",
+      "+447****456",
+      "+49 ****456",
+      "0987654321",
+      "412-****012",
+      "123 Elm St",
+      "123 Flavor Street",
+      "1234 Elm St",
+      "181 Thompson St",
+      "456 Oak St",
+      "789 Pine St",
+      "2796754904080592191",
+      "94043",
+      "i***@gourmetfoods.com"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 1912,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "access_token\": \"R6hnTuLb4p6g9sdG...\"",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 6855,
+      "title": "Hardcoded secret: github-pat",
+      "snippet": "ghp_RmbK5iIkWiuC...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "Download-and-execute",
+      "file": "README.md",
+      "line": 135,
+      "title": "Download-and-execute (pipe to shell)",
+      "snippet": "curl -LsSf https://llama.app/install.sh | sh",
+      "meaning": "Runs whatever a remote server returns, with no review.",
+      "evidence": "static",
+      "remediation": "pin a version and verify a checksum; avoid `curl \u2026 | sh` in install hooks and scripts",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-IQ3_XS.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:fbb780bd43e5\u2026 size 812467776",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-IQ3_XXS.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:f7c78246eac9\u2026 size 780871232",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-IQ4_NL.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:abc725bbb8c1\u2026 size 1115637312",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "(many files)",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected x21 total",
+      "snippet": "LFM3-1.7B-IQ4_XS.gguf, LFM3-1.7B-Q2_K.gguf, LFM3-1.7B-Q3_K_L.gguf, ...",
+      "meaning": "18 more files with the same finding (full list in --json raw_findings_count).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Zero-width characters",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 162,
+      "title": "Zero-width characters (1)",
+      "snippet": "Jimmy Wales naci\u00f3 en Huntsville, Estados Unidos. Su padre, Jimmy, trabajaba como gerente en una tienda de comestibles, mientras que su madre, Doris, y su abuela",
+      "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"Jimmy Wales naci\u00f3 en Huntsville, Estados Unidos. Su padre, Jimmy, trabajaba como gerente en una tienda de come\"",
+      "evidence": "static",
+      "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Zero-width characters",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 1125,
+      "title": "Zero-width characters (2)",
+      "snippet": "Consider the following problem of finding the minimizer of a functional in the context of the finite element method (FEM): Given a domain \u03a9 = [0, 1] x [0, 1] an",
+      "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"Consider the following problem of finding the minimizer of a functional in the context of the finite element m\"",
+      "evidence": "static",
+      "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "telemetry",
+      "severity": "low",
+      "rule": "telemetry-devtool",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 1492,
+      "title": "telemetry-devtool: Scarf package analytics",
+      "snippet": "Helga went shopping for a new pair of shoes. At the first store, she tried on 7 pairs of shoes. At the second store, she tried on 2 more pairs than at the first",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-log",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 791,
+      "title": "pii-log: log line with PII",
+      "snippet": "Identify the issues present in this code sample. ```\\ndef credit_card_valid(card_number):\\n \\n card_number = list(map(int, str(car_number)))\\n \\n car_number.rev",
+      "meaning": "A log/print statement names personal data: it can end up in log files, log shippers and crash reports. Seen 9 times.",
+      "evidence": "static",
+      "remediation": "log an id instead of the object; truncate/hash the address before logging",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-log",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 1029,
+      "title": "pii-log: logged object likely containing PII",
+      "snippet": "Find and fix all the bugs in this code. ```\\nimport threading\\n\\nclass Account:\\n def __init__(self, id, balance):\\n self.id = id\\n self.balance = balance\\n sel",
+      "meaning": "The logged argument name suggests personal data (user/account/profile/\u2026); verify the destination and retention.",
+      "evidence": "static",
+      "remediation": "log an id instead of the object; truncate/hash the address before logging",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 946,
+      "title": "pii-email: ***@ta.json",
+      "snippet": "Fix this code taken from an OCR result 1mport 60tOE 1mpor7 jsom imqor+ logg1nq import time # Configur3 logging |ogg1ng.basi(Config{level=logging.INT0) # Cneate ",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 3274,
+      "title": "pii-email: e***@domain.com",
+      "snippet": "{\"name\": \"investment_portfolio_analysis\", \"description\": \"Analyzes a real estate investment portfolio to provide insights on performance metrics and risk assess",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 369,
+      "title": "pii-email: in@pntd.0000211-schwab1",
+      "snippet": "Amoah has personal best times of 10.01 seconds and 20.08 seconds in the 100 metres and 200 metres respectively, both set at the 2019 NCAA Division I Championshi",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 7315,
+      "title": "pii-email: j***@email.com",
+      "snippet": "{\"incident_id\": \"INC20230418XZ1290\", \"description\": \"Email service outage\", \"urgency\": \"high\", \"impact\": \"significant\", \"status\": \"new\", \"creation_date\": \"2023-",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 2558,
+      "title": "pii-email: j***@sample.net",
+      "snippet": "| 1002 | Jane S | 456 Oak St, CA | j***@sample.net | $67.89 |",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 3075,
+      "title": "pii-email: u***@gourmetcustomer.com",
+      "snippet": "- New email address: u***@gourmetcustomer.com",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public. Seen 2 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-phone",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 4236,
+      "title": "pii-phone: +1 2****890",
+      "snippet": "{'is_valid': True, 'country_code': 'US', 'country_name': 'United States', 'number_type':'mobile', 'carrier': 'T-Mobile', 'formatted_number': '+1 2****890'}",
+      "meaning": "Hardcoded phone number in source/config (personal data); check it is intentional.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-phone",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 4222,
+      "title": "pii-phone: +123****890",
+      "snippet": "Validate the phone number +123****890 in the United States.<|im_end|>",
+      "meaning": "Hardcoded phone number in source/config (personal data); check it is intentional. Seen 3 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-phone",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 4255,
+      "title": "pii-phone: +44 ****456",
+      "snippet": "{'is_valid': True, 'country_code': 'GB', 'country_name': 'United Kingdom', 'number_type':'mobile', 'carrier': 'EE', 'formatted_number': '+44 ****456'}",
+      "meaning": "Hardcoded phone number in source/config (personal data); check it is intentional.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-phone",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 4241,
+      "title": "pii-phone: +447****456",
+      "snippet": "I have another phone number that I would like to validate. The phone number is +447****456, which is a mobile number in the United Kingdom. Can you please val",
+      "meaning": "Hardcoded phone number in source/config (personal data); check it is intentional. Seen 4 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-phone",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 6455,
+      "title": "pii-phone: +49 ****456",
+      "snippet": "We need to ensure our client's contact details in Salesforce are current. Specifically, we must update the contact record for Erika Mustermann, with Salesforce ",
+      "meaning": "Hardcoded phone number in source/config (personal data); check it is intentional. Seen 4 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-phone",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 809,
+      "title": "pii-phone: 0987654321",
+      "snippet": "What are the problems with this code? ```\\nclass ContactStore:\\n def __init__(self):\\n self.store = {'name': dict()} \\n\\n def add_contact(self, name, phone, add",
+      "meaning": "Local-format phone number next to a phone/tel keyword (personal data); check it is intentional.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-phone",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 1041,
+      "title": "pii-phone: 412-****012",
+      "snippet": "Construct a JavaScript coding framework with the ability to analyze and conclude the legitimacy of a specific mobile telephone number, conforming to pre-establi",
+      "meaning": "Local-format phone number next to a phone/tel keyword (personal data); check it is intentional.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-address",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 2557,
+      "title": "pii-address: 123 Elm St",
+      "snippet": "| 1001 | John D | 123 Elm St, NY | j***@example.com | $123.45 |",
+      "meaning": "Postal address in source/config (personal data); check it is intended to be public. Seen 2 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-address",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 3062,
+      "title": "pii-address: 123 Flavor Street",
+      "snippet": "As a food distribution company's CRM manager, I need to add a new client to our system. Please register 'Gourmet Foods' with the contact number 555-1234, email ",
+      "meaning": "Postal address in source/config (personal data); check it is intended to be public. Seen 3 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-address",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 2619,
+      "title": "pii-address: 1234 Elm St",
+      "snippet": "{\"name\": \"emergency_response_dispatch\", \"description\": \"Dispatch emergency medical services to a specified location based on the type of medical emergency repor",
+      "meaning": "Postal address in source/config (personal data); check it is intended to be public. Seen 5 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-address",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 4978,
+      "title": "pii-address: 181 Thompson St",
+      "snippet": "{'results': [{'name': 'Carbone', 'address': '181 Thompson St, New York, NY 10012', 'price_range': '$$$'}, {'name': \"L'Artusi\", 'address': '228 W 10th St, New Yo",
+      "meaning": "Postal address in source/config (personal data); check it is intended to be public. Seen 2 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-address",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 2558,
+      "title": "pii-address: 456 Oak St",
+      "snippet": "| 1002 | Jane S | 456 Oak St, CA | j***@sample.net | $67.89 |",
+      "meaning": "Postal address in source/config (personal data); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-address",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 2560,
+      "title": "pii-address: 789 Pine St",
+      "snippet": "| 1003 | Bob C | 789 Pine St, TX | b***@example.org | USD 89.99 |",
+      "meaning": "Postal address in source/config (personal data); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-card",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 3461,
+      "title": "pii-card: 2796754904080592191",
+      "snippet": "{\"name\": \"get_user_feed\", \"description\": \"Fetch the feed of an Instagram user using the provided user ID.\\n\\n Args:\\n is_id (int): The user ID of the Instagram ",
+      "meaning": "Payment card number that passes the Luhn check: personal data in source/config.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 4278,
+      "title": "pii-postcode: 94043",
+      "snippet": "{'ip': '216.58.212.206', 'zipcode': '94043', 'city': 'Mountain View','state': 'CA', 'country': 'United States', 'latitude': 37.4192, 'longitude': -122.0574, 'is",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 3 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 6.9% of source bytes were inspected",
+      "snippet": "38/62 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-IQ2_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-IQ3_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "pii-email",
+      "file": "LFM3-1.7B-calibration-v6.txt",
+      "line": 3062,
+      "title": "pii-email: i***@gourmetfoods.com",
+      "snippet": "As a food distribution company's CRM manager, I need to add a new client to our system. Please register 'Gourmet Foods' with the contact number 555-1234, email ",
+      "meaning": "Role mailbox (support@, noreply@, \u2026): not personal data. Seen 3 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 56,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

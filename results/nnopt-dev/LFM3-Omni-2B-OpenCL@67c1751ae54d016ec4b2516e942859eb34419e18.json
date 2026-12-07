@@ -1,0 +1,738 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 3 medium, 15 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 3,
+    "low": 15,
+    "info": 6
+  },
+  "meta": {
+    "target": "https://huggingface.co/nnopt-dev/LFM3-Omni-2B-OpenCL",
+    "ref": null,
+    "commit": "67c1751ae54d016ec4b2516e942859eb34419e18",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (2 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 53,
+    "seconds": 26.6,
+    "scanned_at": "2026-12-07T17:30:40Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 2.3,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 7.4,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 7,
+        "seconds": 1.3,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 14,
+        "seconds": 6.2,
+        "ok": true,
+        "files": 53
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 3,
+        "low": 15,
+        "info": 6
+      }
+    },
+    "capabilities": {
+      "files": 53,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 29,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "nnopt.dev",
+          "file": "README.md",
+          "line": 27,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "dl.google.com",
+          "file": "sm8850-gpu-int8/REPRO.md",
+          "line": 109,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "fonts.googleapis.com",
+          "file": "sm8850-gpu-int8/report.html",
+          "line": 4,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "fonts.gstatic.com",
+          "file": "sm8850-gpu-int8/report.html",
+          "line": 4,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "sm8850-gpu-int8/build.sh",
+          "line": 48,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.python.org",
+          "file": "sm8850-gpu-int8/REPRO.md",
+          "line": 25,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [
+        {
+          "value": "$HOME",
+          "file": "sm8850-gpu-int8/build.sh",
+          "line": 16,
+          "count": 4,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "processes": [
+        {
+          "value": "subprocess.run",
+          "file": "sm8850-gpu-int8/repro/bench.py",
+          "line": 71,
+          "count": 4,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "environment": [
+        {
+          "value": "ANDROID_SERIAL",
+          "file": "sm8850-gpu-int8/repro/bench.py",
+          "line": 685,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "SSH_TARGET",
+          "file": "sm8850-gpu-int8/repro/bench.py",
+          "line": 686,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 53,
+      "files_scanned": 26,
+      "bytes_total": 1588703,
+      "bytes_scanned": 297616,
+      "bytes_scanned_pct": 18.7,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 27
+      },
+      "unscanned_extensions": [
+        [
+          ".cl",
+          7
+        ],
+        [
+          ".h",
+          5
+        ],
+        [
+          ".wav",
+          5
+        ],
+        [
+          "(none)",
+          4
+        ],
+        [
+          ".cpp",
+          3
+        ],
+        [
+          ".csv",
+          1
+        ],
+        [
+          ".npy",
+          1
+        ],
+        [
+          ".npz",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Shell": 5,
+          "Python": 3
+        },
+        "no_rules": {
+          "C/C++ header": 5,
+          "C++": 3
+        }
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 24,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "pii": [
+        "log line with PII"
+      ],
+      "network": [
+        "dl.google.com",
+        "nnopt.dev",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "third-party requests with no Referrer-Policy",
+        "github.com",
+        "huggingface.co"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 6 third-party host(s), 1 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 53,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "nnopt-dev/LFM3-Omni-2B-OpenCL",
+    "scanned_sha": "67c1751ae54d016ec4b2516e942859eb34419e18",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "pii": [
+      "log line with PII"
+    ],
+    "network": [
+      "dl.google.com",
+      "nnopt.dev",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "third-party requests with no Referrer-Policy",
+      "github.com",
+      "huggingface.co"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "sm8850-gpu-int8/src/awq_calib.py",
+      "line": 51,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "50 torch.set_num_threads(8) 51 model = AutoModelForMultimodalLM.from_pretrained(src, dtype=torch.float32, trust_remote_code=True).eval() 52 lm = model.model.lan",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "sm8850-gpu-int8/build/mel.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "sm8850-gpu-int8/build/mel.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "sm8850-gpu-int8/build/weights.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "sm8850-gpu-int8/build/weights.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B404",
+      "file": "sm8850-gpu-int8/repro/bench.py",
+      "line": 31,
+      "title": "Bandit B404: blacklist",
+      "snippet": "30 import struct 31 import subprocess 32 import sys",
+      "meaning": "Consider possible security implications associated with the subprocess module.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "sm8850-gpu-int8/repro/bench.py",
+      "line": 71,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "70 try: 71 p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout) 72 except subprocess.TimeoutExpired:",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "sm8850-gpu-int8/repro/bench.py",
+      "line": 80,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "79 \"local\": [\"cp\", \"-R\", str(local), remote]}[self.kind] 80 p = subprocess.run(argv, capture_output=True, text=True) 81 if p.returncode != 0:",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "sm8850-gpu-int8/repro/bench.py",
+      "line": 88,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "87 \"local\": [\"cp\", \"-R\", remote, str(local)]}[self.kind] 88 return subprocess.run(argv, capture_output=True, text=True).returncode == 0 89",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "sm8850-gpu-int8/repro/bench.py",
+      "line": 693,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "692 env = {**os.environ, \"NNOPT_PORT_DIR\": folder, **({\"ANDROID_SERIAL\": serial} if serial else {})} 693 if subprocess.run([\"bash\", \"deploy.sh\", folder], cwd=RO",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B607",
+      "file": "sm8850-gpu-int8/repro/bench.py",
+      "line": 693,
+      "title": "Bandit B607: start_process_with_partial_path",
+      "snippet": "692 env = {**os.environ, \"NNOPT_PORT_DIR\": folder, **({\"ANDROID_SERIAL\": serial} if serial else {})} 693 if subprocess.run([\"bash\", \"deploy.sh\", folder], cwd=RO",
+      "meaning": "Starting a process with a partial executable path",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-log",
+      "file": "sm8850-gpu-int8/repro/bench.py",
+      "line": 680,
+      "title": "pii-log: log line with PII",
+      "snippet": "print(f\"error: no {a.plan}\" + (f\"; nnopt measured this on several phones: pass --plan repro/<phone>/plan.json \"",
+      "meaning": "A log/print statement names personal data: it can end up in log files, log shippers and crash reports.",
+      "evidence": "static",
+      "remediation": "log an id instead of the object; truncate/hash the address before logging",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "sm8850-gpu-int8/build.sh",
+      "line": 35,
+      "title": "external-endpoint: dl.google.com",
+      "snippet": "curl -fL --retry 3 -o \"$DEPS/$NDK_ZIP\" \"https://dl.google.com/android/repository/$NDK_ZIP\"",
+      "meaning": "Unknown third-party host dl.google.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "config.json",
+      "line": 33,
+      "title": "external-endpoint: nnopt.dev",
+      "snippet": "\"made_by\": \"nnopt (https://nnopt.dev)\"",
+      "meaning": "Unknown third-party host nnopt.dev: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "third-party-cdn",
+      "file": "sm8850-gpu-int8/report.html",
+      "line": 4,
+      "title": "third-party-cdn: fonts.googleapis.com",
+      "snippet": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
+      "meaning": "Asset requested from fonts.googleapis.com: it sees your IP and the page URL (third-party font/CDN). Seen 2 times.",
+      "evidence": "static",
+      "remediation": "self-host the asset, or document and gate the host behind consent",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "third-party-cdn",
+      "file": "sm8850-gpu-int8/report.html",
+      "line": 4,
+      "title": "third-party-cdn: fonts.gstatic.com",
+      "snippet": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
+      "meaning": "Asset requested from fonts.gstatic.com: it sees your IP and the page URL (third-party font/CDN).",
+      "evidence": "static",
+      "remediation": "self-host the asset, or document and gate the host behind consent",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 18.7% of source bytes were inspected",
+      "snippet": "26/53 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "sm8850-gpu-int8/src/awq_scales.npz",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".npz: ZIP container (PyTorch checkpoint / archive); 504b03042d000000000000002100743a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "sm8850-gpu-int8/build.sh",
+      "line": 48,
+      "title": "external-endpoint: github.com",
+      "snippet": "git -c advice.detachedHead=false clone -q --depth 1 --branch \"$CLH_TAG\" https://github.com/KhronosGroup/OpenCL-Headers.git \"$CLH\"",
+      "meaning": "Network destination github.com (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "sm8850-gpu-int8/fetch.sh",
+      "line": 9,
+      "title": "external-endpoint: huggingface.co",
+      "snippet": "curl -fsSL \"https://huggingface.co/$REPO/resolve/main/config.json\" -o ../config.json",
+      "meaning": "Network destination huggingface.co (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "third-party-stylesheet",
+      "file": "sm8850-gpu-int8/report.html",
+      "line": 5,
+      "title": "third-party-stylesheet: fonts.googleapis.com",
+      "snippet": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex",
+      "meaning": "Stylesheet loaded from fonts.googleapis.com: it sees your IP/referrer and can pull fonts/images from its own servers.",
+      "evidence": "static",
+      "remediation": "self-host the asset, or document and gate the host behind consent",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "third-party-preconnect",
+      "file": "sm8850-gpu-int8/report.html",
+      "line": 4,
+      "title": "third-party-preconnect: fonts.googleapis.com",
+      "snippet": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
+      "meaning": "Preconnect/DNS-prefetch to fonts.googleapis.com: the browser opens a connection (IP, TLS) before any consent or request.",
+      "evidence": "static",
+      "remediation": "self-host the asset, or document and gate the host behind consent",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "third-party-preconnect",
+      "file": "sm8850-gpu-int8/report.html",
+      "line": 4,
+      "title": "third-party-preconnect: fonts.gstatic.com",
+      "snippet": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
+      "meaning": "Preconnect/DNS-prefetch to fonts.gstatic.com: the browser opens a connection (IP, TLS) before any consent or request.",
+      "evidence": "static",
+      "remediation": "self-host the asset, or document and gate the host behind consent",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 24,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}
