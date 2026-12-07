@@ -1013,7 +1013,22 @@ def workspace_packages(root):
         for pattern in patterns or []:
             if not isinstance(pattern, str):
                 continue
-            for d in sorted(root.glob(pattern)):
+            pattern = pattern.strip().rstrip("/")
+            while pattern.startswith("./"):
+                pattern = pattern[2:]
+            # "." (common in pnpm-workspace.yaml) names the root project, which add() never
+            # records; Path.glob(".") and Path.glob("") also raise IndexError/ValueError.
+            if pattern in ("", "."):
+                continue
+            # Negations ("!**/test/**") are exclusions, and absolute or ".." patterns would
+            # leave the tree (relative_to() raises on them), so none of them is a package.
+            if pattern.startswith(("!", "/")) or ".." in Path(pattern).parts:
+                continue
+            try:
+                matches = sorted(root.glob(pattern))
+            except (ValueError, NotImplementedError, IndexError):
+                continue  # a pattern pathlib cannot evaluate is not worth failing the scan
+            for d in matches:
                 if d.is_dir() and (d / marker).is_file():
                     add(d.relative_to(root).as_posix(), kind)
 
