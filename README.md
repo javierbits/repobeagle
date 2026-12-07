@@ -195,7 +195,7 @@ repobeagle explain <report.json | RULE> [--accept RULE...] [--target green|yello
 repobeagle diff <old.json> <new.json> [--min-severity medium] [--json out.json]
 repobeagle diff <git-url>@<refA> <git-url>@<refB> [--min-severity high] [--no-docker] [--no-osv] [--no-trust] [--timeout S] [--json out]
 repobeagle trend <github-repo | report-dir | report.json...> [--branch BRANCH] [--limit N] [--json out.json]
-repobeagle serve [--host HOST] [--port PORT] [--cache DIR] [--root DIR] [--ip-budget N] [--repo-budget N] [--concurrency N] [--sign [--key FILE]] [scan flags]
+repobeagle serve [--host HOST] [--port PORT] [--cache DIR] [--root DIR] [--ip-budget N] [--repo-budget N] [--concurrency N] [--sign [--key FILE]] [--public-url URL] [--watch-allow-private] [--watch-timeout S] [scan flags]
 repobeagle app [--host HOST] [--port PORT] [--secret TEXT] [--app-id ID] [--private-key FILE] [--token TOKEN] [--api-url URL] [--root DIR] [scan flags]
 repobeagle index [ENTRY...] [--repos FILE] [--out DIR] [--jobs N] [--cap N] [--sign [--key FILE]] [scan flags] [--json out.json]
 repobeagle release <owner/repo> [--tag TAG] [--package NAME] [--ecosystem npm|pypi|crates] [--version VERSION] [--repo DIR] [--tarball FILE] [--registry-json FILE] [--json out.json]
@@ -251,6 +251,27 @@ curl -s localhost:8080/v1/scan/javierbits/repobeagle | jq .verdict
 ```
 
 Local repositories can be served too (`--root DIR` → `/v1/scan/local/<directory>`), which is what the offline tests exercise; GitHub mode resolves HEAD and missing refs with `git ls-remote` and scans the resolved commit. The acceptance workflow `.github/workflows/service.yml` starts the service with keyless signing, fetches a scan and its bundle, verifies them with `repobeagle verify`, repeats the request for byte-identical cached output, and proves the `429` path.
+
+#### Watch subscriptions (verdict changes)
+
+`POST /v1/watch` subscribes a repository to verdict-change events. `repo` is `owner/name` (or `local/<dir>`); `channel` is `webhook`, `slack` (both need a URL) or `json`/`rss` (pull-only). The response carries the unguessable `id`, a `secret` shown once, the receiver `url`, absolute `unsubscribe_url` and feed URLs:
+
+```bash
+curl -sX POST localhost:8080/v1/watch -H 'Content-Type: application/json' \
+  -d '{"repo":"javierbits/repobeagle","channel":"webhook","url":"https://example.com/hook"}'
+# => {"id":"...","secret":"...","unsubscribe_url":".../v1/watch/<id>/unsubscribe",
+#     "feeds":{"json":".../v1/watch/<id>.json","rss":".../v1/watch/<id>.rss"}}
+
+curl -s localhost:8080/v1/watch/<id>.json     # event history (bounded)
+curl -s localhost:8080/v1/watch/<id>.rss      # RSS 2.0
+curl -s localhost:8080/v1/watch/<id>/unsubscribe
+```
+
+The receiver `url` is returned only in the POST response: `GET /v1/watch` and `GET /v1/watch/<id>` omit it, so an unauthenticated listing cannot leak a webhook or Slack URL (a bearer credential).
+
+The first successful scan of a repository only establishes a baseline. A later **new** commit/tree that changes the verdict (either direction) or adds a previously unseen rule id produces **one** event per subscription, containing `transition`, `new_rules`, up to 20 added findings with `file:line`, counts, the report URL and that subscription's unsubscribe link; re-serving the same SHA from the immutable cache sends nothing. A profile/ruleset/privacy-mode change re-baselines silently, so a scanner upgrade cannot notify every repository.
+
+Push bodies are signed exactly like a webhook receiver expects: `X-Repobeagle-Signature: sha256=<hex>` is HMAC-SHA256 over the raw body with the subscription `secret`, plus `X-Repobeagle-Delivery` (dedupe id) and `X-Repobeagle-Event`. Slack receives a signed `{"text": ...}` posting. Redirects are followed only when the target still passes validation. `webhook`/`slack` URLs must be `http(s)` and resolve to public addresses by default (SSRF guard); pass `--watch-allow-private` for a self-hosted receiver on loopback/private space. `--watch-timeout` bounds each POST, delivery failures are recorded in `last_error` without failing the scan, and subscriptions persist in `<cache>/_watch/subscriptions.json` (mode `0600`, per-repo/per-service caps, at most 20 events per subscription).
 
 `repobeagle app` runs the GitHub App webhook server. `pull_request` (`opened`, `synchronize`, `reopened`, `ready_for_review`) and default-branch `push` deliveries are signature-checked (`X-Hub-Signature-256`), queued (GitHub must get its 2xx in seconds) and scanned statically with the same `scan` flags as every other frontend. Pull requests are scanned with `--since <base>` so the comment says `changed files only`; the tree is fetched and never executed. Results are published as exactly one PR comment (edited in place on every push, found by a marker) and one check run per commit (`success`/`neutral`/`failure` for GREEN/YELLOW/RED, updated in place when the same delivery is replayed). A failed scan produces a failing check run and a comment that says so, instead of silence.
 
@@ -797,6 +818,7 @@ The rule-pair check is automatic: `tests/test_rule_fixtures.py` parses the `RULE
 | tests/test_head.py (local triage, mocked contents API, cache/TTL, token, rate-limit notes, markdown card) | pass |
 | tests/test_suppressions.py (grammar, expiry re-activation and warnings, meta.suppressions, `ignore` add/update/list/validate) | pass |
 | tests/test_policy.py (strict waiver schema, policy suppression/expiry, badge label, cosign signing/verification and digest binding) | pass |
+| tests/test_watch.py (subscription validation, one signed webhook/Slack event per transition, same-SHA dedupe, JSON/RSS feeds, unsubscribe, SSRF guard) | pass |
 | tests/test_init_html.py (`init` template/shields/idempotence/--force/remote slug, HTML escaping and self-containment) | pass |
 | tests/fixtures/control-vuln (`flask==2.0.0`), used by the cached offline-OSV CI/nightly scan | vulnerable dependency from the local DB |
 | tests/test_markdown_snapshot.py (PR-comment snapshot, pipe/newline escaping, suppression, truncation) | pass |
