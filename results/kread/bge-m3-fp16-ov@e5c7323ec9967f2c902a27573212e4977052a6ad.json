@@ -1,0 +1,416 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 2 high, 3 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 3,
+    "low": 3,
+    "info": 1
+  },
+  "meta": {
+    "target": "https://huggingface.co/kread/bge-m3-fp16-ov",
+    "ref": null,
+    "commit": "e5c7323ec9967f2c902a27573212e4977052a6ad",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (3 archives/binaries listed, not downloaded)",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 16,
+    "seconds": 26.6,
+    "scanned_at": "2026-12-07T18:15:12Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 2,
+        "seconds": 2.1,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 8.1,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 4,
+        "seconds": 10.4,
+        "ok": false,
+        "files": 16
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": false,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 2,
+        "medium": 3,
+        "low": 3,
+        "info": 1
+      }
+    },
+    "capabilities": {
+      "files": 16,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 21,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 25,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "git-lfs.github.com",
+          "file": "tokenizer.json",
+          "line": 1,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 16,
+      "files_scanned": 13,
+      "bytes_total": 980050,
+      "bytes_scanned": 976819,
+      "bytes_scanned_pct": 99.7,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 3
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          2
+        ],
+        [
+          ".model",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 9,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "network": [
+        "git-lfs.github.com",
+        "third-party requests with no Referrer-Policy"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": false,
+        "files": 16,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "kread/bge-m3-fp16-ov",
+    "scanned_sha": "e5c7323ec9967f2c902a27573212e4977052a6ad",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "network": [
+      "git-lfs.github.com",
+      "third-party requests with no Referrer-Policy"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "openvino_detokenizer.xml",
+      "line": 307,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "openvino_tokenizers_version value=\"2026.1.0.0...\"",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "openvino_tokenizer.xml",
+      "line": 894,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "openvino_tokenizers_version value=\"2026.1.0.0...\"",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "openvino_detokenizer.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "openvino_detokenizer.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "openvino_model.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "openvino_model.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "openvino_tokenizer.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "openvino_tokenizer.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "tokenizer.json",
+      "line": 1,
+      "title": "external-endpoint: git-lfs.github.com",
+      "snippet": "version https://git-lfs.github.com/spec/v1",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "openvino_model.xml",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 9,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 1 slow file(s): openvino_model.xml",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
+    "Model metadata: 1 header/template file(s) checked on the host (static read, weight payloads not downloaded)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

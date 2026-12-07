@@ -1,0 +1,481 @@
+{
+  "version": "1.203.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 7 medium, 5 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 7,
+    "low": 5,
+    "info": 1
+  },
+  "meta": {
+    "target": "https://huggingface.co/stiv14/audio-caption-categorizer-model",
+    "ref": null,
+    "commit": "2e84f0e4487ca2784cb7d73226ceed31080cbc30",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 15,
+    "seconds": 7.2,
+    "scanned_at": "2026-12-07T18:18:13Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 0.6,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 2.5,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 2,
+        "seconds": 0.6,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 7,
+        "seconds": 0.3,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 4,
+        "seconds": 1.2,
+        "ok": true,
+        "files": 15
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 7,
+        "low": 5,
+        "info": 1
+      }
+    },
+    "capabilities": {
+      "files": 15,
+      "network": [
+        {
+          "value": "arxiv.org",
+          "file": "README.md",
+          "line": 193,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 25,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [
+        {
+          "value": ".env",
+          "file": "README.md",
+          "line": 154,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 15,
+      "files_scanned": 9,
+      "bytes_total": 1953653,
+      "bytes_scanned": 147446,
+      "bytes_scanned_pct": 7.5,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 6
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          2
+        ],
+        [
+          ".pte",
+          2
+        ],
+        [
+          ".lock",
+          1
+        ],
+        [
+          ".onnx",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 5
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 11,
+        "manifest": 0,
+        "dependency": 2,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "dependency",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "pii": [
+        "log line with PII"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "stiv14/audio-caption-categorizer-model",
+    "scanned_sha": "2e84f0e4487ca2784cb7d73226ceed31080cbc30",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.203.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "pii": [
+      "log line with PII"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "audio-caption/export_decoder_executorch.py",
+      "line": 20,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "19 print(f\"Loading model: {args.model}\") 20 model = AutoModel.from_pretrained(args.model, trust_remote_code=True) 21 model.eval()",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "audio-caption/export_decoder_executorch.py",
+      "line": 118,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "117 # Get vocab size 118 tokenizer = AutoTokenizer.from_pretrained(\"wsntxxn/audiocaps-simple-tokenizer\", trust_remote_code=True) 119 vocab_size = len(tokenizer)",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "audio-caption/export_encoder_preprocess_onnx.py",
+      "line": 22,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "21 print(\"Loading model (trust_remote_code=True)...\") 22 model = AutoModel.from_pretrained(args.model_id, trust_remote_code=True).to(device) 23 model.eval()",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "audio-caption/generate_caption_hybrid.py",
+      "line": 50,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "49 print(\"Loading models...\") 50 tokenizer = AutoTokenizer.from_pretrained(\"wsntxxn/audiocaps-simple-tokenizer\", trust_remote_code=True) 51 encoder_session = or",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "sentence-transformers-embbedings/export_sentence_transformers_executorch.py",
+      "line": 22,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "21 print(f\"\ud83d\udce6 Loading model: {model_name}\") 22 hf_model = AutoModel.from_pretrained(model_name) 23 tokenizer = AutoTokenizer.from_pretrained(model_name)",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "sentence-transformers-embbedings/export_sentence_transformers_executorch.py",
+      "line": 23,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "22 hf_model = AutoModel.from_pretrained(model_name) 23 tokenizer = AutoTokenizer.from_pretrained(model_name) 24 hf_model.eval()",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "sentence-transformers-embbedings/generate_category_embeddings.py",
+      "line": 24,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "23 print(f\"\ud83d\udce6 Loading tokenizer: {MODEL_NAME}\") 24 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME) 25",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "guarddog",
+      "severity": "low",
+      "rule": "GuardDog pypi package",
+      "file": "audio-caption/generate_caption_hybrid.py",
+      "line": 22,
+      "title": "GuardDog pypi package: capability-filesystem-read",
+      "snippet": "\"\"\"Load audio and ensure it's exactly target_duration seconds\"\"\" audio, sr = sf.read(audio_path) # Convert to mono if stereo",
+      "meaning": "Detects filesystem read capabilities",
+      "evidence": "dependency",
+      "remediation": "read the flagged package behaviour; pin a version you reviewed, or replace the package",
+      "owner": "unowned"
+    },
+    {
+      "tool": "guarddog",
+      "severity": "low",
+      "rule": "GuardDog pypi package",
+      "file": "audio-caption/export_decoder_executorch.py",
+      "line": 21,
+      "title": "GuardDog pypi package: capability-process-spawn",
+      "snippet": "model = AutoModel.from_pretrained(args.model, trust_remote_code=True) model.eval() # Get decoder - navigate through the model structure",
+      "meaning": "Detects process execution and spawning",
+      "evidence": "dependency",
+      "remediation": "read the flagged package behaviour; pin a version you reviewed, or replace the package",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-log",
+      "file": "sentence-transformers-embbedings/export_sentence_transformers_executorch.py",
+      "line": 131,
+      "title": "pii-log: log line with PII",
+      "snippet": "print(f\"\\n\ud83d\udca1 Usage: Load this .pte file in your mobile app\")",
+      "meaning": "A log/print statement names personal data: it can end up in log files, log shippers and crash reports.",
+      "evidence": "static",
+      "remediation": "log an id instead of the object; truncate/hash the address before logging",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "audio-caption/effb2_encoder_preprocess-2.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080812077079746f7263681a05322e39",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 13,
+  "notes": [
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "evidence: strongest dependency"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}
