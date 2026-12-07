@@ -31,6 +31,10 @@ INDEX_PAGES = "repo"
 
 INDEX_HTML = "index.html"
 
+# Canonical address of the published index, and the host of its social card (distinct from
+# the main javierbits.com site's card).
+INDEX_SITE_URL = "https://repobeagle.javierbits.com/"
+
 
 INDEX_ENTRY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
@@ -318,9 +322,28 @@ def _index_page_entries(entries):
         if signed
         else "This index was built without signing (local build)."
     )
+    description = (
+        f"Static, Sigstore-signed safety verdicts for {len(entries)} repositories: "
+        f"{by_verdict['GREEN']} GREEN, {by_verdict['YELLOW']} YELLOW, {by_verdict['RED']} RED."
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RepoBeagle index: repository and model verdicts</title>
+<link rel="canonical" href="{INDEX_SITE_URL}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RepoBeagle">
+<meta property="og:title" content="RepoBeagle index">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{INDEX_SITE_URL}">
+<meta property="og:image" content="{INDEX_SITE_URL}og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RepoBeagle: a neon circuit-board beagle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RepoBeagle index">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{INDEX_SITE_URL}og.png">
 <style>
 :root {{ color-scheme: light dark; --fg: #1f2328; --muted: #59636e; --bg: #ffffff;
   --surface: #f6f8fa; --border: #d1d9e0; --accent: #0969da; --green: #1a7f37;
