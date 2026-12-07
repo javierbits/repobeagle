@@ -5,6 +5,7 @@ resolves an npm/PyPI/crates artifact, compares it *semantically* with the reposi
 release tag (install hooks, dependency sets, file inventory), and reports whether the
 registry carries provenance evidence. It never executes the package.
 """
+
 import json
 import os
 import re
@@ -34,7 +35,7 @@ def _read_json(path):
 
 def _toml(path):
     try:
-        import tomllib   # Python 3.11+; the rest of the scanner supports 3.10
+        import tomllib  # Python 3.11+; the rest of the scanner supports 3.10
     except ImportError as ex:
         raise ValueError(f"{path}: TOML manifests need Python 3.11+ (tomllib)") from ex
     try:
@@ -44,7 +45,7 @@ def _toml(path):
 
 
 def _github_headers():
-    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "")
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
     headers = {"User-Agent": WEB_UA, "Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -75,7 +76,9 @@ def find_manifest(root):
     root = Path(root)
     candidates = []
     for path in sorted(root.rglob("*")):
-        if not path.is_file() or any(part in (".git", "node_modules") for part in path.relative_to(root).parts):
+        if not path.is_file() or any(
+            part in (".git", "node_modules") for part in path.relative_to(root).parts
+        ):
             continue
         if path.name == "package.json":
             candidates.append(("npm", path))
@@ -90,9 +93,17 @@ def find_manifest(root):
             continue
         if ecosystem == "npm" and isinstance(data, dict) and data.get("name"):
             return ecosystem, path, data
-        if ecosystem == "pypi" and isinstance(data, dict) and (data.get("project") or {}).get("name"):
+        if (
+            ecosystem == "pypi"
+            and isinstance(data, dict)
+            and (data.get("project") or {}).get("name")
+        ):
             return ecosystem, path, data
-        if ecosystem == "crates" and isinstance(data, dict) and (data.get("package") or {}).get("name"):
+        if (
+            ecosystem == "crates"
+            and isinstance(data, dict)
+            and (data.get("package") or {}).get("name")
+        ):
             return ecosystem, path, data
     return None, None, None
 
@@ -123,13 +134,15 @@ def manifest_summary(ecosystem, data):
         deps = project.get("dependencies") or []
         if isinstance(deps, list):
             for spec in deps:
-                name = re.split(r"[<>=!~ ;\[]", str(spec), 1)[0].strip()
+                name = re.split(r"[<>=!~ ;\[]", str(spec), maxsplit=1)[0].strip()
                 if name:
                     summary["deps"][name] = _normalize_dep(spec)
         for field in ("optional-dependencies",):
-            for group in (project.get(field) or {}).values() if isinstance(project.get(field), dict) else []:
+            for group in (
+                (project.get(field) or {}).values() if isinstance(project.get(field), dict) else []
+            ):
                 for spec in group or []:
-                    name = re.split(r"[<>=!~ ;\[]", str(spec), 1)[0].strip()
+                    name = re.split(r"[<>=!~ ;\[]", str(spec), maxsplit=1)[0].strip()
                     if name and name not in summary["deps"]:
                         summary["deps"][name] = _normalize_dep(spec)
     elif ecosystem == "crates":
@@ -178,7 +191,9 @@ def _artifact_url(ecosystem, name, version, info):
         return str(((info.get("dist") or {}).get("tarball")) or "")
     if ecosystem == "pypi":
         for url in info.get("urls") or []:
-            if str(url.get("packagetype")) == "sdist" and str(url.get("url") or "").endswith((".tar.gz", ".zip")):
+            if str(url.get("packagetype")) == "sdist" and str(url.get("url") or "").endswith(
+                (".tar.gz", ".zip")
+            ):
                 return str(url["url"])
         for url in info.get("urls") or []:
             if str(url.get("url") or "").endswith((".tar.gz", ".zip")):
@@ -211,43 +226,104 @@ def compare_manifests(repo, artifact):
     findings = []
     tool = "release"
     if repo["name"] != artifact["name"] and artifact["name"]:
-        findings.append(finding(tool, "high", "(release)", 0,
-                                 f"release-drift: artifact name {artifact['name']} != repo {repo['name']}",
-                                 f"{artifact['name']} vs {repo['name']}",
-                                 "The published package is not the repository you scanned."))
+        findings.append(
+            finding(
+                tool,
+                "high",
+                "(release)",
+                0,
+                f"release-drift: artifact name {artifact['name']} != repo {repo['name']}",
+                f"{artifact['name']} vs {repo['name']}",
+                "The published package is not the repository you scanned.",
+            )
+        )
     if repo["version"] and artifact["version"] and repo["version"] != artifact["version"]:
-        findings.append(finding(tool, "high", "(release)", 0,
-                                 f"release-drift: artifact version {artifact['version']} != repo {repo['version']}",
-                                 f"{artifact['version']} vs {repo['version']}",
-                                 "The registry version does not match the repository at the resolved tag."))
+        findings.append(
+            finding(
+                tool,
+                "high",
+                "(release)",
+                0,
+                f"release-drift: artifact version {artifact['version']} != repo {repo['version']}",
+                f"{artifact['version']} vs {repo['version']}",
+                "The registry version does not match the repository at the resolved tag.",
+            )
+        )
     for hook in NPM_INSTALL_HOOKS if repo["ecosystem"] == "npm" else ():
         before, after = repo["hooks"].get(hook), artifact["hooks"].get(hook)
         if after and not before:
-            findings.append(finding(tool, "high", "(release)", 0,
-                                     f"release-drift: artifact adds install hook {hook}",
-                                     str(after), "The registry artifact runs a command the repository manifest does not."))
+            findings.append(
+                finding(
+                    tool,
+                    "high",
+                    "(release)",
+                    0,
+                    f"release-drift: artifact adds install hook {hook}",
+                    str(after),
+                    "The registry artifact runs a command the repository manifest does not.",
+                )
+            )
         elif before and not after:
-            findings.append(finding(tool, "medium", "(release)", 0,
-                                     f"release-drift: artifact drops install hook {hook}",
-                                     str(before), "The published package no longer runs the hook the repository declares."))
+            findings.append(
+                finding(
+                    tool,
+                    "medium",
+                    "(release)",
+                    0,
+                    f"release-drift: artifact drops install hook {hook}",
+                    str(before),
+                    "The published package no longer runs the hook the repository declares.",
+                )
+            )
         elif before != after and after:
-            findings.append(finding(tool, "high", "(release)", 0,
-                                     f"release-drift: install hook {hook} differs",
-                                     f"{before} -> {after}", "The registry artifact runs a different command."))
+            findings.append(
+                finding(
+                    tool,
+                    "high",
+                    "(release)",
+                    0,
+                    f"release-drift: install hook {hook} differs",
+                    f"{before} -> {after}",
+                    "The registry artifact runs a different command.",
+                )
+            )
     for name in sorted(set(artifact["deps"]) - set(repo["deps"])):
-        findings.append(finding(tool, "high", "(release)", 0,
-                                 f"release-drift: artifact adds dependency {name}",
-                                 artifact["deps"][name], "A dependency the repository does not declare ships in the package."))
+        findings.append(
+            finding(
+                tool,
+                "high",
+                "(release)",
+                0,
+                f"release-drift: artifact adds dependency {name}",
+                artifact["deps"][name],
+                "A dependency the repository does not declare ships in the package.",
+            )
+        )
     for name in sorted(set(repo["deps"]) & set(artifact["deps"])):
         if repo["deps"][name] != artifact["deps"][name]:
-            findings.append(finding(tool, "medium", "(release)", 0,
-                                     f"release-drift: dependency {name} range differs",
-                                     f"{repo['deps'][name]} -> {artifact['deps'][name]}",
-                                     "Semantic manifest difference; generated files are not compared."))
+            findings.append(
+                finding(
+                    tool,
+                    "medium",
+                    "(release)",
+                    0,
+                    f"release-drift: dependency {name} range differs",
+                    f"{repo['deps'][name]} -> {artifact['deps'][name]}",
+                    "Semantic manifest difference; generated files are not compared.",
+                )
+            )
     for name in sorted(set(repo["deps"]) - set(artifact["deps"]))[:10]:
-        findings.append(finding(tool, "info", "(release)", 0,
-                                 f"release-drift: repo dependency {name} absent from artifact",
-                                 repo["deps"][name], "The published package no longer depends on a repo dependency."))
+        findings.append(
+            finding(
+                tool,
+                "info",
+                "(release)",
+                0,
+                f"release-drift: repo dependency {name} absent from artifact",
+                repo["deps"][name],
+                "The published package no longer depends on a repo dependency.",
+            )
+        )
     return findings
 
 
@@ -269,14 +345,20 @@ def cmd_release(a):
                 return 2
         else:
             from .fetch import fetch_repo
+
             try:
-                repo_root, _how, _commit = fetch_repo(f"https://github.com/{a.slug}.git", work, ref=tag)
+                repo_root, _how, _commit = fetch_repo(
+                    f"https://github.com/{a.slug}.git", work, ref=tag
+                )
             except SystemExit as ex:
                 print(f"release: cannot fetch {a.slug}@{tag}: {ex}", file=sys.stderr)
                 return 2
-        ecosystem, repo_manifest_path, repo_data = find_manifest(repo_root)
+        ecosystem, _repo_manifest_path, repo_data = find_manifest(repo_root)
         if ecosystem is None:
-            print(f"release: no package.json/pyproject.toml/Cargo.toml in {a.slug}@{tag}", file=sys.stderr)
+            print(
+                f"release: no package.json/pyproject.toml/Cargo.toml in {a.slug}@{tag}",
+                file=sys.stderr,
+            )
             return 2
         repo = manifest_summary(ecosystem, repo_data)
         if a.ecosystem != "auto":
@@ -299,7 +381,11 @@ def cmd_release(a):
         version, info = _release_version(registry, ecosystem, package)
         if a.version:
             version = a.version
-            if ecosystem == "npm" and isinstance(registry.get("versions"), dict) and version in registry["versions"]:
+            if (
+                ecosystem == "npm"
+                and isinstance(registry.get("versions"), dict)
+                and version in registry["versions"]
+            ):
                 info = registry["versions"][version]
         artifact_dir = Path(work) / "artifact"
         if a.tarball:
@@ -313,7 +399,10 @@ def cmd_release(a):
             _github_download(url, tarball, RELEASE_ARTIFACT_MAX_BYTES)
         summary = safe_extract(tarball, artifact_dir)
         if summary.get("format") is None or summary.get("encrypted"):
-            print(f"release: cannot inspect {tarball} ({summary.get('note') or summary.get('format')})", file=sys.stderr)
+            print(
+                f"release: cannot inspect {tarball} ({summary.get('note') or summary.get('format')})",
+                file=sys.stderr,
+            )
             return 2
         art_ecosystem, _art_path, art_data = find_manifest(artifact_dir)
         if art_ecosystem is None:
@@ -322,34 +411,81 @@ def cmd_release(a):
         artifact = manifest_summary(art_ecosystem, art_data)
         findings = compare_manifests(repo, artifact)
         if version and artifact["version"] and version != artifact["version"]:
-            findings.append(finding("release", "high", "(release)", 0,
-                                     f"release-drift: registry lists {version} but the artifact manifest says {artifact['version']}",
-                                     f"{version} vs {artifact['version']}",
-                                     "The registry resolved a different version than the artifact contains."))
+            findings.append(
+                finding(
+                    "release",
+                    "high",
+                    "(release)",
+                    0,
+                    f"release-drift: registry lists {version} but the artifact manifest says {artifact['version']}",
+                    f"{version} vs {artifact['version']}",
+                    "The registry resolved a different version than the artifact contains.",
+                )
+            )
         evidence = provenance_evidence(ecosystem, info)
         if evidence:
-            findings.append(finding("release", "info", "(release)", 0,
-                                     f"release-provenance: {evidence}", str(version),
-                                     "The registry metadata carries build provenance / signature evidence for this version."))
+            findings.append(
+                finding(
+                    "release",
+                    "info",
+                    "(release)",
+                    0,
+                    f"release-provenance: {evidence}",
+                    str(version),
+                    "The registry metadata carries build provenance / signature evidence for this version.",
+                )
+            )
         else:
-            findings.append(finding("release", "low", "(release)", 0,
-                                     "no-provenance: registry metadata has no attestation or signature",
-                                     f"{ecosystem} {package}@{version}",
-                                     "A publish can differ from this repo; provenance would tie the artifact to a build."))
+            findings.append(
+                finding(
+                    "release",
+                    "low",
+                    "(release)",
+                    0,
+                    "no-provenance: registry metadata has no attestation or signature",
+                    f"{ecosystem} {package}@{version}",
+                    "A publish can differ from this repo; provenance would tie the artifact to a build.",
+                )
+            )
         files = {"repo": inventory(repo_root), "artifact": inventory(artifact_dir)}
-        drift = [f for f in findings if f["title"].startswith("release-drift") and f["severity"] in ("high", "medium")]
-        for f in sorted(findings, key=lambda x: (-{"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}[x["severity"]],
-                                                  x["title"]))[:RELEASE_FINDING_CAP]:
+        drift = [
+            f
+            for f in findings
+            if f["title"].startswith("release-drift") and f["severity"] in ("high", "medium")
+        ]
+        for f in sorted(
+            findings,
+            key=lambda x: (
+                -{"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}[x["severity"]],
+                x["title"],
+            ),
+        )[:RELEASE_FINDING_CAP]:
             print(f"  {f['severity'].upper():<8} {f['title']}  [{f['snippet']}]")
-        print(f"release: {a.slug}@{tag} -> {ecosystem} {package}@{version}  "
-              f"{'DRIFT' if drift else 'consistent'}  ({len(findings)} finding(s), "
-              f"files repo {files['repo']['files']} / artifact {files['artifact']['files']})")
+        print(
+            f"release: {a.slug}@{tag} -> {ecosystem} {package}@{version}  "
+            f"{'DRIFT' if drift else 'consistent'}  ({len(findings)} finding(s), "
+            f"files repo {files['repo']['files']} / artifact {files['artifact']['files']})"
+        )
         if a.json:
-            Path(a.json).write_text(json.dumps({
-                "slug": a.slug, "tag": tag, "ecosystem": ecosystem, "package": package,
-                "version": version, "repo": repo, "artifact": artifact, "files": files,
-                "provenance": evidence or None, "findings": findings,
-                "verdict": "DRIFT" if drift else "CONSISTENT"}, indent=2), encoding="utf-8")
+            Path(a.json).write_text(
+                json.dumps(
+                    {
+                        "slug": a.slug,
+                        "tag": tag,
+                        "ecosystem": ecosystem,
+                        "package": package,
+                        "version": version,
+                        "repo": repo,
+                        "artifact": artifact,
+                        "files": files,
+                        "provenance": evidence or None,
+                        "findings": findings,
+                        "verdict": "DRIFT" if drift else "CONSISTENT",
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
             print(f"[repobeagle] JSON written to {a.json}", file=sys.stderr)
         return 1 if any(f["severity"] == "high" for f in drift) else 0
     finally:

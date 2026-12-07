@@ -1,4 +1,5 @@
 """Workspace/monorepo awareness: package detection, per-package first-party inference, attribution."""
+
 import json
 import os
 import subprocess
@@ -19,9 +20,14 @@ def scan(target):
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as fh:
         out = Path(fh.name)
     try:
-        r = subprocess.run([sys.executable, "repobeagle.py", "scan", str(target), *FLAGS, "--json", str(out)],
-                           cwd=ROOT, capture_output=True, text=True, timeout=600,
-                           env=dict(os.environ, XDG_CACHE_HOME=cache))
+        r = subprocess.run(
+            [sys.executable, "repobeagle.py", "scan", str(target), *FLAGS, "--json", str(out)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=600,
+            env=dict(os.environ, XDG_CACHE_HOME=cache),
+        )
         return (json.loads(out.read_text(encoding="utf-8")) if out.stat().st_size else None), r
     finally:
         out.unlink(missing_ok=True)
@@ -43,7 +49,9 @@ def test_string_root_is_accepted():
 def test_detection_kinds():
     packages, dropped = rb.workspace_packages(FIXTURE)
     assert [(p["path"], p["name"], p["kind"]) for p in packages] == [
-        ("packages/a", "@acme/a", "npm"), ("packages/b", "@acme/b", "npm")], packages
+        ("packages/a", "@acme/a", "npm"),
+        ("packages/b", "@acme/b", "npm"),
+    ], packages
     assert dropped == []
     original = rb.MAX_WORKSPACE_PACKAGES
     try:
@@ -53,15 +61,18 @@ def test_detection_kinds():
     finally:
         rb.MAX_WORKSPACE_PACKAGES = original
     with tempfile.TemporaryDirectory() as td:
-        write(td, {
-            "pnpm-workspace.yaml": "packages:\n  - 'apps/*'\n",
-            "apps/web/package.json": '{"name": "web"}',
-            "Cargo.toml": '[workspace]\nmembers = ["crates/core"]\n',
-            "crates/core/Cargo.toml": '[package]\nname = "core"\n',
-            "go.work": "go 1.22\n\nuse (\n\t./services/api\n)\n",
-            "services/api/go.mod": "module example.com/api\n\ngo 1.22\n",
-            "libs/py/pyproject.toml": '[project]\nname = "pylib"\n',
-        })
+        write(
+            td,
+            {
+                "pnpm-workspace.yaml": "packages:\n  - 'apps/*'\n",
+                "apps/web/package.json": '{"name": "web"}',
+                "Cargo.toml": '[workspace]\nmembers = ["crates/core"]\n',
+                "crates/core/Cargo.toml": '[package]\nname = "core"\n',
+                "go.work": "go 1.22\n\nuse (\n\t./services/api\n)\n",
+                "services/api/go.mod": "module example.com/api\n\ngo 1.22\n",
+                "libs/py/pyproject.toml": '[project]\nname = "pylib"\n',
+            },
+        )
         packages, _ = rb.workspace_packages(td)
         got = {(p["path"], p["kind"]) for p in packages}
         assert ("apps/web", "npm") in got, got
@@ -75,14 +86,17 @@ def test_root_and_unusual_workspace_patterns():
     # pnpm-workspace.yaml commonly lists "." for the root package; Path.glob(".") raised
     # IndexError on Python 3.12 and failed the whole scan.
     with tempfile.TemporaryDirectory() as td:
-        write(td, {
-            "pnpm-workspace.yaml": "packages:\n  - \".\"\n  - \"./\"\n  - \"\"\n  - \"./sdk\"\n  - \"tools/\"\n"
-                                   "  - \"!**/test/**\"\n  - \"../outside\"\n  - \"/abs\"\n",
-            "package.json": '{"name": "root", "workspaces": [".", "./apps/*"]}',
-            "sdk/package.json": '{"name": "sdk"}',
-            "tools/package.json": '{"name": "tools"}',
-            "apps/web/package.json": '{"name": "web"}',
-        })
+        write(
+            td,
+            {
+                "pnpm-workspace.yaml": 'packages:\n  - "."\n  - "./"\n  - ""\n  - "./sdk"\n  - "tools/"\n'
+                '  - "!**/test/**"\n  - "../outside"\n  - "/abs"\n',
+                "package.json": '{"name": "root", "workspaces": [".", "./apps/*"]}',
+                "sdk/package.json": '{"name": "sdk"}',
+                "tools/package.json": '{"name": "tools"}',
+                "apps/web/package.json": '{"name": "web"}',
+            },
+        )
         packages, _ = rb.workspace_packages(td)
         got = sorted((p["path"], p["kind"]) for p in packages)
         assert got == [("apps/web", "npm"), ("sdk", "npm"), ("tools", "npm")], got
@@ -96,11 +110,18 @@ def test_per_package_inference_and_attribution():
     assert doc is not None, r.stderr[-400:]
     ws = doc["meta"]["workspace"]
     assert [p["name"] for p in ws["packages"]] == ["@acme/a", "@acme/b"], ws
-    third = [(f["rule"], f["file"], f.get("package")) for f in doc["findings"]
-             if f["rule"] == "third-party-script"]
+    third = [
+        (f["rule"], f["file"], f.get("package"))
+        for f in doc["findings"]
+        if f["rule"] == "third-party-script"
+    ]
     assert third == [("third-party-script", "packages/b/index.html", "@acme/b")], third
-    assert any(f["rule"] == "first-party-endpoint" and f["file"] == "packages/a/index.html"
-               and f.get("package") == "@acme/a" for f in doc["findings"]), "A's CNAME was not applied to A"
+    assert any(
+        f["rule"] == "first-party-endpoint"
+        and f["file"] == "packages/a/index.html"
+        and f.get("package") == "@acme/a"
+        for f in doc["findings"]
+    ), "A's CNAME was not applied to A"
     for f in doc["findings"]:
         if f["file"].startswith("packages/"):
             assert f.get("package") in ("@acme/a", "@acme/b"), f
@@ -113,12 +134,15 @@ def test_per_package_inference_and_attribution():
 
 def test_root_domains_do_not_leak_into_packages():
     with tempfile.TemporaryDirectory() as td:
-        write(td, {
-            "package.json": '{"name": "root", "workspaces": ["pkg"]}',
-            "CNAME": "root.example.com",
-            "pkg/package.json": '{"name": "pkg"}',
-            "pkg/index.html": '<script src="https://root.example.com/x.js"></script>\n',
-        })
+        write(
+            td,
+            {
+                "package.json": '{"name": "root", "workspaces": ["pkg"]}',
+                "CNAME": "root.example.com",
+                "pkg/package.json": '{"name": "pkg"}',
+                "pkg/index.html": '<script src="https://root.example.com/x.js"></script>\n',
+            },
+        )
         doc, _ = scan(td)
         rules = {(f["rule"], f["file"]) for f in doc["findings"]}
         assert ("third-party-script", "pkg/index.html") in rules, rules

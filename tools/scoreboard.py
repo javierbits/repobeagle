@@ -10,10 +10,10 @@ Scans use the pinned image by default (set BEAGLE_IMAGE to the tag you built) wi
 trust disabled so the numbers are comparable between the nightly job and local runs.
 `--update-baseline` is a reviewed decision: the diff shows exactly which rule moved.
 """
+
 import argparse
 import concurrent.futures
 import json
-import os
 import re
 import statistics
 import sys
@@ -34,12 +34,21 @@ def parse_args():
     ap.add_argument("--baseline", default=str(ROOT / "tests" / "corpus-baseline.json"))
     ap.add_argument("--out", metavar="FILE", help="write the Markdown scoreboard")
     ap.add_argument("--json", metavar="FILE", help="write the machine-readable scoreboard")
-    ap.add_argument("--update-baseline", action="store_true",
-                    help="replace the baseline with this run (review the diff)")
+    ap.add_argument(
+        "--update-baseline",
+        action="store_true",
+        help="replace the baseline with this run (review the diff)",
+    )
     ap.add_argument("--jobs", type=int, default=4, metavar="N", help="parallel scans (default: 4)")
-    ap.add_argument("--no-docker", action="store_true", help="scan on the host instead of the pinned image")
-    ap.add_argument("--with-osv", action="store_true", help="also run OSV (network; off by default)")
-    ap.add_argument("--with-trust", action="store_true", help="also run GitHub trust signals (network)")
+    ap.add_argument(
+        "--no-docker", action="store_true", help="scan on the host instead of the pinned image"
+    )
+    ap.add_argument(
+        "--with-osv", action="store_true", help="also run OSV (network; off by default)"
+    )
+    ap.add_argument(
+        "--with-trust", action="store_true", help="also run GitHub trust signals (network)"
+    )
     return ap.parse_args()
 
 
@@ -50,7 +59,9 @@ def load_corpus(path):
         raise SystemExit(f"corpus: cannot read {path}: {ex}")
     honest = []
     for item in data.get("honest") or []:
-        if not isinstance(item, dict) or not (item.get("sha") and (item.get("slug") or item.get("path"))):
+        if not isinstance(item, dict) or not (
+            item.get("sha") and (item.get("slug") or item.get("path"))
+        ):
             raise SystemExit(f"corpus: honest entry needs slug+sha or path: {item!r}")
         honest.append(item)
     malicious = []
@@ -58,8 +69,13 @@ def load_corpus(path):
         if not isinstance(item, dict) or not (item.get("path") and item.get("expect")):
             raise SystemExit(f"corpus: malicious entry needs path and expect: {item!r}")
         expect = item["expect"] if isinstance(item["expect"], list) else [item["expect"]]
-        malicious.append({"path": item["path"], "expect": [str(x) for x in expect],
-                          "verdict": str(item.get("verdict") or "YELLOW|RED")})
+        malicious.append(
+            {
+                "path": item["path"],
+                "expect": [str(x) for x in expect],
+                "verdict": str(item.get("verdict") or "YELLOW|RED"),
+            }
+        )
     if not honest or not malicious:
         raise SystemExit("corpus: both cohorts must be non-empty")
     return honest, malicious
@@ -67,19 +83,27 @@ def load_corpus(path):
 
 def scan_target(args, target, ref=None):
     try:
-        raw = rb.scan_json_report(target, ref,
-                                  no_docker=args.no_docker,
-                                  no_osv=not args.with_osv,
-                                  no_trust=not args.with_trust,
-                                  profile="balanced", jobs=1, timeout=1800)
+        raw = rb.scan_json_report(
+            target,
+            ref,
+            no_docker=args.no_docker,
+            no_osv=not args.with_osv,
+            no_trust=not args.with_trust,
+            profile="balanced",
+            jobs=1,
+            timeout=1800,
+        )
         return json.loads(raw)
     except rb.ScanFailure as ex:
         return {"error": str(ex)}
 
 
 def measure(report):
-    findings = [f for f in report.get("findings") or []
-                if isinstance(f, dict) and not f.get("suppressed") and f.get("severity") in rb.SEV_ORDER]
+    findings = [
+        f
+        for f in report.get("findings") or []
+        if isinstance(f, dict) and not f.get("suppressed") and f.get("severity") in rb.SEV_ORDER
+    ]
     rules: dict[str, int] = {}
     for finding in findings:
         rule = rb._rule_of(finding)
@@ -101,8 +125,12 @@ def examples_from(report, repo, sha, limit=3):
         if not isinstance(finding, dict) or finding.get("suppressed"):
             continue
         rule = rb._rule_of(finding)
-        entry = {"repo": repo, "sha": sha, "file": str(finding.get("file") or ""),
-                 "line": int(finding.get("line") or 0)}
+        entry = {
+            "repo": repo,
+            "sha": sha,
+            "file": str(finding.get("file") or ""),
+            "line": int(finding.get("line") or 0),
+        }
         bucket = out.setdefault(rule, [])
         if entry["file"] and entry not in bucket and len(bucket) < limit:
             bucket.append(entry)
@@ -132,9 +160,19 @@ def scan_honest(args, entry):
 def scan_malicious(args, entry):
     report = scan_target(args, str(entry["path"]), None)
     if report.get("error"):
-        return {"path": entry["path"], "error": report["error"], "fired": [], "missing": entry["expect"]}
-    fired = sorted({rb._rule_of(f) for f in report.get("findings") or []
-                    if isinstance(f, dict) and not f.get("suppressed")})
+        return {
+            "path": entry["path"],
+            "error": report["error"],
+            "fired": [],
+            "missing": entry["expect"],
+        }
+    fired = sorted(
+        {
+            rb._rule_of(f)
+            for f in report.get("findings") or []
+            if isinstance(f, dict) and not f.get("suppressed")
+        }
+    )
     examples = examples_from(report, "fixture:" + str(entry["path"]), "worktree")
     verdict = str(report.get("verdict") or "?")
     missing = [rule for rule in entry["expect"] if rule not in fired]
@@ -142,8 +180,15 @@ def scan_malicious(args, entry):
         verdict_ok = re.search(entry["verdict"], verdict) is not None
     except re.error:
         verdict_ok = False
-    return {"path": entry["path"], "verdict": verdict, "fired": fired, "missing": missing,
-            "verdict_ok": verdict_ok, "expected": entry["expect"], "examples": examples}
+    return {
+        "path": entry["path"],
+        "verdict": verdict,
+        "fired": fired,
+        "missing": missing,
+        "verdict_ok": verdict_ok,
+        "expected": entry["expect"],
+        "examples": examples,
+    }
 
 
 def collect(args):
@@ -151,15 +196,24 @@ def collect(args):
     honest, detection = {}, []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         futures = {pool.submit(scan_honest, args, e): ("honest", e) for e in honest_entries}
-        futures.update({pool.submit(scan_malicious, args, e): ("malicious", e) for e in malicious_entries})
+        futures.update(
+            {pool.submit(scan_malicious, args, e): ("malicious", e) for e in malicious_entries}
+        )
         for future in concurrent.futures.as_completed(futures):
             kind, entry = futures[future]
             try:
                 result = future.result()
             except Exception as ex:
-                result = (f"local/{entry.get('path', '?')}", {"error": f"{type(ex).__name__}: {ex}"}) \
-                    if kind == "honest" else {"path": entry.get("path"), "error": str(ex),
-                                              "missing": entry.get("expect", []), "fired": []}
+                result = (
+                    (f"local/{entry.get('path', '?')}", {"error": f"{type(ex).__name__}: {ex}"})
+                    if kind == "honest"
+                    else {
+                        "path": entry.get("path"),
+                        "error": str(ex),
+                        "missing": entry.get("expect", []),
+                        "fired": [],
+                    }
+                )
             if kind == "honest":
                 honest[result[0]] = result[1]
             else:
@@ -209,54 +263,80 @@ def regressions(current, baseline):
         if not before or not after:
             continue
         if str(before.get("sha")) != str(after.get("sha")):
-            problems.append(f"{slug}: corpus SHA {after.get('sha', '')[:12]} differs from baseline "
-                            f"{str(before.get('sha'))[:12]} (update the baseline with the corpus change)")
-        if VERDICT_RANK.get(str(after.get("verdict")), 9) > VERDICT_RANK.get(str(before.get("verdict")), 9):
-            problems.append(f"{slug}: verdict worsened {before.get('verdict')} -> {after.get('verdict')}")
+            problems.append(
+                f"{slug}: corpus SHA {after.get('sha', '')[:12]} differs from baseline "
+                f"{str(before.get('sha'))[:12]} (update the baseline with the corpus change)"
+            )
+        if VERDICT_RANK.get(str(after.get("verdict")), 9) > VERDICT_RANK.get(
+            str(before.get("verdict")), 9
+        ):
+            problems.append(
+                f"{slug}: verdict worsened {before.get('verdict')} -> {after.get('verdict')}"
+            )
     old_rules, new_rules = baseline.get("totals_by_rule") or {}, current.get("totals_by_rule") or {}
     for rule in sorted(set(old_rules) | set(new_rules)):
         if int(new_rules.get(rule, 0)) > int(old_rules.get(rule, 0)):
-            problems.append(f"rule {rule}: honest hits {old_rules.get(rule, 0)} -> {new_rules.get(rule, 0)}")
+            problems.append(
+                f"rule {rule}: honest hits {old_rules.get(rule, 0)} -> {new_rules.get(rule, 0)}"
+            )
     if float(current.get("median_findings") or 0) > float(baseline.get("median_findings") or 0):
-        problems.append(f"honest median findings {baseline.get('median_findings')} -> {current.get('median_findings')}")
+        problems.append(
+            f"honest median findings {baseline.get('median_findings')} -> {current.get('median_findings')}"
+        )
     old_det = {d.get("path"): d for d in baseline.get("detection") or []}
     for det in current.get("detection") or []:
         before = old_det.get(det.get("path"))
         if before and len(det.get("missing") or []) > len(before.get("missing") or []):
-            problems.append(f"detection regressed for {det.get('path')}: missing {det.get('missing')}")
+            problems.append(
+                f"detection regressed for {det.get('path')}: missing {det.get('missing')}"
+            )
         if det.get("missing"):
             problems.append(f"{det.get('path')}: expected rules did not fire: {det.get('missing')}")
         if not det.get("verdict_ok"):
-            problems.append(f"{det.get('path')}: verdict {det.get('verdict')} does not match the corpus label")
+            problems.append(
+                f"{det.get('path')}: verdict {det.get('verdict')} does not match the corpus label"
+            )
     return problems
 
 
 def markdown(score, problems):
-    lines = ["# RepoBeagle precision scoreboard", "",
-             f"tool {score['tool_version']} · ruleset `{score['ruleset']}` · {score['generated_at']}",
-             "",
-             f"**Honest cohort:** {score['cohorts']['honest']} pinned repositories · "
-             f"median findings **{score['median_findings']}** · "
-             f"**{len(score['totals_by_rule'])}** rules with hits",
-             "",
-             "| honest repository | verdict | critical | high | medium | low | findings |",
-             "|---|---|---|---|---|---|---|"]
+    lines = [
+        "# RepoBeagle precision scoreboard",
+        "",
+        f"tool {score['tool_version']} · ruleset `{score['ruleset']}` · {score['generated_at']}",
+        "",
+        f"**Honest cohort:** {score['cohorts']['honest']} pinned repositories · "
+        f"median findings **{score['median_findings']}** · "
+        f"**{len(score['totals_by_rule'])}** rules with hits",
+        "",
+        "| honest repository | verdict | critical | high | medium | low | findings |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for slug, metric in score["honest"].items():
         c = metric.get("counts") or {}
         state = metric.get("error") or metric.get("verdict") or "error"
-        lines.append(f"| {slug} | {state} | {c.get('critical', 0)} | {c.get('high', 0)} | "
-                     f"{c.get('medium', 0)} | {c.get('low', 0)} | {metric.get('findings', 0)} |")
+        lines.append(
+            f"| {slug} | {state} | {c.get('critical', 0)} | {c.get('high', 0)} | "
+            f"{c.get('medium', 0)} | {c.get('low', 0)} | {metric.get('findings', 0)} |"
+        )
     lines += ["", "| rule | honest hits |", "|---|---|"]
     for rule, hits in list(score["totals_by_rule"].items())[:40]:
         lines.append(f"| `{rule}` | {hits} |")
     if len(score["totals_by_rule"]) > 40:
         lines.append(f"| … {len(score['totals_by_rule']) - 40} more | |")
-    lines += ["", f"**Detection cohort:** {score['cohorts']['detection']} labeled fixtures", "",
-              "| fixture | verdict | expected rules | missing |", "|---|---|---|---|"]
+    lines += [
+        "",
+        f"**Detection cohort:** {score['cohorts']['detection']} labeled fixtures",
+        "",
+        "| fixture | verdict | expected rules | missing |",
+        "|---|---|---|---|",
+    ]
     for det in score["detection"]:
         missing = ", ".join(det.get("missing") or []) or "—"
-        lines.append(f"| {det.get('path')} | {det.get('verdict', 'error')} | "
-                     f"{len(det.get('expected') or [])} | {missing} |")
+        lines.append(
+            f"| {det.get('path')} | {det.get('verdict', 'error')} | "
+            f"{len(det.get('expected') or [])} | {missing} |"
+        )
     lines += ["", f"**Result:** {'FAIL' if problems else 'PASS'}", ""]
     for problem in problems:
         lines.append(f"- {problem}")
@@ -290,8 +370,11 @@ def main():
         return 0
     for problem in problems:
         print(f"scoreboard: {problem}", file=sys.stderr)
-    print(f"scoreboard: {'FAIL' if problems else 'PASS'} "
-          f"(median {score['median_findings']}, rules {len(score['totals_by_rule'])})", file=sys.stderr)
+    print(
+        f"scoreboard: {'FAIL' if problems else 'PASS'} "
+        f"(median {score['median_findings']}, rules {len(score['totals_by_rule'])})",
+        file=sys.stderr,
+    )
     return 1 if problems else 0
 
 

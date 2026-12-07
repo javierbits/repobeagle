@@ -4,6 +4,7 @@
 `GITHUB_TOKEN` used to be sent to any scanned host, and a server-supplied `file://` href was
 opened, copying local files into the scan tree.
 """
+
 import json
 import os
 import sys
@@ -24,10 +25,17 @@ def check(name, ok):
 
 
 class Resp:
-    def __init__(self, payload): self.payload = payload
-    def read(self, n=-1): return self.payload
-    def __enter__(self): return self
-    def __exit__(self, *a): return False
+    def __init__(self, payload):
+        self.payload = payload
+
+    def read(self, n=-1):
+        return self.payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
 
 
 def lfs(base, href="https://cdn.example/obj", env=None):
@@ -36,14 +44,18 @@ def lfs(base, href="https://cdn.example/obj", env=None):
     def fake(req, timeout=None):
         calls.append(req)
         if len(calls) == 1:
-            body = json.dumps({"objects": [{"actions": {"download": {
-                "href": href, "header": {"X-Extra": "1"}}}}]}).encode()
+            body = json.dumps(
+                {"objects": [{"actions": {"download": {"href": href, "header": {"X-Extra": "1"}}}}]}
+            ).encode()
         else:
             body = b"abcdef"
         return Resp(body)
 
     old = urllib.request.urlopen
-    saved = {k: os.environ.get(k) for k in ("GITHUB_TOKEN", "GH_TOKEN", "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN")}
+    saved = {
+        k: os.environ.get(k)
+        for k in ("GITHUB_TOKEN", "GH_TOKEN", "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN")
+    }
     urllib.request.urlopen = fake
     try:
         for k in saved:
@@ -63,17 +75,32 @@ def lfs(base, href="https://cdn.example/obj", env=None):
 
 gh = {"GITHUB_TOKEN": "ghp_repo_scope"}
 got, auth = lfs("https://github.com/o/r.git", env=gh)
-check("lfs: github.com over https receives the token", auth == "Bearer ghp_repo_scope"
-      and got[0] == "https://cdn.example/obj" and got[1] == {"X-Extra": "1"})
-check("lfs: an attacker host does not receive the token", lfs("https://evil.example/o/r.git", env=gh)[1] is None)
-check("lfs: github.com over plain http does not receive the token",
-      lfs("http://github.com/o/r.git", env=gh)[1] is None)
-check("lfs: a lookalike suffix host does not receive the HF token",
-      lfs("https://evilhuggingface.co/a/b.git", env={"HF_TOKEN": "hf_x"})[1] is None)
-check("lfs: huggingface.co receives the HF token",
-      lfs("https://huggingface.co/a/b.git", env={"HF_TOKEN": "hf_x"})[1] == "Bearer hf_x")
-check("lfs: a huggingface.co subdomain receives the HF token",
-      lfs("https://cdn.huggingface.co/a/b.git", env={"HF_TOKEN": "hf_x"})[1] == "Bearer hf_x")
+check(
+    "lfs: github.com over https receives the token",
+    auth == "Bearer ghp_repo_scope"
+    and got[0] == "https://cdn.example/obj"
+    and got[1] == {"X-Extra": "1"},
+)
+check(
+    "lfs: an attacker host does not receive the token",
+    lfs("https://evil.example/o/r.git", env=gh)[1] is None,
+)
+check(
+    "lfs: github.com over plain http does not receive the token",
+    lfs("http://github.com/o/r.git", env=gh)[1] is None,
+)
+check(
+    "lfs: a lookalike suffix host does not receive the HF token",
+    lfs("https://evilhuggingface.co/a/b.git", env={"HF_TOKEN": "hf_x"})[1] is None,
+)
+check(
+    "lfs: huggingface.co receives the HF token",
+    lfs("https://huggingface.co/a/b.git", env={"HF_TOKEN": "hf_x"})[1] == "Bearer hf_x",
+)
+check(
+    "lfs: a huggingface.co subdomain receives the HF token",
+    lfs("https://cdn.huggingface.co/a/b.git", env={"HF_TOKEN": "hf_x"})[1] == "Bearer hf_x",
+)
 
 for href in ("file:///etc/passwd", "ftp://host/x"):
     try:

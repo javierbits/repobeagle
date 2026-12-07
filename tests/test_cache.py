@@ -1,4 +1,5 @@
 """Content-addressed analysis cache: hit/miss, re-filtering, image and tree keys, corrupt entries."""
+
 import json
 import os
 import shutil
@@ -20,8 +21,14 @@ def scan(cache, fixture=FIXTURE, *extra, env=None):
     e = dict(os.environ, XDG_CACHE_HOME=str(cache))
     if env:
         e.update(env)
-    r = subprocess.run([sys.executable, "repobeagle.py", "scan", str(fixture), *FLAGS, *extra, "--json", str(out)],
-                       cwd=ROOT, capture_output=True, text=True, timeout=600, env=e)
+    r = subprocess.run(
+        [sys.executable, "repobeagle.py", "scan", str(fixture), *FLAGS, *extra, "--json", str(out)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=600,
+        env=e,
+    )
     doc = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     out.unlink(missing_ok=True)
     return doc, r
@@ -34,7 +41,7 @@ def cache_files(cache):
 def test_disabled_and_hit():
     with tempfile.TemporaryDirectory() as td:
         cache = Path(td) / "cache"
-        d, r = scan(cache, FIXTURE, "--no-cache")
+        d, _r = scan(cache, FIXTURE, "--no-cache")
         assert d["meta"]["cache"] == "disabled", d["meta"].get("cache")
         assert cache_files(cache) == [], "disabled cache must not write"
         d1, r1 = scan(cache)
@@ -46,7 +53,7 @@ def test_disabled_and_hit():
         assert "analysis cache hit" in " ".join(d2["notes"]), d2["notes"]
         for key in ("verdict", "findings", "counts", "tools"):
             if key == "tools":
-                continue        # per-run seconds differ; key order is asserted below
+                continue  # per-run seconds differ; key order is asserted below
             assert d1[key] == d2[key], key
         assert list(d1["meta"]["tools"]) == list(d2["meta"]["tools"])
         assert r1.returncode == r2.returncode == 1, (r1.returncode, r2.returncode)
@@ -58,11 +65,17 @@ def test_profile_refilters_on_hit():
         cache = Path(td) / "cache"
         balanced, _ = scan(cache)
         strict, _ = scan(cache, FIXTURE, "--strict")
-        assert balanced["meta"]["cache"] == "miss" and strict["meta"]["cache"] == "hit", \
-            (balanced["meta"].get("cache"), strict["meta"].get("cache"))
-        assert sorted(f["title"] for f in balanced["findings"]) == sorted(f["title"] for f in strict["findings"]), \
-            "the cache stores raw findings; the profile must only change the verdict"
-        assert balanced["verdict"] == "YELLOW" and strict["verdict"] == "RED", (balanced["verdict"], strict["verdict"])
+        assert balanced["meta"]["cache"] == "miss" and strict["meta"]["cache"] == "hit", (
+            balanced["meta"].get("cache"),
+            strict["meta"].get("cache"),
+        )
+        assert sorted(f["title"] for f in balanced["findings"]) == sorted(
+            f["title"] for f in strict["findings"]
+        ), "the cache stores raw findings; the profile must only change the verdict"
+        assert balanced["verdict"] == "YELLOW" and strict["verdict"] == "RED", (
+            balanced["verdict"],
+            strict["verdict"],
+        )
         assert balanced["counts"] == strict["counts"], (balanced["counts"], strict["counts"])
     print("PASS --profile re-filters cached raw findings (YELLOW -> RED without rescanning)")
 
@@ -101,9 +114,9 @@ def test_corrupt_entry_recovers():
         files = cache_files(cache)
         assert len(files) == 1
         files[0].write_text("{not json", encoding="utf-8")
-        d, r = scan(cache)
+        d, _r = scan(cache)
         assert d["meta"]["cache"] == "miss", d["meta"].get("cache")
-        json.loads(cache_files(cache)[0].read_text(encoding="utf-8"))     # rewritten valid
+        json.loads(cache_files(cache)[0].read_text(encoding="utf-8"))  # rewritten valid
         d2, _ = scan(cache)
         assert d2["meta"]["cache"] == "hit"
     print("PASS corrupt cache entry is a miss and gets repaired")

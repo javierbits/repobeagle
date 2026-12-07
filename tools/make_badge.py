@@ -9,6 +9,7 @@ The SVG is a tiny self-hosted fallback for people who do not want shields.io.
 Colors follow the verdict: GREEN brightgreen, YELLOW yellow, RED red.
 Stdlib only.
 """
+
 import argparse
 import json
 import sys
@@ -16,13 +17,13 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from repobeagle.freshness import age_seconds, human_age   # noqa: E402
+from repobeagle.freshness import age_seconds, human_age
 
 COLORS = {"GREEN": "brightgreen", "YELLOW": "yellow", "RED": "red"}
 HEXES = {"GREEN": "#4c1", "YELLOW": "#dfb317", "RED": "#cb2431"}
 FALLBACK = ("lightgrey", "#9f9f9f")
-CHAR_W = 6.5          # approx Verdana 11px advance width per char
-PAD = 10              # horizontal padding per side, one side
+CHAR_W = 6.5  # approx Verdana 11px advance width per char
+PAD = 10  # horizontal padding per side, one side
 
 
 def _text_w(s):
@@ -33,8 +34,18 @@ def _color(verdict):
     return COLORS.get(verdict, FALLBACK[0]), HEXES.get(verdict, FALLBACK[1])
 
 
-def endpoint_json(verdict, label, link, privacy=None, privacy_only=False, scope=None, partial=False,
-                  age=None, fast=False, waivers=None):
+def endpoint_json(
+    verdict,
+    label,
+    link,
+    privacy=None,
+    privacy_only=False,
+    scope=None,
+    partial=False,
+    age=None,
+    fast=False,
+    waivers=None,
+):
     color, _ = _color(verdict)
     message = f"FAST · {verdict}" if fast else verdict
     if partial:
@@ -47,18 +58,21 @@ def endpoint_json(verdict, label, link, privacy=None, privacy_only=False, scope=
     if partial:
         d["complete"] = False
     if fast:
-        d["fast"] = True            # declared reduced scope: the message says FAST
+        d["fast"] = True  # declared reduced scope: the message says FAST
     if link:
         d["link"] = link
     if privacy_only:
-        d["privacy_only"] = True      # verdict covers privacy/telemetry findings only
+        d["privacy_only"] = True  # verdict covers privacy/telemetry findings only
     if privacy:
         d["privacy"] = privacy
     if scope:
-        d["scope"] = {"mode": "changed", "since": scope.get("since"),
-                      "changed_files": scope.get("changed_files")}   # diff verdict, not a full-repo one
+        d["scope"] = {
+            "mode": "changed",
+            "since": scope.get("since"),
+            "changed_files": scope.get("changed_files"),
+        }  # diff verdict, not a full-repo one
     if waivers:
-        d["waivers"] = waivers        # signed policy waivers: attested or unattested, never implied
+        d["waivers"] = waivers  # signed policy waivers: attested or unattested, never implied
     return json.dumps(d, indent=2) + "\n"
 
 
@@ -67,9 +81,11 @@ def waiver_summary(meta):
     w = meta.get("waivers") if isinstance(meta, dict) else None
     if not isinstance(w, dict):
         return None
-    return {"attested": w.get("attestation") == "signed",
-            "count": len(w.get("entries") or []),
-            "suppressed": w.get("suppressed", 0)}
+    return {
+        "attested": w.get("attestation") == "signed",
+        "count": len(w.get("entries") or []),
+        "suppressed": w.get("suppressed", 0),
+    }
 
 
 def privacy_counts(report):
@@ -91,25 +107,24 @@ def svg(verdict, label, partial=False, age=None, fast=False):
         verdict = f"{verdict} (partial)"
     if age:
         verdict = f"{verdict} · {age}"
-    color_name, hexcolor = _color(verdict)
+    _color_name, hexcolor = _color(verdict)
     lw, vw = _text_w(label), _text_w(verdict)
     total = lw + vw
     mid = lw + vw / 2
     # Reason: text sits at the center of each cell, baseline y=14 for 11px type.
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="20" role="img" aria-label="{label}: {verdict}">'.format(
-            w=total, label=label, verdict=verdict),
-        "<title>{label}: {verdict}</title>".format(label=label, verdict=verdict),
-        '<clipPath id="r"><rect width="{w}" height="20" rx="3" fill="#fff"/></clipPath>'.format(w=total),
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{total}" height="20" role="img" aria-label="{label}: {verdict}">',
+        f"<title>{label}: {verdict}</title>",
+        f'<clipPath id="r"><rect width="{total}" height="20" rx="3" fill="#fff"/></clipPath>',
         '<g clip-path="url(#r)">',
-        '<rect width="{lw}" height="20" fill="#555"/>'.format(lw=lw),
-        '<rect x="{lw}" width="{vw}" height="20" fill="{hex}"/>'.format(lw=lw, vw=vw, hex=hexcolor),
+        f'<rect width="{lw}" height="20" fill="#555"/>',
+        f'<rect x="{lw}" width="{vw}" height="20" fill="{hexcolor}"/>',
         "</g>",
         '<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">',
-        '<text x="{x}" y="14" fill="#010101" fill-opacity=".3">{label}</text>'.format(x=lw // 2 + 1, label=label),
-        '<text x="{x}" y="14">{label}</text>'.format(x=lw // 2, label=label),
-        '<text x="{x}" y="14" fill="#010101" fill-opacity=".3">{verdict}</text>'.format(x=mid + 1, verdict=verdict),
-        '<text x="{x}" y="14">{verdict}</text>'.format(x=mid, verdict=verdict),
+        f'<text x="{lw // 2 + 1}" y="14" fill="#010101" fill-opacity=".3">{label}</text>',
+        f'<text x="{lw // 2}" y="14">{label}</text>',
+        f'<text x="{mid + 1}" y="14" fill="#010101" fill-opacity=".3">{verdict}</text>',
+        f'<text x="{mid}" y="14">{verdict}</text>',
         "</g>",
         "</svg>",
     ]
@@ -123,8 +138,11 @@ def main():
     ap.add_argument("--svg", help="write a self-hosted SVG badge here")
     ap.add_argument("--label", default="repobeagle")
     ap.add_argument("--link", default="", help="URL opened when the badge is clicked")
-    ap.add_argument("--now", metavar="ISO|EPOCH",
-                    help="reference time for the scan age (default: now; use for reproducible badges)")
+    ap.add_argument(
+        "--now",
+        metavar="ISO|EPOCH",
+        help="reference time for the scan age (default: now; use for reproducible badges)",
+    )
     a = ap.parse_args()
     try:
         with open(a.report, encoding="utf-8") as fh:
@@ -145,6 +163,7 @@ def main():
             now = float(a.now)
         except ValueError:
             from repobeagle.core import _trend_epoch
+
             epoch = _trend_epoch(a.now)
             if epoch is None:
                 print(f"make_badge: cannot parse --now {a.now!r}", file=sys.stderr)
@@ -158,11 +177,23 @@ def main():
     privacy = privacy_counts(report)
     privacy_only = (report.get("meta") or {}).get("privacy_mode") == "only"
     scope = (report.get("meta") or {}).get("scope")
-    waivers = waiver_summary((report.get("meta") or {}))
+    waivers = waiver_summary(report.get("meta") or {})
     if a.endpoint:
         with open(a.endpoint, "w", encoding="utf-8") as fh:
-            fh.write(endpoint_json(verdict, a.label, a.link, privacy, privacy_only, scope, partial, age, fast,
-                                    waivers))
+            fh.write(
+                endpoint_json(
+                    verdict,
+                    a.label,
+                    a.link,
+                    privacy,
+                    privacy_only,
+                    scope,
+                    partial,
+                    age,
+                    fast,
+                    waivers,
+                )
+            )
         out = True
     if a.svg:
         with open(a.svg, "w", encoding="utf-8") as fh:

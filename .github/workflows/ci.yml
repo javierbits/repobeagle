@@ -1,10 +1,16 @@
 # Regression gate: the offline suite must pass on every push and PR.
 # It needs no Docker image, no network scanners and no repository code executed.
+#
+# These job names are required status checks on main (see the repository ruleset):
+# offline, packaging-macos, workflow-lint, shellcheck, self-scan, gate / gate.
+# Renaming one of them needs the ruleset updated in the same change.
 name: ci
 on:
   push:
     branches: [main]
   pull_request:
+  merge_group:      # re-run the checks on the merged result. Dormant until a merge queue
+                    # exists: this repository is user-owned, where GitHub does not offer one.
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,28 +20,59 @@ concurrency:
 jobs:
   offline:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
       - name: Install the pinned development tools
         run: python3 -m pip install --quiet -r requirements-dev.txt
-      # Syntax-level lint only: the scanner is a stdlib-only package and the
-      # fixtures intentionally contain odd code, so style rules would be noise.
-      - name: Byte-compile the scanner and tools
-        run: python3 -m py_compile repobeagle.py repobeagle/*.py repobeagle/rules/*.py  tools/make_badge.py tools/gen_rule_registry.py tests/test_banner.py tests/test_trust.py tests/test_privacy.py tests/test_toolchain.py tests/test_explain.py tests/test_rule_fixtures.py tests/test_fuzz.py tests/test_determinism.py tests/test_markdown_snapshot.py tests/test_sarif_schema.py tests/test_mcp_interop.py tests/test_capabilities.py tests/test_coverage.py tests/test_web.py tests/test_refs.py tests/test_scope.py tests/test_remediation.py tests/test_osv.py tests/test_packaging.py tests/test_fix.py tests/test_head.py tests/test_suppressions.py tests/test_init_html.py tests/test_sbom.py tests/test_feedback.py tests/test_gate.py tests/test_deadline.py tests/test_ai_triage.py tests/test_attest.py tests/test_audit.py tests/test_compliance.py tests/test_evidence_tiers.py tests/test_fast.py tests/test_gha_flow.py tests/test_hook.py tests/test_org.py tests/test_owners.py tests/test_ruleset_version.py tests/test_supply_chain.py tests/test_supply_chain.py tests/test_dependency_graph.py tests/test_batch.py tests/test_cache.py tests/test_config.py tests/test_personas.py tests/test_rule_packs.py tests/test_run.py tests/test_archives.py tests/test_workspace.py tests/test_fix_availability.py tests/test_trace.py tests/test_skill.py tests/test_serve.py tests/test_trend.py tests/test_app.py tests/test_index.py tests/test_snapshots.py tests/test_registry.py tests/test_scoreboard.py tools/scoreboard.py tests/test_release.py tests/test_evidence.py tests/test_freshness.py tests/test_explain_rule.py tests/test_diff_refs.py tests/test_sec_scan_yml.py tests/test_sec_glob.py tests/test_sec_rev.py tests/test_sec_lfs.py tests/test_sec_entry.py
+      - name: Byte-compile the scanner, its tools and the tests
+        run: python3 -m py_compile repobeagle.py repobeagle/*.py repobeagle/rules/*.py tools/*.py tests/*.py
       - name: Check the ruleset version, generated docs and bump policy
         run: python3 tools/ruleset.py --check
-      - name: Lint for syntax errors and undefined names
-        run: ruff check --no-cache --select E9,F63,F7,F82 repobeagle.py repobeagle tools tests/*.py
+      - name: Check the rule registry is in sync with the README rule table
+        run: python3 tools/gen_rule_registry.py --check
+      # Full ruff selection lives in pyproject.toml; generated files are excluded there
+      # because their generator's byte-exact output is what --check compares.
+      - name: Lint (ruff)
+        run: ruff check --no-cache .
+      - name: Formatting (ruff format)
+        run: ruff format --check .
       - name: Type-check the scanner and tools (mypy.ini)
         run: mypy
       - name: Validate the SARIF export against the vendored 2.1.0 schema
         run: python3 tests/test_sarif_schema.py
-      - name: Offline regression suite (fixtures only; no image, no OSV, no trust API)
-        run: tests/run_tests.sh --offline
+      # Coverage spans the scanner subprocesses the suite spawns: tests/sitecustomize.py
+      # starts coverage in each child when COVERAGE_PROCESS_START points at .coveragerc.
+      - name: Offline regression suite with coverage (fixtures only)
+        env:
+          COVERAGE_PROCESS_START: ${{ github.workspace }}/.coveragerc
+          PYTHONPATH: ${{ github.workspace }}/tests
+        run: |
+          set -euo pipefail
+          coverage erase
+          tests/run_tests.sh --offline
+          coverage combine
+          coverage report --precision=1 --fail-under=70
+          coverage json -o coverage.json
+      - name: Keep the coverage database
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: coverage
+          path: |
+            coverage.json
+            .coverage
+            .coverage.*
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Build and install the wheel (non-Docker light mode)
         run: |
           python3 -m build --wheel --outdir dist
@@ -51,7 +88,7 @@ jobs:
         run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
       - name: Restore the cached offline OSV database (populated by the nightly job)
         id: osvcache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: .osv-cache/osv-scalibr
           key: osv-db-${{ steps.osvweek.outputs.week }}
@@ -77,21 +114,110 @@ jobs:
         if: steps.osvcache.outputs.cache-hit != 'true'
         run: echo "no cached OSV database yet (the nightly job populates it); deterministic vulnerability findings skipped"
 
+  workflow-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install zizmor (pinned)
+        run: python3 -m pip install --quiet -r requirements-dev.txt
+      # High-confidence findings gate: unpinned uses, overly broad permissions,
+      # credential persistence. Medium/low findings are advisory (see .github/zizmor.yml).
+      - name: Audit the workflows (zizmor)
+        run: zizmor --min-confidence high .github/workflows
+      - name: Install actionlint (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o /tmp/actionlint.tar.gz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  /tmp/actionlint.tar.gz" \
+            | sha256sum -c -
+          tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
+      # actionlint also runs shellcheck over every inline `run:` script.
+      - name: Lint the workflows (actionlint)
+        run: /tmp/actionlint -verbose
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      # --severity=warning: SC2086 (unquoted word splitting) is deliberate in the test
+      # runner, which passes an argument list through "$L"; warnings and errors gate.
+      - name: ShellCheck the scripts CI trusts
+        run: shellcheck -x --severity=warning install.sh tests/run_tests.sh tests/test_cleanup.sh
+
+  self-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      # The scanner never executes repository code, so this is safe on a fork PR.
+      - name: Scan this repository with its own scanner
+        run: |
+          set -euo pipefail
+          set +e
+          BEAGLE_NO_UPDATE_CHECK=1 python3 repobeagle.py scan . --no-docker --no-osv --no-trust \
+            --json /tmp/self.json --no-color
+          rc=$?
+          set -e
+          python3 -c "import json;d=json.load(open('/tmp/self.json'));print('self-scan verdict:',d['verdict'],d['counts'])"
+          # RED is a real finding in the scanner's own tree; YELLOW is the fixture corpus.
+          test "$rc" -le 1
+
+  python-compat:
+    # pyproject declares >=3.11 (3.10 is past security support and two behaviours are
+    # 3.11-only), so the oldest supported interpreter runs the same suite as 3.12.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install the pinned development tools
+        run: python3 -m pip install --quiet -r requirements-dev.txt
+      - name: Byte-compile the scanner and the tests
+        run: python3 -m py_compile repobeagle.py repobeagle/*.py repobeagle/rules/*.py tools/*.py tests/*.py
+      - name: Offline regression suite (fixtures only)
+        run: tests/run_tests.sh --offline
+
   gate:
     permissions:
       contents: read
-    uses: ./.github/workflows/gate.yml
+    uses: ./.github/workflows/gate.yml  # zizmor: ignore[self-repository]
     with:
       entries: tests/fixtures/gate/clean-list.txt
       tools-ref: ${{ github.sha }}
 
   packaging-macos:
     runs-on: macos-latest        # arm64: the acceptance OS for the light mode
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.12"
       - name: Packaging contract tests (macOS arm64)

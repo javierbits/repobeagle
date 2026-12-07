@@ -31,8 +31,8 @@ Closes #
 - [ ] New rule has a **positive and a negative** fixture
 - [ ] `tests/run_tests.sh --offline` passes locally
 - [ ] `tests/run_tests.sh` (online) run when behaviour changed
-- [ ] `python3 -m py_compile` and `ruff check --select E9,F63,F7,F82 repobeagle.py tools tests/*.py` pass
-- [ ] Code formatted consistently with the file it touches (no formatter is enforced yet, issue #5)
+- [ ] `python3 -m py_compile` and `ruff check .` / `ruff format --check .` pass
+- [ ] `tests/run_tests.sh --offline` still clears the coverage floor (70%)
 - [ ] PR title follows Conventional Commits (`type(scope): subject`)
 - [ ] Docs updated (`README.md` rule table / command docs, `FEATURES.md` status), or N/A
 - [ ] Report changes are additive, or the breaking change is documented with a ruleset/version note

@@ -13,6 +13,7 @@ downloads the weights.
 - Other weight containers: bounded header samples for format identification; nothing
   is decoded as source text.
 """
+
 import json
 import os
 import re
@@ -25,11 +26,34 @@ GGUF_MAGIC = b"GGUF"
 # Weight containers whose header is worth sampling without the weights. `.bin` is
 # already a binary finding; `.pt`/`.pth` are torch zip/pickle containers, `.onnx`
 # is protobuf, `.h5`/`.keras` HDF5, and `.plan`/`.engine` are opaque TensorRT.
-WEIGHT_EXT = frozenset({".gguf", ".safetensors", ".onnx", ".ggml", ".pt", ".pth", ".h5",
-                         ".keras", ".tflite", ".mlmodel", ".ckpt", ".ot", ".npz", ".plan", ".engine"})
+WEIGHT_EXT = frozenset(
+    {
+        ".gguf",
+        ".safetensors",
+        ".onnx",
+        ".ggml",
+        ".pt",
+        ".pth",
+        ".h5",
+        ".keras",
+        ".tflite",
+        ".mlmodel",
+        ".ckpt",
+        ".ot",
+        ".npz",
+        ".plan",
+        ".engine",
+    }
+)
 
-_MODEL_HEADER_MAX = int(os.environ.get("BEAGLE_MODEL_HEADER_MAX_BYTES")
-                         or os.environ.get("BEAGLE_GGUF_MAX_BYTES") or 0) or 32 * 1024 * 1024
+_MODEL_HEADER_MAX = (
+    int(
+        os.environ.get("BEAGLE_MODEL_HEADER_MAX_BYTES")
+        or os.environ.get("BEAGLE_GGUF_MAX_BYTES")
+        or 0
+    )
+    or 32 * 1024 * 1024
+)
 
 # Metadata is normally < 16 MiB; a cap keeps a corrupt/hostile header from driving
 # the range request and the parse. The chat template in a typical GGUF sits after
@@ -75,7 +99,7 @@ def _skip_string(buf, off, limit):
         raise ValueError(f"string length {n} exceeds {limit} bytes")
     if off + 8 + n > len(buf):
         return off, None, False
-    raw = buf[off + 8: off + 8 + n]
+    raw = buf[off + 8 : off + 8 + n]
     return off + 8 + n, raw, True
 
 
@@ -87,7 +111,7 @@ def _skip_value(buf, off, vtype, limit, depth=0):
         width = _SCALAR_WIDTH[vtype]
         if off + width > len(buf):
             return off, None, False
-        raw = buf[off:off + width]
+        raw = buf[off : off + width]
         if vtype == 6:
             value = struct.unpack("<f", raw)[0]
         elif vtype == 12:
@@ -148,7 +172,7 @@ def parse_header(buf, limit=GGUF_MAX_BYTES):
         version = _u32(buf, 4)
         if version < 1 or version > 3:
             return {}, 8, False, f"unsupported GGUF version {version}"
-        tensor_count = _u64(buf, 8)
+        _u64(buf, 8)
         kv_count = _u64(buf, 16)
         if kv_count > _MAX_KV:
             return {}, 24, False, f"{kv_count} metadata entries exceeds {_MAX_KV}"
@@ -162,7 +186,7 @@ def parse_header(buf, limit=GGUF_MAX_BYTES):
                 return metadata, off, False, f"metadata key length {klen} exceeds {_MAX_KEY}"
             if off + 8 + klen + 4 > len(buf):
                 return metadata, off, False, None
-            key = buf[off + 8: off + 8 + klen].decode("utf-8", "replace")
+            key = buf[off + 8 : off + 8 + klen].decode("utf-8", "replace")
             off += 8 + klen
             vtype = _u32(buf, off)
             off += 4
@@ -185,16 +209,35 @@ def read_header(p, limit=GGUF_MAX_BYTES):
     try:
         size = p.stat().st_size
     except OSError as ex:
-        return None, {"size": 0, "read": 0, "consumed": 0, "complete": False,
-                      "error": f"{type(ex).__name__}: {ex}", "lfs": None}
+        return None, {
+            "size": 0,
+            "read": 0,
+            "consumed": 0,
+            "complete": False,
+            "error": f"{type(ex).__name__}: {ex}",
+            "lfs": None,
+        }
     try:
         with open(p, "rb") as fh:
             buf = fh.read(min(size, limit))
     except OSError as ex:
-        return None, {"size": size, "read": 0, "consumed": 0, "complete": False,
-                      "error": f"{type(ex).__name__}: {ex}", "lfs": None}
+        return None, {
+            "size": size,
+            "read": 0,
+            "consumed": 0,
+            "complete": False,
+            "error": f"{type(ex).__name__}: {ex}",
+            "lfs": None,
+        }
     pointer = lfs_pointer(buf)
-    info = {"size": size, "read": len(buf), "consumed": 0, "complete": False, "error": None, "lfs": pointer}
+    info = {
+        "size": size,
+        "read": len(buf),
+        "consumed": 0,
+        "complete": False,
+        "error": None,
+        "lfs": pointer,
+    }
     if pointer:
         return None, info
     metadata, consumed, complete, error = parse_header(buf, limit)
@@ -220,7 +263,7 @@ def parse_safetensors(buf, limit=GGUF_MAX_BYTES):
     if len(buf) < 8 + n:
         return {}, 8, False, None
     try:
-        header = json.loads(buf[8:8 + n].decode("utf-8"))
+        header = json.loads(buf[8 : 8 + n].decode("utf-8"))
     except (UnicodeDecodeError, ValueError) as ex:
         return {}, 8 + n, False, f"invalid safetensors JSON header: {ex}"
     if not isinstance(header, dict):
@@ -234,18 +277,37 @@ def read_safetensors(p, limit=GGUF_MAX_BYTES):
     try:
         size = p.stat().st_size
     except OSError as ex:
-        return None, {"size": 0, "read": 0, "consumed": 0, "complete": False,
-                      "error": f"{type(ex).__name__}: {ex}", "lfs": None}
+        return None, {
+            "size": 0,
+            "read": 0,
+            "consumed": 0,
+            "complete": False,
+            "error": f"{type(ex).__name__}: {ex}",
+            "lfs": None,
+        }
     try:
         with open(p, "rb") as fh:
             head = fh.read(8)
             n = int.from_bytes(head, "little") if len(head) == 8 else 0
             buf = head + fh.read(min(n, limit))
     except OSError as ex:
-        return None, {"size": size, "read": 0, "consumed": 0, "complete": False,
-                      "error": f"{type(ex).__name__}: {ex}", "lfs": None}
+        return None, {
+            "size": size,
+            "read": 0,
+            "consumed": 0,
+            "complete": False,
+            "error": f"{type(ex).__name__}: {ex}",
+            "lfs": None,
+        }
     pointer = lfs_pointer(buf)
-    info = {"size": size, "read": len(buf), "consumed": 0, "complete": False, "error": None, "lfs": pointer}
+    info = {
+        "size": size,
+        "read": len(buf),
+        "consumed": 0,
+        "complete": False,
+        "error": None,
+        "lfs": pointer,
+    }
     if pointer:
         return None, info
     header, consumed, complete, error = parse_safetensors(buf, limit)
@@ -274,37 +336,42 @@ def onnx_prefix_info(buf, max_string=4096):
             while True:
                 if off >= len(buf) or shift > 63:
                     return out
-                b = buf[off]; off += 1
-                key |= (b & 0x7f) << shift
+                b = buf[off]
+                off += 1
+                key |= (b & 0x7F) << shift
                 shift += 7
                 if not b & 0x80:
                     break
             field, wire = key >> 3, key & 7
             if wire == 0:
-                value = 0; shift = 0
+                value = 0
+                shift = 0
                 while True:
                     if off >= len(buf) or shift > 63:
                         return out
-                    b = buf[off]; off += 1
-                    value |= (b & 0x7f) << shift
+                    b = buf[off]
+                    off += 1
+                    value |= (b & 0x7F) << shift
                     shift += 7
                     if not b & 0x80:
                         break
                 if field in _ONNX_HEADER_INTS:
                     out[_ONNX_HEADER_INTS[field]] = value
             elif wire == 2:
-                n = 0; shift = 0
+                n = 0
+                shift = 0
                 while True:
                     if off >= len(buf) or shift > 63:
                         return out
-                    b = buf[off]; off += 1
-                    n |= (b & 0x7f) << shift
+                    b = buf[off]
+                    off += 1
+                    n |= (b & 0x7F) << shift
                     shift += 7
                     if not b & 0x80:
                         break
                 name = _ONNX_HEADER_FIELDS.get(field)
                 if name and off + n <= len(buf) and n <= max_string:
-                    out[name] = buf[off:off + n].decode("utf-8", "replace")
+                    out[name] = buf[off : off + n].decode("utf-8", "replace")
                 if off + n > len(buf):
                     return out
                 off += n
@@ -318,10 +385,8 @@ def onnx_prefix_info(buf, max_string=4096):
                 off += 8
             else:
                 return out
-            if field == 7:      # graph: the remaining bytes are weights
+            if field == 7:  # graph: the remaining bytes are weights
                 return out
     except (IndexError, ValueError):
         pass
     return out
-
-

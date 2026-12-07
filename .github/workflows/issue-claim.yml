@@ -17,14 +17,16 @@ on:
   schedule:
     - cron: "23 5 * * 1"   # weekly: claims with no activity for 7 / 21 days
 permissions:
-  issues: write
   contents: read
 jobs:
   command:
     if: github.event_name == 'issue_comment' && github.event.issue && !github.event.issue.pull_request
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b  # v7
         with:
           script: |
             const body = context.payload.comment.body || "";
@@ -91,8 +93,11 @@ jobs:
   stale:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b  # v7
         with:
           script: |
             const { owner, repo } = context.repo;

@@ -1,6 +1,6 @@
 """Batch scanning: one report per target, identical to sequential scans minus timings, bounded concurrency."""
+
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -17,15 +17,22 @@ TARGETS = ["tests/fixtures/trap-privacy", "tests/fixtures/trap-gha", "tests/fixt
 
 def strip_seconds(o):
     if isinstance(o, dict):
-        return {k: strip_seconds(v) for k, v in o.items() if k not in ("seconds", "cache", "scanned_at")}
+        return {
+            k: strip_seconds(v) for k, v in o.items() if k not in ("seconds", "cache", "scanned_at")
+        }
     if isinstance(o, list):
         return [strip_seconds(x) for x in o]
     return o
 
 
 def run(args, cwd=ROOT):
-    return subprocess.run([sys.executable, "repobeagle.py", *args], cwd=cwd,
-                          capture_output=True, text=True, timeout=900)
+    return subprocess.run(
+        [sys.executable, "repobeagle.py", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        timeout=900,
+    )
 
 
 def test_batch_matches_sequential_and_parallelises():
@@ -37,11 +44,17 @@ def test_batch_matches_sequential_and_parallelises():
         t0 = time.time()
         r = run(["batch", str(listing), "--jobs", "3", "--json", str(outdir), *FLAGS])
         batch_wall = time.time() - t0
-        assert r.returncode == 1, (r.returncode, r.stdout[-400:], r.stderr[-400:])   # worst verdict YELLOW
+        assert r.returncode == 1, (
+            r.returncode,
+            r.stdout[-400:],
+            r.stderr[-400:],
+        )  # worst verdict YELLOW
         summary = json.loads((outdir / "batch.json").read_text(encoding="utf-8"))
         assert summary["kind"] == "batch" and summary["meta"]["targets"] == 3
         assert [e["target"] for e in summary["entries"]] == TARGETS
-        assert summary["counts"]["YELLOW"] == 3 and summary["verdict"] == "YELLOW", summary["counts"]
+        assert summary["counts"]["YELLOW"] == 3 and summary["verdict"] == "YELLOW", summary[
+            "counts"
+        ]
 
         seq_wall = 0.0
         for i, target in enumerate(TARGETS):
@@ -52,10 +65,13 @@ def test_batch_matches_sequential_and_parallelises():
             assert s.returncode in (0, 1, 2), s.stderr[-400:]
             per = Path(summary["entries"][i]["json"])
             assert per.exists(), per
-            assert strip_seconds(json.loads(per.read_text())) == strip_seconds(json.loads(seq_out.read_text())), \
-                f"batch report for {target} differs from a sequential scan (minus timings)"
+            assert strip_seconds(json.loads(per.read_text())) == strip_seconds(
+                json.loads(seq_out.read_text())
+            ), f"batch report for {target} differs from a sequential scan (minus timings)"
         ratio = batch_wall / seq_wall
-        print(f"PASS batch == sequential reports minus seconds; wall {batch_wall:.2f}s vs {seq_wall:.2f}s ({ratio:.0%})")
+        print(
+            f"PASS batch == sequential reports minus seconds; wall {batch_wall:.2f}s vs {seq_wall:.2f}s ({ratio:.0%})"
+        )
         # process startup dominates sub-second scans on loaded CI runners; the deterministic concurrency proof
         # is the sleeping-scanner test below. Here: a batch must not be slower than sequential.
         assert ratio < 1.1, f"batch was slower than sequential ({ratio:.0%})"
@@ -71,12 +87,16 @@ def test_batch_matches_sequential_and_parallelises():
 
 
 def test_scanner_concurrency_deterministic():
-    orig = {n: getattr(rb, n) for n in ("scan_gitleaks", "scan_semgrep", "scan_guarddog", "scan_bandit")}
+    orig = {
+        n: getattr(rb, n) for n in ("scan_gitleaks", "scan_semgrep", "scan_guarddog", "scan_bandit")
+    }
     try:
         for name in orig:
+
             def slow(src, out, _name=name):
                 time.sleep(0.3)
                 return [], None
+
             setattr(rb, name, slow)
         timings = {}
         results = {}
@@ -86,11 +106,19 @@ def test_scanner_concurrency_deterministic():
             res = rb.inner(ROOT / "tests/fixtures/gate/stub", out, jobs=jobs)
             timings[jobs] = time.time() - t0
             results[jobs] = res
-        assert list(results[1]["tools"]) == ["gitleaks", "semgrep", "guarddog", "bandit", "agent-checks"], results[1]["tools"]
+        assert list(results[1]["tools"]) == [
+            "gitleaks",
+            "semgrep",
+            "guarddog",
+            "bandit",
+            "agent-checks",
+        ], results[1]["tools"]
         assert list(results[4]["tools"]) == list(results[1]["tools"]), results[4]["tools"]
         assert results[1]["findings"] == results[4]["findings"]
         assert timings[4] < timings[1] * 0.6, timings
-        print(f"PASS scanners run concurrently and deterministically ({timings[1]:.2f}s -> {timings[4]:.2f}s)")
+        print(
+            f"PASS scanners run concurrently and deterministically ({timings[1]:.2f}s -> {timings[4]:.2f}s)"
+        )
     finally:
         for name, fn in orig.items():
             setattr(rb, name, fn)

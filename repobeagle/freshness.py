@@ -5,6 +5,7 @@ claim. `--max-age` turns that into an explicit policy (exit 2 when exceeded), an
 show the scan age when the report records `meta.scanned_at`. Defaults stay unlimited for
 compatibility.
 """
+
 import re
 import time
 

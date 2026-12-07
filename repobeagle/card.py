@@ -9,6 +9,7 @@ template, its stylesheet and the marks. A missing browser is never fatal: the
 HTML and the card JSON are written instead and the command still exits 0, so a
 scan pipeline that only wants a report cannot be broken by a rendering engine.
 """
+
 from __future__ import annotations
 
 import html
@@ -30,9 +31,10 @@ VERDICTS = ("GREEN", "YELLOW", "RED")
 SOURCES = {"huggingface": "Hugging Face", "github": "GitHub"}
 SHA_RE = re.compile(r"^[0-9a-f]{7,64}$")
 TARGET_RE = re.compile(
-    r"^(?:https?://)?(?:www\.)?(github\.com|huggingface\.co)/([^/\s]+/[^/\s#?]+)", re.I)
+    r"^(?:https?://)?(?:www\.)?(github\.com|huggingface\.co)/([^/\s]+/[^/\s#?]+)", re.IGNORECASE
+)
 TARGET_SOURCE = {"github.com": "github", "huggingface.co": "huggingface"}
-REC_MAX = 104          # keeps an auto line legible after the card's min-size fit
+REC_MAX = 104  # keeps an auto line legible after the card's min-size fit
 BROWSERS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome")
 
 
@@ -110,15 +112,22 @@ def auto_recommendations(d: dict) -> list[str]:
     verdict = str(d.get("verdict") or "").upper()
     if verdict == "GREEN":
         n = len(findings)
-        first = (f"Pin this revision. {n} finding{'s' if n != 1 else ''}, none above the {profile} threshold."
-                 if n else f"Pin this revision. Nothing above the {profile} threshold.")
-        return [_clip(first),
-                "The scan read code, metadata and weight headers only; nothing from the repo ran."]
+        first = (
+            f"Pin this revision. {n} finding{'s' if n != 1 else ''}, none above the {profile} threshold."
+            if n
+            else f"Pin this revision. Nothing above the {profile} threshold."
+        )
+        return [
+            _clip(first),
+            "The scan read code, metadata and weight headers only; nothing from the repo ran.",
+        ]
     ranked = sorted(findings, key=lambda f: -SEV_ORDER.get(str(f.get("severity") or "info"), 0))
     top = ranked[0] if ranked else None
     if top is None:
-        return [_clip(f"Do not pin yet: verdict {verdict} with no finding to point at."),
-                "Re-run the scan with `--json`, the report and the verdict disagree."]
+        return [
+            _clip(f"Do not pin yet: verdict {verdict} with no finding to point at."),
+            "Re-run the scan with `--json`, the report and the verdict disagree.",
+        ]
     where = str(top.get("file") or "")
     line = f"{where}:{top.get('line')}" if where and top.get("line") else where
     first = f"Fix first: {top.get('title') or 'finding'} ({top.get('severity') or 'info'})"
@@ -127,13 +136,25 @@ def auto_recommendations(d: dict) -> list[str]:
     second = top.get("remediation") or top.get("meaning") or ""
     rest = len(ranked) - 1
     if rest and len(second) < REC_MAX - 40:
-        second = f"{second} {rest} more finding{'s' if rest != 1 else ''} below it." if second else (
-            f"{rest} more finding{'s' if rest != 1 else ''} below it.")
+        second = (
+            f"{second} {rest} more finding{'s' if rest != 1 else ''} below it."
+            if second
+            else (f"{rest} more finding{'s' if rest != 1 else ''} below it.")
+        )
     return [_clip(first), _clip(second or "Fix it, then re-scan and diff against this report.")]
 
 
-def build_card(report: dict, *, source=None, repo=None, commit=None, scanned_at=None,
-               recs=None, kind=None, tool_version=None) -> dict:
+def build_card(
+    report: dict,
+    *,
+    source=None,
+    repo=None,
+    commit=None,
+    scanned_at=None,
+    recs=None,
+    kind=None,
+    tool_version=None,
+) -> dict:
     """Report + overrides -> the card fields, validated. Raises ValueError with a usable reason."""
     meta_obj = report.get("meta")
     meta: dict[str, Any] = meta_obj if isinstance(meta_obj, dict) else {}
@@ -141,15 +162,21 @@ def build_card(report: dict, *, source=None, repo=None, commit=None, scanned_at=
     src = str(source or src_guess or "").lower()
     if src not in SOURCES:
         if not repo_guess:
-            raise ValueError("the report was made from a local directory; "
-                             "pass --source huggingface|github and --repo owner/name")
+            raise ValueError(
+                "the report was made from a local directory; "
+                "pass --source huggingface|github and --repo owner/name"
+            )
         raise ValueError("cannot tell the source from the report; pass --source huggingface|github")
     verdict = str(report.get("verdict") or "").upper()
     if verdict not in VERDICTS:
         raise ValueError(f"verdict must be one of {sorted(VERDICTS)}")
-    name = re.sub(r"^https?://(www\.)?(huggingface\.co|github\.com)/", "", str(repo or repo_guess or "")).strip("/")
+    name = re.sub(
+        r"^https?://(www\.)?(huggingface\.co|github\.com)/", "", str(repo or repo_guess or "")
+    ).strip("/")
     if not name or name.count("/") < 1:
-        raise ValueError("repo must be owner/name; pass --repo when the report's target is a local directory")
+        raise ValueError(
+            "repo must be owner/name; pass --repo when the report's target is a local directory"
+        )
     sha = str(commit or meta.get("scanned_sha") or "").strip().lower()
     if not SHA_RE.match(sha):
         raise ValueError("commit must be a hex sha; pass --commit when the scan had no commit")
@@ -159,9 +186,16 @@ def build_card(report: dict, *, source=None, repo=None, commit=None, scanned_at=
     lines = [str(r) for r in recs if str(r).strip()] if recs else auto_recommendations(report)
     if len(lines) != 2:
         raise ValueError("--rec takes exactly two lines (or none, to derive them from the report)")
-    return {"source": src, "verdict": verdict, "repo": name, "commit": sha, "recs": lines,
-            "scanned_at": when, "tool_version": tool_version if tool_version is not None else VERSION,
-            "kind": kind}
+    return {
+        "source": src,
+        "verdict": verdict,
+        "repo": name,
+        "commit": sha,
+        "recs": lines,
+        "scanned_at": when,
+        "tool_version": tool_version if tool_version is not None else VERSION,
+        "kind": kind,
+    }
 
 
 def _svg(here: Path, source: str) -> str:
@@ -188,8 +222,11 @@ def build_html(c: dict) -> str:
     tpl = (here / "card.html").read_text()
     sha = c["commit"]
     when = re.sub(r"\s(UTC)$", r' <span class="tz">\1</span>', html.escape(c["scanned_at"]))
-    meta = (f'<div class="ft-meta">RepoBeagle {html.escape(str(c["tool_version"]))} · read-only scan</div>'
-            if c.get("tool_version") else "")
+    meta = (
+        f'<div class="ft-meta">RepoBeagle {html.escape(str(c["tool_version"]))} · read-only scan</div>'
+        if c.get("tool_version")
+        else ""
+    )
     kind = c.get("kind") or ("model" if c["source"] == "huggingface" else "repo")
     repl = {
         "CSS": str(here / "style.css"),
@@ -217,9 +254,17 @@ def slug(c: dict) -> str:
 
 
 def _chrome_args(browser: str, scale: int) -> list[str]:
-    return [browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-            "--allow-file-access-from-files", f"--force-device-scale-factor={scale}",
-            f"--window-size={SIZE},{SIZE}", "--virtual-time-budget=4000"]
+    return [
+        browser,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--hide-scrollbars",
+        "--allow-file-access-from-files",
+        f"--force-device-scale-factor={scale}",
+        f"--window-size={SIZE},{SIZE}",
+        "--virtual-time-budget=4000",
+    ]
 
 
 def render(c: dict, out: Path, *, browser=None, html_only=None) -> Path:
@@ -238,8 +283,10 @@ def render(c: dict, out: Path, *, browser=None, html_only=None) -> Path:
         fallback = out.with_suffix(".html")
         fallback.write_text(doc)
         out.with_suffix(".json").write_text(json.dumps(c, indent=2) + "\n")
-        _note(f"no Chromium found; wrote {fallback} and {out.with_suffix('.json').name} instead "
-              f"(set BEAGLE_CARD_CHROME or pass --chrome)")
+        _note(
+            f"no Chromium found; wrote {fallback} and {out.with_suffix('.json').name} instead "
+            f"(set BEAGLE_CARD_CHROME or pass --chrome)"
+        )
         return fallback
     with tempfile.TemporaryDirectory() as td:
         page = Path(td) / "card.html"
@@ -247,19 +294,30 @@ def render(c: dict, out: Path, *, browser=None, html_only=None) -> Path:
         shot = Path(td) / "shot.png"
         # The template reports its own fit: a line that hit the minimum size means the
         # copy is too long for the card, so say which element rather than shipping it.
-        dom = subprocess.run(_chrome_args(exe, 1) + ["--dump-dom", page.as_uri()],
-                             capture_output=True, text=True, timeout=120)
+        dom = subprocess.run(
+            _chrome_args(exe, 1) + ["--dump-dom", page.as_uri()],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
         m = re.search(r"<title>(.*?)</title>", dom.stdout or "")
         status = m.group(1).strip() if m else ""
         if status and status != "FIT-OK":
             _note(f"layout {status}; shorten that text or it renders below the minimum size")
         scale = 2
-        r = subprocess.run(_chrome_args(exe, scale) + [f"--screenshot={shot}", page.as_uri()],
-                           capture_output=True, text=True, timeout=120)
+        r = subprocess.run(
+            _chrome_args(exe, scale) + [f"--screenshot={shot}", page.as_uri()],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
         if not shot.is_file():
-            raise RuntimeError(f"{Path(exe).name} failed to render: {(r.stderr or r.stdout)[-400:].strip()}")
+            raise RuntimeError(
+                f"{Path(exe).name} failed to render: {(r.stderr or r.stdout)[-400:].strip()}"
+            )
         try:  # 2x then downsample keeps the hairlines crisp; without Pillow, render at 1x instead
             from PIL import Image  # type: ignore[import-not-found]  # optional; the wheel is stdlib-only
+
             im = Image.open(shot).convert("RGB")
             if im.size != (SIZE, SIZE):
                 im = im.crop((0, 0, SIZE * scale, SIZE * scale))
@@ -267,10 +325,16 @@ def render(c: dict, out: Path, *, browser=None, html_only=None) -> Path:
             return out
         except ImportError:
             pass
-        r = subprocess.run(_chrome_args(exe, 1) + [f"--screenshot={out}", page.as_uri()],
-                           capture_output=True, text=True, timeout=120)
+        r = subprocess.run(
+            _chrome_args(exe, 1) + [f"--screenshot={out}", page.as_uri()],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
         if not out.is_file():
-            raise RuntimeError(f"{Path(exe).name} failed to render: {(r.stderr or r.stdout)[-400:].strip()}")
+            raise RuntimeError(
+                f"{Path(exe).name} failed to render: {(r.stderr or r.stdout)[-400:].strip()}"
+            )
     return out
 
 
@@ -288,8 +352,16 @@ def cmd_card(a) -> int:
         _note("card: report root must be a JSON object")
         return 1
     try:
-        c = build_card(d, source=a.source, repo=a.repo, commit=a.commit, scanned_at=a.scanned_at,
-                       recs=a.rec, kind=a.kind, tool_version=a.tool_version)
+        c = build_card(
+            d,
+            source=a.source,
+            repo=a.repo,
+            commit=a.commit,
+            scanned_at=a.scanned_at,
+            recs=a.rec,
+            kind=a.kind,
+            tool_version=a.tool_version,
+        )
     except ValueError as ex:
         _note(f"card: {ex}")
         return 1

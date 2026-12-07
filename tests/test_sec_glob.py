@@ -3,6 +3,7 @@
 
 A `..` glob (or a symlink) used to copy host files into the report as finding snippets.
 """
+
 import json
 import re
 import sys
@@ -11,8 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from repobeagle.core import (ConfigError, load_repo_config, load_rule_packs,
-                             run_custom_checks, run_rule_packs)
+from repobeagle.core import (
+    ConfigError,
+    load_repo_config,
+    load_rule_packs,
+    run_custom_checks,
+    run_rule_packs,
+)
 
 fail = 0
 
@@ -26,8 +32,11 @@ def check(name, ok):
 
 def config_rejected(root, paths):
     (root / ".repobeagle.yml").write_text(
-        "custom_checks:\n  - id: x\n    paths: [%s]\n    pattern: 'x'\n    severity: info\n    meaning: note\n"
-        % ", ".join(json.dumps(p) for p in paths), encoding="utf-8")
+        "custom_checks:\n  - id: x\n    paths: [{}]\n    pattern: 'x'\n    severity: info\n    meaning: note\n".format(
+            ", ".join(json.dumps(p) for p in paths)
+        ),
+        encoding="utf-8",
+    )
     try:
         load_repo_config(root)
         return False
@@ -36,10 +45,11 @@ def config_rejected(root, paths):
 
 
 def pack_yaml(pathglob):
-    return ("version: 1\nrules:\n  - id: leak\n    paths: [%s]\n    regex: '^SECRET'\n"
-            "    severity: info\n    meaning: 'secret line'\n    remediation: 'remove it'\n"
-            "    fixtures:\n      positive: ['SECRET x']\n      negative: ['clean']\n"
-            % json.dumps(pathglob))
+    return (
+        f"version: 1\nrules:\n  - id: leak\n    paths: [{json.dumps(pathglob)}]\n    regex: '^SECRET'\n"
+        "    severity: info\n    meaning: 'secret line'\n    remediation: 'remove it'\n"
+        "    fixtures:\n      positive: ['SECRET x']\n      negative: ['clean']\n"
+    )
 
 
 with tempfile.TemporaryDirectory() as td:
@@ -50,15 +60,37 @@ with tempfile.TemporaryDirectory() as td:
     (root / "a.txt").write_text("HOST inside\n", encoding="utf-8")
     (root / "link.txt").symlink_to(base / "secret.txt")
 
-    check("repo config: absolute custom-check globs are rejected", config_rejected(root, ["/etc/hosts"]))
-    check("repo config: parent-relative custom-check globs are rejected", config_rejected(root, ["../secret.txt"]))
+    check(
+        "repo config: absolute custom-check globs are rejected",
+        config_rejected(root, ["/etc/hosts"]),
+    )
+    check(
+        "repo config: parent-relative custom-check globs are rejected",
+        config_rejected(root, ["../secret.txt"]),
+    )
     (root / ".repobeagle.yml").unlink(missing_ok=True)
 
-    checks = [{"id": "x", "paths": ["../secret.txt"], "_compiled": re.compile("SECRET"),
-               "severity": "info", "meaning": "note"}]
-    check("custom checks: a .. glob never reads outside the root", not run_custom_checks(root, checks))
-    checks = [{"id": "x", "paths": ["*.txt"], "_compiled": re.compile("HOST"),
-               "severity": "info", "meaning": "note"}]
+    checks = [
+        {
+            "id": "x",
+            "paths": ["../secret.txt"],
+            "_compiled": re.compile("SECRET"),
+            "severity": "info",
+            "meaning": "note",
+        }
+    ]
+    check(
+        "custom checks: a .. glob never reads outside the root", not run_custom_checks(root, checks)
+    )
+    checks = [
+        {
+            "id": "x",
+            "paths": ["*.txt"],
+            "_compiled": re.compile("HOST"),
+            "severity": "info",
+            "meaning": "note",
+        }
+    ]
     files = {f["file"] for f in run_custom_checks(root, checks)}
     check("custom checks: a symlink out of the root is not followed", files == {"a.txt"})
 
@@ -72,8 +104,20 @@ with tempfile.TemporaryDirectory() as td:
         rejected = ".." in str(ex) or "inside" in str(ex)
     check("rule packs: parent-relative globs are rejected at load", rejected)
     try:
-        packs = [{"rules": [{"id": "leak", "paths": ["../secret.txt"], "_compiled": re.compile("SECRET"),
-                             "severity": "info", "meaning": "note", "remediation": ""}]}]
+        packs = [
+            {
+                "rules": [
+                    {
+                        "id": "leak",
+                        "paths": ["../secret.txt"],
+                        "_compiled": re.compile("SECRET"),
+                        "severity": "info",
+                        "meaning": "note",
+                        "remediation": "",
+                    }
+                ]
+            }
+        ]
         ok = not run_rule_packs(root, packs)
     except ConfigError:
         ok = False

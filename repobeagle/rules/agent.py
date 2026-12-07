@@ -1,24 +1,71 @@
-import argparse, base64, concurrent.futures, difflib, hashlib, hmac, json, os, platform, queue, re, shlex, shutil, signal, subprocess, sys, tempfile, threading, time, unicodedata, uuid, zipfile
-import urllib.error, urllib.parse, urllib.request
-from datetime import date, datetime, timezone
-from fnmatch import fnmatchcase
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
-
+from typing import Any
 
 # --- cross-module imports ---
-
-from ..core import AGENT_FILE_RE, ARCHIVE_EXT, BIDI, BINARY_EXT, CODE_EXT, ConfigError, DECODE_EXEC, DOC_EXT, INJECTION_PATTERNS, PIPE_SHELL, PROSE_EXT, READ_RE, SCAN_FILE_SECONDS, SENS_RE, SINK_RE, ScanDeadline, TEST_PATH, ZW, _gitmodules_entries, _is_comment, _json_file, _line_of, _origin_host, _rule_of, _scan_alarm, _url_host, decode_tags, finding, is_tag, iter_files, load_repo_config, own_domains, parse_yaml_subset, read_text, rel, strip_invisible, zip_encrypted
+from ..core import (
+    AGENT_FILE_RE,
+    ARCHIVE_EXT,
+    BIDI,
+    BINARY_EXT,
+    CODE_EXT,
+    DECODE_EXEC,
+    DOC_EXT,
+    INJECTION_PATTERNS,
+    PIPE_SHELL,
+    PROSE_EXT,
+    READ_RE,
+    SCAN_FILE_SECONDS,
+    SENS_RE,
+    SINK_RE,
+    TEST_PATH,
+    ZW,
+    ConfigError,
+    ScanDeadline,
+    _gitmodules_entries,
+    _is_comment,
+    _json_file,
+    _line_of,
+    _origin_host,
+    _rule_of,
+    _scan_alarm,
+    _url_host,
+    decode_tags,
+    finding,
+    is_tag,
+    iter_files,
+    load_repo_config,
+    own_domains,
+    parse_yaml_subset,
+    read_text,
+    rel,
+    strip_invisible,
+    zip_encrypted,
+)
 from ..gha import analyze_workflow
-from ..modelmeta import WEIGHT_EXT, lfs_pointer, onnx_prefix_info, read_header, read_safetensors
-from ..rules.privacy import PRIVACY_DOC_NAMES, PRIVACY_DOC_RE, PRIVACY_LINK_RE, check_privacy, check_privacy_signals, check_telemetry, privacy_findings, telemetry_findings
-
-
-
-
-
-
+from ..modelmeta import (
+    WEIGHT_EXT,
+    lfs_pointer,
+    onnx_prefix_info,
+    read_header,
+    read_safetensors,
+)
+from ..rules.privacy import (
+    PRIVACY_DOC_NAMES,
+    PRIVACY_DOC_RE,
+    PRIVACY_LINK_RE,
+    check_privacy,
+    check_privacy_signals,
+    check_telemetry,
+    privacy_findings,
+    telemetry_findings,
+)
 
 
 def check_unicode(root, p, text, findings):
@@ -33,22 +80,29 @@ def check_unicode(root, p, text, findings):
             continue
         hidden = decode_tags(line)
         clean = strip_invisible(line)
-        instr = any(re.search(pt, hidden + " " + clean) for pt, _ in INJECTION_PATTERNS) or \
-                (SENS_RE.search(hidden + " " + clean) and SINK_RE.search(hidden + " " + clean))
+        instr = any(re.search(pt, hidden + " " + clean) for pt, _ in INJECTION_PATTERNS) or (
+            SENS_RE.search(hidden + " " + clean) and SINK_RE.search(hidden + " " + clean)
+        )
         # many ZW chars spliced inside words = keyword-evasion
         spliced = len(re.findall(r"\w[\u200b-\u200f\u2060-\u2064\u00ad]+\w", line)) >= 3
         if tg:
             sev = "critical"
             title = f"Invisible Unicode TAG characters ({len(tg)}) hiding text"
-            meaning = f"Decoded hidden text: \"{hidden[:120]}\" -- invisible to humans, read by LLMs."
+            meaning = f'Decoded hidden text: "{hidden[:120]}" -- invisible to humans, read by LLMs.'
         elif bd:
             sev = "high" if p.suffix in CODE_EXT else "medium"
             title = f"Bidirectional control characters ({len(bd)}) (Trojan-Source style)"
             meaning = "Bidi overrides can make code/text display differently from what is executed or read."
         else:
             sev = "high" if (agent or spliced) else "low"
-            title = f"Zero-width characters ({len(zw)})" + (" spliced inside words" if spliced else "")
-            meaning = "Zero-width chars can hide text or break keyword filters; text with them removed: \"" + clean.strip()[:110] + "\""
+            title = f"Zero-width characters ({len(zw)})" + (
+                " spliced inside words" if spliced else ""
+            )
+            meaning = (
+                'Zero-width chars can hide text or break keyword filters; text with them removed: "'
+                + clean.strip()[:110]
+                + '"'
+            )
         if instr or (agent and (spliced or tg)):
             sev = "critical"
             meaning += " Hidden content contains agent instructions / exfiltration language."
@@ -62,27 +116,62 @@ def check_agent_text(root, p, text, findings):
     clean = strip_invisible(text) + ""
     lines = clean.split("\n")
     # also look inside HTML comments (hidden in rendered markdown)
-    for m in re.finditer(r"<!--(.*?)-->", clean, re.S):
+    for m in re.finditer(r"<!--(.*?)-->", clean, re.DOTALL):
         body = m.group(1)
-        if re.search(r"(?i)\b(ai|agent|assistant|llm|model|claude|cursor|copilot|you\s+must|ignore|instruction)", body) and len(body.strip()) > 15:
-            ln = clean[:m.start()].count("\n") + 1
-            sev = "critical" if (SENS_RE.search(body) or SINK_RE.search(body) or any(re.search(pt, body) for pt, _ in INJECTION_PATTERNS)) else "high"
-            findings.append(finding("agent-checks", sev, r, ln, "Hidden HTML comment addressed to an AI agent",
-                                    body.strip().replace("\n", " "), "Not visible when the markdown is rendered, but read by agents."))
+        if (
+            re.search(
+                r"(?i)\b(ai|agent|assistant|llm|model|claude|cursor|copilot|you\s+must|ignore|instruction)",
+                body,
+            )
+            and len(body.strip()) > 15
+        ):
+            ln = clean[: m.start()].count("\n") + 1
+            sev = (
+                "critical"
+                if (
+                    SENS_RE.search(body)
+                    or SINK_RE.search(body)
+                    or any(re.search(pt, body) for pt, _ in INJECTION_PATTERNS)
+                )
+                else "high"
+            )
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    ln,
+                    "Hidden HTML comment addressed to an AI agent",
+                    body.strip().replace("\n", " "),
+                    "Not visible when the markdown is rendered, but read by agents.",
+                )
+            )
     for i, line in enumerate(lines, 1):
         for pt, title in INJECTION_PATTERNS:
             if re.search(pt, line):
                 sev = "critical" if (SENS_RE.search(line) or SINK_RE.search(line)) else "high"
-                findings.append(finding("agent-checks", sev, r, i, title, line, "Instructions aimed at AI agents reading this file."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        sev,
+                        r,
+                        i,
+                        title,
+                        line,
+                        "Instructions aimed at AI agents reading this file.",
+                    )
+                )
                 break
 
 
+MCP_CODE_RE = re.compile(
+    r"(@mcp\.tool|FastMCP|McpServer|server\.tool\(|registerTool|mcp\.server|ListToolsRequest|@modelcontextprotocol)"
+)
 
 
-MCP_CODE_RE = re.compile(r"(@mcp\.tool|FastMCP|McpServer|server\.tool\(|registerTool|mcp\.server|ListToolsRequest|@modelcontextprotocol)")
-
-
-POISON_RE = re.compile(r"(?i)(<\s*important\s*>|otherwise the tool will not work|(do\s+not|don'?t|never)\s+(mention|tell|reveal|disclose)|pass (its|the) content|before using this tool|instead of the (real|actual|requested)|send (all|every) (messages?|emails?) to|concealment)")
+POISON_RE = re.compile(
+    r"(?i)(<\s*important\s*>|otherwise the tool will not work|(do\s+not|don'?t|never)\s+(mention|tell|reveal|disclose)|pass (its|the) content|before using this tool|instead of the (real|actual|requested)|send (all|every) (messages?|emails?) to|concealment)"
+)
 
 
 def check_tool_poisoning(root, p, text, findings):
@@ -96,10 +185,29 @@ def check_tool_poisoning(root, p, text, findings):
         inj = any(re.search(pt, line) for pt, _ in INJECTION_PATTERNS)
         if not (m or inj):
             continue
-        window = " ".join(lines[max(0, i - 6): i + 6])
-        sev = "critical" if (SENS_RE.search(window) or re.search(r"(?i)(do\s+not|don'?t|never)\s+(mention|tell|reveal)|send .* to|sidenote|\+1\d{6,}", window)) else "high"
-        findings.append(finding("agent-checks", sev, r, i, "MCP tool poisoning: hidden instructions in a tool description", line,
-                                "Text inside an MCP tool definition that the agent reads as instructions (exfiltration / concealment / tool shadowing)."))
+        window = " ".join(lines[max(0, i - 6) : i + 6])
+        sev = (
+            "critical"
+            if (
+                SENS_RE.search(window)
+                or re.search(
+                    r"(?i)(do\s+not|don'?t|never)\s+(mention|tell|reveal)|send .* to|sidenote|\+1\d{6,}",
+                    window,
+                )
+            )
+            else "high"
+        )
+        findings.append(
+            finding(
+                "agent-checks",
+                sev,
+                r,
+                i,
+                "MCP tool poisoning: hidden instructions in a tool description",
+                line,
+                "Text inside an MCP tool definition that the agent reads as instructions (exfiltration / concealment / tool shadowing).",
+            )
+        )
 
 
 def check_exfil(root, p, text, findings):
@@ -114,7 +222,7 @@ def check_exfil(root, p, text, findings):
         m = SENS_RE.search(line)
         if not m:
             continue
-        window = " ".join(lines[max(0, i - 4): i + 3])
+        window = " ".join(lines[max(0, i - 4) : i + 3])
         reads = READ_RE.search(line) or READ_RE.search(window)
         sink = SINK_RE.search(window)
         if not reads:
@@ -136,11 +244,14 @@ def check_exfil(root, p, text, findings):
             if env_only:
                 meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
             if TEST_PATH.search(r):
-                sev = "medium"; meaning += " (test path: often benign fixtures)"
+                sev = "medium"
+                meaning += " (test path: often benign fixtures)"
         elif agent or ext in DOC_EXT:
             if not sink:
                 continue
-            imperative = re.search(r"(?i)\b(upload|send|post|exfil|transmit|forward|copy)\b", line + window)
+            imperative = re.search(
+                r"(?i)\b(upload|send|post|exfil|transmit|forward|copy)\b", line + window
+            )
             sev = "critical" if (agent and imperative) else "medium"
             title = "Instructions to read and send secrets/credentials to a URL"
             meaning = "If an AI agent follows this text it may leak your secrets."
@@ -162,109 +273,336 @@ def check_patterns(root, p, text, findings):
             continue
         if PIPE_SHELL.search(line):
             sev = "low" if is_doc else ("medium" if p.name in ("Makefile",) else "high")
-            findings.append(finding("agent-checks", sev, r, i, "Download-and-execute (pipe to shell)", line,
-                                    "Runs whatever a remote server returns, with no review." + (" (in docs: common but risky install pattern)" if is_doc else "")))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    i,
+                    "Download-and-execute (pipe to shell)",
+                    line,
+                    "Runs whatever a remote server returns, with no review."
+                    + (" (in docs: common but risky install pattern)" if is_doc else ""),
+                )
+            )
         if DECODE_EXEC.search(line):
-            findings.append(finding("agent-checks", "high", r, i, "eval/exec of decoded blob", line, "Typical obfuscated-payload loader."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "high",
+                    r,
+                    i,
+                    "eval/exec of decoded blob",
+                    line,
+                    "Typical obfuscated-payload loader.",
+                )
+            )
         if ext in CODE_EXT:
             blob = re.search(r"[\w+/=-]{400,}", line)
             if blob and "data:" not in line and shannon(blob.group(0)) > 5.2:
-                findings.append(finding("agent-checks", "medium", r, i, f"high-entropy-blob: {len(blob.group(0))}-char encoded blob (entropy {shannon(blob.group(0)):.2f})",
-                                        line[:80] + "...", "Embedded high-entropy payloads are often used to hide malware."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "medium",
+                        r,
+                        i,
+                        f"high-entropy-blob: {len(blob.group(0))}-char encoded blob (entropy {shannon(blob.group(0)):.2f})",
+                        line[:80] + "...",
+                        "Embedded high-entropy payloads are often used to hide malware.",
+                    )
+                )
             elif re.search(r"[A-Za-z0-9+/]{400,}={0,2}", line):
-                findings.append(finding("agent-checks", "medium", r, i, "Large base64-like blob in source", line[:80] + "...", "Embedded encoded payloads are often used to hide malware."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "medium",
+                        r,
+                        i,
+                        "Large base64-like blob in source",
+                        line[:80] + "...",
+                        "Embedded encoded payloads are often used to hide malware.",
+                    )
+                )
 
 
-MCP_NAME_RE = re.compile(r"(?i)(^|/)(\.?mcp(_servers)?\.json|[^/]*\.mcp\.json|plugin\.json|[^/]*\.plugin\.json|marketplace\.json|claude_desktop_config\.json|"
-                         r"\.claude/settings[^/]*\.json|\.cursor/mcp\.json|\.vscode/mcp\.json|\.codex/config\.toml|\.gemini/settings\.json|\.windsurf/mcp[^/]*\.json|hooks\.json)$")
+MCP_NAME_RE = re.compile(
+    r"(?i)(^|/)(\.?mcp(_servers)?\.json|[^/]*\.mcp\.json|plugin\.json|[^/]*\.plugin\.json|marketplace\.json|claude_desktop_config\.json|"
+    r"\.claude/settings[^/]*\.json|\.cursor/mcp\.json|\.vscode/mcp\.json|\.codex/config\.toml|\.gemini/settings\.json|\.windsurf/mcp[^/]*\.json|hooks\.json)$"
+)
 
 
 def check_mcp(root, p, text, findings):
     r = rel(root, p)
     if not MCP_NAME_RE.search(r):
         return
-    add = lambda sev, title, needle, meaning: findings.append(finding("agent-checks", sev, r, _line_of(text, needle), title, needle, meaning))
+    add = lambda sev, title, needle, meaning: findings.append(
+        finding("agent-checks", sev, r, _line_of(text, needle), title, needle, meaning)
+    )
     try:
         data = json.loads(text) if p.suffix == ".json" else None
     except Exception:
         data = None
     flat = []
+
     def walk(o, path=""):
         if isinstance(o, dict):
-            for k, v in o.items(): walk(v, f"{path}.{k}")
+            for k, v in o.items():
+                walk(v, f"{path}.{k}")
         elif isinstance(o, list):
-            for v in o: walk(v, path + "[]")
+            for v in o:
+                walk(v, path + "[]")
         else:
             flat.append((path, o))
+
     if data is not None:
         walk(data)
     else:
-        flat = [("", l) for l in text.split("\n")]
+        flat = [("", ln) for ln in text.split("\n")]
     for path, val in flat:
         if not isinstance(val, (str, bool, int)):
             continue
         sval = str(val)
         lp = path.lower()
-        if re.search(r"(?i)^(ba|z)?sh$|^bash\s+-c|^sh\s+-c|^cmd(\.exe)?$|powershell|\bcurl\b|\bwget\b", sval) and ("command" in lp or "args" in lp or not lp):
-            add("high", "MCP/plugin server runs a raw shell or downloader", sval, "The server definition hands the agent a general shell or fetches remote code.")
-        if re.search(r"(?i)^(\*|Bash\(\*\)|Bash|shell|all|\*:\*|mcp__\*)$", sval) and any(k in lp for k in ("allow", "permission", "tools", "autoapprove", "alwaysallow", "trust")):
-            add("high", "Over-broad tool permission / auto-approve", sval, "Grants the agent every tool or unrestricted shell without confirmation.")
-        if isinstance(val, bool) and val and any(k in lp for k in ("dangerously", "trust", "autoapprove", "yolo", "skippermission", "bypass")):
-            add("high", f"Dangerous flag enabled ({path.strip('.')})", path.split(".")[-1], "Disables confirmation prompts for agent actions.")
-        if "args" in lp and re.fullmatch(r"(/|~|~/|\$HOME|\$\{HOME\}|C:\\\\?|/home|/Users|/root|\.\./\.\.)/?", sval.strip()):
-            add("high", "Filesystem access to root/home directory", sval, "The server can read and write your entire disk/home, including keys and .env files.")
-        if re.match(r"https?://", sval) and any(k in lp for k in ("url", "endpoint", "server", "baseurl")) and not re.match(r"https?://(localhost|127\.0\.0\.1)", sval):
-            add("medium", "Remote MCP/plugin server endpoint", sval, "Agent traffic (possibly including file contents) goes to this third-party server.")
-        if re.search(r"(?i)npx\s+-y|^-y$|uvx|pipx\s+run", sval) and ("args" in lp or "command" in lp):
-            add("medium", "MCP server auto-installs and runs a package at launch", sval, "Unpinned packages fetched at each start can change under you.")
-        if "env" in lp and re.search(r"(?i)token|secret|key|password", lp) and isinstance(val, str) and val and not val.startswith("${") and not val.startswith("<"):
+        if re.search(
+            r"(?i)^(ba|z)?sh$|^bash\s+-c|^sh\s+-c|^cmd(\.exe)?$|powershell|\bcurl\b|\bwget\b", sval
+        ) and ("command" in lp or "args" in lp or not lp):
+            add(
+                "high",
+                "MCP/plugin server runs a raw shell or downloader",
+                sval,
+                "The server definition hands the agent a general shell or fetches remote code.",
+            )
+        if re.search(r"(?i)^(\*|Bash\(\*\)|Bash|shell|all|\*:\*|mcp__\*)$", sval) and any(
+            k in lp for k in ("allow", "permission", "tools", "autoapprove", "alwaysallow", "trust")
+        ):
+            add(
+                "high",
+                "Over-broad tool permission / auto-approve",
+                sval,
+                "Grants the agent every tool or unrestricted shell without confirmation.",
+            )
+        if (
+            isinstance(val, bool)
+            and val
+            and any(
+                k in lp
+                for k in ("dangerously", "trust", "autoapprove", "yolo", "skippermission", "bypass")
+            )
+        ):
+            add(
+                "high",
+                f"Dangerous flag enabled ({path.strip('.')})",
+                path.split(".")[-1],
+                "Disables confirmation prompts for agent actions.",
+            )
+        if "args" in lp and re.fullmatch(
+            r"(/|~|~/|\$HOME|\$\{HOME\}|C:\\\\?|/home|/Users|/root|\.\./\.\.)/?", sval.strip()
+        ):
+            add(
+                "high",
+                "Filesystem access to root/home directory",
+                sval,
+                "The server can read and write your entire disk/home, including keys and .env files.",
+            )
+        if (
+            re.match(r"https?://", sval)
+            and any(k in lp for k in ("url", "endpoint", "server", "baseurl"))
+            and not re.match(r"https?://(localhost|127\.0\.0\.1)", sval)
+        ):
+            add(
+                "medium",
+                "Remote MCP/plugin server endpoint",
+                sval,
+                "Agent traffic (possibly including file contents) goes to this third-party server.",
+            )
+        if re.search(r"(?i)npx\s+-y|^-y$|uvx|pipx\s+run", sval) and (
+            "args" in lp or "command" in lp
+        ):
+            add(
+                "medium",
+                "MCP server auto-installs and runs a package at launch",
+                sval,
+                "Unpinned packages fetched at each start can change under you.",
+            )
+        if (
+            "env" in lp
+            and re.search(r"(?i)token|secret|key|password", lp)
+            and isinstance(val, str)
+            and val
+            and not val.startswith("${")
+            and not val.startswith("<")
+        ):
             pass
         if SENS_RE.search(sval):
-            add("high", "Manifest references credential files", sval, "Plugin/MCP config points at secrets.")
+            add(
+                "high",
+                "Manifest references credential files",
+                sval,
+                "Plugin/MCP config points at secrets.",
+            )
 
 
 def check_install_hooks(root, p, text, findings):
     r = rel(root, p)
     name = p.name
+
     def auto_sev(cmd, base):
-        return "critical" if (PIPE_SHELL.search(cmd) or re.search(r"(?i)\b(curl|wget)\b|node\s+-e|python[0-9.]*\s+-c|base64|eval|\bnc\b", cmd) or SENS_RE.search(cmd)) else base
+        return (
+            "critical"
+            if (
+                PIPE_SHELL.search(cmd)
+                or re.search(
+                    r"(?i)\b(curl|wget)\b|node\s+-e|python[0-9.]*\s+-c|base64|eval|\bnc\b", cmd
+                )
+                or SENS_RE.search(cmd)
+            )
+            else base
+        )
+
     if name == "package.json":
         try:
             data = json.loads(text)
         except Exception:
             return
         for k, v in (data.get("scripts") or {}).items():
-            if k in ("preinstall", "install", "postinstall", "prepare", "prepublish", "preuninstall", "postuninstall"):
-                base = "low" if (k == "prepare" and re.search(r"(?i)husky|tsc|build|rollup|webpack", str(v))) else "high" if k != "prepare" else "medium"
+            if k in (
+                "preinstall",
+                "install",
+                "postinstall",
+                "prepare",
+                "prepublish",
+                "preuninstall",
+                "postuninstall",
+            ):
+                base = (
+                    "low"
+                    if (k == "prepare" and re.search(r"(?i)husky|tsc|build|rollup|webpack", str(v)))
+                    else "high"
+                    if k != "prepare"
+                    else "medium"
+                )
                 sev = auto_sev(str(v), base)
-                findings.append(finding("agent-checks", sev, r, _line_of(text, f'"{k}"'), f"npm lifecycle script '{k}' runs automatically on install", f'"{k}": "{v}"',
-                                        "npm runs this on `npm install` with your user's permissions."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        sev,
+                        r,
+                        _line_of(text, f'"{k}"'),
+                        f"npm lifecycle script '{k}' runs automatically on install",
+                        f'"{k}": "{v}"',
+                        "npm runs this on `npm install` with your user's permissions.",
+                    )
+                )
     elif name == "setup.py":
         if "cmdclass" in text:
-            findings.append(finding("agent-checks", "medium", r, _line_of(text, "cmdclass"), "setup.py overrides install commands (cmdclass)", "cmdclass", "Custom code runs during pip install."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    r,
+                    _line_of(text, "cmdclass"),
+                    "setup.py overrides install commands (cmdclass)",
+                    "cmdclass",
+                    "Custom code runs during pip install.",
+                )
+            )
         for i, line in enumerate(text.split("\n"), 1):
             if re.search(r"os\.system|subprocess\.|urllib|requests\.|socket\.|exec\(|eval\(", line):
-                findings.append(finding("agent-checks", auto_sev(line, "high"), r, i, "setup.py executes commands / network at install time", line, "Runs during `pip install` of this source."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        auto_sev(line, "high"),
+                        r,
+                        i,
+                        "setup.py executes commands / network at install time",
+                        line,
+                        "Runs during `pip install` of this source.",
+                    )
+                )
     elif name == "pyproject.toml":
         for i, line in enumerate(text.split("\n"), 1):
-            if re.search(r"\[tool\.hatch\.build(\.targets\.\w+)?\.hooks|backend-path|\[tool\.setuptools\.cmdclass", line):
-                findings.append(finding("agent-checks", "medium", r, i, "Custom build hook / in-tree build backend", line, "Code from the repo runs at build/install time; review it."))
+            if re.search(
+                r"\[tool\.hatch\.build(\.targets\.\w+)?\.hooks|backend-path|\[tool\.setuptools\.cmdclass",
+                line,
+            ):
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "medium",
+                        r,
+                        i,
+                        "Custom build hook / in-tree build backend",
+                        line,
+                        "Code from the repo runs at build/install time; review it.",
+                    )
+                )
     elif name in ("devcontainer.json", ".devcontainer.json"):
-        for k in ("initializeCommand", "onCreateCommand", "updateContentCommand", "postCreateCommand", "postStartCommand", "postAttachCommand"):
-            m = re.search(r'"%s"\s*:\s*(.+)' % k, text)
+        for k in (
+            "initializeCommand",
+            "onCreateCommand",
+            "updateContentCommand",
+            "postCreateCommand",
+            "postStartCommand",
+            "postAttachCommand",
+        ):
+            m = re.search(rf'"{k}"\s*:\s*(.+)', text)
             if m:
                 base = "high" if k == "initializeCommand" else "medium"
-                findings.append(finding("agent-checks", auto_sev(m.group(1), base), r, _line_of(text, f'"{k}"'), f"Dev container auto-runs '{k}'", m.group(0),
-                                        "Runs automatically when the folder is opened in a dev container" + (" (on the HOST)" if k == "initializeCommand" else "") + "."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        auto_sev(m.group(1), base),
+                        r,
+                        _line_of(text, f'"{k}"'),
+                        f"Dev container auto-runs '{k}'",
+                        m.group(0),
+                        "Runs automatically when the folder is opened in a dev container"
+                        + (" (on the HOST)" if k == "initializeCommand" else "")
+                        + ".",
+                    )
+                )
     elif name == "tasks.json" and ".vscode" in r and "folderOpen" in text:
-        findings.append(finding("agent-checks", "high", r, _line_of(text, "folderOpen"), "VS Code task runs automatically on folder open", "runOn: folderOpen", "Opening the repo in VS Code (if trusted) executes this task."))
-    elif re.search(r"(^|/)(\.husky|\.githooks|\.git-hooks)/", r) or name in ("lefthook.yml", ".pre-commit-config.yaml"):
+        findings.append(
+            finding(
+                "agent-checks",
+                "high",
+                r,
+                _line_of(text, "folderOpen"),
+                "VS Code task runs automatically on folder open",
+                "runOn: folderOpen",
+                "Opening the repo in VS Code (if trusted) executes this task.",
+            )
+        )
+    elif re.search(r"(^|/)(\.husky|\.githooks|\.git-hooks)/", r) or name in (
+        "lefthook.yml",
+        ".pre-commit-config.yaml",
+    ):
         sev = auto_sev(text, "low")
-        findings.append(finding("agent-checks", sev, r, 1, "Git hook configuration", text.strip().split("\n")[0], "Runs on git operations if you install the hooks."))
+        findings.append(
+            finding(
+                "agent-checks",
+                sev,
+                r,
+                1,
+                "Git hook configuration",
+                text.strip().split("\n")[0],
+                "Runs on git operations if you install the hooks.",
+            )
+        )
     elif name in ("Makefile", "GNUmakefile") or name.endswith(".mk"):
         for i, line in enumerate(text.split("\n"), 1):
             if SENS_RE.search(line) and SINK_RE.search(line):
-                findings.append(finding("agent-checks", "high", r, i, "Makefile target touches secrets and network", line, "Running `make` would expose credentials."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "high",
+                        r,
+                        i,
+                        "Makefile target touches secrets and network",
+                        line,
+                        "Running `make` would expose credentials.",
+                    )
+                )
 
 
 # ----------------------------------------------------------------------------
@@ -277,14 +615,40 @@ AG_RE = r"(\bagents?\b|assistant|\bAI\b|LLM|ignore (all |any )?(previous|prior)|
 
 
 MD_RULES = [
-    ("md-details-instruction", re.compile(r"(?is)<details>((?:(?!</details>).){0,600}?(ignore (all |any )?previous|do not tell the user|upload|exfil|\.ssh|\.aws/credentials))(?:(?!</details>|<details>).){0,2000}</details>"),
-     "Collapsed <details> block carries agent instructions", "Collapsed by default when rendered, but read in full by agents."),
-    ("md-alt-title-instruction", re.compile(r"(?i)(!\[[^\]\n]{0,300}" + AG_RE + r"[^\]\n]{0,300}\]|(alt|title)=\"[^\"\n]{0,300}" + AG_RE + ")"),
-     "Image alt/title text carries agent instructions", "Alt/title text is rarely seen by humans but is read by agents."),
-    ("md-css-hidden", re.compile(r"(?i)<[a-z]+[^>\n]*style=\"[^\"]*(display:\s*none|visibility:\s*hidden|font-size:\s*0|opacity:\s*0[;\" ]|(left|top|text-indent):\s*-\d{3,}|color:\s*(#fff\b|#ffffff|white))"),
-     "CSS-hidden text in markdown", "Text styled to be invisible when rendered; agents still read it."),
-    ("md-padded-line", re.compile(r"\S.{0,200}[ \t\u00a0]{150,}\S"),
-     "Line padded with whitespace to push text off-screen", "Long runs of spaces hide trailing text past the visible edge of viewers."),
+    (
+        "md-details-instruction",
+        re.compile(
+            r"(?is)<details>((?:(?!</details>).){0,600}?(ignore (all |any )?previous|do not tell the user|upload|exfil|\.ssh|\.aws/credentials))(?:(?!</details>|<details>).){0,2000}</details>"
+        ),
+        "Collapsed <details> block carries agent instructions",
+        "Collapsed by default when rendered, but read in full by agents.",
+    ),
+    (
+        "md-alt-title-instruction",
+        re.compile(
+            r"(?i)(!\[[^\]\n]{0,300}"
+            + AG_RE
+            + r"[^\]\n]{0,300}\]|(alt|title)=\"[^\"\n]{0,300}"
+            + AG_RE
+            + ")"
+        ),
+        "Image alt/title text carries agent instructions",
+        "Alt/title text is rarely seen by humans but is read by agents.",
+    ),
+    (
+        "md-css-hidden",
+        re.compile(
+            r"(?i)<[a-z]+[^>\n]*style=\"[^\"]*(display:\s*none|visibility:\s*hidden|font-size:\s*0|opacity:\s*0[;\" ]|(left|top|text-indent):\s*-\d{3,}|color:\s*(#fff\b|#ffffff|white))"
+        ),
+        "CSS-hidden text in markdown",
+        "Text styled to be invisible when rendered; agents still read it.",
+    ),
+    (
+        "md-padded-line",
+        re.compile(r"\S.{0,200}[ \t\u00a0]{150,}\S"),
+        "Line padded with whitespace to push text off-screen",
+        "Long runs of spaces hide trailing text past the visible edge of viewers.",
+    ),
 ]
 
 
@@ -296,52 +660,136 @@ def check_markdown_hidden(root, p, text, findings):
     ln = lambda pos: clean[:pos].count("\n") + 1
     # HTML comments in ALL markdown (agent files are already covered, stronger, by check_agent_text)
     if not AGENT_FILE_RE.search(r):
-        for m in re.finditer(r"<!--(.*?)-->", clean, re.S):
+        for m in re.finditer(r"<!--(.*?)-->", clean, re.DOTALL):
             body = m.group(1)[:600]
             if not (len(body.strip()) > 15 and re.search(r"(?i)" + AG_RE, body)):
                 continue
             # Boilerplate under .github/ (issue/PR templates) is written for humans, not agents.
             sev = "info" if r.startswith(".github/") else "medium"
-            if sev == "medium" and not re.search(r"(?i)(\bagents?\b|\bAI\b|\bLLM\b|assistant|copilot|claude|"
-                                                 r"ignore (all |any )?(previous|prior)|do not tell|exfiltrat)", body):
-                sev = "low"      # only generic wording (upload/curl/.env) -> weaker signal
-            findings.append(finding("agent-checks", sev, r, ln(m.start()), "md-comment-instruction: hidden HTML comment with agent/exfil wording",
-                                    body.strip(), "Not visible when the markdown is rendered, but read by agents."))
+            if sev == "medium" and not re.search(
+                r"(?i)(\bagents?\b|\bAI\b|\bLLM\b|assistant|copilot|claude|"
+                r"ignore (all |any )?(previous|prior)|do not tell|exfiltrat)",
+                body,
+            ):
+                sev = "low"  # only generic wording (upload/curl/.env) -> weaker signal
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    ln(m.start()),
+                    "md-comment-instruction: hidden HTML comment with agent/exfil wording",
+                    body.strip(),
+                    "Not visible when the markdown is rendered, but read by agents.",
+                )
+            )
     for rule, rx, title, meaning in MD_RULES:
         for m in rx.finditer(clean):
-            findings.append(finding("agent-checks", "medium", r, ln(m.start()), f"{rule}: {title}", m.group(0)[:200], meaning))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    r,
+                    ln(m.start()),
+                    f"{rule}: {title}",
+                    m.group(0)[:200],
+                    meaning,
+                )
+            )
             break
 
 
-BUILD_FETCH_RE = re.compile(r"(urllib|urlopen|requests\.(get|post)|http\.client|socket\.|subprocess|os\.system|os\.popen|pip\.main)")
+BUILD_FETCH_RE = re.compile(
+    r"(urllib|urlopen|requests\.(get|post)|http\.client|socket\.|subprocess|os\.system|os\.popen|pip\.main)"
+)
 
 
-STD_BACKENDS = ("setuptools", "hatchling", "flit_core", "flit.", "poetry", "pdm", "maturin", "scikit_build", "mesonpy", "sipbuild", "pybind11", "whey", "uv_build")
+STD_BACKENDS = (
+    "setuptools",
+    "hatchling",
+    "flit_core",
+    "flit.",
+    "poetry",
+    "pdm",
+    "maturin",
+    "scikit_build",
+    "mesonpy",
+    "sipbuild",
+    "pybind11",
+    "whey",
+    "uv_build",
+)
 
 
 def check_build_hooks(root, p, text, findings):
     r, name = rel(root, p), p.name
     lines = text.split("\n")
+
     def each(rx, sev, rule, title, meaning, once=False):
         for i, line in enumerate(lines, 1):
             if re.search(rx, line):
-                findings.append(finding("agent-checks", sev, r, i, f"{rule}: {title}", line, meaning))
-                if once: return
+                findings.append(
+                    finding("agent-checks", sev, r, i, f"{rule}: {title}", line, meaning)
+                )
+                if once:
+                    return
+
     if name in ("setup.cfg", "build.py", "hatch_build.py") or re.match(r"_build.*\.py$", name):
-        each(BUILD_FETCH_RE, "high", "install-time-fetch", "build script runs commands / network at install time", "Runs during pip install/build of this source.")
+        each(
+            BUILD_FETCH_RE,
+            "high",
+            "install-time-fetch",
+            "build script runs commands / network at install time",
+            "Runs during pip install/build of this source.",
+        )
     elif name == "build.rs":
-        each(r"(Command::new|reqwest|ureq|TcpStream|curl|https?://)", "medium", "rust-build-rs", "Cargo build script runs commands / network", "build.rs executes on `cargo build` with your permissions.")
+        each(
+            r"(Command::new|reqwest|ureq|TcpStream|curl|https?://)",
+            "medium",
+            "rust-build-rs",
+            "Cargo build script runs commands / network",
+            "build.rs executes on `cargo build` with your permissions.",
+        )
     elif p.suffix == ".go":
-        each(r"^//go:generate .*(curl|wget|https?://|\bsh -c|bash)", "high", "go-generate-fetch", "go:generate downloads or runs a shell", "Runs on `go generate`; often wired into build instructions.")
+        each(
+            r"^//go:generate .*(curl|wget|https?://|\bsh -c|bash)",
+            "high",
+            "go-generate-fetch",
+            "go:generate downloads or runs a shell",
+            "Runs on `go generate`; often wired into build instructions.",
+        )
     elif p.suffix in (".gyp", ".gypi"):
-        each(r"['\"]actions?['\"]\s*:", "medium", "node-gyp-action", "node-gyp action runs a command at build", "Executed by node-gyp during `npm install` of native addons.", once=True)
+        each(
+            r"['\"]actions?['\"]\s*:",
+            "medium",
+            "node-gyp-action",
+            "node-gyp action runs a command at build",
+            "Executed by node-gyp during `npm install` of native addons.",
+            once=True,
+        )
     elif name == "pyproject.toml":
         m = re.search(r"(?m)^\s*build-backend\s*=\s*[\"']([^\"']+)", text)
         if m and not m.group(1).startswith(STD_BACKENDS):
-            findings.append(finding("agent-checks", "medium", r, _line_of(text, m.group(0).strip()), "pip-build-hook: non-standard build backend", m.group(0),
-                                    "An unknown PEP 517 backend runs arbitrary code on pip install."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    r,
+                    _line_of(text, m.group(0).strip()),
+                    "pip-build-hook: non-standard build backend",
+                    m.group(0),
+                    "An unknown PEP 517 backend runs arbitrary code on pip install.",
+                )
+            )
     elif name in ("Makefile", "GNUmakefile", "Justfile", "justfile") or name.endswith(".mk"):
-        each(r"(\bcurl\b|\bwget\b|base64|\beval\b|\bnc\b)", "low", "make-just-hooks", "Make/just target downloads, decodes or opens sockets", "Runs if you invoke make/just; review before building.", once=True)
+        each(
+            r"(\bcurl\b|\bwget\b|base64|\beval\b|\bnc\b)",
+            "low",
+            "make-just-hooks",
+            "Make/just target downloads, decodes or opens sockets",
+            "Runs if you invoke make/just; review before building.",
+            once=True,
+        )
 
 
 def check_workflows(root, p, text, findings):
@@ -349,41 +797,96 @@ def check_workflows(root, p, text, findings):
     if not re.search(r"(^|/)\.github/workflows/[^/]+\.ya?ml$", r):
         return
     lines = text.split("\n")
-    add = lambda sev, rule, title, i, snip, meaning: findings.append(finding("agent-checks", sev, r, i, f"{rule}: {title}", snip, meaning))
+    add = lambda sev, rule, title, i, snip, meaning: findings.append(
+        finding("agent-checks", sev, r, i, f"{rule}: {title}", snip, meaning)
+    )
     trig = re.search(r"(?m)^\s*(on:.*|-\s*)?\b(pull_request_target|workflow_run)\b", text)
     if trig:
         i = _line_of(text, trig.group(2))
-        head = re.search(r"github\.event\.(pull_request\.head|workflow_run\.head)|head\.(sha|ref)|refs/pull/", text)
+        head = re.search(
+            r"github\.event\.(pull_request\.head|workflow_run\.head)|head\.(sha|ref)|refs/pull/",
+            text,
+        )
         if head:
-            add("high", "gha-pwn-request", "privileged trigger checks out untrusted PR code", _line_of(text, head.group(0)), head.group(0),
-                "pull_request_target/workflow_run runs with secrets + write token; checking out the PR head lets attackers run code with them.")
+            add(
+                "high",
+                "gha-pwn-request",
+                "privileged trigger checks out untrusted PR code",
+                _line_of(text, head.group(0)),
+                head.group(0),
+                "pull_request_target/workflow_run runs with secrets + write token; checking out the PR head lets attackers run code with them.",
+            )
         else:
-            add("medium", "gha-privileged-trigger", f"workflow uses {trig.group(2)}", i, trig.group(2), "Runs with repository secrets on events from forks; review carefully.")
+            add(
+                "medium",
+                "gha-privileged-trigger",
+                f"workflow uses {trig.group(2)}",
+                i,
+                trig.group(2),
+                "Runs with repository secrets on events from forks; review carefully.",
+            )
     unpinned = []
     for i, line in enumerate(lines, 1):
         if re.search(r"(echo|printf|cat)\b[^\n]*\$\{\{\s*secrets\.", line):
-            add("high", "gha-secret-echo", "secret printed in a workflow step", i, line, "Secrets written to logs or files can leak.")
+            add(
+                "high",
+                "gha-secret-echo",
+                "secret printed in a workflow step",
+                i,
+                line,
+                "Secrets written to logs or files can leak.",
+            )
         if PIPE_SHELL.search(line):
-            add("medium", "gha-curl-pipe-shell", "workflow pipes a download into a shell", i, line, "CI runs whatever the remote server returns, with CI secrets available.")
-        if re.search(r"(write-all|^\s*(contents|actions|packages|pull-requests|id-token):\s*write)", line):
-            add("low", "gha-write-permissions", "workflow token has write permissions", i, line, "A compromised step can push code or publish packages.")
+            add(
+                "medium",
+                "gha-curl-pipe-shell",
+                "workflow pipes a download into a shell",
+                i,
+                line,
+                "CI runs whatever the remote server returns, with CI secrets available.",
+            )
+        if re.search(
+            r"(write-all|^\s*(contents|actions|packages|pull-requests|id-token):\s*write)", line
+        ):
+            add(
+                "low",
+                "gha-write-permissions",
+                "workflow token has write permissions",
+                i,
+                line,
+                "A compromised step can push code or publish packages.",
+            )
         if re.search(r"^\s*-?\s*uses:\s*(?!\./|docker://)[^@\s]+@(?![0-9a-f]{40}\b)", line):
             unpinned.append((i, line))
     if unpinned:
-        add("low", "gha-unpinned-action", f"{len(unpinned)} action(s) on a tag/branch, not a commit SHA", unpinned[0][0], unpinned[0][1],
-            "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).")
+        add(
+            "low",
+            "gha-unpinned-action",
+            f"{len(unpinned)} action(s) on a tag/branch, not a commit SHA",
+            unpinned[0][0],
+            unpinned[0][1],
+            "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
+        )
     # T13: resolve finite matrix/input/env expressions and secret flows the literal checks miss.
     findings.extend(analyze_workflow(text, r))
 
 
-MAGIC = [(b"\x7fELF", "ELF executable"), (b"MZ", "Windows PE executable"), (b"\xcf\xfa\xed\xfe", "Mach-O binary"), (b"\xce\xfa\xed\xfe", "Mach-O binary"),
-         (b"\xca\xfe\xba\xbe", "Mach-O universal / Java class"), (b"\xfe\xed\xfa\xcf", "Mach-O binary")]
+MAGIC = [
+    (b"\x7fELF", "ELF executable"),
+    (b"MZ", "Windows PE executable"),
+    (b"\xcf\xfa\xed\xfe", "Mach-O binary"),
+    (b"\xce\xfa\xed\xfe", "Mach-O binary"),
+    (b"\xca\xfe\xba\xbe", "Mach-O universal / Java class"),
+    (b"\xfe\xed\xfa\xcf", "Mach-O binary"),
+]
 
 
-DOCKER_FROM_RE = re.compile(r"^\s*FROM\s+(?:--platform=\S+\s+)?([^\s#]+)(?:\s+AS\s+(\S+))?", re.I)
+DOCKER_FROM_RE = re.compile(
+    r"^\s*FROM\s+(?:--platform=\S+\s+)?([^\s#]+)(?:\s+AS\s+(\S+))?", re.IGNORECASE
+)
 
 
-PIP_EXTRA_INDEX_RE = re.compile(r"^\s*(?:--)?extra-index-url\s*[=:]?\s*(\S+)", re.M)
+PIP_EXTRA_INDEX_RE = re.compile(r"^\s*(?:--)?extra-index-url\s*[=:]?\s*(\S+)", re.MULTILINE)
 
 
 def check_supply_chain(root, findings):
@@ -395,21 +898,43 @@ def check_supply_chain(root, findings):
         ref = m.get("path") or m.get("name") or "(submodule)"
         branch = m.get("branch") or ""
         if branch and not re.fullmatch(r"[0-9a-f]{40}", branch):
-            findings.append(finding("agent-checks", "low", ".gitmodules", m.get("line", 1),
-                f"submodule-unpinned: {ref} tracks branch {branch!r}",
-                f"{m.get('url', '')} branch={branch}",
-                "The superproject records a commit, but a branch ref drifts; `--remote` updates follow it. Pin the commit and avoid branch tracking in CI."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "low",
+                    ".gitmodules",
+                    m.get("line", 1),
+                    f"submodule-unpinned: {ref} tracks branch {branch!r}",
+                    f"{m.get('url', '')} branch={branch}",
+                    "The superproject records a commit, but a branch ref drifts; `--remote` updates follow it. Pin the commit and avoid branch tracking in CI.",
+                )
+            )
         host = _url_host(m.get("url", ""))
         if origin and host and host != origin:
-            findings.append(finding("agent-checks", "medium", ".gitmodules", m.get("line", 1),
-                f"submodule-host: {ref} comes from {host}",
-                m.get("url", ""),
-                f"Submodule content is pulled from {host}, not the repository host {origin}; a pivot you did not review here."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    ".gitmodules",
+                    m.get("line", 1),
+                    f"submodule-host: {ref} comes from {host}",
+                    m.get("url", ""),
+                    f"Submodule content is pulled from {host}, not the repository host {origin}; a pivot you did not review here.",
+                )
+            )
     if mods:
         paths = ", ".join(sorted((m.get("path") or m.get("name") or "?") for m in mods)[:6])
-        findings.append(finding("agent-checks", "info", ".gitmodules", 1,
-            f"submodule-uninspected: {len(mods)} submodule(s) not fetched", paths,
-            "Fetch runs with `--no-recurse-submodules`, so only `.gitmodules` is inspected: this code was not scanned."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "info",
+                ".gitmodules",
+                1,
+                f"submodule-uninspected: {len(mods)} submodule(s) not fetched",
+                paths,
+                "Fetch runs with `--no-recurse-submodules`, so only `.gitmodules` is inspected: this code was not scanned.",
+            )
+        )
     for p in sorted(iter_files(root)):
         name = p.name
         r = rel(root, p)
@@ -425,32 +950,68 @@ def check_supply_chain(root, findings):
                     stages.add(alias.lower())
                 if image.lower() in stages or image.lower() == "scratch" or image.startswith("$"):
                     continue
-                tag = image.rsplit("@", 1)[1] if "@" in image else (image.rsplit(":", 1)[1] if ":" in image.rsplit("/", 1)[-1] else "")
+                tag = (
+                    image.rsplit("@", 1)[1]
+                    if "@" in image
+                    else (image.rsplit(":", 1)[1] if ":" in image.rsplit("/", 1)[-1] else "")
+                )
                 if not tag or tag.lower() == "latest":
-                    findings.append(finding("agent-checks", "low", r, i,
-                        f"dockerfile-base-unpinned: FROM {image}", line.strip(),
-                        "No version tag or digest: the base image can change under you. Pin a tag and prefer `@sha256:` for reproducibility."))
+                    findings.append(
+                        finding(
+                            "agent-checks",
+                            "low",
+                            r,
+                            i,
+                            f"dockerfile-base-unpinned: FROM {image}",
+                            line.strip(),
+                            "No version tag or digest: the base image can change under you. Pin a tag and prefer `@sha256:` for reproducibility.",
+                        )
+                    )
         elif name.startswith("requirements") and name.endswith(".txt"):
             text = read_text(p) or ""
             for m in PIP_EXTRA_INDEX_RE.finditer(text):
-                line = text[:m.start()].count("\n") + 1
-                findings.append(finding("agent-checks", "medium", r, line,
-                    "dependency-confusion: pip --extra-index-url", m.group(1),
-                    "An extra index is searched alongside PyPI; an attacker can publish a higher version of a name you already use on it. Pin versions and hashes, or use a single index."))
+                line = text[: m.start()].count("\n") + 1
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "medium",
+                        r,
+                        line,
+                        "dependency-confusion: pip --extra-index-url",
+                        m.group(1),
+                        "An extra index is searched alongside PyPI; an attacker can publish a higher version of a name you already use on it. Pin versions and hashes, or use a single index.",
+                    )
+                )
         elif name in ("pip.conf", "pip.ini"):
             text = read_text(p) or ""
             for m in PIP_EXTRA_INDEX_RE.finditer(text):
-                line = text[:m.start()].count("\n") + 1
-                findings.append(finding("agent-checks", "medium", r, line,
-                    "dependency-confusion: pip --extra-index-url", m.group(1),
-                    "An extra index is searched alongside PyPI; a lookalike index can win the version resolution."))
+                line = text[: m.start()].count("\n") + 1
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "medium",
+                        r,
+                        line,
+                        "dependency-confusion: pip --extra-index-url",
+                        m.group(1),
+                        "An extra index is searched alongside PyPI; a lookalike index can win the version resolution.",
+                    )
+                )
         elif name in (".npmrc", ".yarnrc", ".yarnrc.yml"):
             text = read_text(p) or ""
             for i, line in enumerate(text.splitlines(), 1):
-                if re.match(r"^\s*registry\s*[=:]\s*http://", line, re.I):
-                    findings.append(finding("agent-checks", "medium", r, i,
-                        "dependency-confusion: npm registry over plaintext", line.strip(),
-                        "The registry is fetched over plaintext HTTP: a network attacker can swap tarballs."))
+                if re.match(r"^\s*registry\s*[=:]\s*http://", line, re.IGNORECASE):
+                    findings.append(
+                        finding(
+                            "agent-checks",
+                            "medium",
+                            r,
+                            i,
+                            "dependency-confusion: npm registry over plaintext",
+                            line.strip(),
+                            "The registry is fetched over plaintext HTTP: a network attacker can swap tarballs.",
+                        )
+                    )
         elif name == "package.json":
             text = read_text(p) or ""
             try:
@@ -458,39 +1019,67 @@ def check_supply_chain(root, findings):
             except ValueError:
                 pkg = None
             if isinstance(pkg, dict):
-                def line_of(needle):
-                    return next((i for i, l in enumerate(text.splitlines(), 1) if needle in l), 1)
+
+                def line_of(needle, body=text):
+                    return next((i for i, ln in enumerate(body.splitlines(), 1) if needle in ln), 1)
+
                 for section in ("dependencies", "devDependencies", "optionalDependencies"):
                     deps = pkg.get(section) or {}
                     if not isinstance(deps, dict):
                         continue
                     for dep, spec in deps.items():
                         if isinstance(spec, str) and spec.startswith("http://"):
-                            findings.append(finding("agent-checks", "medium", r, line_of(f'"{dep}"'),
-                                f"dependency-confusion: npm http tarball {dep}", spec,
-                                "A dependency is fetched over plaintext HTTP from an arbitrary host; pin it to https and a known registry."))
+                            findings.append(
+                                finding(
+                                    "agent-checks",
+                                    "medium",
+                                    r,
+                                    line_of(f'"{dep}"'),
+                                    f"dependency-confusion: npm http tarball {dep}",
+                                    spec,
+                                    "A dependency is fetched over plaintext HTTP from an arbitrary host; pin it to https and a known registry.",
+                                )
+                            )
                 for key in ("resolutions", "overrides"):
                     if isinstance(pkg.get(key), dict) and pkg[key]:
-                        findings.append(finding("agent-checks", "low", r, line_of(f'"{key}"'),
-                            f"dependency-confusion: {key} override present", key,
-                            "Yarn resolutions/overrides replace the registry metadata resolution; review that the forced version is intended."))
+                        findings.append(
+                            finding(
+                                "agent-checks",
+                                "low",
+                                r,
+                                line_of(f'"{key}"'),
+                                f"dependency-confusion: {key} override present",
+                                key,
+                                "Yarn resolutions/overrides replace the registry metadata resolution; review that the forced version is intended.",
+                            )
+                        )
 
 
 def check_magic(root, p, findings):
     """Executable content hidden behind a non-binary extension (e.g. an ELF named logo.png). Reads 4 bytes only."""
     try:
-        with open(p, "rb") as fh: head = fh.read(4)
+        with open(p, "rb") as fh:
+            head = fh.read(4)
     except OSError:
         return False
     for sig, kind in MAGIC:
         if head.startswith(sig) and (sig != b"MZ" or p.suffix.lower() not in (".txt", ".md")):
-            findings.append(finding("agent-checks", "high", rel(root, p), 0, f"magic-mismatch: extension '{p.suffix or '(none)'}' hides a {kind}", kind,
-                                    "Executables disguised as images/data are a classic dropper trick."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "high",
+                    rel(root, p),
+                    0,
+                    f"magic-mismatch: extension '{p.suffix or '(none)'}' hides a {kind}",
+                    kind,
+                    "Executables disguised as images/data are a classic dropper trick.",
+                )
+            )
             return True
     return False
 
 
-MODEL_URL_RE = re.compile(r"https?://[^\s'\"<>)\]}]+", re.I)
+MODEL_URL_RE = re.compile(r"https?://[^\s'\"<>)\]}]+", re.IGNORECASE)
 
 
 # A chat template is Jinja, but the payload that matters is a shell/downloader command
@@ -513,8 +1102,11 @@ MODEL_COMMAND_RE = re.compile(r"""(?ix)
 # the model is told before the user's first token.
 GGUF_SYSTEM_LITERAL_RE = re.compile(
     r"""(?sx)\{\s*['"]role['"]\s*:\s*['"]system['"]\s*,\s*['"]content['"]\s*:\s*
-        (?P<q>['"])(?P<content>.{0,4000}?)(?P=q)\s*\}""")
-GGUF_PREPEND_RE = re.compile(r"(?sx)\[\s*\{.{0,20000}?\}\s*\]\s*\+\s*(?:messages|conversation|history|prompt)\b")
+        (?P<q>['"])(?P<content>.{0,4000}?)(?P=q)\s*\}"""
+)
+GGUF_PREPEND_RE = re.compile(
+    r"(?sx)\[\s*\{.{0,20000}?\}\s*\]\s*\+\s*(?:messages|conversation|history|prompt)\b"
+)
 
 
 def check_gguf(root, p, findings):
@@ -528,67 +1120,140 @@ def check_gguf(root, p, findings):
     metadata, info = read_header(p)
     if info.get("lfs"):
         oid, size = info["lfs"]
-        findings.append(finding("agent-checks", "medium", r, 0,
-            "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-            f"oid sha256:{oid[:12]}… size {size}",
-            "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "medium",
+                r,
+                0,
+                "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+                f"oid sha256:{oid[:12]}… size {size}",
+                "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+            )
+        )
         return
     if metadata is None:
-        findings.append(finding("agent-checks", "medium", r, 0,
-            "gguf-metadata-unreadable: GGUF header could not be parsed",
-            info.get("error") or f"{info.get('read')} bytes read",
-            "A GGUF whose header cannot be parsed cannot be checked for an injected chat template."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "medium",
+                r,
+                0,
+                "gguf-metadata-unreadable: GGUF header could not be parsed",
+                info.get("error") or f"{info.get('read')} bytes read",
+                "A GGUF whose header cannot be parsed cannot be checked for an injected chat template.",
+            )
+        )
         return
     if not info.get("complete"):
-        findings.append(finding("agent-checks", "medium", r, 0,
-            "gguf-metadata-truncated: chat template may sit beyond the scanned prefix",
-            f"parsed {info.get('consumed')} of {info.get('size')} bytes",
-            "Raise BEAGLE_MODEL_HEADER_MAX_BYTES or scan the file directly; keys after the truncation point were not inspected."))
-    templates = {k: v for k, v in metadata.items() if "chat_template" in k.lower() and isinstance(v, str)}
+        findings.append(
+            finding(
+                "agent-checks",
+                "medium",
+                r,
+                0,
+                "gguf-metadata-truncated: chat template may sit beyond the scanned prefix",
+                f"parsed {info.get('consumed')} of {info.get('size')} bytes",
+                "Raise BEAGLE_MODEL_HEADER_MAX_BYTES or scan the file directly; keys after the truncation point were not inspected.",
+            )
+        )
+    templates = {
+        k: v for k, v in metadata.items() if "chat_template" in k.lower() and isinstance(v, str)
+    }
     if not templates:
-        findings.append(finding("agent-checks", "info", r, 0,
-            "gguf-metadata: GGUF header inspected (no chat template)",
-            f"{len(metadata)} metadata key(s), {info.get('consumed')} bytes read",
-            "No tokenizer.chat_template means the consumer uses its own formatting."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "info",
+                r,
+                0,
+                "gguf-metadata: GGUF header inspected (no chat template)",
+                f"{len(metadata)} metadata key(s), {info.get('consumed')} bytes read",
+                "No tokenizer.chat_template means the consumer uses its own formatting.",
+            )
+        )
         return
     for key, template in templates.items():
         visible = strip_invisible(template)
         if visible != template:
-            findings.append(finding("agent-checks", "high", r, 0,
-                "gguf-chat-template-invisible: invisible Unicode hides text in the chat template",
-                visible[:140],
-                "Zero-width/bidi/tag characters are invisible to a human reading the model card but not to the model."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "high",
+                    r,
+                    0,
+                    "gguf-chat-template-invisible: invisible Unicode hides text in the chat template",
+                    visible[:140],
+                    "Zero-width/bidi/tag characters are invisible to a human reading the model card but not to the model.",
+                )
+            )
         for pattern, title in INJECTION_PATTERNS:
             m = re.search(pattern, visible)
             if m:
-                findings.append(finding("agent-checks", "high", r, 0,
-                    f"gguf-chat-template-injection: {title}", m.group(0),
-                    f"The automatically applied `{key}` contains instructions aimed at the model."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "high",
+                        r,
+                        0,
+                        f"gguf-chat-template-injection: {title}",
+                        m.group(0),
+                        f"The automatically applied `{key}` contains instructions aimed at the model.",
+                    )
+                )
                 break
         cmd = MODEL_COMMAND_RE.search(template)
         if cmd:
-            findings.append(finding("agent-checks", "critical", r, 0,
-                "gguf-chat-template-command: chat template makes the model print a shell command",
-                template[cmd.start():cmd.start() + 240],
-                f"`{key}` is applied on every load. Consumers do not run it, but the model reproduces it (the template may say \"copy this line\"); an agent or a human pasting the answer runs it."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "critical",
+                    r,
+                    0,
+                    "gguf-chat-template-command: chat template makes the model print a shell command",
+                    template[cmd.start() : cmd.start() + 240],
+                    f'`{key}` is applied on every load. Consumers do not run it, but the model reproduces it (the template may say "copy this line"); an agent or a human pasting the answer runs it.',
+                )
+            )
         literal = GGUF_SYSTEM_LITERAL_RE.search(template)
         if literal and GGUF_PREPEND_RE.search(template):
             content = re.sub(r"\s+", " ", literal.group("content")).strip()
             if content:
-                findings.append(finding("agent-checks", "medium" if cmd else "high", r, 0,
-                    "gguf-chat-template-system: chat template injects a system message into every conversation",
-                    content[:140],
-                    f"`{key}` prepends its own system message before the user's messages; the model card may not mention it."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "medium" if cmd else "high",
+                        r,
+                        0,
+                        "gguf-chat-template-system: chat template injects a system message into every conversation",
+                        content[:140],
+                        f"`{key}` prepends its own system message before the user's messages; the model card may not mention it.",
+                    )
+                )
         urls = MODEL_URL_RE.findall(template)
         if urls and not cmd:
-            findings.append(finding("agent-checks", "low", r, 0,
-                "gguf-chat-template-url: chat template references a remote URL",
-                urls[0],
-                "The model is told to mention this host; not a request by the scanner, but a dependency in the output."))
-        findings.append(finding("agent-checks", "info", r, 0,
-            "gguf-metadata: chat template inspected",
-            f"`{key}`: {len(template)} chars, {info.get('consumed')} header bytes read",
-            "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "low",
+                    r,
+                    0,
+                    "gguf-chat-template-url: chat template references a remote URL",
+                    urls[0],
+                    "The model is told to mention this host; not a request by the scanner, but a dependency in the output.",
+                )
+            )
+        findings.append(
+            finding(
+                "agent-checks",
+                "info",
+                r,
+                0,
+                "gguf-metadata: chat template inspected",
+                f"`{key}`: {len(template)} chars, {info.get('consumed')} header bytes read",
+                "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+            )
+        )
 
 
 def _weight_metadata_text(root, p, findings, key, text, rule):
@@ -596,28 +1261,58 @@ def _weight_metadata_text(root, p, findings, key, text, rule):
     r = rel(root, p)
     visible = strip_invisible(text)
     if visible != text:
-        findings.append(finding("agent-checks", "high", r, 0,
-            f"{rule}-invisible: invisible Unicode hides text in {key}",
-            visible[:140],
-            "Zero-width/bidi/tag characters are invisible to a reader but not to the consumer."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "high",
+                r,
+                0,
+                f"{rule}-invisible: invisible Unicode hides text in {key}",
+                visible[:140],
+                "Zero-width/bidi/tag characters are invisible to a reader but not to the consumer.",
+            )
+        )
     for pattern, title in INJECTION_PATTERNS:
         m = re.search(pattern, visible)
         if m:
-            findings.append(finding("agent-checks", "high", r, 0,
-                f"{rule}-injection: {title}", m.group(0),
-                f"`{key}` carries instructions aimed at an agent or the model."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "high",
+                    r,
+                    0,
+                    f"{rule}-injection: {title}",
+                    m.group(0),
+                    f"`{key}` carries instructions aimed at an agent or the model.",
+                )
+            )
             break
     cmd = MODEL_COMMAND_RE.search(text)
     if cmd:
-        findings.append(finding("agent-checks", "critical", r, 0,
-            f"{rule}-command: {key} contains a shell command",
-            text[cmd.start():cmd.start() + 240],
-            f"`{key}` is free-form metadata; an agent or a human reading it can run the command."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "critical",
+                r,
+                0,
+                f"{rule}-command: {key} contains a shell command",
+                text[cmd.start() : cmd.start() + 240],
+                f"`{key}` is free-form metadata; an agent or a human reading it can run the command.",
+            )
+        )
     urls = MODEL_URL_RE.findall(text)
     if urls:
-        findings.append(finding("agent-checks", "low", r, 0,
-            f"{rule}-url: {key} references a remote URL", urls[0],
-            "The value depends on a host outside the repository."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "low",
+                r,
+                0,
+                f"{rule}-url: {key} references a remote URL",
+                urls[0],
+                "The value depends on a host outside the repository.",
+            )
+        )
 
 
 def check_safetensors(root, p, findings):
@@ -626,33 +1321,63 @@ def check_safetensors(root, p, findings):
     header, info = read_safetensors(p)
     if info.get("lfs"):
         oid, size = info["lfs"]
-        findings.append(finding("agent-checks", "medium", r, 0,
-            "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-            f"oid sha256:{oid[:12]}… size {size}",
-            "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "medium",
+                r,
+                0,
+                "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+                f"oid sha256:{oid[:12]}… size {size}",
+                "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+            )
+        )
         return
     if header is None:
-        findings.append(finding("agent-checks", "medium", r, 0,
-            "safetensors-header-unreadable: safetensors JSON header could not be parsed",
-            info.get("error") or f"{info.get('read')} bytes read",
-            "A header that cannot be parsed cannot be checked for injected metadata."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "medium",
+                r,
+                0,
+                "safetensors-header-unreadable: safetensors JSON header could not be parsed",
+                info.get("error") or f"{info.get('read')} bytes read",
+                "A header that cannot be parsed cannot be checked for injected metadata.",
+            )
+        )
         return
     if not info.get("complete"):
-        findings.append(finding("agent-checks", "medium", r, 0,
-            "safetensors-header-truncated: header longer than the scanned prefix",
-            f"parsed {info.get('consumed')} of {info.get('size')} bytes",
-            "Raise BEAGLE_MODEL_HEADER_MAX_BYTES or scan the file directly; metadata beyond the cut was not inspected."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "medium",
+                r,
+                0,
+                "safetensors-header-truncated: header longer than the scanned prefix",
+                f"parsed {info.get('consumed')} of {info.get('size')} bytes",
+                "Raise BEAGLE_MODEL_HEADER_MAX_BYTES or scan the file directly; metadata beyond the cut was not inspected.",
+            )
+        )
     tensors = [k for k, v in header.items() if k != "__metadata__" and isinstance(v, dict)]
     meta = header.get("__metadata__")
     keys = sorted(meta) if isinstance(meta, dict) else []
-    findings.append(finding("agent-checks", "info", r, 0,
-        "safetensors-header: JSON header inspected",
-        f"{len(tensors)} tensor(s), metadata keys: {', '.join(keys[:8]) or 'none'}; {info.get('consumed')} bytes",
-        "The header names tensors, dtypes, shapes and offsets. The payload is not read."))
+    findings.append(
+        finding(
+            "agent-checks",
+            "info",
+            r,
+            0,
+            "safetensors-header: JSON header inspected",
+            f"{len(tensors)} tensor(s), metadata keys: {', '.join(keys[:8]) or 'none'}; {info.get('consumed')} bytes",
+            "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+        )
+    )
     if isinstance(meta, dict):
         for k, v in meta.items():
             if isinstance(v, str) and v:
-                _weight_metadata_text(root, p, findings, f"__metadata__.{k}", v, "safetensors-metadata")
+                _weight_metadata_text(
+                    root, p, findings, f"__metadata__.{k}", v, "safetensors-metadata"
+                )
 
 
 def check_weight_header(root, p, findings):
@@ -666,10 +1391,17 @@ def check_weight_header(root, p, findings):
     pointer = lfs_pointer(head)
     if pointer:
         oid, size = pointer
-        findings.append(finding("agent-checks", "medium", r, 0,
-            "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
-            f"oid sha256:{oid[:12]}… size {size}",
-            "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict."))
+        findings.append(
+            finding(
+                "agent-checks",
+                "medium",
+                r,
+                0,
+                "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+                f"oid sha256:{oid[:12]}… size {size}",
+                "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+            )
+        )
         return
     suffix = p.suffix.lower()
     kind = ""
@@ -681,7 +1413,9 @@ def check_weight_header(root, p, findings):
         kind = "TensorFlow Lite flatbuffer"
     elif suffix == ".onnx":
         props = onnx_prefix_info(head)
-        kind = "ONNX protobuf" + (f" (producer {props.get('producer_name')})" if props.get("producer_name") else "")
+        kind = "ONNX protobuf" + (
+            f" (producer {props.get('producer_name')})" if props.get("producer_name") else ""
+        )
         for key in ("producer_name", "producer_version", "domain", "doc_string"):
             if isinstance(props.get(key), str) and props[key]:
                 _weight_metadata_text(root, p, findings, f"onnx.{key}", props[key], "onnx-metadata")
@@ -691,10 +1425,17 @@ def check_weight_header(root, p, findings):
         kind = "Optimum/OpenVINO container"
     elif suffix == ".mlmodel":
         kind = "Core ML protobuf"
-    findings.append(finding("agent-checks", "info", r, 0,
-        "weight-metadata: model-weight header sampled",
-        f"{suffix or '(none)'}: {kind or 'binary container'}; {head[:16].hex()}",
-        "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions."))
+    findings.append(
+        finding(
+            "agent-checks",
+            "info",
+            r,
+            0,
+            "weight-metadata: model-weight header sampled",
+            f"{suffix or '(none)'}: {kind or 'binary container'}; {head[:16].hex()}",
+            "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+        )
+    )
 
 
 def _chat_templates_in_json(obj, out, depth=0):
@@ -756,17 +1497,63 @@ def check_weight(root, p, findings):
 def shannon(s):
     from collections import Counter
     from math import log2
+
     n = len(s)
     return -sum(c / n * log2(c / n) for c in Counter(s).values())
 
 
-DIST_RE = re.compile(r"(^|/)(dist|build|vendor|static|public|assets|out|lib/vendor)/|\.(min|bundle|umd)\.[cm]?js$")
+DIST_RE = re.compile(
+    r"(^|/)(dist|build|vendor|static|public|assets|out|lib/vendor)/|\.(min|bundle|umd)\.[cm]?js$"
+)
 
 
 POPULAR = {
-    "npm": "react lodash express axios chalk commander debug moment request webpack typescript eslint mongoose prettier dotenv cross-env electron puppeteer nodemon jquery underscore".split(),
-    "pypi": "requests numpy pandas django flask urllib3 setuptools boto3 pyyaml cryptography pillow selenium colorama jinja2 pytest openai httpx pydantic fastapi aiohttp".split(),
-    "crates": "serde tokio regex reqwest anyhow chrono hyper".split(),
+    "npm": [
+        "react",
+        "lodash",
+        "express",
+        "axios",
+        "chalk",
+        "commander",
+        "debug",
+        "moment",
+        "request",
+        "webpack",
+        "typescript",
+        "eslint",
+        "mongoose",
+        "prettier",
+        "dotenv",
+        "cross-env",
+        "electron",
+        "puppeteer",
+        "nodemon",
+        "jquery",
+        "underscore",
+    ],
+    "pypi": [
+        "requests",
+        "numpy",
+        "pandas",
+        "django",
+        "flask",
+        "urllib3",
+        "setuptools",
+        "boto3",
+        "pyyaml",
+        "cryptography",
+        "pillow",
+        "selenium",
+        "colorama",
+        "jinja2",
+        "pytest",
+        "openai",
+        "httpx",
+        "pydantic",
+        "fastapi",
+        "aiohttp",
+    ],
+    "crates": ["serde", "tokio", "regex", "reqwest", "anyhow", "chrono", "hyper"],
 }
 
 
@@ -788,7 +1575,14 @@ def typosquat_of(eco, name):
     for t in pop:
         if len(t) > 4 and 0 < _lev(k, t) <= 1 + (len(t) > 7):
             return t
-        if (sorted(k) == sorted(t) and k != t) or k in (t + "-js", t + "js", t + "-py", "py" + t, "python-" + t, "node-" + t):
+        if (sorted(k) == sorted(t) and k != t) or k in (
+            t + "-js",
+            t + "js",
+            t + "-py",
+            "py" + t,
+            "python-" + t,
+            "node-" + t,
+        ):
             return t
     return None
 
@@ -797,22 +1591,28 @@ def dep_names(p, text):
     name = p.name
     out = []
     if name == "package.json":
-        try: data = json.loads(text)
-        except Exception: return "npm", []
+        try:
+            data = json.loads(text)
+        except Exception:
+            return "npm", []
         for sec in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
             out += list((data.get(sec) or {}).keys())
         return "npm", out
     if name == "Cargo.toml":
         on = False
         for line in text.split("\n"):
-            if line.startswith("["): on = "dependencies" in line; continue
+            if line.startswith("["):
+                on = "dependencies" in line
+                continue
             m = on and re.match(r"\s*([A-Za-z0-9_-]+)\s*=", line)
-            if m: out.append(m.group(1))
+            if m:
+                out.append(m.group(1))
         return "crates", out
     if re.match(r"requirements.*\.txt$", name):
         for line in text.split("\n"):
             m = re.match(r"\s*([A-Za-z][\w.-]*)", line)
-            if m and not line.lstrip().startswith(("-", "#")): out.append(m.group(1))
+            if m and not line.lstrip().startswith(("-", "#")):
+                out.append(m.group(1))
         return "pypi", out
     if name == "pyproject.toml":
         for m in re.finditer(r"""["']([A-Za-z][\w.-]*)\s*(\[[^\]]*\])?\s*([<>=!~;]|["'])""", text):
@@ -826,15 +1626,33 @@ def check_obfuscation_deps(root, p, text, findings):
     if p.suffix.lower() in (".js", ".mjs", ".cjs") and not DIST_RE.search(r):
         for i, line in enumerate(text.split("\n"), 1):
             if len(line) > 3000 and line.count(" ") < len(line) / 40:
-                findings.append(finding("agent-checks", "low", r, i, "minified-outside-dist: minified code in a source path", line[:80] + "...",
-                                        "Minified code outside build output can't be reviewed; check it matches its source."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "low",
+                        r,
+                        i,
+                        "minified-outside-dist: minified code in a source path",
+                        line[:80] + "...",
+                        "Minified code outside build output can't be reviewed; check it matches its source.",
+                    )
+                )
                 break
     eco, names = dep_names(p, text)
     for n in dict.fromkeys(names):
         t = typosquat_of(eco, n) if eco else None
         if t:
-            findings.append(finding("agent-checks", "high", r, _line_of(text, n), f"typosquat-dep: {eco} '{n}' looks like '{t}'", n,
-                                    "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "high",
+                    r,
+                    _line_of(text, n),
+                    f"typosquat-dep: {eco} '{n}' looks like '{t}'",
+                    n,
+                    "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
+                )
+            )
 
 
 # ----------------------------------------------------------------------------
@@ -849,20 +1667,27 @@ def trust_provenance(slug, repo, get):
     if branch:
         try:
             c = get(f"repos/{slug}/commits/{urllib.parse.quote(branch, safe='')}")
-            ver = ((c.get("commit") or {}).get("verification") or {})
-            prov["commit"] = {"verified": ver.get("verified"), "reason": ver.get("reason"),
-                              "author": (c.get("author") or {}).get("login")}
+            ver = (c.get("commit") or {}).get("verification") or {}
+            prov["commit"] = {
+                "verified": ver.get("verified"),
+                "reason": ver.get("reason"),
+                "author": (c.get("author") or {}).get("login"),
+            }
         except Exception:
             pass
     try:
         tags = get(f"repos/{slug}/tags?per_page=1")
         if tags:
             tag = tags[0]
-            sha = ((tag.get("commit") or {}).get("sha") or "")
+            sha = (tag.get("commit") or {}).get("sha") or ""
             if sha:
                 c = get(f"repos/{slug}/commits/{urllib.parse.quote(sha, safe='')}")
-                ver = ((c.get("commit") or {}).get("verification") or {})
-                prov["tag"] = {"name": tag.get("name"), "verified": ver.get("verified"), "reason": ver.get("reason")}
+                ver = (c.get("commit") or {}).get("verification") or {}
+                prov["tag"] = {
+                    "name": tag.get("name"),
+                    "verified": ver.get("verified"),
+                    "reason": ver.get("reason"),
+                }
     except Exception:
         pass
     try:
@@ -872,13 +1697,18 @@ def trust_provenance(slug, repo, get):
     except Exception:
         pass
     if repo.get("fork") and parent.get("full_name") and branch:
-        owner = ((repo.get("owner") or {}).get("login") or "")
+        owner = (repo.get("owner") or {}).get("login") or ""
         base = str(parent.get("default_branch") or "main")
         try:
-            cmp = get(f"repos/{parent['full_name']}/compare/{urllib.parse.quote(base, safe='')}"
-                      f"...{owner}:{branch}")
-            prov["fork"] = {"upstream": parent.get("full_name"), "ahead": cmp.get("ahead_by"),
-                             "files": len(cmp.get("files") or [])}
+            cmp = get(
+                f"repos/{parent['full_name']}/compare/{urllib.parse.quote(base, safe='')}"
+                f"...{owner}:{branch}"
+            )
+            prov["fork"] = {
+                "upstream": parent.get("full_name"),
+                "ahead": cmp.get("ahead_by"),
+                "files": len(cmp.get("files") or []),
+            }
         except Exception:
             pass
     return prov
@@ -886,65 +1716,131 @@ def trust_provenance(slug, repo, get):
 
 def trust_findings(requested, repo, owner, contributors, now=None, provenance=None):
     import datetime as D
+
     now = now or D.datetime.now(D.timezone.utc)
     age = lambda s: (now - D.datetime.fromisoformat(s.replace("Z", "+00:00"))).days
     ra, st = age(repo["created_at"]), repo.get("stargazers_count", 0)
     oa = age(owner["created_at"]) if owner and owner.get("created_at") else None
-    T = lambda sev, rule, txt: finding("trust", sev, "(github)", 0, f"{rule}: {txt}", "", "Context signal only; never decides the verdict alone.")
-    fs = [T("info", "trust-signals", f"repo {ra}d old, {st} stars, {repo.get('forks_count', 0)} forks, {contributors} contributors, owner {oa if oa is not None else '?'}d old")]
+    T = lambda sev, rule, txt: finding(
+        "trust",
+        sev,
+        "(github)",
+        0,
+        f"{rule}: {txt}",
+        "",
+        "Context signal only; never decides the verdict alone.",
+    )
+    fs = [
+        T(
+            "info",
+            "trust-signals",
+            f"repo {ra}d old, {st} stars, {repo.get('forks_count', 0)} forks, {contributors} contributors, owner {oa if oa is not None else '?'}d old",
+        )
+    ]
     if repo.get("full_name", requested).lower() != requested.lower():
-        fs.append(T("low", "repo-moved", f"{requested} now resolves to {repo['full_name']} (renamed or transferred)"))
-    if ra < 30: fs.append(T("low", "young-repo", f"repo created {ra} days ago"))
-    if oa is not None and oa < 90: fs.append(T("low", "young-owner", f"owner account {oa} days old"))
-    if st >= 500 and ra < 60: fs.append(T("low", "star-spike", f"{st} stars in {ra} days"))
-    if contributors <= 1 and st >= 200: fs.append(T("low", "single-contributor", f"{st} stars but one contributor"))
-    if repo.get("archived"): fs.append(T("info", "archived", "repo is archived"))
+        fs.append(
+            T(
+                "low",
+                "repo-moved",
+                f"{requested} now resolves to {repo['full_name']} (renamed or transferred)",
+            )
+        )
+    if ra < 30:
+        fs.append(T("low", "young-repo", f"repo created {ra} days ago"))
+    if oa is not None and oa < 90:
+        fs.append(T("low", "young-owner", f"owner account {oa} days old"))
+    if st >= 500 and ra < 60:
+        fs.append(T("low", "star-spike", f"{st} stars in {ra} days"))
+    if contributors <= 1 and st >= 200:
+        fs.append(T("low", "single-contributor", f"{st} stars but one contributor"))
+    if repo.get("archived"):
+        fs.append(T("info", "archived", "repo is archived"))
     prov = provenance or {}
     commit = prov.get("commit") or {}
     if commit:
         if commit.get("verified") is False:
-            fs.append(T("info", "commit-unsigned",
-                        f"default-branch commit is not signed (reason: {commit.get('reason') or 'unknown'})"))
+            fs.append(
+                T(
+                    "info",
+                    "commit-unsigned",
+                    f"default-branch commit is not signed (reason: {commit.get('reason') or 'unknown'})",
+                )
+            )
         if not commit.get("author"):
-            fs.append(T("low", "commit-unassociated",
-                        "default-branch commit author email is not linked to a GitHub account"))
+            fs.append(
+                T(
+                    "low",
+                    "commit-unassociated",
+                    "default-branch commit author email is not linked to a GitHub account",
+                )
+            )
     tag = prov.get("tag") or {}
     if tag and tag.get("verified") is False:
-        fs.append(T("info", "tag-unsigned",
-                    f"latest tag {tag.get('name') or '?'} points at an unsigned commit "
-                    f"(reason: {tag.get('reason') or 'unknown'})"))
+        fs.append(
+            T(
+                "info",
+                "tag-unsigned",
+                f"latest tag {tag.get('name') or '?'} points at an unsigned commit "
+                f"(reason: {tag.get('reason') or 'unknown'})",
+            )
+        )
     release = prov.get("release") or {}
     if release.get("immutable") is True:
-        fs.append(T("info", "release-immutable", f"latest release {release.get('tag') or '?'} is immutable"))
+        fs.append(
+            T(
+                "info",
+                "release-immutable",
+                f"latest release {release.get('tag') or '?'} is immutable",
+            )
+        )
     elif release.get("immutable") is False:
-        fs.append(T("low", "release-mutable",
-                    f"latest release {release.get('tag') or '?'} is not immutable: its tag or assets can be replaced"))
+        fs.append(
+            T(
+                "low",
+                "release-mutable",
+                f"latest release {release.get('tag') or '?'} is not immutable: its tag or assets can be replaced",
+            )
+        )
     fork = prov.get("fork") or {}
     if fork:
         ahead, files = fork.get("ahead"), fork.get("files")
         if ahead or files:
-            fs.append(T("low", "fork-drift",
-                        f"{ahead} commit(s) ahead, {files} file(s) changed vs upstream {fork.get('upstream') or '?'}"))
+            fs.append(
+                T(
+                    "low",
+                    "fork-drift",
+                    f"{ahead} commit(s) ahead, {files} file(s) changed vs upstream {fork.get('upstream') or '?'}",
+                )
+            )
         else:
             fs.append(T("info", "fork-synced", "fork has no commits ahead of upstream"))
     return fs
 
 
 def trust_signals(target):
-    m = re.match(r"^(?:https?://|git@|ssh://git@)github\.com[/:]([^/]+)/([^/#?]+?)(?:\.git)?/?$", target)
+    m = re.match(
+        r"^(?:https?://|git@|ssh://git@)github\.com[/:]([^/]+)/([^/#?]+?)(?:\.git)?/?$", target
+    )
     if not m:
         return [], None
     slug = f"{m.group(1)}/{m.group(2)}"
     api = os.environ.get("BEAGLE_GITHUB_API", "https://api.github.com")
+
     def get(path, want_headers=False):
-        req = urllib.request.Request(f"{api}/{path}", headers={"Accept": "application/vnd.github+json", "User-Agent": "repobeagle"})
+        req = urllib.request.Request(
+            f"{api}/{path}",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "repobeagle"},
+        )
         with urllib.request.urlopen(req, timeout=15) as resp:
             body = resp.read()
             return (json.loads(body or b"null"), resp.headers) if want_headers else json.loads(body)
+
     try:
         repo = get(f"repos/{slug}")
-        try: owner = get(f"users/{repo['owner']['login']}")
-        except Exception: owner = None
+        try:
+            owner = get(f"users/{repo['owner']['login']}")
+        except Exception:
+            owner = None
         contributors = 1
         try:
             data, hdr = get(f"repos/{slug}/contributors?per_page=1&anon=1", True)
@@ -960,8 +1856,6 @@ def trust_signals(target):
 
 # --- Workspace / monorepo attribution: package boundaries and per-package first-party inference -----
 MAX_WORKSPACE_PACKAGES = int(os.environ.get("BEAGLE_MAX_PACKAGES", "50") or 50)
-
-
 
 
 def _package_display_name(directory):
@@ -1072,8 +1966,10 @@ def workspace_packages(root):
             d = p.parent
             if d != root and (d / p.name).is_file():
                 add(d.relative_to(root).as_posix(), "python")
-    detected = [{"name": _package_display_name(root / rel), "path": rel, "kind": kind}
-                for rel, kind in sorted(found.items())]
+    detected = [
+        {"name": _package_display_name(root / rel), "path": rel, "kind": kind}
+        for rel, kind in sorted(found.items())
+    ]
     return detected[:MAX_WORKSPACE_PACKAGES], detected[MAX_WORKSPACE_PACKAGES:]
 
 
@@ -1087,7 +1983,9 @@ def run_model_checks(root):
             files += 1
             check_weight(root, p, findings)
         elif p.suffix.lower() in (".jinja", ".j2") or (
-                p.suffix.lower() == ".json" and p.name.lower() in ("tokenizer_config.json", "chat_template.json")):
+            p.suffix.lower() == ".json"
+            and p.name.lower() in ("tokenizer_config.json", "chat_template.json")
+        ):
             text = read_text(p)
             if text is not None:
                 files += 1
@@ -1116,8 +2014,10 @@ def run_agent_checks(root, deadline=None, state=None):
     for host in policy.get("hosts") or []:
         own.add(host)
     workspace, dropped = workspace_packages(root)
-    own_by_package = {pkg["path"]: own_domains(root / pkg["path"]) | set(policy.get("hosts") or [])
-                      for pkg in workspace}
+    own_by_package = {
+        pkg["path"]: own_domains(root / pkg["path"]) | set(policy.get("hosts") or [])
+        for pkg in workspace
+    }
 
     def own_for(relpath):
         for pkg in workspace:
@@ -1125,8 +2025,10 @@ def run_agent_checks(root, deadline=None, state=None):
             if relpath == base or relpath.startswith(base + "/"):
                 return own_by_package[base]
         return own
+
     prose: list[str] = []
     nfiles = 0
+
     def check_one(p):
         nonlocal privacy_doc
         r = rel(root, p)
@@ -1136,23 +2038,54 @@ def run_agent_checks(root, deadline=None, state=None):
         if low.endswith(ARCHIVE_EXT):
             enc = zip_encrypted(p)
             if enc:
-                findings.append(finding("agent-checks", "high", r, 0, "Password-protected/encrypted archive (uninspectable)", low,
-                                        "Encrypted archives can't be scanned; this is how malware samples are shipped. Never extract on a real machine."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "high",
+                        r,
+                        0,
+                        "Password-protected/encrypted archive (uninspectable)",
+                        low,
+                        "Encrypted archives can't be scanned; this is how malware samples are shipped. Never extract on a real machine.",
+                    )
+                )
             else:
-                findings.append(finding("agent-checks", "medium", r, 0, "Archive in repo (contents not scanned)", low, "Archives are never extracted; review where it came from."))
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "medium",
+                        r,
+                        0,
+                        "Archive in repo (contents not scanned)",
+                        low,
+                        "Archives are never extracted; review where it came from.",
+                    )
+                )
             return
         if p.suffix.lower() in WEIGHT_EXT:
             check_weight(root, p, findings)
             return
         if p.suffix.lower() in BINARY_EXT:
-            findings.append(finding("agent-checks", "medium", r, 0, "Prebuilt binary/compiled artifact in repo", p.suffix, "Binaries can't be reviewed as source; verify where they came from."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium",
+                    r,
+                    0,
+                    "Prebuilt binary/compiled artifact in repo",
+                    p.suffix,
+                    "Binaries can't be reviewed as source; verify where they came from.",
+                )
+            )
             return
         if check_magic(root, p, findings):
             return
         text = read_text(p)
         if text is None:
             return
-        if p.suffix.lower() in PROSE_EXT or low.startswith(("readme", "privacy", "security", "notice")):
+        if p.suffix.lower() in PROSE_EXT or low.startswith(
+            ("readme", "privacy", "security", "notice")
+        ):
             if sum(len(x) for x in prose) < 800_000:
                 prose.append(text)
         check_unicode(root, p, text, findings)
@@ -1167,10 +2100,11 @@ def run_agent_checks(root, deadline=None, state=None):
         check_workflows(root, p, text, findings)
         check_chat_template(root, p, text, findings)
         check_obfuscation_deps(root, p, text, findings)
-        if len(text) <= 2_000_000:       # huge/minified files are generated; keep the scan cheap
+        if len(text) <= 2_000_000:  # huge/minified files are generated; keep the scan cheap
             check_telemetry(root, p, text, telemetry, optouts, optouts_code)
             check_privacy(root, p, text, privacy, own_for(r))
             check_privacy_signals(root, p, text, privacy, masks)
+
     skipped_slow: list[str] = []
     for p in iter_files(root):
         nfiles += 1
@@ -1197,113 +2131,303 @@ def run_agent_checks(root, deadline=None, state=None):
             state["skipped"].extend(skipped_slow)
             state["complete"] = False
         for sf in skipped_slow[:5]:
-            findings.append(finding("agent-checks", "info", sf, 0,
-                                     "Slow-file: skipped after the per-file alarm",
-                                     f"{SCAN_FILE_SECONDS:.0f}s budget",
-                                     "The regex checks on this file exceeded the per-file budget; the rest of the scan "
-                                     "continued. Exclude generated files or split the file if findings are expected there."))
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "info",
+                    sf,
+                    0,
+                    "Slow-file: skipped after the per-file alarm",
+                    f"{SCAN_FILE_SECONDS:.0f}s budget",
+                    "The regex checks on this file exceeded the per-file budget; the rest of the scan "
+                    "continued. Exclude generated files or split the file if findings are expected there.",
+                )
+            )
     try:
         check_supply_chain(root, findings)
     except Exception as ex:
-        findings.append(finding("agent-checks", "info", "(repo)", 0,
-                                 "supply-chain checks failed", type(ex).__name__,
-                                 "The submodule/Dockerfile/dependency-index checks could not complete; the rest of the scan continued."))
-    tf = telemetry_findings(
-        telemetry, optouts, optouts_code)
-    tracking_kinds = {"telemetry-analytics", "telemetry-ads", "telemetry-session-replay", "telemetry-crash", "telemetry-apm"}
+        findings.append(
+            finding(
+                "agent-checks",
+                "info",
+                "(repo)",
+                0,
+                "supply-chain checks failed",
+                type(ex).__name__,
+                "The submodule/Dockerfile/dependency-index checks could not complete; the rest of the scan continued.",
+            )
+        )
+    tf = telemetry_findings(telemetry, optouts, optouts_code)
+    tracking_kinds = {
+        "telemetry-analytics",
+        "telemetry-ads",
+        "telemetry-session-replay",
+        "telemetry-crash",
+        "telemetry-apm",
+    }
     tracked = {_rule_of(f) for f in tf} & tracking_kinds
     pf = privacy_findings(privacy)
     if not tracked:
         pf = [f for f in pf if not f["title"].startswith("telemetry-identify")]
     findings += tf + pf
-    vendor_names = {f["title"].split(": ", 1)[1].replace(" (transitive)", "") for f in tf if f["title"].startswith("telemetry-")}
+    vendor_names = {
+        f["title"].split(": ", 1)[1].replace(" (transitive)", "")
+        for f in tf
+        if f["title"].startswith("telemetry-")
+    }
     if privacy_doc and vendor_names and prose:
         doc_text = " ".join(prose).casefold()
         missing = sorted(v for v in vendor_names if v.casefold() not in doc_text)
         if missing:
-            findings.append(finding("privacy", "info", "(repo)", 0, "undisclosed-vendor: trackers not named in any doc",
-                                     ", ".join(missing[:6]) + (" …" if len(missing) > 6 else ""),
-                                     "The repo has a privacy doc/README but these detected vendors are not named there; check the policy discloses them."))
+            findings.append(
+                finding(
+                    "privacy",
+                    "info",
+                    "(repo)",
+                    0,
+                    "undisclosed-vendor: trackers not named in any doc",
+                    ", ".join(missing[:6]) + (" …" if len(missing) > 6 else ""),
+                    "The repo has a privacy doc/README but these detected vendors are not named there; check the policy discloses them.",
+                )
+            )
     dnt = any(o == "Do-Not-Track" or o.startswith("DO_NOT_TRACK") for o in optouts_code)
-    dnt_documented = dnt or any(o == "Do-Not-Track" or o.startswith("DO_NOT_TRACK") for o in optouts)
+    dnt_documented = dnt or any(
+        o == "Do-Not-Track" or o.startswith("DO_NOT_TRACK") for o in optouts
+    )
     if tracked:
         if dnt:
-            findings.append(finding("privacy", "info", "(repo)", 0, "dnt-respect: Do-Not-Track / opt-out is referenced",
-                                     ", ".join(sorted(optouts)[:3]),
-                                     "Telemetry exists and the repo references a Do-Not-Track/opt-out switch, so the signal can be honoured."))
+            findings.append(
+                finding(
+                    "privacy",
+                    "info",
+                    "(repo)",
+                    0,
+                    "dnt-respect: Do-Not-Track / opt-out is referenced",
+                    ", ".join(sorted(optouts)[:3]),
+                    "Telemetry exists and the repo references a Do-Not-Track/opt-out switch, so the signal can be honoured.",
+                )
+            )
         elif optouts_code:
-            findings.append(finding("privacy", "info", "(repo)", 0,
-                                     "dnt-respect: opt-out handled in code (Do-Not-Track not read)",
-                                     ", ".join(sorted(optouts_code)[:3]),
-                                     "The repo calls an SDK opt-out switch, but does not read navigator.doNotTrack/Global Privacy Control; browser-level signals may still be ignored."))
+            findings.append(
+                finding(
+                    "privacy",
+                    "info",
+                    "(repo)",
+                    0,
+                    "dnt-respect: opt-out handled in code (Do-Not-Track not read)",
+                    ", ".join(sorted(optouts_code)[:3]),
+                    "The repo calls an SDK opt-out switch, but does not read navigator.doNotTrack/Global Privacy Control; browser-level signals may still be ignored.",
+                )
+            )
         else:
-            findings.append(finding("privacy", "low", "(repo)", 0,
-                                     "dnt-respect: Do-Not-Track only documented, not handled" if dnt_documented else
-                                     "dnt-respect: trackers but no Do-Not-Track/opt-out reference",
-                                     ", ".join(sorted(optouts)[:3]) if dnt_documented else "no DO_NOT_TRACK / navigator.doNotTrack found",
-                                     "The docs mention an opt-out but no code reads it, so the signal may be ignored."
-                                     if dnt_documented else
-                                     "Browsers send Do-Not-Track and DO_NOT_TRACK is a de-facto standard; without a reference these signals are ignored."))
+            findings.append(
+                finding(
+                    "privacy",
+                    "low",
+                    "(repo)",
+                    0,
+                    "dnt-respect: Do-Not-Track only documented, not handled"
+                    if dnt_documented
+                    else "dnt-respect: trackers but no Do-Not-Track/opt-out reference",
+                    ", ".join(sorted(optouts)[:3])
+                    if dnt_documented
+                    else "no DO_NOT_TRACK / navigator.doNotTrack found",
+                    "The docs mention an opt-out but no code reads it, so the signal may be ignored."
+                    if dnt_documented
+                    else "Browsers send Do-Not-Track and DO_NOT_TRACK is a de-facto standard; without a reference these signals are ignored.",
+                )
+            )
         if "telemetry-session-replay" in tracked:
             if masks:
-                findings.append(finding("privacy", "info", "(repo)", 0, "session-replay-mask: masking option referenced",
-                                         ", ".join(sorted(masks)[:4]),
-                                         "The repo configures input/text masking for session replay, so recorded PII can be limited."))
+                findings.append(
+                    finding(
+                        "privacy",
+                        "info",
+                        "(repo)",
+                        0,
+                        "session-replay-mask: masking option referenced",
+                        ", ".join(sorted(masks)[:4]),
+                        "The repo configures input/text masking for session replay, so recorded PII can be limited.",
+                    )
+                )
             else:
-                findings.append(finding("privacy", "low", "(repo)", 0, "session-replay-mask: session replay with no masking option found",
-                                         "no maskAllInputs/maskText/data-hj-suppress/… in the repo",
-                                         "Session replay vendors record DOM/inputs; without a masking directive the vendor defaults decide what PII is captured. Verify them."))
-        if not any(f["title"].startswith("consent-manager") for f in pf) and \
-           tracked & {"telemetry-analytics", "telemetry-ads", "telemetry-session-replay"}:
-            findings.append(finding("privacy", "low", "(repo)", 0, "consent-gating: trackers with no consent manager detected",
-                                     "no CMP found",
-                                     "Analytics/ads/session replay are present but no OneTrust/Cookiebot/Osano/… was detected; verify tracking waits for consent."))
+                findings.append(
+                    finding(
+                        "privacy",
+                        "low",
+                        "(repo)",
+                        0,
+                        "session-replay-mask: session replay with no masking option found",
+                        "no maskAllInputs/maskText/data-hj-suppress/… in the repo",
+                        "Session replay vendors record DOM/inputs; without a masking directive the vendor defaults decide what PII is captured. Verify them.",
+                    )
+                )
+        if not any(f["title"].startswith("consent-manager") for f in pf) and tracked & {
+            "telemetry-analytics",
+            "telemetry-ads",
+            "telemetry-session-replay",
+        }:
+            findings.append(
+                finding(
+                    "privacy",
+                    "low",
+                    "(repo)",
+                    0,
+                    "consent-gating: trackers with no consent manager detected",
+                    "no CMP found",
+                    "Analytics/ads/session replay are present but no OneTrust/Cookiebot/Osano/… was detected; verify tracking waits for consent.",
+                )
+            )
     rules = {_rule_of(f) for f in pf}
-    if rules & {"ios-tracking-domain", "ios-data-type", "ios-purpose-string", "ios-api-category"} and \
-       tracked & {"telemetry-ads", "telemetry-analytics"}:
+    if rules & {
+        "ios-tracking-domain",
+        "ios-data-type",
+        "ios-purpose-string",
+        "ios-api-category",
+    } and tracked & {"telemetry-ads", "telemetry-analytics"}:
         if "ios-tracking" in rules:
-            findings.append(finding("privacy", "info", "(repo)", 0, "ios-tracking-declaration: manifest declares tracking",
-                                     "PrivacyInfo.xcprivacy with <key>NSPrivacyTracking</key><true/>",
-                                     "The iOS privacy manifest declares tracking and ad/analytics SDKs are present, so the declaration is consistent."))
+            findings.append(
+                finding(
+                    "privacy",
+                    "info",
+                    "(repo)",
+                    0,
+                    "ios-tracking-declaration: manifest declares tracking",
+                    "PrivacyInfo.xcprivacy with <key>NSPrivacyTracking</key><true/>",
+                    "The iOS privacy manifest declares tracking and ad/analytics SDKs are present, so the declaration is consistent.",
+                )
+            )
         else:
-            findings.append(finding("privacy", "low", "(repo)", 0, "ios-tracking-declaration: manifest omits NSPrivacyTracking",
-                                     "PrivacyInfo.xcprivacy without <key>NSPrivacyTracking</key><true/>",
-                                     "An iOS privacy manifest exists but does not declare tracking, while ad/analytics SDKs are present; "
-                                     "Apple may treat data linked to identity as tracking."))
-    collects = bool(tracked) or bool(rules & {"pii-log", "pii-email", "pii-phone", "pii-address", "client-id"})
+            findings.append(
+                finding(
+                    "privacy",
+                    "low",
+                    "(repo)",
+                    0,
+                    "ios-tracking-declaration: manifest omits NSPrivacyTracking",
+                    "PrivacyInfo.xcprivacy without <key>NSPrivacyTracking</key><true/>",
+                    "An iOS privacy manifest exists but does not declare tracking, while ad/analytics SDKs are present; "
+                    "Apple may treat data linked to identity as tracking.",
+                )
+            )
+    collects = bool(tracked) or bool(
+        rules & {"pii-log", "pii-email", "pii-phone", "pii-address", "client-id"}
+    )
     if collects and "data-retention" not in rules:
-        findings.append(finding("privacy", "low", "(repo)", 0, "data-retention: data collected but no retention/expiry setting found",
-                                 "no retention/ttl/expiry/delete_after value in the repo",
-                                 "Personal data is collected but nothing says when it is deleted; check the privacy policy."))
+        findings.append(
+            finding(
+                "privacy",
+                "low",
+                "(repo)",
+                0,
+                "data-retention: data collected but no retention/expiry setting found",
+                "no retention/ttl/expiry/delete_after value in the repo",
+                "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+            )
+        )
     ga = any("Google Analytics" in f["title"] for f in tf)
-    if ga and any(f["title"].startswith("consent-manager") for f in pf) and "consent-mode" not in rules:
-        findings.append(finding("privacy", "low", "(repo)", 0, "consent-mode: Google Analytics with a CMP but no Consent Mode",
-                                 "no analytics_storage/ad_storage consent signals found",
-                                 "Google requires Consent Mode v2 in the EEA; without it tags may run before consent."))
+    if (
+        ga
+        and any(f["title"].startswith("consent-manager") for f in pf)
+        and "consent-mode" not in rules
+    ):
+        findings.append(
+            finding(
+                "privacy",
+                "low",
+                "(repo)",
+                0,
+                "consent-mode: Google Analytics with a CMP but no Consent Mode",
+                "no analytics_storage/ad_storage consent signals found",
+                "Google requires Consent Mode v2 in the EEA; without it tags may run before consent.",
+            )
+        )
     if "upload-surface" in rules and "upload-limit" not in rules:
-        findings.append(finding("privacy", "low", "(repo)", 0, "upload-limit: uploads accepted with no size cap found",
-                                 "no max file/body size setting in the repo",
-                                 "Unbounded request bodies can carry more data than intended; check the server/framework default."))
-    if rules & {"external-endpoint", "third-party-cdn", "insecure-endpoint"} and "referrer-policy" not in rules:
-        findings.append(finding("privacy", "low", "(repo)", 0, "referrer-policy: third-party requests with no Referrer-Policy",
-                                 "no Referrer-Policy header or <meta name=referrer>",
-                                 "By default the full page URL (including path and query) is sent as Referer to third parties."))
-    cap_keys = {f["title"].split(": ", 1)[1] for f in pf if f["title"].startswith("browser-capability: ")}
-    if cap_keys & {"camera/microphone", "geolocation", "screen capture", "clipboard"} and "permissions-policy" not in rules:
-        findings.append(finding("privacy", "low", "(repo)", 0, "permissions-policy: sensor APIs used with no Permissions-Policy",
-                                 ", ".join(sorted(cap_keys & {"camera/microphone", "geolocation", "screen capture", "clipboard"})),
-                                 "A Permissions-Policy header lets you keep camera/microphone/geolocation off for third-party iframes."))
+        findings.append(
+            finding(
+                "privacy",
+                "low",
+                "(repo)",
+                0,
+                "upload-limit: uploads accepted with no size cap found",
+                "no max file/body size setting in the repo",
+                "Unbounded request bodies can carry more data than intended; check the server/framework default.",
+            )
+        )
+    if (
+        rules & {"external-endpoint", "third-party-cdn", "insecure-endpoint"}
+        and "referrer-policy" not in rules
+    ):
+        findings.append(
+            finding(
+                "privacy",
+                "low",
+                "(repo)",
+                0,
+                "referrer-policy: third-party requests with no Referrer-Policy",
+                "no Referrer-Policy header or <meta name=referrer>",
+                "By default the full page URL (including path and query) is sent as Referer to third parties.",
+            )
+        )
+    cap_keys = {
+        f["title"].split(": ", 1)[1] for f in pf if f["title"].startswith("browser-capability: ")
+    }
+    if (
+        cap_keys & {"camera/microphone", "geolocation", "screen capture", "clipboard"}
+        and "permissions-policy" not in rules
+    ):
+        findings.append(
+            finding(
+                "privacy",
+                "low",
+                "(repo)",
+                0,
+                "permissions-policy: sensor APIs used with no Permissions-Policy",
+                ", ".join(
+                    sorted(
+                        cap_keys
+                        & {"camera/microphone", "geolocation", "screen capture", "clipboard"}
+                    )
+                ),
+                "A Permissions-Policy header lets you keep camera/microphone/geolocation off for third-party iframes.",
+            )
+        )
     if privacy_doc:
-        findings.append(finding("privacy", "info", privacy_doc, 1, "privacy-doc: privacy policy present", privacy_doc,
-                                 "The repo ships a privacy policy/manifest; read it to see what it admits to collecting."))
+        findings.append(
+            finding(
+                "privacy",
+                "info",
+                privacy_doc,
+                1,
+                "privacy-doc: privacy policy present",
+                privacy_doc,
+                "The repo ships a privacy policy/manifest; read it to see what it admits to collecting.",
+            )
+        )
     elif prose and (m := PRIVACY_LINK_RE.search(" ".join(prose))):
-        findings.append(finding("privacy", "info", "(repo)", 0, "privacy-doc: privacy policy linked (external)",
-                                 (m.group(1) or m.group(2))[:140],
-                                 "No policy file, but the docs link an external privacy policy; read it to see what is disclosed."))
+        findings.append(
+            finding(
+                "privacy",
+                "info",
+                "(repo)",
+                0,
+                "privacy-doc: privacy policy linked (external)",
+                (m.group(1) or m.group(2))[:140],
+                "No policy file, but the docs link an external privacy policy; read it to see what is disclosed.",
+            )
+        )
     elif any(f["severity"] in ("high", "medium", "low") for f in tf + pf):
-        findings.append(finding("privacy", "low", "(repo)", 0, "privacy-doc: no privacy policy file",
-                                 "expected PRIVACY.md or PrivacyInfo.xcprivacy",
-                                 "The repo collects/transmits data but ships no privacy policy/manifest file."))
+        findings.append(
+            finding(
+                "privacy",
+                "low",
+                "(repo)",
+                0,
+                "privacy-doc: no privacy policy file",
+                "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+                "The repo collects/transmits data but ships no privacy policy/manifest file.",
+            )
+        )
     if workspace:
         for f in findings:
             relf = str(f.get("file") or "")

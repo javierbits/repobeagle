@@ -7,14 +7,16 @@ entries route to `unowned`; escaped spaces and `!` negation are not supported (d
 
 Pure: reads the fetched tree, never git history (the clone is shallow).
 """
+
 import re
 from pathlib import Path
-from typing import Any
 
 from .core import SEV_ORDER, read_text
 
 CODEOWNER_CANDIDATES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")
-OWNER_RE = re.compile(r"^(?:@[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)?|[^\s@]+@[^\s@]+\.[^\s@]+)$")
+OWNER_RE = re.compile(
+    r"^(?:@[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)?|[^\s@]+@[^\s@]+\.[^\s@]+)$"
+)
 MAX_LINES = 10000
 
 
@@ -49,7 +51,7 @@ def _translate(pattern):
                 out.append(re.escape(p[i]))
                 i += 1
             else:
-                body = p[i + 1:end]
+                body = p[i + 1 : end]
                 if body.startswith("!"):
                     body = "^" + body[1:]
                 out.append("[" + body + "]")

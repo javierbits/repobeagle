@@ -1,4 +1,5 @@
 """Registry/marketplace gate: batch per-entry verdicts, unknown never GREEN, baseline-only new RED."""
+
 import json
 import shutil
 import subprocess
@@ -15,8 +16,13 @@ LIST = "tests/fixtures/gate/list.txt"
 
 
 def gate(*args, timeout=300):
-    return subprocess.run([sys.executable, "repobeagle.py", "gate", *args, "--no-color"],
-                          cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+    return subprocess.run(
+        [sys.executable, "repobeagle.py", "gate", *args, "--no-color"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
 
 
 def read(path):
@@ -26,7 +32,10 @@ def read(path):
 def test_entries_parsing():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td, "list.txt")
-        p.write_text("# catalog\n\nowner/one\nhttps://github.com/owner/two.git   # comment\nowner/one\n", encoding="utf-8")
+        p.write_text(
+            "# catalog\n\nowner/one\nhttps://github.com/owner/two.git   # comment\nowner/one\n",
+            encoding="utf-8",
+        )
         assert rb.load_gate_entries(p) == ["owner/one", "https://github.com/owner/two.git"]
         p.write_text('["a/b", {"target": "c/d"}]', encoding="utf-8")
         assert rb.load_gate_entries(p) == ["a/b", "c/d"]
@@ -59,7 +68,10 @@ def test_cli_mixed_list_and_baseline():
             assert by[unknown]["verdict"] == "unknown", by[unknown]
             assert by[unknown]["why"], by[unknown]
         assert d["new_red"] == ["tests/fixtures/trap-gha"], d["new_red"]
-        assert d["unknown"] == ["tests/fixtures/gate/no-metadata", "tests/fixtures/gate/does-not-exist"]
+        assert d["unknown"] == [
+            "tests/fixtures/gate/no-metadata",
+            "tests/fixtures/gate/does-not-exist",
+        ]
         assert d["counts"] == {"GREEN": 1, "YELLOW": 0, "RED": 1, "unknown": 2}, d["counts"]
 
         md = gate(LIST, "--strict", "--no-cache", "--markdown")
@@ -102,7 +114,9 @@ def test_200_entries_offline():
         root = Path(td)
         for i in range(200):
             shutil.copytree(ROOT / "tests/fixtures/gate/stub", root / f"e{i}")
-        (root / "list.txt").write_text("\n".join(str(root / f"e{i}") for i in range(200)), encoding="utf-8")
+        (root / "list.txt").write_text(
+            "\n".join(str(root / f"e{i}") for i in range(200)), encoding="utf-8"
+        )
         t0 = time.time()
         r = gate(str(root / "list.txt"), "--json", str(root / "g.json"), "--jobs", "4")
         took = time.time() - t0
@@ -111,10 +125,11 @@ def test_200_entries_offline():
         assert len(d["entries"]) == 200 and d["counts"]["GREEN"] == 200, d["counts"]
         assert d["unknown"] == [] and not d["new_red"], d
         assert took < 120, f"200 entries took {took:.1f}s"
-        r1 = gate(str(root / "list.txt"), "--json", str(root / "g1.json"))
+        gate(str(root / "list.txt"), "--json", str(root / "g1.json"))
         d1 = read(root / "g1.json")
-        assert [(e["target"], e["verdict"]) for e in d["entries"]] == \
-               [(e["target"], e["verdict"]) for e in d1["entries"]], "jobs=4 changed the result"
+        assert [(e["target"], e["verdict"]) for e in d["entries"]] == [
+            (e["target"], e["verdict"]) for e in d1["entries"]
+        ], "jobs=4 changed the result"
     print(f"PASS gate 200-entry offline list ({took:.1f}s, jobs=4 deterministic)")
 
 

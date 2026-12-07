@@ -1490,9 +1490,11 @@ clean environment exits 0 with the scanned count.
   thresholds, which one was met, the margin to the next tier and the largest rule
   contributors; pure JSON read, no scan, no network. Tests: suite asserts `decision: RED`,
   `to leave RED`, and exit 1 for a missing report. The triage planner (`--accept`) remains.
-- **R3 (offline half) — done.** `.github/workflows/ci.yml` runs `py_compile`, a
-  syntax/undefined-name lint (`E9,F63,F7,F82`) and `tests/run_tests.sh --offline` on every
-  push and PR. Fuzzing, `mypy` and per-rule positive/negative fixture enforcement remain.
+- **R3 (offline half) — done.** `.github/workflows/ci.yml` runs `py_compile`, full `ruff`
+  lint and formatting, `mypy`, `actionlint`, `zizmor`, `shellcheck`, a self-scan of this
+  repository and `tests/run_tests.sh --offline` under a 70% coverage floor on every push,
+  PR and the 3.11 matrix; the job names are required status checks on `main`. Fuzzing and
+  per-rule positive/negative fixture enforcement remain.
 - **R20 (same-host half) — done.** The suite now scans one fixture twice and asserts
   identical findings. The amd64/arm64 comparison still needs an ARM runner.
 - **R2 — done.** `install.sh` pins gitleaks 8.30.1, osv-scanner 2.7.0 and cosign 3.1.3 and

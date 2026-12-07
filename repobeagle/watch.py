@@ -23,13 +23,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 from .core import SEV_ORDER, VERSION, _dict_field, _rule_of, diff_reports
-
 
 CHANNELS = ("webhook", "slack", "json", "rss")
 PUSH_CHANNELS = ("webhook", "slack")
@@ -43,8 +42,15 @@ WATCH_MAX_TOTAL = 1000
 WATCH_ID_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 WATCH_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
 
-__all__ = ["CHANNELS", "PUSH_CHANNELS", "FEED_CHANNELS", "WATCH_MAX_BODY", "WATCH_VERSION",
-           "WatchError", "WatchStore"]
+__all__ = [
+    "CHANNELS",
+    "FEED_CHANNELS",
+    "PUSH_CHANNELS",
+    "WATCH_MAX_BODY",
+    "WATCH_VERSION",
+    "WatchError",
+    "WatchStore",
+]
 
 
 class WatchError(Exception):
@@ -80,10 +86,15 @@ class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if self.check(newurl):
-            return None   # keep the 30x response, so _deliver records the delivery as failed
+            return None  # keep the 30x response, so _deliver records the delivery as failed
         if req.get_method() == "POST":
-            new = urllib.request.Request(newurl, data=req.data, method="POST",
-                                         origin_req_host=req.origin_req_host, unverifiable=True)
+            new = urllib.request.Request(
+                newurl,
+                data=req.data,
+                method="POST",
+                origin_req_host=req.origin_req_host,
+                unverifiable=True,
+            )
             for name, value in req.headers.items():
                 if name.lower() not in ("content-length", "host"):
                     new.add_header(name, value)
@@ -92,8 +103,11 @@ class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def _active_rules(report):
-    return {(f.get("rule") or _rule_of(f)) for f in report.get("findings") or []
-            if isinstance(f, dict) and not f.get("suppressed") and f.get("severity") in SEV_ORDER}
+    return {
+        (f.get("rule") or _rule_of(f))
+        for f in report.get("findings") or []
+        if isinstance(f, dict) and not f.get("suppressed") and f.get("severity") in SEV_ORDER
+    }
 
 
 def _change(previous, current):
@@ -122,11 +136,24 @@ def _change(previous, current):
     counts = current.get("counts") if isinstance(current.get("counts"), dict) else {}
     slim = []
     for f in added[:20]:
-        slim.append({"severity": f.get("severity"), "rule": f.get("rule") or _rule_of(f),
-                     "file": f.get("file"), "line": f.get("line"), "title": f.get("title")})
-    return {"previous_verdict": before, "verdict": after, "transition": transition,
-            "new_rules": all_new_rules[:50], "new_rules_total": len(all_new_rules),
-            "added": slim, "counts": counts}
+        slim.append(
+            {
+                "severity": f.get("severity"),
+                "rule": f.get("rule") or _rule_of(f),
+                "file": f.get("file"),
+                "line": f.get("line"),
+                "title": f.get("title"),
+            }
+        )
+    return {
+        "previous_verdict": before,
+        "verdict": after,
+        "transition": transition,
+        "new_rules": all_new_rules[:50],
+        "new_rules_total": len(all_new_rules),
+        "added": slim,
+        "counts": counts,
+    }
 
 
 def _rss(record, events):
@@ -140,22 +167,29 @@ def _rss(record, events):
         rules = ", ".join(event.get("new_rules") or []) or "no new rule ids"
         desc = f"{summary}; verdict {event.get('verdict')}; new rules: {rules}"
         try:
-            when = format_datetime(datetime.fromisoformat(str(event.get("created_at")).replace("Z", "+00:00")))
+            when = format_datetime(
+                datetime.fromisoformat(str(event.get("created_at")).replace("Z", "+00:00"))
+            )
         except (TypeError, ValueError):
             when = ""
-        items.append("<item>"
-                     f"<title>{escape(f'{slug}: {summary}')}</title>"
-                     f"<link>{escape(link)}</link>"
-                     f"<guid isPermaLink=\"false\">{escape(str(event.get('id') or ''))}</guid>"
-                     f"<pubDate>{escape(when)}</pubDate>"
-                     f"<description>{escape(desc)}</description>"
-                     "</item>")
-    return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-            "<rss version=\"2.0\"><channel>"
-            f"<title>{escape(title)}</title>"
-            f"<link>{escape((base + '/o/' + slug) if base else '/o/' + slug)}</link>"
-            "<description>Verdict-change events for this repository.</description>"
-            + "".join(items) + "</channel></rss>\n")
+        items.append(
+            "<item>"
+            f"<title>{escape(f'{slug}: {summary}')}</title>"
+            f"<link>{escape(link)}</link>"
+            f'<guid isPermaLink="false">{escape(str(event.get("id") or ""))}</guid>'
+            f"<pubDate>{escape(when)}</pubDate>"
+            f"<description>{escape(desc)}</description>"
+            "</item>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0"><channel>'
+        f"<title>{escape(title)}</title>"
+        f"<link>{escape((base + '/o/' + slug) if base else '/o/' + slug)}</link>"
+        "<description>Verdict-change events for this repository.</description>"
+        + "".join(items)
+        + "</channel></rss>\n"
+    )
 
 
 class WatchStore:
@@ -166,8 +200,15 @@ class WatchStore:
     change still delivers.
     """
 
-    def __init__(self, cache, public_url="", allow_private=False, timeout=8,
-                 max_per_repo=WATCH_MAX_PER_REPO, max_total=WATCH_MAX_TOTAL):
+    def __init__(
+        self,
+        cache,
+        public_url="",
+        allow_private=False,
+        timeout=8,
+        max_per_repo=WATCH_MAX_PER_REPO,
+        max_total=WATCH_MAX_TOTAL,
+    ):
         self.base = Path(cache) / "_watch"
         self.file = self.base / "subscriptions.json"
         self.base.mkdir(parents=True, exist_ok=True)
@@ -188,16 +229,24 @@ class WatchStore:
         try:
             raw = self.file.read_text(encoding="utf-8")
             doc = json.loads(raw)
-            if not (isinstance(doc, dict) and doc.get("version") == WATCH_VERSION
-                    and isinstance(doc.get("subscriptions"), dict)):
+            if not (
+                isinstance(doc, dict)
+                and doc.get("version") == WATCH_VERSION
+                and isinstance(doc.get("subscriptions"), dict)
+            ):
                 raise ValueError("unexpected document")
             clean = {}
             for sid, record in doc["subscriptions"].items():
-                if not (isinstance(record, dict) and isinstance(sid, str) and WATCH_ID_RE.fullmatch(sid)):
+                if not (
+                    isinstance(record, dict) and isinstance(sid, str) and WATCH_ID_RE.fullmatch(sid)
+                ):
                     continue
-                if not (WATCH_REPO_RE.fullmatch(str(record.get("repo") or ""))
-                        and record.get("channel") in CHANNELS
-                        and isinstance(record.get("secret"), str) and record["secret"]):
+                if not (
+                    WATCH_REPO_RE.fullmatch(str(record.get("repo") or ""))
+                    and record.get("channel") in CHANNELS
+                    and isinstance(record.get("secret"), str)
+                    and record["secret"]
+                ):
                     continue
                 record.setdefault("events", [])
                 record.setdefault("deliveries", {"ok": 0, "failed": 0})
@@ -237,8 +286,11 @@ class WatchStore:
             return "url has an invalid port"
         if not self.allow_private:
             try:
-                infos = socket.getaddrinfo(parts.hostname, port or (443 if parts.scheme == "https" else 80),
-                                           type=socket.SOCK_STREAM)
+                infos = socket.getaddrinfo(
+                    parts.hostname,
+                    port or (443 if parts.scheme == "https" else 80),
+                    type=socket.SOCK_STREAM,
+                )
                 addresses = {info[4][0] for info in infos}
             except OSError as ex:
                 return f"cannot resolve {parts.hostname}: {ex}"
@@ -253,14 +305,21 @@ class WatchStore:
 
     def _public(self, record, include_secret=False, include_url=False):
         base = self._base_url()
-        out = {"id": record["id"], "repo": record["repo"], "channel": record["channel"],
-               "created_at": record.get("created_at"),
-               "last_event_at": record.get("last_event_at"), "last_error": record.get("last_error"),
-               "deliveries": record.get("deliveries") or {"ok": 0, "failed": 0},
-               "events": len(record.get("events") or []),
-               "unsubscribe_url": f"{base}/v1/watch/{record['id']}/unsubscribe",
-               "feeds": {"json": f"{base}/v1/watch/{record['id']}.json",
-                         "rss": f"{base}/v1/watch/{record['id']}.rss"}}
+        out = {
+            "id": record["id"],
+            "repo": record["repo"],
+            "channel": record["channel"],
+            "created_at": record.get("created_at"),
+            "last_event_at": record.get("last_event_at"),
+            "last_error": record.get("last_error"),
+            "deliveries": record.get("deliveries") or {"ok": 0, "failed": 0},
+            "events": len(record.get("events") or []),
+            "unsubscribe_url": f"{base}/v1/watch/{record['id']}/unsubscribe",
+            "feeds": {
+                "json": f"{base}/v1/watch/{record['id']}.json",
+                "rss": f"{base}/v1/watch/{record['id']}.rss",
+            },
+        }
         # A webhook/Slack URL is a bearer credential (Slack's is a secret). Only the subscriber
         # that just created it sees it; the id-authenticated read paths omit it, so the public
         # listing cannot leak one.
@@ -293,10 +352,18 @@ class WatchStore:
                 raise WatchError(429, f"at most {self.max_per_repo} subscriptions per repository")
             if len(subs) >= self.max_total:
                 raise WatchError(429, f"at most {self.max_total} subscriptions")
-            record = {"id": secrets.token_urlsafe(24), "repo": repo, "channel": channel,
-                      "url": url, "secret": secrets.token_urlsafe(32), "created_at": _now(),
-                      "last_event_at": None, "last_error": None,
-                      "deliveries": {"ok": 0, "failed": 0}, "events": []}
+            record = {
+                "id": secrets.token_urlsafe(24),
+                "repo": repo,
+                "channel": channel,
+                "url": url,
+                "secret": secrets.token_urlsafe(32),
+                "created_at": _now(),
+                "last_event_at": None,
+                "last_error": None,
+                "deliveries": {"ok": 0, "failed": 0},
+                "events": [],
+            }
             subs[record["id"]] = record
             self._save()
             return self._public(record, include_secret=True, include_url=True)
@@ -317,7 +384,10 @@ class WatchStore:
                 if not WATCH_REPO_RE.fullmatch(str(repo)):
                     raise WatchError(400, "repo must be owner/name")
                 records = [r for r in records if r.get("repo") == repo]
-            return [self._public(r) for r in sorted(records, key=lambda r: (r.get("repo") or "", r["id"]))]
+            return [
+                self._public(r)
+                for r in sorted(records, key=lambda r: (r.get("repo") or "", r["id"]))
+            ]
 
     def count(self):
         with self._guard:
@@ -347,8 +417,13 @@ class WatchStore:
             record["_base"] = self._base_url()
         if fmt == "rss":
             return _rss(record, events).encode("utf-8"), "application/rss+xml; charset=utf-8"
-        body = {"version": 1, "repo": rec["repo"], "channel": rec["channel"],
-                "unsubscribe_url": f"{self._base_url()}/v1/watch/{sid}/unsubscribe", "events": events}
+        body = {
+            "version": 1,
+            "repo": rec["repo"],
+            "channel": rec["channel"],
+            "unsubscribe_url": f"{self._base_url()}/v1/watch/{sid}/unsubscribe",
+            "events": events,
+        }
         return json.dumps(body, indent=2, sort_keys=True).encode() + b"\n", "application/json"
 
     # --- change detection and delivery -------------------------------------
@@ -361,15 +436,18 @@ class WatchStore:
                 return False, problem
         if record["channel"] == "slack":
             text = _summary(record["repo"], event)
-            body = json.dumps({"text": text, "unfurl_links": False},
-                              sort_keys=True, separators=(",", ":")).encode()
+            body = json.dumps(
+                {"text": text, "unfurl_links": False}, sort_keys=True, separators=(",", ":")
+            ).encode()
         else:
             body = json.dumps(event, sort_keys=True, separators=(",", ":")).encode()
-        headers = {"Content-Type": "application/json",
-                   "User-Agent": f"repobeagle/{VERSION}",
-                   "X-Repobeagle-Event": "verdict-change",
-                   "X-Repobeagle-Delivery": event["id"],
-                   "X-Repobeagle-Signature": _signature(record["secret"], body)}
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": f"repobeagle/{VERSION}",
+            "X-Repobeagle-Event": "verdict-change",
+            "X-Repobeagle-Delivery": event["id"],
+            "X-Repobeagle-Signature": _signature(record["secret"], body),
+        }
         req = urllib.request.Request(record["url"], data=body, headers=headers, method="POST")
         opener = urllib.request.build_opener(_GuardedRedirect(self._url_problem))
         try:
@@ -392,7 +470,9 @@ class WatchStore:
         """
         try:
             cur = json.loads(current) if isinstance(current, (bytes, bytearray, str)) else current
-            prev = json.loads(previous) if isinstance(previous, (bytes, bytearray, str)) else previous
+            prev = (
+                json.loads(previous) if isinstance(previous, (bytes, bytearray, str)) else previous
+            )
         except (TypeError, ValueError):
             return 0
         if not isinstance(cur, dict) or not isinstance(prev, dict):
@@ -401,21 +481,32 @@ class WatchStore:
         if change is None:
             return 0
         with self._guard:
-            targets = [dict(r) for r in self.data["subscriptions"].values() if r.get("repo") == repo]
+            targets = [
+                dict(r) for r in self.data["subscriptions"].values() if r.get("repo") == repo
+            ]
             if not targets:
                 return 0
             base = self._base_url()
             report_url = f"{base}/v1/scan/{repo}/{sha}"
-            previous_sha = str((prev.get("meta") or {}).get("scanned_sha")
-                                or (prev.get("meta") or {}).get("commit") or "")
+            previous_sha = str(
+                (prev.get("meta") or {}).get("scanned_sha")
+                or (prev.get("meta") or {}).get("commit")
+                or ""
+            )
             event_id = uuid.uuid4().hex
             deliveries = []
             for record in targets:
-                event = {"id": event_id, "type": "repobeagle.verdict-change",
-                         "repo": repo, "sha": sha, "previous_sha": previous_sha,
-                         "created_at": _now(), "report_url": report_url,
-                         "unsubscribe_url": f"{base}/v1/watch/{record['id']}/unsubscribe",
-                         **change}
+                event = {
+                    "id": event_id,
+                    "type": "repobeagle.verdict-change",
+                    "repo": repo,
+                    "sha": sha,
+                    "previous_sha": previous_sha,
+                    "created_at": _now(),
+                    "report_url": report_url,
+                    "unsubscribe_url": f"{base}/v1/watch/{record['id']}/unsubscribe",
+                    **change,
+                }
                 record["events"].append(event)
                 if len(record["events"]) > WATCH_MAX_EVENTS:
                     del record["events"][:-WATCH_MAX_EVENTS]
@@ -438,5 +529,7 @@ class WatchStore:
 def _summary(repo, event):
     transition = event.get("transition") or "new findings"
     rules = ", ".join(event.get("new_rules") or []) or "no new rule ids"
-    return (f"RepoBeagle: {repo} {transition} (verdict {event.get('verdict')}) · "
-            f"new rules: {rules} · {event.get('report_url')}")
+    return (
+        f"RepoBeagle: {repo} {transition} (verdict {event.get('verdict')}) · "
+        f"new rules: {rules} · {event.get('report_url')}"
+    )
