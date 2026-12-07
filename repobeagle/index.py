@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -41,6 +42,12 @@ HF_ENTRY_RE = re.compile(
     re.I,
 )
 
+# The Hub API rate-limits per identity/IP, and a fresh index build resolves every entry. Keep
+# a few requests in flight regardless of --jobs, and honor Retry-After; Sigstore's keyless
+# signer also shares a local store, so signing is serialized.
+_HF_HEAD_SEMAPHORE = threading.Semaphore(4)
+_SIGN_LOCK = threading.Lock()
+
 
 def _index_entries(args):
     lines = list(getattr(args, "entries", []) or [])
@@ -66,21 +73,26 @@ def _hf_head(slug):
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(f"https://huggingface.co/api/models/{slug}", headers=headers)
-    for attempt in range(5):
+    for attempt in range(6):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                sha = str(json.loads(r.read(1 << 20).decode()).get("sha") or "").strip().lower()
+            with _HF_HEAD_SEMAPHORE:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    sha = str(json.loads(r.read(1 << 20).decode()).get("sha") or "").strip().lower()
             break
         except urllib.error.HTTPError as ex:
             if ex.code == 404:
                 raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
-            if attempt == 4:
+            if attempt == 5:
                 raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
-            time.sleep(min(30, 2 ** (attempt + 1)))
+            retry_after = ex.headers.get("Retry-After") if ex.headers else None
+            pause = (
+                int(retry_after) if retry_after and retry_after.isdigit() else 2 ** (attempt + 1)
+            )
+            time.sleep(min(60, pause))
         except Exception as ex:
-            if attempt == 4:
+            if attempt == 5:
                 raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
-            time.sleep(min(30, 2 ** (attempt + 1)))
+            time.sleep(min(60, 2 ** (attempt + 1)))
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("cannot resolve HEAD")
     return sha
@@ -174,7 +186,8 @@ def _index_scan(entry, out, args):
     report.parent.mkdir(parents=True, exist_ok=True)
     _atomic_write(report, data)
     if getattr(args, "sign", False):
-        ok, detail = cosign_sign_blob(report, bundle, getattr(args, "key", None))
+        with _SIGN_LOCK:
+            ok, detail = cosign_sign_blob(report, bundle, getattr(args, "key", None))
         if not ok:
             report.unlink(missing_ok=True)
             bundle.unlink(missing_ok=True)
