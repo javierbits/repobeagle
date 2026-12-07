@@ -17,42 +17,42 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 310,
-    "seconds": 29.8,
-    "scanned_at": "2026-12-07T17:01:33Z",
+    "seconds": 31.9,
+    "scanned_at": "2026-12-07T18:09:49Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.6,
+        "seconds": 2.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.4,
+        "seconds": 3.4,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 20,
-        "seconds": 2.4,
+        "seconds": 1.9,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 747,
-        "seconds": 5.9,
+        "seconds": 4.3,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 479,
-        "seconds": 12.7,
+        "seconds": 9.8,
         "ok": true,
         "files": 310
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 7.2,
+        "seconds": 11.6,
         "ok": true,
         "version": "2.7.0"
       }
@@ -1645,8 +1645,8 @@
     "coverage": {
       "files_total": 310,
       "files_scanned": 267,
-      "bytes_total": 7154663,
-      "bytes_scanned": 2793136,
+      "bytes_total": 7155277,
+      "bytes_scanned": 2793750,
       "bytes_scanned_pct": 39.0,
       "skipped": {
         "archive": 3,
@@ -2142,9 +2142,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.203.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:7fd8a9ba968f4fc0f6bccd69b6cc82059c31fa44f3a95d9909180bc192e1d7e2",
     "toolchain_ref": "v1.203.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47873467726",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47887166964",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "3eb5656980de93f38676a9f91442eda144ba2d4f"
+    "scanned_sha": "c74003b077c300c87c8625fc23b3f35fc9d364d9"
   },
   "privacy_summary": {
     "trackers": {
@@ -4275,9 +4275,9 @@
       "severity": "medium",
       "rule": "Bandit B310",
       "file": "repobeagle/index.py",
-      "line": 71,
+      "line": 79,
       "title": "Bandit B310: blacklist",
-      "snippet": "70 try: 71 with urllib.request.urlopen(req, timeout=60) as r: 72 sha = str(json.loads(r.read(1 << 20).decode()).get(\"sha\") or \"\").strip().lower()",
+      "snippet": "78 with _HF_HEAD_SEMAPHORE: 79 with urllib.request.urlopen(req, timeout=60) as r: 80 sha = str(json.loads(r.read(1 << 20).decode()).get(\"sha\") or \"\").strip().lo",
       "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
       "evidence": "static",
       "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
@@ -6884,9 +6884,9 @@
       "severity": "low",
       "rule": "Bandit B607",
       "file": "repobeagle/index.py",
-      "line": 107,
+      "line": 119,
       "title": "Bandit B607: start_process_with_partial_path",
-      "snippet": "106 try: 107 r = subprocess.run( 108 [\"git\", \"ls-remote\", url, \"HEAD\"], capture_output=True, text=True, timeout=60 109 ) 110 except Exception as ex:",
+      "snippet": "118 try: 119 r = subprocess.run( 120 [\"git\", \"ls-remote\", url, \"HEAD\"], capture_output=True, text=True, timeout=60 121 ) 122 except Exception as ex:",
       "meaning": "Starting a process with a partial executable path",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -7378,9 +7378,9 @@
       "severity": "low",
       "rule": "Bandit B603",
       "file": "repobeagle/index.py",
-      "line": 107,
+      "line": 119,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
-      "snippet": "106 try: 107 r = subprocess.run( 108 [\"git\", \"ls-remote\", url, \"HEAD\"], capture_output=True, text=True, timeout=60 109 ) 110 except Exception as ex:",
+      "snippet": "118 try: 119 r = subprocess.run( 120 [\"git\", \"ls-remote\", url, \"HEAD\"], capture_output=True, text=True, timeout=60 121 ) 122 except Exception as ex:",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
