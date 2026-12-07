@@ -3212,7 +3212,11 @@ def cmd_update(a):
 def main():
     if len(sys.argv) >= 2 and sys.argv[1] == "_inner":
         inner(sys.argv[2], sys.argv[3]); return 0
-    if "--version" in sys.argv[1:] or "-V" in sys.argv[1:]:
+    # Top-level flags count only before the subcommand: `release --version 1.2.3` has its own
+    # --version, and `run -- <tool> --version` belongs to the wrapped command.
+    args = sys.argv[1:]
+    top = args[:next((i for i, tok in enumerate(args) if not tok.startswith("-")), len(args))]
+    if "--version" in top or "-V" in top:
         envimg = os.environ.get("BEAGLE_IMAGE")
         default = f"ghcr.io/javierbits/repobeagle:{RELEASE}"
         src = " (BEAGLE_IMAGE set)" if envimg and envimg != default else ""
@@ -3221,7 +3225,7 @@ def main():
         if problem:
             print(f"warning: {problem}; run ./install.sh to refresh the wrapper", file=sys.stderr)
         return 0
-    if "--list-personas" in sys.argv[1:]:
+    if "--list-personas" in top:
         print_personas()
         return 0
     ap = argparse.ArgumentParser(prog="repobeagle", description="RepoBeagle: Static safety gate for untrusted repos (never executes repo code).")
