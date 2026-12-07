@@ -17,42 +17,42 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 301,
-    "seconds": 21.7,
-    "scanned_at": "2026-12-06T01:39:00Z",
+    "seconds": 27.5,
+    "scanned_at": "2026-12-07T11:00:19Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.6,
+        "seconds": 2.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 2.8,
+        "seconds": 4.2,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 22,
-        "seconds": 1.4,
+        "seconds": 2.3,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 741,
-        "seconds": 3.3,
+        "seconds": 5.4,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 473,
-        "seconds": 6.0,
+        "seconds": 11.3,
         "ok": true,
         "files": 301
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 6.1,
+        "seconds": 6.7,
         "ok": true,
         "version": "2.7.0"
       }
@@ -1638,8 +1638,8 @@
     "coverage": {
       "files_total": 301,
       "files_scanned": 260,
-      "bytes_total": 6898949,
-      "bytes_scanned": 2538427,
+      "bytes_total": 6898999,
+      "bytes_scanned": 2538477,
       "bytes_scanned_pct": 36.8,
       "skipped": {
         "archive": 3,
@@ -2118,9 +2118,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.203.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:7fd8a9ba968f4fc0f6bccd69b6cc82059c31fa44f3a95d9909180bc192e1d7e2",
     "toolchain_ref": "v1.203.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47594100807",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47805570261",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "31e0d64230ca72a154b0ef728265c7de0e0f558a"
+    "scanned_sha": "edf24d3bdc079e79da9fd9999e87e5cb75a55eaa"
   },
   "privacy_summary": {
     "trackers": {
@@ -18011,7 +18011,7 @@
       "line": 32,
       "title": "cookie-lifetime: short-lived cookie",
       "snippet": "document.cookie = \"iso=1; expires=2027-01-01T00:00:00Z\";",
-      "meaning": "Cookie expires in 25 days (under a year).",
+      "meaning": "Cookie expires in 24 days (under a year).",
       "evidence": "static",
       "owner": "unowned"
     },
