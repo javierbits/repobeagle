@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import platform
@@ -471,6 +472,26 @@ def fetch_repo(target, work, ref=None, since=None):
         "-c",
         "credential.helper=",
     ]
+    scheme = urllib.parse.urlsplit(target).scheme
+    host = (urllib.parse.urlsplit(target).hostname or "").lower()
+    # The clone disables credential helpers: a gated/private HF repo only authenticates through
+    # this Basic header (HF reads `<user>:<token>`, and any non-empty user works). It rides in
+    # the environment, not argv, so `ps` cannot read it. GitHub git endpoints use the same shape
+    # but its token keeps flowing only to the LFS batch API.
+    token = (
+        _lfs_token(host, scheme)
+        if host == "huggingface.co" or host.endswith(".huggingface.co")
+        else None
+    )
+    if token:
+        basic = base64.b64encode(f"hf:{token}".encode()).decode()
+        env.update(
+            {
+                "GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": "http.extraHeader",
+                "GIT_CONFIG_VALUE_0": f"Authorization: Basic {basic}",
+            }
+        )
     tmo = int(os.environ.get("BEAGLE_CLONE_TIMEOUT", "1800"))
 
     def git(args, cwd=None):
@@ -494,13 +515,21 @@ def fetch_repo(target, work, ref=None, since=None):
             raise SystemExit("git failed: " + err[-500:])
         return r.stdout
 
+    # huggingface.co does not reliably serve promisor (partial-clone) lazy fetches; its trees
+    # are small (weights stay LFS pointers), so clone without the blob filter there.
+    partial = (
+        []
+        if host == "huggingface.co" or host.endswith(".huggingface.co")
+        else ["--filter=blob:none"]
+    )
+
     def resolve(rev):
         git(
             [
                 "fetch",
                 "--depth",
                 "1",
-                "--filter=blob:none",
+                *partial,
                 "--no-tags",
                 "--end-of-options",
                 "origin",
@@ -516,7 +545,7 @@ def fetch_repo(target, work, ref=None, since=None):
             "clone",
             "--depth",
             "1",
-            "--filter=blob:none",
+            *partial,
             "--no-checkout",
             "--no-recurse-submodules",
             "--single-branch",
