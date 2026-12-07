@@ -69,6 +69,10 @@ class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
 
     Prevents a public receiver from bouncing delivery to loopback/link-local addresses
     (the initial URL was checked, but urllib otherwise follows redirects unchecked).
+
+    A POST keeps its method and signed body: urllib turns 301/302/303 into a bodyless GET
+    (the receiver loses the event and its signature) and refuses to follow 307/308 for a
+    POST at all, so both cases are handled here.
     """
 
     def __init__(self, check):
@@ -76,7 +80,14 @@ class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if self.check(newurl):
-            return None
+            return None   # keep the 30x response, so _deliver records the delivery as failed
+        if req.get_method() == "POST":
+            new = urllib.request.Request(newurl, data=req.data, method="POST",
+                                         origin_req_host=req.origin_req_host, unverifiable=True)
+            for name, value in req.headers.items():
+                if name.lower() not in ("content-length", "host"):
+                    new.add_header(name, value)
+            return new
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -240,16 +251,21 @@ class WatchStore:
     def _base_url(self):
         return self.public_url
 
-    def _public(self, record, include_secret=False):
+    def _public(self, record, include_secret=False, include_url=False):
         base = self._base_url()
         out = {"id": record["id"], "repo": record["repo"], "channel": record["channel"],
-               "url": record.get("url"), "created_at": record.get("created_at"),
+               "created_at": record.get("created_at"),
                "last_event_at": record.get("last_event_at"), "last_error": record.get("last_error"),
                "deliveries": record.get("deliveries") or {"ok": 0, "failed": 0},
                "events": len(record.get("events") or []),
                "unsubscribe_url": f"{base}/v1/watch/{record['id']}/unsubscribe",
                "feeds": {"json": f"{base}/v1/watch/{record['id']}.json",
                          "rss": f"{base}/v1/watch/{record['id']}.rss"}}
+        # A webhook/Slack URL is a bearer credential (Slack's is a secret). Only the subscriber
+        # that just created it sees it; the id-authenticated read paths omit it, so the public
+        # listing cannot leak one.
+        if include_url:
+            out["url"] = record.get("url")
         if include_secret:
             out["secret"] = record["secret"]
             out["signature"] = "hmac-sha256"
@@ -283,7 +299,7 @@ class WatchStore:
                       "deliveries": {"ok": 0, "failed": 0}, "events": []}
             subs[record["id"]] = record
             self._save()
-            return self._public(record, include_secret=True)
+            return self._public(record, include_secret=True, include_url=True)
 
     def get(self, sid):
         if not WATCH_ID_RE.fullmatch(str(sid or "")):

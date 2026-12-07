@@ -254,7 +254,7 @@ Local repositories can be served too (`--root DIR` → `/v1/scan/local/<director
 
 #### Watch subscriptions (verdict changes)
 
-`POST /v1/watch` subscribes a repository to verdict-change events. `repo` is `owner/name` (or `local/<dir>`); `channel` is `webhook`, `slack` (both need a URL) or `json`/`rss` (pull-only). The response carries the unguessable `id`, a `secret` shown once, absolute `unsubscribe_url` and feed URLs:
+`POST /v1/watch` subscribes a repository to verdict-change events. `repo` is `owner/name` (or `local/<dir>`); `channel` is `webhook`, `slack` (both need a URL) or `json`/`rss` (pull-only). The response carries the unguessable `id`, a `secret` shown once, the receiver `url`, absolute `unsubscribe_url` and feed URLs:
 
 ```bash
 curl -sX POST localhost:8080/v1/watch -H 'Content-Type: application/json' \
@@ -266,6 +266,8 @@ curl -s localhost:8080/v1/watch/<id>.json     # event history (bounded)
 curl -s localhost:8080/v1/watch/<id>.rss      # RSS 2.0
 curl -s localhost:8080/v1/watch/<id>/unsubscribe
 ```
+
+The receiver `url` is returned only in the POST response: `GET /v1/watch` and `GET /v1/watch/<id>` omit it, so an unauthenticated listing cannot leak a webhook or Slack URL (a bearer credential).
 
 The first successful scan of a repository only establishes a baseline. A later **new** commit/tree that changes the verdict (either direction) or adds a previously unseen rule id produces **one** event per subscription, containing `transition`, `new_rules`, up to 20 added findings with `file:line`, counts, the report URL and that subscription's unsubscribe link; re-serving the same SHA from the immutable cache sends nothing. A profile/ruleset/privacy-mode change re-baselines silently, so a scanner upgrade cannot notify every repository.
 

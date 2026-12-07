@@ -281,13 +281,15 @@ class ServiceState:
             if self.sign and not signed:
                 print(f"serve: {slug}@{sha[:7]}: report cached unsigned (a later --sign request retries)",
                       file=sys.stderr)
-            if previous is not None:
-                try:
-                    self.watch.notify(slug, sha, data, previous)
-                except Exception as ex:   # watchers must never fail the scan response
-                    print(f"serve: {slug}@{sha[:7]}: watch delivery failed: {type(ex).__name__}: {ex}",
-                          file=sys.stderr)
-            return data, "miss"
+        # Delivery happens after the per-SHA lock: the report is already cached, so a slow
+        # receiver must not hold up another request for the same immutable SHA.
+        if previous is not None:
+            try:
+                self.watch.notify(slug, sha, data, previous)
+            except Exception as ex:   # watchers must never fail the scan response
+                print(f"serve: {slug}@{sha[:7]}: watch delivery failed: {type(ex).__name__}: {ex}",
+                      file=sys.stderr)
+        return data, "miss"
 
     def bundle(self, slug, target, sha, local):
         data, state = self.report(slug, target, sha, local)

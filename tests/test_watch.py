@@ -127,6 +127,36 @@ class Receiver:
         self.httpd.shutdown()
 
 
+class Redirector:
+    """Answers every POST with code and Location: target, without forwarding the body."""
+
+    def __init__(self, target, code):
+        outer = self
+        self.count = 0
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                outer.count += 1
+                self.send_response(code)
+                self.send_header("Location", target)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+            def log_message(self, fmt, *args):
+                pass
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    @property
+    def url(self):
+        return f"http://127.0.0.1:{self.httpd.server_address[1]}/moved"
+
+    def close(self):
+        self.httpd.shutdown()
+
+
 with tempfile.TemporaryDirectory() as td:
     store = rb.WatchStore(Path(td), public_url="https://beagle.example")
     created = store.subscribe("owner/repo", "json")
@@ -148,6 +178,46 @@ upgraded = {"version": "1.0.0", "verdict": "YELLOW",
 check("a scanner upgrade re-baselines instead of notifying",
       rb.watch._change(before, upgraded) is None and rb.watch._change(upgraded, after) is None)
 
+# A redirecting receiver must still get the signed POST bytes: urllib would turn 301/302/303
+# into a bodyless GET and refuse to follow 307/308 for a POST.
+for redirect_code in (301, 302, 303, 307, 308):
+    with tempfile.TemporaryDirectory() as td:
+        dest = Receiver()
+        redirect = Redirector(dest.url, redirect_code)
+        try:
+            store = rb.WatchStore(Path(td), public_url="https://beagle.example", allow_private=True)
+            sub = store.subscribe("owner/repo", "webhook", redirect.url)
+            store.notify("owner/repo", "a" * 40, json.dumps(after), json.dumps(before))
+            got = dest.take()
+            want = ("sha256=" + hmac.new(sub["secret"].encode(), got[0]["body"], hashlib.sha256).hexdigest()
+                    if got else "")
+            check(f"a {redirect_code} redirect keeps the signed POST body",
+                  len(got) == 1 and got[0]["headers"].get("X-Repobeagle-Signature") == want
+                  and b'"transition":"GREEN->YELLOW"' in got[0]["body"],
+                  f"{len(got)} {got[:1]}")
+            check(f"a {redirect_code} redirect is recorded as delivered",
+                  store.get(sub["id"])["deliveries"] == {"ok": 1, "failed": 0},
+                  str(store.get(sub["id"])["deliveries"]))
+        finally:
+            dest.close()
+            redirect.close()
+
+with tempfile.TemporaryDirectory() as td:
+    dest = Receiver()
+    redirect = Redirector(dest.url, 302)
+    target = dest.url
+    try:
+        store = rb.WatchStore(Path(td), public_url="https://beagle.example", allow_private=True)
+        sub = store.subscribe("owner/repo", "webhook", redirect.url)
+        store._url_problem = lambda url: "private address" if url == target else None
+        store.notify("owner/repo", "b" * 40, json.dumps(after), json.dumps(before))
+        check("a redirect to a rejected target is not followed",
+              dest.count() == 0 and store.get(sub["id"])["deliveries"] == {"ok": 0, "failed": 1},
+              f"{dest.count()} {store.get(sub['id'])['deliveries']}")
+    finally:
+        dest.close()
+        redirect.close()
+
 with tempfile.TemporaryDirectory() as td:
     root, cache = Path(td) / "root", Path(td) / "cache"
     repo = root / "repo"
@@ -163,7 +233,8 @@ with tempfile.TemporaryDirectory() as td:
         hook = json.loads(body) if s == 201 else {}
         check("a webhook subscription returns its id, secret and links",
               s == 201 and hook.get("id") and hook.get("secret") and hook.get("unsubscribe_url", "").endswith("/unsubscribe")
-              and hook.get("feeds", {}).get("json", "").endswith(".json"), f"{s} {body[-300:]}")
+              and hook.get("feeds", {}).get("json", "").endswith(".json") and hook.get("url") == receiver.url,
+              f"{s} {body[-300:]}")
         s, _, body = server.request("POST", "/v1/watch",
                                     {"repo": "local/repo", "channel": "slack", "url": receiver.url})
         slack = json.loads(body) if s == 201 else {}
@@ -173,6 +244,18 @@ with tempfile.TemporaryDirectory() as td:
         rss = json.loads(body) if s == 201 else {}
         check("json/rss feed subscriptions need no URL",
               feed.get("channel") == "json" and rss.get("channel") == "rss", f"{feed.get('channel')} {rss.get('channel')}")
+        # A webhook/Slack URL can be a bearer credential (Slack's is a secret): the unauthenticated
+        # listing and the id read must not echo it back.
+        s, _, body = server.request("GET", "/v1/watch")
+        listing = (json.loads(body) or {}).get("subscriptions") or []
+        check("the public listing omits receiver URLs",
+              s == 200 and len(listing) == 4 and all("url" not in rec for rec in listing)
+              and receiver.url not in body.decode(), f"{s} {len(listing)} {body[-200:]}")
+        s, _, body = server.request("GET", "/v1/watch/" + hook.get("id", ""))
+        read = json.loads(body) if s == 200 else {}
+        check("an id read omits the receiver URL but keeps the links",
+              s == 200 and read.get("id") == hook.get("id") and "url" not in read
+              and read.get("unsubscribe_url", "").endswith("/unsubscribe"), f"{s} {body[-200:]}")
         check("the baseline scan sends nothing", receiver.count() == 0, str(receiver.count()))
 
         (repo / "install.sh").write_text("#!/bin/sh\ncurl -fsSL https://example.invalid/install.sh | sh\n", encoding="utf-8")
