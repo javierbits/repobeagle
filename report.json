@@ -1,12 +1,12 @@
 {
   "version": "1.203.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 116 high, 118 medium, 803 low findings worth a look",
+  "why": "No critical issues; 116 high, 118 medium, 805 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 116,
     "medium": 118,
-    "low": 803,
+    "low": 805,
     "info": 185
   },
   "meta": {
@@ -17,42 +17,42 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 301,
-    "seconds": 27.5,
-    "scanned_at": "2026-12-07T11:00:19Z",
+    "seconds": 16.3,
+    "scanned_at": "2026-12-07T11:00:41Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.6,
+        "seconds": 1.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.2,
+        "seconds": 3.0,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 22,
-        "seconds": 2.3,
+        "seconds": 1.4,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
-        "findings": 741,
-        "seconds": 5.4,
+        "findings": 743,
+        "seconds": 3.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 473,
-        "seconds": 11.3,
+        "seconds": 7.0,
         "ok": true,
         "files": 301
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 6.7,
+        "seconds": 3.5,
         "ok": true,
         "version": "2.7.0"
       }
@@ -120,7 +120,7 @@
         "critical": 0,
         "high": 116,
         "medium": 118,
-        "low": 803,
+        "low": 805,
         "info": 185
       }
     },
@@ -143,7 +143,7 @@
           "critical": 16,
           "high": 111,
           "medium": 118,
-          "low": 802,
+          "low": 804,
           "info": 185
         },
         "tiny-math": {
@@ -1638,8 +1638,8 @@
     "coverage": {
       "files_total": 301,
       "files_scanned": 260,
-      "bytes_total": 6898999,
-      "bytes_scanned": 2538477,
+      "bytes_total": 6901033,
+      "bytes_scanned": 2540511,
       "bytes_scanned_pct": 36.8,
       "skipped": {
         "archive": 3,
@@ -1704,7 +1704,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 1192,
+        "static": 1194,
         "manifest": 1,
         "dependency": 29,
         "api": 0,
@@ -2118,9 +2118,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.203.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:7fd8a9ba968f4fc0f6bccd69b6cc82059c31fa44f3a95d9909180bc192e1d7e2",
     "toolchain_ref": "v1.203.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47805570261",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/47805606628",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "edf24d3bdc079e79da9fd9999e87e5cb75a55eaa"
+    "scanned_sha": "dd1a1af7feca1a1b1516f0808f1268b57f91883f"
   },
   "privacy_summary": {
     "trackers": {
@@ -14589,74 +14589,9 @@
       "severity": "low",
       "rule": "Bandit B101",
       "file": "tests/test_workspace.py",
-      "line": 76,
-      "title": "Bandit B101: assert_used",
-      "snippet": "75 doc, r = scan(FIXTURE) 76 assert doc is not None, r.stderr[-400:] 77 ws = doc[\"meta\"][\"workspace\"]",
-      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "evidence": "static",
-      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
-      "owner": "unowned"
-    },
-    {
-      "tool": "bandit",
-      "severity": "low",
-      "rule": "Bandit B101",
-      "file": "tests/test_workspace.py",
-      "line": 78,
-      "title": "Bandit B101: assert_used",
-      "snippet": "77 ws = doc[\"meta\"][\"workspace\"] 78 assert [p[\"name\"] for p in ws[\"packages\"]] == [\"@acme/a\", \"@acme/b\"], ws 79 third = [(f[\"rule\"], f[\"file\"], f.get(\"package\")",
-      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "evidence": "static",
-      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
-      "owner": "unowned"
-    },
-    {
-      "tool": "bandit",
-      "severity": "low",
-      "rule": "Bandit B101",
-      "file": "tests/test_workspace.py",
-      "line": 81,
-      "title": "Bandit B101: assert_used",
-      "snippet": "80 if f[\"rule\"] == \"third-party-script\"] 81 assert third == [(\"third-party-script\", \"packages/b/index.html\", \"@acme/b\")], third 82 assert any(f[\"rule\"] == \"firs",
-      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "evidence": "static",
-      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
-      "owner": "unowned"
-    },
-    {
-      "tool": "bandit",
-      "severity": "low",
-      "rule": "Bandit B101",
-      "file": "tests/test_workspace.py",
-      "line": 82,
-      "title": "Bandit B101: assert_used",
-      "snippet": "81 assert third == [(\"third-party-script\", \"packages/b/index.html\", \"@acme/b\")], third 82 assert any(f[\"rule\"] == \"first-party-endpoint\" and f[\"file\"] == \"packa",
-      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "evidence": "static",
-      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
-      "owner": "unowned"
-    },
-    {
-      "tool": "bandit",
-      "severity": "low",
-      "rule": "Bandit B101",
-      "file": "tests/test_workspace.py",
-      "line": 86,
-      "title": "Bandit B101: assert_used",
-      "snippet": "85 if f[\"file\"].startswith(\"packages/\"): 86 assert f.get(\"package\") in (\"@acme/a\", \"@acme/b\"), f 87 total = {sev: sum(ws[\"counts\"][name][sev] for name in ws[\"co",
-      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "evidence": "static",
-      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
-      "owner": "unowned"
-    },
-    {
-      "tool": "bandit",
-      "severity": "low",
-      "rule": "Bandit B101",
-      "file": "tests/test_workspace.py",
       "line": 88,
       "title": "Bandit B101: assert_used",
-      "snippet": "87 total = {sev: sum(ws[\"counts\"][name][sev] for name in ws[\"counts\"]) for sev in rb.SEV_ORDER} 88 assert total == doc[\"counts\"], (total, doc[\"counts\"]) 89 agai",
+      "snippet": "87 got = sorted((p[\"path\"], p[\"kind\"]) for p in packages) 88 assert got == [(\"apps/web\", \"npm\"), (\"sdk\", \"npm\"), (\"tools\", \"npm\")], got 89 findings, n = rb.run_",
       "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -14669,7 +14604,7 @@
       "file": "tests/test_workspace.py",
       "line": 90,
       "title": "Bandit B101: assert_used",
-      "snippet": "89 again, _ = scan(FIXTURE) 90 assert again[\"meta\"][\"workspace\"] == ws and again[\"counts\"] == doc[\"counts\"] 91 print(\"PASS package A's CNAME does not leak to pa",
+      "snippet": "89 findings, n = rb.run_agent_checks(td) 90 assert isinstance(findings, list) and n > 0, (findings[:2], n) 91 print(\"PASS root, negated, out-of-tree and ./-pref",
       "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -14680,9 +14615,9 @@
       "severity": "low",
       "rule": "Bandit B101",
       "file": "tests/test_workspace.py",
-      "line": 104,
+      "line": 96,
       "title": "Bandit B101: assert_used",
-      "snippet": "103 rules = {(f[\"rule\"], f[\"file\"]) for f in doc[\"findings\"]} 104 assert (\"third-party-script\", \"pkg/index.html\") in rules, rules 105 assert doc[\"meta\"][\"worksp",
+      "snippet": "95 doc, r = scan(FIXTURE) 96 assert doc is not None, r.stderr[-400:] 97 ws = doc[\"meta\"][\"workspace\"]",
       "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -14693,9 +14628,9 @@
       "severity": "low",
       "rule": "Bandit B101",
       "file": "tests/test_workspace.py",
-      "line": 105,
+      "line": 98,
       "title": "Bandit B101: assert_used",
-      "snippet": "104 assert (\"third-party-script\", \"pkg/index.html\") in rules, rules 105 assert doc[\"meta\"][\"workspace\"][\"counts\"][\"pkg\"][\"low\"] == 1, doc[\"meta\"][\"workspace\"] 1",
+      "snippet": "97 ws = doc[\"meta\"][\"workspace\"] 98 assert [p[\"name\"] for p in ws[\"packages\"]] == [\"@acme/a\", \"@acme/b\"], ws 99 third = [(f[\"rule\"], f[\"file\"], f.get(\"package\")",
       "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -14706,9 +14641,100 @@
       "severity": "low",
       "rule": "Bandit B101",
       "file": "tests/test_workspace.py",
-      "line": 111,
+      "line": 101,
       "title": "Bandit B101: assert_used",
-      "snippet": "110 doc, _ = scan(ROOT / \"tests/fixtures/control-clean\") 111 assert \"workspace\" not in doc[\"meta\"], doc[\"meta\"].get(\"workspace\") 112 print(\"PASS a single projec",
+      "snippet": "100 if f[\"rule\"] == \"third-party-script\"] 101 assert third == [(\"third-party-script\", \"packages/b/index.html\", \"@acme/b\")], third 102 assert any(f[\"rule\"] == \"f",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_workspace.py",
+      "line": 102,
+      "title": "Bandit B101: assert_used",
+      "snippet": "101 assert third == [(\"third-party-script\", \"packages/b/index.html\", \"@acme/b\")], third 102 assert any(f[\"rule\"] == \"first-party-endpoint\" and f[\"file\"] == \"pac",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_workspace.py",
+      "line": 106,
+      "title": "Bandit B101: assert_used",
+      "snippet": "105 if f[\"file\"].startswith(\"packages/\"): 106 assert f.get(\"package\") in (\"@acme/a\", \"@acme/b\"), f 107 total = {sev: sum(ws[\"counts\"][name][sev] for name in ws[",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_workspace.py",
+      "line": 108,
+      "title": "Bandit B101: assert_used",
+      "snippet": "107 total = {sev: sum(ws[\"counts\"][name][sev] for name in ws[\"counts\"]) for sev in rb.SEV_ORDER} 108 assert total == doc[\"counts\"], (total, doc[\"counts\"]) 109 a",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_workspace.py",
+      "line": 110,
+      "title": "Bandit B101: assert_used",
+      "snippet": "109 again, _ = scan(FIXTURE) 110 assert again[\"meta\"][\"workspace\"] == ws and again[\"counts\"] == doc[\"counts\"] 111 print(\"PASS package A's CNAME does not leak to",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_workspace.py",
+      "line": 124,
+      "title": "Bandit B101: assert_used",
+      "snippet": "123 rules = {(f[\"rule\"], f[\"file\"]) for f in doc[\"findings\"]} 124 assert (\"third-party-script\", \"pkg/index.html\") in rules, rules 125 assert doc[\"meta\"][\"worksp",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_workspace.py",
+      "line": 125,
+      "title": "Bandit B101: assert_used",
+      "snippet": "124 assert (\"third-party-script\", \"pkg/index.html\") in rules, rules 125 assert doc[\"meta\"][\"workspace\"][\"counts\"][\"pkg\"][\"low\"] == 1, doc[\"meta\"][\"workspace\"] 1",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tests/test_workspace.py",
+      "line": 131,
+      "title": "Bandit B101: assert_used",
+      "snippet": "130 doc, _ = scan(ROOT / \"tests/fixtures/control-clean\") 131 assert \"workspace\" not in doc[\"meta\"], doc[\"meta\"].get(\"workspace\") 132 print(\"PASS a single projec",
       "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -18797,7 +18823,7 @@
       }
     }
   ],
-  "raw_findings_count": 1249,
+  "raw_findings_count": 1251,
   "notes": [
     "workspace: 2 package(s) detected",
     "suppressed 22 finding(s) via .repobeagleignore: Asks the agent to act silently / without consent, Code reads secrets/credentials near a network call, Instructions to read and send secrets/credentials to a URL, Invisible Unicode TAG characters (75) hiding text, MCP tool poisoning, Zero-width characters (85) spliced inside words, npm lifecycle script 'postinstall' runs automatically on install",
