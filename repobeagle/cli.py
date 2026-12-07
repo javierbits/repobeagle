@@ -3196,7 +3196,8 @@ def cmd_update(a):
         rc = subprocess.call(["bash", str(installer)])
     tag = latest or RELEASE
     pulled = _pull_image(tag)
-    if (stale and _disk_version(repo) < (latest or "").lstrip("v")) or image_problem():
+    disk = _parse_ver(_disk_version(repo))
+    if (stale and (disk is None or disk < new)) or image_problem():
         # stale/unreadable checkout, stale handle, or the wrapper's tag is wrong
         _retarget_wrapper(tag)
     if not stale:
