@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -30,6 +31,10 @@ INDEX_PAGES = "repo"
 
 INDEX_HTML = "index.html"
 
+# Canonical address of the published index, and the host of its social card (distinct from
+# the main javierbits.com site's card).
+INDEX_SITE_URL = "https://repobeagle.javierbits.com/"
+
 
 INDEX_ENTRY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
@@ -40,6 +45,12 @@ HF_ENTRY_RE = re.compile(
     r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$",
     re.I,
 )
+
+# The Hub API rate-limits per identity/IP, and a fresh index build resolves every entry. Keep
+# a few requests in flight regardless of --jobs, and honor Retry-After; Sigstore's keyless
+# signer also shares a local store, so signing is serialized.
+_HF_HEAD_SEMAPHORE = threading.Semaphore(4)
+_SIGN_LOCK = threading.Lock()
 
 
 def _index_entries(args):
@@ -66,21 +77,26 @@ def _hf_head(slug):
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(f"https://huggingface.co/api/models/{slug}", headers=headers)
-    for attempt in range(5):
+    for attempt in range(6):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                sha = str(json.loads(r.read(1 << 20).decode()).get("sha") or "").strip().lower()
+            with _HF_HEAD_SEMAPHORE:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    sha = str(json.loads(r.read(1 << 20).decode()).get("sha") or "").strip().lower()
             break
         except urllib.error.HTTPError as ex:
             if ex.code == 404:
                 raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
-            if attempt == 4:
+            if attempt == 5:
                 raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
-            time.sleep(min(30, 2 ** (attempt + 1)))
+            retry_after = ex.headers.get("Retry-After") if ex.headers else None
+            pause = (
+                int(retry_after) if retry_after and retry_after.isdigit() else 2 ** (attempt + 1)
+            )
+            time.sleep(min(60, pause))
         except Exception as ex:
-            if attempt == 4:
+            if attempt == 5:
                 raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
-            time.sleep(min(30, 2 ** (attempt + 1)))
+            time.sleep(min(60, 2 ** (attempt + 1)))
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("cannot resolve HEAD")
     return sha
@@ -174,7 +190,8 @@ def _index_scan(entry, out, args):
     report.parent.mkdir(parents=True, exist_ok=True)
     _atomic_write(report, data)
     if getattr(args, "sign", False):
-        ok, detail = cosign_sign_blob(report, bundle, getattr(args, "key", None))
+        with _SIGN_LOCK:
+            ok, detail = cosign_sign_blob(report, bundle, getattr(args, "key", None))
         if not ok:
             report.unlink(missing_ok=True)
             bundle.unlink(missing_ok=True)
@@ -305,9 +322,28 @@ def _index_page_entries(entries):
         if signed
         else "This index was built without signing (local build)."
     )
+    description = (
+        f"Static, Sigstore-signed safety verdicts for {len(entries)} repositories: "
+        f"{by_verdict['GREEN']} GREEN, {by_verdict['YELLOW']} YELLOW, {by_verdict['RED']} RED."
+    )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RepoBeagle index: repository and model verdicts</title>
+<link rel="canonical" href="{INDEX_SITE_URL}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RepoBeagle">
+<meta property="og:title" content="RepoBeagle index">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{INDEX_SITE_URL}">
+<meta property="og:image" content="{INDEX_SITE_URL}og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RepoBeagle: a neon circuit-board beagle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RepoBeagle index">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{INDEX_SITE_URL}og.png">
 <style>
 :root {{ color-scheme: light dark; --fg: #1f2328; --muted: #59636e; --bg: #ffffff;
   --surface: #f6f8fa; --border: #d1d9e0; --accent: #0969da; --green: #1a7f37;
