@@ -17,42 +17,42 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 311,
-    "seconds": 30.5,
-    "scanned_at": "2026-12-08T10:57:21Z",
+    "seconds": 32.8,
+    "scanned_at": "2026-12-08T12:58:44Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.0,
+        "seconds": 2.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.4,
+        "seconds": 3.8,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 20,
-        "seconds": 2.6,
+        "seconds": 1.8,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 752,
-        "seconds": 6.3,
+        "seconds": 4.8,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 481,
-        "seconds": 13.2,
+        "seconds": 10.1,
         "ok": true,
         "files": 311
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 6.7,
+        "seconds": 10.7,
         "ok": true,
         "version": "2.7.0"
       }
@@ -465,7 +465,7 @@
         {
           "value": "cyclonedx.org",
           "file": "repobeagle/report.py",
-          "line": 690,
+          "line": 703,
           "count": 3,
           "doc": false,
           "test": false,
@@ -1541,7 +1541,7 @@
         {
           "value": "NO_COLOR",
           "file": "repobeagle/report.py",
-          "line": 343,
+          "line": 356,
           "count": 1,
           "doc": false,
           "test": false,
@@ -1571,7 +1571,7 @@
         {
           "value": "TERM",
           "file": "repobeagle/report.py",
-          "line": 344,
+          "line": 357,
           "count": 1,
           "doc": false,
           "test": false,
@@ -1655,8 +1655,8 @@
     "coverage": {
       "files_total": 311,
       "files_scanned": 267,
-      "bytes_total": 7510529,
-      "bytes_scanned": 2851040,
+      "bytes_total": 7514612,
+      "bytes_scanned": 2855123,
       "bytes_scanned_pct": 38.0,
       "skipped": {
         "archive": 3,
@@ -2153,9 +2153,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.203.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:7fd8a9ba968f4fc0f6bccd69b6cc82059c31fa44f3a95d9909180bc192e1d7e2",
     "toolchain_ref": "v1.203.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48044784471",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48065045465",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "c2ad02bc45df3cf9ba9de9b927400b5305909505"
+    "scanned_sha": "fdd52930811412e6b4014f0b2ed6b1b6e2c2c077"
   },
   "privacy_summary": {
     "trackers": {
@@ -3279,7 +3279,7 @@
       "severity": "high",
       "rule": "Code reads sensitive credential files",
       "file": "repobeagle/report.py",
-      "line": 325,
+      "line": 338,
       "title": "Code reads sensitive credential files",
       "snippet": "\"If you already ran it: rotate SSH keys, API tokens and .env secrets, and check ~/.ssh, shell rc files and crontab for changes.\",",
       "meaning": "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers.",
@@ -15879,7 +15879,7 @@
       "severity": "low",
       "rule": "insecure-endpoint",
       "file": "repobeagle/report.py",
-      "line": 690,
+      "line": 703,
       "title": "insecure-endpoint: cyclonedx.org",
       "snippet": "SBOM_SCHEMA_URL = \"http://cyclonedx.org/schema/bom-1.6.schema.json\"",
       "meaning": "Plaintext http:// to cyclonedx.org: reference URL, not a request in this line.",
