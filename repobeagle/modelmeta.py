@@ -62,6 +62,95 @@ GGUF_MAX_BYTES = _MODEL_HEADER_MAX
 
 # value type -> fixed byte width (8 string and 9 array are variable)
 _SCALAR_WIDTH = {0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8}
+
+# safetensors dtype -> bits per element. This mirrors the reference library exactly: the
+# loader rejects an unknown dtype, and BOOL is one byte even though it is not a number.
+SAFETENSORS_BITS = {
+    "BOOL": 8,
+    "F4": 4,
+    "F6_E2M3": 6,
+    "F6_E3M2": 6,
+    "U8": 8,
+    "I8": 8,
+    "F8_E5M2": 8,
+    "F8_E4M3": 8,
+    "F8_E8M0": 8,
+    "F8_E4M3FNUZ": 8,
+    "F8_E5M2FNUZ": 8,
+    "I16": 16,
+    "U16": 16,
+    "F16": 16,
+    "BF16": 16,
+    "I32": 32,
+    "U32": 32,
+    "F32": 32,
+    "C64": 64,
+    "I64": 64,
+    "U64": 64,
+    "F64": 64,
+}
+SAFETENSORS_MAX_HEADER = 100_000_000  # the reference library's MAX_HEADER_SIZE
+SAFETENSORS_MAX_TENSORS = 100_000
+SAFETENSORS_MAX_NAME = 4096
+
+# JSON files that can point at repository Python through `transformers`' auto_map.
+MODEL_CONFIG_FILES = (
+    "config.json",
+    "tokenizer_config.json",
+    "preprocessor_config.json",
+    "processor_config.json",
+)
+
+
+def auto_map_paths(data: Any) -> list[tuple[str, tuple[str, ...]]]:
+    """(declared target, repo-relative candidate .py paths) for auto_map entries.
+
+    `paths` is empty for a `<repo_id>--<module>.<Class>` target: the code lives in another
+    repository, so its file need not exist in this tree. Used by the scanner to check the
+    import and by the changed-scope fetch to check local modules out.
+    """
+    auto = data.get("auto_map") if isinstance(data, dict) else None
+    if not isinstance(auto, dict):
+        return []
+    out: list[tuple[str, tuple[str, ...]]] = []
+    for value in auto.values():
+        for target in value if isinstance(value, list) else [value]:
+            if not isinstance(target, str) or not target:
+                continue
+            if "--" in target:
+                out.append((target, ()))
+                continue
+            module = target.rsplit(".", 1)[0]
+            paths = tuple(
+                dict.fromkeys(
+                    (module.replace(".", "/") + ".py", module + ".py", module + "/__init__.py")
+                )
+            )
+            out.append((target, paths))
+    return out[:64]
+
+
+def _safetensors_json(text, diagnostics=None):
+    """Parse the header, recording duplicate keys and non-standard JSON constants."""
+
+    def pairs_hook(pairs):
+        seen = set()
+        for key, _ in pairs:
+            if key in seen and diagnostics is not None and key not in diagnostics["duplicates"]:
+                diagnostics["duplicates"].append(key)
+            seen.add(key)
+        return dict(pairs)
+
+    def constant(token):
+        if diagnostics is not None and token not in diagnostics["nonstandard"]:
+            diagnostics["nonstandard"].append(token)
+        return {"NaN": float("nan"), "Infinity": float("inf"), "-Infinity": float("-inf")}[token]
+
+    if diagnostics is None:
+        return json.loads(text)
+    return json.loads(text, object_pairs_hook=pairs_hook, parse_constant=constant)
+
+
 _MAX_KEY = 1 << 20
 _MAX_KV = 1_000_000
 _MAX_ARRAY = 100_000_000
@@ -247,11 +336,15 @@ def read_header(p, limit=GGUF_MAX_BYTES):
     return metadata, info
 
 
-def parse_safetensors(buf, limit=GGUF_MAX_BYTES):
+def parse_safetensors(buf, limit=GGUF_MAX_BYTES, diagnostics=None):
     """(header, consumed, complete, error) for a safetensors prefix.
 
     The header is a JSON object keyed by tensor name plus an optional `__metadata__`
-    map. Only the JSON is parsed; tensor payloads are never read.
+    map. Only the JSON is parsed; tensor payloads are never read. Pass `diagnostics`
+    (a dict with `duplicates`, `nonstandard` and `starts_with_brace` lists/keys) to
+    record parser findings without changing the return shape: duplicate keys are
+    accepted (Python keeps the last one) but recorded, and NaN/Infinity are recorded
+    because the reference parser rejects them.
     """
     if len(buf) < 8:
         return {}, 0, False, None
@@ -262,9 +355,12 @@ def parse_safetensors(buf, limit=GGUF_MAX_BYTES):
         return {}, 8, False, f"safetensors header length {n} exceeds {limit} bytes"
     if len(buf) < 8 + n:
         return {}, 8, False, None
+    raw = buf[8 : 8 + n]
+    if diagnostics is not None:
+        diagnostics["starts_with_brace"] = raw.lstrip(b" \t\r\n")[:1] == b"{"
     try:
-        header = json.loads(buf[8 : 8 + n].decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as ex:
+        header = _safetensors_json(raw.decode("utf-8"), diagnostics)
+    except (UnicodeDecodeError, ValueError, RecursionError) as ex:
         return {}, 8 + n, False, f"invalid safetensors JSON header: {ex}"
     if not isinstance(header, dict):
         return {}, 8 + n, False, "safetensors header is not a JSON object"
@@ -274,44 +370,48 @@ def parse_safetensors(buf, limit=GGUF_MAX_BYTES):
 def read_safetensors(p, limit=GGUF_MAX_BYTES):
     """(header, info) for a local safetensors file, reading only the JSON header."""
     p = Path(p)
+    base: dict[str, Any] = {
+        "size": 0,
+        "read": 0,
+        "consumed": 0,
+        "complete": False,
+        "error": None,
+        "lfs": None,
+        "header_len": 0,
+        "payload": None,
+        "duplicates": [],
+        "nonstandard": [],
+        "starts_with_brace": True,
+    }
     try:
         size = p.stat().st_size
     except OSError as ex:
-        return None, {
-            "size": 0,
-            "read": 0,
-            "consumed": 0,
-            "complete": False,
-            "error": f"{type(ex).__name__}: {ex}",
-            "lfs": None,
-        }
+        return None, {**base, "error": f"{type(ex).__name__}: {ex}"}
     try:
         with open(p, "rb") as fh:
             head = fh.read(8)
             n = int.from_bytes(head, "little") if len(head) == 8 else 0
             buf = head + fh.read(min(n, limit))
     except OSError as ex:
-        return None, {
-            "size": size,
-            "read": 0,
-            "consumed": 0,
-            "complete": False,
-            "error": f"{type(ex).__name__}: {ex}",
-            "lfs": None,
-        }
+        return None, {**base, "size": size, "error": f"{type(ex).__name__}: {ex}"}
     pointer = lfs_pointer(buf)
-    info = {
-        "size": size,
-        "read": len(buf),
-        "consumed": 0,
-        "complete": False,
-        "error": None,
-        "lfs": pointer,
-    }
+    diagnostics = {"duplicates": [], "nonstandard": [], "starts_with_brace": True}
+    info = {**base, "size": size, "read": len(buf), "header_len": n, "lfs": pointer}
     if pointer:
         return None, info
-    header, consumed, complete, error = parse_safetensors(buf, limit)
-    info.update({"consumed": consumed, "complete": complete, "error": error})
+    header, consumed, complete, error = parse_safetensors(buf, limit, diagnostics)
+    info.update(
+        {
+            "consumed": consumed,
+            "complete": complete,
+            "error": error,
+            "duplicates": diagnostics["duplicates"],
+            "nonstandard": diagnostics["nonstandard"],
+            "starts_with_brace": diagnostics["starts_with_brace"],
+        }
+    )
+    if complete:
+        info["payload"] = max(0, size - consumed)
     if error:
         return None, info
     return header, info

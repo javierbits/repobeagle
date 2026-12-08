@@ -22,7 +22,14 @@ from .core import (
     iter_files,
     zip_encrypted,
 )
-from .modelmeta import GGUF_MAX_BYTES, WEIGHT_EXT, lfs_pointer, parse_header
+from .modelmeta import (
+    GGUF_MAX_BYTES,
+    MODEL_CONFIG_FILES,
+    WEIGHT_EXT,
+    auto_map_paths,
+    lfs_pointer,
+    parse_header,
+)
 
 # --- revisions: a caller-supplied value must never be parsed by git as an option ---------------
 REV_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@^~+-]*$")
@@ -342,6 +349,21 @@ def _lfs_prefix(href, headers, n, timeout=30):
         return resp.read(n)
 
 
+def _sparse_size(p, size):
+    """Give a materialized header prefix its declared length without writing the payload.
+
+    The payload checks compare the header's data_offsets with the file size. A sparse
+    truncate makes `stat().st_size` truthful and keeps the download bounded; readers
+    still only load the header they ask for.
+    """
+    try:
+        if p.stat().st_size < size:
+            with open(p, "r+b") as fh:
+                fh.truncate(size)
+    except OSError:
+        pass
+
+
 def materialize_model_headers(root, target):
     """Replace model-weight LFS pointers with their metadata prefix (HTTP range, weights stay remote).
 
@@ -384,6 +406,7 @@ def materialize_model_headers(root, target):
                 want = min(8 + n, limit) if n else 16
                 buf = head[:want] if len(head) >= want else _lfs_prefix(href, headers, want)
                 _atomic_write(p, buf[:want])
+                _sparse_size(p, size)
                 done += 1
                 continue
             if suffix != ".gguf":
@@ -599,9 +622,33 @@ def fetch_repo(target, work, ref=None, since=None):
                 deleted += 1
                 i += 1
         changed = list(dict.fromkeys(changed))
+
+        def auto_map_modules():
+            """Repo-root Python files a changed config's auto_map imports (changed-scope checkout)."""
+            out: list[str] = []
+            for rel in changed:
+                if Path(rel).name.lower() not in MODEL_CONFIG_FILES:
+                    continue
+                try:
+                    data = json.loads(git(["show", f"{tip}:{rel}"], cwd=dest))
+                except (ValueError, OSError, SystemExit):
+                    continue
+                base = Path(rel).parent
+                for _target, paths in auto_map_paths(data):
+                    for path in paths:
+                        local = (base / path).as_posix()
+                        if local in present and local not in out:
+                            out.append(local)
+                if len(out) >= 64:
+                    return out[:64]
+            return out
+
+        auto_map_files = auto_map_modules()
         keep = [
             p
-            for p in dict.fromkeys(changed + [c for c in CONTEXT_FILES if c in present])
+            for p in dict.fromkeys(
+                changed + [c for c in CONTEXT_FILES if c in present] + auto_map_files
+            )
             if not binary(p)
         ]
         for i in range(0, len(keep), 100):
@@ -617,6 +664,7 @@ def fetch_repo(target, work, ref=None, since=None):
                     "deleted_files": deleted,
                     "listed_files": len(names),
                     "checked_out": len(keep),
+                    "auto_map_files": len(auto_map_files),
                 }
             )
         )
