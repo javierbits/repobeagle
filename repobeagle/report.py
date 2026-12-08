@@ -187,10 +187,10 @@ def html_report(d):
             extra += f"<div class='meta'>accepted: {escape(_suppression_label(f))}</div>"
         rows.append(
             f"<tr class='sev-{escape(str(f['severity']))}{' suppressed' if f.get('suppressed') else ''}'>"
-            f"<td>{escape(str(f['severity']))}</td>"
-            f"<td><code>{escape(_rule_of(f))}</code></td>"
-            f"<td><code>{escape(loc)}</code></td>"
-            f"<td>{escape(str(f.get('title') or ''))}{extra}</td></tr>"
+            f"<td data-label='severity'>{escape(str(f['severity']))}</td>"
+            f"<td data-label='rule'><code>{escape(_rule_of(f))}</code></td>"
+            f"<td data-label='location'><code>{escape(loc)}</code></td>"
+            f"<td data-label='finding'>{escape(str(f.get('title') or ''))}{extra}</td></tr>"
         )
     sc = meta.get("scope") or {}
     facts = [
@@ -206,7 +206,9 @@ def html_report(d):
     notes = "".join(f"<li>{escape(str(n))}</li>" for n in d.get("notes") or [])
     counts = " · ".join(f"{escape(s)} {c.get(s, 0)}" for s in SEV_ORDER)
     return (
-        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>RepoBeagle report</title>"
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<title>RepoBeagle report</title>"
         "<style>"
         "body{font:14px/1.45 system-ui,sans-serif;margin:2rem;color:#1f2328;background:#fff}"
         "h1{font-size:1.3rem} .verdict{padding:.2rem .6rem;border-radius:6px;background:"
@@ -219,6 +221,17 @@ def html_report(d):
         "tr.suppressed{opacity:.65} .meta{color:#57606a;font-size:.92em}"
         ".snippet,.fix{font-family:ui-monospace,monospace;font-size:.85em;margin-top:.2rem;white-space:pre-wrap}"
         ".facts{color:#57606a;font-size:.92em}"
+        "@media (max-width:720px){"
+        "body{margin:1rem .9rem}"
+        "h1{font-size:1.15rem}"
+        "table,thead,tbody,tr,td{display:block}"
+        "thead{display:none}"
+        "tbody tr{background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;"
+        "margin:.75rem 0;padding:.35rem 0}"
+        "th,td{border:0;padding:.25rem .85rem;overflow-wrap:anywhere}"
+        "td::before{content:attr(data-label);display:block;color:#57606a;font-size:.72em;"
+        "text-transform:uppercase;letter-spacing:.04em}"
+        "}"
         "</style></head><body>"
         f"<h1>RepoBeagle: <span class='verdict'>{escape(verdict)}</span></h1>"
         f"<div class='facts'>{escape(' · '.join(facts))}</div>"
