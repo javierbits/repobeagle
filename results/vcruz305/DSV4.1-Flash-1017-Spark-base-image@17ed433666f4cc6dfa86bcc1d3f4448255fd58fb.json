@@ -1,0 +1,546 @@
+{
+  "version": "1.204.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 2 medium, 7 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 2,
+    "low": 7,
+    "info": 0
+  },
+  "meta": {
+    "target": "https://huggingface.co/vcruz305/DSV4.1-Flash-1017-Spark-base-image",
+    "ref": null,
+    "commit": "17ed433666f4cc6dfa86bcc1d3f4448255fd58fb",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (2 archives/binaries listed, not downloaded)",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 9,
+    "seconds": 4.2,
+    "scanned_at": "2026-12-09T15:58:12Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 0.3,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 1.9,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 7,
+        "seconds": 0.6,
+        "ok": true,
+        "files": 9
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 2,
+        "low": 7,
+        "info": 0
+      }
+    },
+    "capabilities": {
+      "files": 9,
+      "network": [
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 9,
+          "count": 7,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.nvidia.com",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1511,
+          "count": 7,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "docs.nvidia.com",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 3,
+          "count": 6,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.apache.org",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 396,
+          "count": 5,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "developer.nvidia.com",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 3,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "impact.crhc.illinois.edu",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1042,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "llvm.org",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 706,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "openai.com",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1303,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "opensource.org",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1359,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "sleef.org",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1421,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.eclipse.org",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1285,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.gnu.org",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 374,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.jhauser.us",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1455,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.lunarg.com",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1357,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.opensource.org",
+          "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+          "line": 1199,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 9,
+      "files_scanned": 3,
+      "bytes_total": 139589,
+      "bytes_scanned": 106462,
+      "bytes_scanned_pct": 76.3,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 6
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          5
+        ],
+        [
+          ".lock",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 9,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "pii": [
+        "a***@kaust.edu.sa",
+        "d***@kaust.edu.sa",
+        "h***@kaust.edu.sa",
+        "n***@nvidia.com",
+        "o***@nvidia.com"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 0 third-party host(s), 5 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "vcruz305/DSV4.1-Flash-1017-Spark-base-image",
+    "scanned_sha": "17ed433666f4cc6dfa86bcc1d3f4448255fd58fb",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.204.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "pii": [
+      "a***@kaust.edu.sa",
+      "d***@kaust.edu.sa",
+      "h***@kaust.edu.sa",
+      "n***@nvidia.com",
+      "o***@nvidia.com"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Archive in repo",
+      "file": "dsv41-1017-ds41f-r6w-redist.tar.zst",
+      "line": 0,
+      "title": "Archive in repo (not downloaded/inspected)",
+      "snippet": "dsv41-1017-ds41f-r6w-redist.tar.zst",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Archive in repo",
+      "file": "manifest-r6w-src.txt.zst",
+      "line": 0,
+      "title": "Archive in repo (not downloaded/inspected)",
+      "snippet": "manifest-r6w-src.txt.zst",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+      "line": 998,
+      "title": "pii-email: a***@kaust.edu.sa",
+      "snippet": "Ahmad Abdelfattah (a***@kaust.edu.sa)",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+      "line": 999,
+      "title": "pii-email: d***@kaust.edu.sa",
+      "snippet": "David Keyes (d***@kaust.edu.sa)",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+      "line": 1000,
+      "title": "pii-email: h***@kaust.edu.sa",
+      "snippet": "Hatem Ltaief (h***@kaust.edu.sa)",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+      "line": 261,
+      "title": "pii-email: n***@nvidia.com",
+      "snippet": "If the distribution terms in this Agreement are not suitable for your organization, or for any questions regarding this Agreement, please contact NVIDIA at [nvi",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public. Seen 2 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "LICENSES/NVIDIA-CUDA-EULA.txt",
+      "line": 381,
+      "title": "pii-email: o***@nvidia.com",
+      "snippet": "Consistent with these licensing requirements, the software listed below is provided under the terms of the specified open source software licenses. To obtain so",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 9,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}
