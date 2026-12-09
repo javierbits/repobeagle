@@ -1,13 +1,13 @@
 {
-  "version": "1.203.0",
+  "version": "1.204.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 120 high, 127 medium, 802 low findings worth a look",
+  "why": "No critical issues; 120 high, 127 medium, 803 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 120,
     "medium": 127,
-    "low": 802,
-    "info": 191
+    "low": 803,
+    "info": 192
   },
   "meta": {
     "target": ".",
@@ -16,43 +16,43 @@
     "fetched_via": "local path (copied)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
-    "files": 311,
-    "seconds": 32.8,
-    "scanned_at": "2026-12-08T12:58:44Z",
+    "files": 313,
+    "seconds": 30.6,
+    "scanned_at": "2026-12-09T00:14:34Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.1,
+        "seconds": 3.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.8,
+        "seconds": 4.8,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 20,
-        "seconds": 1.8,
+        "seconds": 2.6,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 752,
-        "seconds": 4.8,
+        "seconds": 6.6,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 481,
-        "seconds": 10.1,
+        "findings": 483,
+        "seconds": 13.2,
         "ok": true,
-        "files": 311
+        "files": 313
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 10.7,
+        "seconds": 6.9,
         "ok": true,
         "version": "2.7.0"
       }
@@ -120,8 +120,8 @@
         "critical": 0,
         "high": 120,
         "medium": 127,
-        "low": 800,
-        "info": 189
+        "low": 801,
+        "info": 190
       },
       "unowned": {
         "critical": 0,
@@ -150,8 +150,8 @@
           "critical": 15,
           "high": 117,
           "medium": 127,
-          "low": 801,
-          "info": 191
+          "low": 802,
+          "info": 192
         },
         "tiny-math": {
           "critical": 0,
@@ -170,13 +170,13 @@
       }
     },
     "capabilities": {
-      "files": 311,
+      "files": 313,
       "network": [
         {
           "value": "huggingface.co",
           "file": "examples/README.md",
           "line": 22,
-          "count": 869,
+          "count": 906,
           "doc": true,
           "test": false,
           "verified": false,
@@ -413,6 +413,16 @@
           "source": "static"
         },
         {
+          "value": "x.com",
+          "file": "examples/burner22-numbat.txt",
+          "line": 2,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
           "value": "api.example.org",
           "file": "tests/test_capabilities.py",
           "line": 121,
@@ -539,16 +549,6 @@
           "count": 3,
           "doc": true,
           "test": true,
-          "verified": false,
-          "source": "static"
-        },
-        {
-          "value": "x.com",
-          "file": "examples/burner22-numbat.txt",
-          "line": 2,
-          "count": 3,
-          "doc": true,
-          "test": false,
           "verified": false,
           "source": "static"
         },
@@ -1653,17 +1653,17 @@
       ]
     },
     "coverage": {
-      "files_total": 311,
-      "files_scanned": 267,
-      "bytes_total": 7514612,
-      "bytes_scanned": 2855123,
-      "bytes_scanned_pct": 38.0,
+      "files_total": 313,
+      "files_scanned": 268,
+      "bytes_total": 8155603,
+      "bytes_scanned": 2865913,
+      "bytes_scanned_pct": 35.1,
       "skipped": {
         "archive": 3,
         "binary": 1,
         "oversize": 1,
         "unreadable": 0,
-        "unsupported": 39
+        "unsupported": 40
       },
       "unscanned_extensions": [
         [
@@ -1672,7 +1672,7 @@
         ],
         [
           ".png",
-          8
+          9
         ],
         [
           ".svg",
@@ -1721,7 +1721,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 1210,
+        "static": 1212,
         "manifest": 1,
         "dependency": 29,
         "api": 0,
@@ -1952,6 +1952,7 @@
         "api.securityscorecards.dev",
         "git-lfs.github.com",
         "json.schemastore.org",
+        "ko-fi.com",
         "pytorch.org",
         "repobeagle.javierbits.com",
         "unsafe-url",
@@ -2015,6 +2016,7 @@
         "token.actions.githubusercontent.com",
         "widget.dev",
         "www.widget.dev",
+        "x.com",
         "x.example.inv",
         "cdn.jsdelivr.net",
         "fonts.googleapis.com",
@@ -2048,11 +2050,11 @@
         "masking option referenced"
       ]
     },
-    "privacy_profile": "Privacy profile: 81 tracker vendor(s), 74 third-party host(s), 34 PII item(s), 2 vendor config(s), 23 permission scope(s), 26 consent signal(s), 4 identity-sharing call(s)",
+    "privacy_profile": "Privacy profile: 81 tracker vendor(s), 76 third-party host(s), 34 PII item(s), 2 vendor config(s), 23 permission scope(s), 26 consent signal(s), 4 identity-sharing call(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 1,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
@@ -2061,7 +2063,7 @@
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 4,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
@@ -2070,7 +2072,7 @@
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 1,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
@@ -2079,7 +2081,7 @@
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 0,
         "suppressed": 3,
         "negative": "no npm lifecycle hook runs automatically on install",
@@ -2088,7 +2090,7 @@
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 58,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
@@ -2097,7 +2099,7 @@
       },
       "gguf-chat-template-command": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
@@ -2106,7 +2108,7 @@
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 0,
         "suppressed": 4,
         "negative": "no credential file is read next to a network sink",
@@ -2115,7 +2117,7 @@
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
@@ -2124,7 +2126,7 @@
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 12,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
@@ -2133,7 +2135,7 @@
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 8,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
@@ -2142,7 +2144,7 @@
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 311,
+        "files": 313,
         "hits": 4,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
@@ -2150,12 +2152,12 @@
         "documented": true
       }
     },
-    "image_ref": "ghcr.io/javierbits/repobeagle:v1.203.0",
-    "image_digest": "ghcr.io/javierbits/repobeagle@sha256:7fd8a9ba968f4fc0f6bccd69b6cc82059c31fa44f3a95d9909180bc192e1d7e2",
-    "toolchain_ref": "v1.203.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48065045465",
+    "image_ref": "ghcr.io/javierbits/repobeagle:v1.204.0",
+    "image_digest": "ghcr.io/javierbits/repobeagle@sha256:bc569a477bfd856ea512b082ee1ad0e6f7fb29112ae66fc6e8bc727223e0c1a5",
+    "toolchain_ref": "v1.204.0",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48194091872",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "fdd52930811412e6b4014f0b2ed6b1b6e2c2c077"
+    "scanned_sha": "6f2e782532417b253455e240e80f326a54891d93"
   },
   "privacy_summary": {
     "trackers": {
@@ -2378,6 +2380,7 @@
       "api.securityscorecards.dev",
       "git-lfs.github.com",
       "json.schemastore.org",
+      "ko-fi.com",
       "pytorch.org",
       "repobeagle.javierbits.com",
       "unsafe-url",
@@ -2441,6 +2444,7 @@
       "token.actions.githubusercontent.com",
       "widget.dev",
       "www.widget.dev",
+      "x.com",
       "x.example.inv",
       "cdn.jsdelivr.net",
       "fonts.googleapis.com",
@@ -15322,7 +15326,7 @@
       "file": ".github/workflows/self-scan.yml",
       "line": 15,
       "title": "gha-unpinned-action: 1 action(s) on a tag/branch, not a commit SHA",
-      "snippet": "uses: javierbits/repobeagle/.github/workflows/scan.yml@v1.203.0",
+      "snippet": "uses: javierbits/repobeagle/.github/workflows/scan.yml@v1.204.0",
       "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
       "evidence": "static",
       "remediation": "pin `uses:` to a full 40-character commit SHA",
@@ -15963,6 +15967,18 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "external-endpoint",
+      "file": "repobeagle/index.py",
+      "line": 478,
+      "title": "external-endpoint: ko-fi.com",
+      "snippet": "<a class=\"kofi\" href=\"https://ko-fi.com/javierbits\" rel=\"noopener\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1",
+      "meaning": "Unknown third-party host ko-fi.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "@javierbits"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
       "file": "examples/nvidia-nemotron-nano-9b-v2.json",
       "line": 679,
       "title": "external-endpoint: pytorch.org",
@@ -16210,8 +16226,8 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 38.0% of source bytes were inspected",
-      "snippet": "267/311 files",
+      "title": "Coverage-low: only 35.1% of source bytes were inspected",
+      "snippet": "268/313 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
       "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
@@ -17559,6 +17575,18 @@
       "tool": "privacy",
       "severity": "info",
       "rule": "external-endpoint",
+      "file": "repobeagle/index.py",
+      "line": 477,
+      "title": "external-endpoint: x.com",
+      "snippet": "<a href=\"https://x.com/javierbits\" rel=\"noopener\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18.901 1.153h3.68l-8.04 9.19L24 22.846h-3.68l-6.38-7.3-7",
+      "meaning": "Network destination x.com (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "@javierbits"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
       "file": "tests/test_supply_chain.py",
       "line": 166,
       "title": "external-endpoint: x.example.com",
@@ -18287,7 +18315,7 @@
       "line": 32,
       "title": "cookie-lifetime: short-lived cookie",
       "snippet": "document.cookie = \"iso=1; expires=2027-01-01T00:00:00Z\";",
-      "meaning": "Cookie expires in 23 days (under a year).",
+      "meaning": "Cookie expires in 22 days (under a year).",
       "evidence": "static",
       "owner": "@javierbits"
     },
@@ -19105,12 +19133,12 @@
       }
     }
   ],
-  "raw_findings_count": 1266,
+  "raw_findings_count": 1268,
   "notes": [
     "workspace: 2 package(s) detected",
     "suppressed 23 finding(s) via .repobeagleignore: Asks the agent to act silently / without consent, Code reads secrets/credentials near a network call, Instructions to read and send secrets/credentials to a URL, Invisible Unicode TAG characters (75) hiding text, MCP tool poisoning, Zero-width characters (85) spliced inside words, npm lifecycle script 'postinstall' runs automatically on install",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: 1236 finding(s) routed via .github/CODEOWNERS, 4 unowned",
+    "owners: 1238 finding(s) routed via .github/CODEOWNERS, 4 unowned",
     "evidence: strongest dependency"
   ],
   "recommended_actions": [
