@@ -3268,23 +3268,47 @@ def cmd_scan(a):
             notes.append(config_note)
         if use_docker and not any(
             str(f.get("rule") or "").startswith(
-                ("gguf-", "safetensors-", "weight-metadata", "chat-template")
+                (
+                    "safetensors-structure",
+                    "safetensors-offsets",
+                    "safetensors-span",
+                    "safetensors-dtype",
+                    "safetensors-shape",
+                    "safetensors-name-",
+                    "safetensors-index-",
+                    "safetensors-config-",
+                    "safetensors-metadata-type",
+                    "safetensors-duplicate-key",
+                    "safetensors-header-nonstandard",
+                    "safetensors-header-oversize",
+                    "safetensors-payload-short",
+                    "safetensors-trailing-data",
+                    "safetensors-empty",
+                    "model-custom-code",
+                )
             )
             for f in findings
         ):
-            # The pinned image may predate the model-header/template readers. Parsing is static and
-            # stdlib-only, so the host inspects the already-fetched metadata prefix. A current
-            # image emits its own model findings, which skips this fallback.
+            # A stale pinned image emits the old `safetensors-header` info but none of the new
+            # structure/name/index/config/auto_map rules; only the latter prove a current image.
+            # Parsing is static and stdlib-only, so the host inspects the already-fetched prefix.
             model_findings, model_files = run_model_checks(src)
-            if model_files:
-                findings += model_findings
-                entry = tools.get("agent-checks")
-                if isinstance(entry, dict):
-                    entry["findings"] = entry.get("findings", 0) + len(model_findings)
-                notes.append(
-                    f"Model metadata: {model_files} header/template file(s) checked on the host "
-                    "(static read, weight payloads not downloaded)"
-                )
+            if model_findings:
+                seen = {(f.get("file"), f.get("line"), f.get("title")) for f in findings}
+                fresh = [
+                    f
+                    for f in model_findings
+                    if (f.get("file"), f.get("line"), f.get("title")) not in seen
+                ]
+                if fresh:
+                    findings += fresh
+                    entry = tools.get("agent-checks")
+                    if isinstance(entry, dict):
+                        entry["findings"] = entry.get("findings", 0) + len(fresh)
+                    notes.append(
+                        f"Model metadata: {model_files} header/template file(s) checked on the host "
+                        "(static read, weight payloads not downloaded)"
+                    )
         if repo_config and repo_config["custom_checks"]:
             custom = run_custom_checks(src, repo_config["custom_checks"])
             findings += custom
