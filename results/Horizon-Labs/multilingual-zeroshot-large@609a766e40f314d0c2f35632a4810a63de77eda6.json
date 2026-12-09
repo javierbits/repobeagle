@@ -1,0 +1,841 @@
+{
+  "version": "1.204.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 15 medium, 12 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 15,
+    "low": 12,
+    "info": 3
+  },
+  "meta": {
+    "target": "https://huggingface.co/Horizon-Labs/multilingual-zeroshot-large",
+    "ref": null,
+    "commit": "609a766e40f314d0c2f35632a4810a63de77eda6",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 28,
+    "seconds": 87.1,
+    "scanned_at": "2026-12-09T09:04:10Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 79.5,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 2.8,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 22,
+        "seconds": 0.4,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 7,
+        "seconds": 0.8,
+        "ok": true,
+        "files": 28
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 15,
+        "low": 12,
+        "info": 3
+      }
+    },
+    "capabilities": {
+      "files": 28,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 73,
+          "count": 10,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 76,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "git-lfs.github.com",
+          "file": "tokenizer.json",
+          "line": 1,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [
+        {
+          "value": "OUT",
+          "file": "code/zeroshot/gen_zeroshot.py",
+          "line": 11,
+          "count": 4,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "PASSAGES",
+          "file": "code/zeroshot/gen_zeroshot.py",
+          "line": 69,
+          "count": 4,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "MODEL",
+          "file": "code/zeroshot/gen_zeroshot.py",
+          "line": 13,
+          "count": 3,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "SHARD",
+          "file": "code/zeroshot/gen_zeroshot.py",
+          "line": 11,
+          "count": 3,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "ITEMS",
+          "file": "code/zeroshot/translate_nli.py",
+          "line": 49,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "NSHARD",
+          "file": "code/zeroshot/translate_nli.py",
+          "line": 48,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "N_A",
+          "file": "code/zeroshot/gen_zeroshot.py",
+          "line": 12,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "N_B",
+          "file": "code/zeroshot/gen_zeroshot.py",
+          "line": 12,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "N_C",
+          "file": "code/zeroshot/gen_zeroshot_v2.py",
+          "line": 17,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "N_D",
+          "file": "code/zeroshot/gen_zeroshot_v2.py",
+          "line": 17,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "SHORT_NEG",
+          "file": "code/zeroshot/build_zs_data.py",
+          "line": 17,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "SNLI_N",
+          "file": "code/zeroshot/build_zs_data.py",
+          "line": 17,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "TAX_NEG",
+          "file": "code/zeroshot/build_zs_data.py",
+          "line": 18,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "ZS_REPEAT",
+          "file": "code/zeroshot/build_zs_data.py",
+          "line": 17,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 28,
+      "files_scanned": 20,
+      "bytes_total": 2272783869,
+      "bytes_scanned": 117191,
+      "bytes_scanned_pct": 0.0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 8
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          4
+        ],
+        [
+          ".onnx",
+          2
+        ],
+        [
+          ".onnx_data",
+          1
+        ],
+        [
+          ".safetensors",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 9
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 30,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "storage": [
+        "Meta Pixel"
+      ],
+      "network": [
+        "git-lfs.github.com",
+        "third-party requests with no Referrer-Policy"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 28,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "Horizon-Labs/multilingual-zeroshot-large",
+    "scanned_sha": "609a766e40f314d0c2f35632a4810a63de77eda6",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.204.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "storage": [
+      "Meta Pixel"
+    ],
+    "network": [
+      "git-lfs.github.com",
+      "third-party requests with no Referrer-Policy"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/train/export_onnx.py",
+      "line": 12,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "11 os.makedirs(f\"{d}/onnx\", exist_ok=True) 12 tok = AutoTokenizer.from_pretrained(d) 13 model = AutoModelForSequenceClassification.from_pretrained(d, attn_imple",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/train/export_onnx.py",
+      "line": 13,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "12 tok = AutoTokenizer.from_pretrained(d) 13 model = AutoModelForSequenceClassification.from_pretrained(d, attn_implementation=\"eager\").eval() 14 texts = [\"Igno",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/train/train.py",
+      "line": 30,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "29 30 tok = AutoTokenizer.from_pretrained(args.base) 31 model = AutoModelForSequenceClassification.from_pretrained(",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/train/train.py",
+      "line": 31,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "30 tok = AutoTokenizer.from_pretrained(args.base) 31 model = AutoModelForSequenceClassification.from_pretrained( 32 args.base, num_labels=2, id2label=dict(enume",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/build_evals.py",
+      "line": 13,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "12 rng = random.Random(0) 13 dl = lambda repo, f: hf_hub_download(repo, f, repo_type=\"dataset\") 14 LANGS = [\"en\", \"de\", \"fr\", \"es\", \"pt\", \"ru\", \"pl\", \"tr\", \"ar\"",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in hf_hub_download()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/build_evals2.py",
+      "line": 17,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "16 rng = random.Random(0) 17 dl = lambda repo, f: hf_hub_download(repo, f, repo_type=\"dataset\") 18",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in hf_hub_download()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/build_zs_data.py",
+      "line": 33,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "32 L = {0: 1, 1: 0, 2: 0} 33 for r in load_dataset(\"nyu-mll/multi_nli\", split=\"train\"): 34 if r[\"label\"] in L:",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in load_dataset()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/build_zs_data.py",
+      "line": 36,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "35 add(r[\"premise\"], r[\"hypothesis\"], L[r[\"label\"]], \"mnli\", \"English\") 36 snli = [r for r in load_dataset(\"stanfordnlp/snli\", split=\"train\") if r[\"label\"] in L",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in load_dataset()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/build_zs_data.py",
+      "line": 39,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "38 add(r[\"premise\"], r[\"hypothesis\"], L[r[\"label\"]], \"snli\", \"English\") 39 for r in load_dataset(\"alisawuffles/WANLI\", split=\"train\"): 40 add(r[\"premise\"], r[\"h",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in load_dataset()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/evaluate_zs.py",
+      "line": 31,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "30 from transformers import AutoTokenizer, AutoModelForSequenceClassification 31 tok = AutoTokenizer.from_pretrained(name) 32 m = AutoModelForSequenceClassifica",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/evaluate_zs.py",
+      "line": 32,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "31 tok = AutoTokenizer.from_pretrained(name) 32 m = AutoModelForSequenceClassification.from_pretrained(name, torch_dtype=torch.bfloat16).cuda().eval() 33 ei = e",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in from_pretrained()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/gen_zeroshot_v2.py",
+      "line": 120,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "119 if code == \"en\": 120 ds = load_dataset(\"HuggingFaceFW/fineweb-edu\", \"sample-10BT\", split=\"train\", streaming=True); name, k = \"English\", per * 8 121 else:",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in load_dataset()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/gen_zeroshot_v2.py",
+      "line": 122,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "121 else: 122 ds = load_dataset(\"HuggingFaceFW/fineweb-2\", code, split=\"train\", streaming=True); k = per 123 skip, got = 10000 + SHARD * k * 3, 0 # past the pas",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in load_dataset()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/translate_nli.py",
+      "line": 29,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "28 L = {0: \"entailment\", 1: \"neutral\", 2: \"contradiction\"} 29 mnli = [(r[\"premise\"], r[\"hypothesis\"], L[r[\"label\"]], \"mnli\") for r in load_dataset(\"nyu-mll/mult",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in load_dataset()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B615",
+      "file": "code/zeroshot/translate_nli.py",
+      "line": 30,
+      "title": "Bandit B615: huggingface_unsafe_download",
+      "snippet": "29 mnli = [(r[\"premise\"], r[\"hypothesis\"], L[r[\"label\"]], \"mnli\") for r in load_dataset(\"nyu-mll/multi_nli\", split=\"train\") if r[\"label\"] in L] 30 wanli = [(r[\"",
+      "meaning": "Unsafe Hugging Face Hub download without revision pinning in load_dataset()",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "code/zeroshot/build_evals.py",
+      "line": 12,
+      "title": "Bandit B311: blacklist",
+      "snippet": "11 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True) 12 rng = random.Random(0) 13 dl = lambda repo, f: hf_hub_download(repo, f, repo_type=\"dataset\")",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "code/zeroshot/build_evals2.py",
+      "line": 16,
+      "title": "Bandit B311: blacklist",
+      "snippet": "15 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True) 16 rng = random.Random(0) 17 dl = lambda repo, f: hf_hub_download(repo, f, repo_type=\"dataset\")",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "code/zeroshot/build_zs_data.py",
+      "line": 19,
+      "title": "Bandit B311: blacklist",
+      "snippet": "18 TAX_NEG = int(os.environ.get(\"TAX_NEG\", 6)) # negatives per text from a generic taxonomy (v2 data) 19 rng = random.Random(0) 20 GENERIC = [\"This example is {",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "code/zeroshot/gen_zeroshot.py",
+      "line": 14,
+      "title": "Bandit B311: blacklist",
+      "snippet": "13 MODEL = os.environ.get(\"MODEL\", \"Qwen/Qwen3.8-27B-FP8\") 14 rng = random.Random(21000 + SHARD) 15 LANGS = [\"English\"] * 12 + [\"German\", \"French\", \"Spanish\", \"",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "code/zeroshot/gen_zeroshot_v2.py",
+      "line": 19,
+      "title": "Bandit B311: blacklist",
+      "snippet": "18 MODEL = os.environ.get(\"MODEL\", \"Qwen/Qwen3.8-27B-FP8\") 19 rng = random.Random(33000 + SHARD) 20 LANGS = [\"English\"] * 14 + [\"German\", \"French\", \"Spanish\", \"",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "code/zeroshot/translate_nli.py",
+      "line": 27,
+      "title": "Bandit B311: blacklist",
+      "snippet": "26 from datasets import load_dataset 27 rng = random.Random(7) 28 L = {0: \"entailment\", 1: \"neutral\", 2: \"contradiction\"}",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "code/zeroshot/build_evals2.py",
+      "line": 37,
+      "title": "Bandit B101: assert_used",
+      "snippet": "36 names = {int(k): v.strip().strip(\"'\") for k, v in re.findall(r\"'(\\d+)': (.+)\", t[i:j])} 37 assert len(names) == 151 38 df = pd.read_parquet(dl(\"clinc/clinc_o",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "tracking-cookie",
+      "file": "code/zeroshot/build_evals.py",
+      "line": 37,
+      "title": "tracking-cookie: Meta Pixel",
+      "snippet": "SIB = dict(en=\"eng_Latn\", de=\"deu_Latn\", fr=\"fra_Latn\", es=\"spa_Latn\", pt=\"por_Latn\", ru=\"rus_Cyrl\", pl=\"pol_Latn\",",
+      "meaning": "Cookie 'fr' belongs to Meta Pixel: it persists an identifier on the device.",
+      "evidence": "static",
+      "remediation": "self-host the asset, or document and gate the host behind consent",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "tokenizer.json",
+      "line": 1,
+      "title": "external-endpoint: git-lfs.github.com",
+      "snippet": "version https://git-lfs.github.com/spec/v1",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
+      "snippet": "20/28 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "393 tensor(s), metadata keys: format; 48744 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "onnx/model.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080812077079746f7263681a06322e31",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "onnx/model_quantized.onnx",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0808120d6f6e6e782e7175616e74697a",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 30,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}
