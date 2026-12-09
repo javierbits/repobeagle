@@ -1,0 +1,453 @@
+{
+  "version": "1.204.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 7 high, 0 medium, 0 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 7,
+    "medium": 0,
+    "low": 0,
+    "info": 7
+  },
+  "meta": {
+    "target": "https://huggingface.co/vcruz305/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "ref": null,
+    "commit": "2ea8eb66de87a47010cef4d0768575b8d652cad3",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 7 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 10,
+    "seconds": 153.1,
+    "scanned_at": "2026-12-09T15:06:43Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 14.3,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 9.8,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 14,
+        "seconds": 8.1,
+        "ok": true,
+        "files": 10
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 7,
+        "medium": 0,
+        "low": 0,
+        "info": 7
+      }
+    },
+    "capabilities": {
+      "files": 10,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 17,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 71,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "openmdw.ai",
+          "file": "README.md",
+          "line": 4,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 10,
+      "files_scanned": 1,
+      "bytes_total": 55121849,
+      "bytes_scanned": 10453,
+      "bytes_scanned_pct": 0.0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 9
+      },
+      "unscanned_extensions": [
+        [
+          ".gguf",
+          7
+        ],
+        [
+          "(none)",
+          1
+        ],
+        [
+          ".patch",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 14,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "vcruz305/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "scanned_sha": "2ea8eb66de87a47010cef4d0768575b8d652cad3",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.204.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {},
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-IQ4_NL.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-MIXED-Q2_0-Q4_0-2.47BPW.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-MIXED-Q2_0-Q4_0-2.97BPW.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-MXFP4_MOE.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-Q5_0.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-IQ4_NL.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 9867 chars, 7872041 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-MIXED-Q2_0-Q4_0-2.47BPW.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 9867 chars, 7872041 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-MIXED-Q2_0-Q4_0-2.97BPW.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 9867 chars, 7872041 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-MXFP4_MOE.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 9867 chars, 7872041 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 9867 chars, 7872041 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-Q5_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 9867 chars, 7872041 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 9867 chars, 7872041 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 14,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

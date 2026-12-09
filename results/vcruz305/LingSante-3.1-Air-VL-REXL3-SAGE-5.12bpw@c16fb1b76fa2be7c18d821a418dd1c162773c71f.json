@@ -1,0 +1,1306 @@
+{
+  "version": "1.204.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 2 high, 15 medium, 39 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 15,
+    "low": 39,
+    "info": 11
+  },
+  "meta": {
+    "target": "https://huggingface.co/vcruz305/LingSante-3.1-Air-VL-REXL3-SAGE-5.12bpw",
+    "ref": null,
+    "commit": "c16fb1b76fa2be7c18d821a418dd1c162773c71f",
+    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 36,
+    "seconds": 960.4,
+    "scanned_at": "2026-12-09T15:04:06Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 900.2,
+        "ok": false,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 16.2,
+        "ok": true,
+        "version": "1.187.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 40,
+        "seconds": 5.2,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 26,
+        "seconds": 28.7,
+        "ok": true,
+        "files": 36
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 2,
+        "medium": 15,
+        "low": 39,
+        "info": 11
+      }
+    },
+    "capabilities": {
+      "files": 36,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 19,
+          "count": 8,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "example.com",
+          "file": "README.md",
+          "line": 126,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 145,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "arxiv.org",
+          "file": "modeling_bailing_moe_v3_vl.py",
+          "line": 1736,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "git-lfs.github.com",
+          "file": "model.safetensors.index.json",
+          "line": 1,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "mdn.alipayobjects.com",
+          "file": "README.md",
+          "line": 63,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "modelscope.cn",
+          "file": "README.md",
+          "line": 65,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "pytorch.org",
+          "file": "modeling_bailing_moe_v3_vl.py",
+          "line": 1645,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [
+        {
+          "value": "FRAME_FACTOR",
+          "file": "bailingmm_utils_video.py",
+          "line": 482,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "MAX_FPS",
+          "file": "bailingmm_utils_video.py",
+          "line": 483,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "MAX_PATCHES_OS_MULTIPLIER",
+          "file": "bailingmm_utils_video.py",
+          "line": 488,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "MAX_PATCHES_PER_FRAME",
+          "file": "bailingmm_utils_video.py",
+          "line": 485,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "MAX_SAMPLE_INTERVAL",
+          "file": "bailingmm_utils_video.py",
+          "line": 495,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "MAX_TOKENS",
+          "file": "bailingmm_utils_video.py",
+          "line": 486,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "MIN_PATCHES_PER_FRAME",
+          "file": "bailingmm_utils_video.py",
+          "line": 484,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "SAD_MEAN_ANCHOR_MULTIPLIER",
+          "file": "bailingmm_utils_video.py",
+          "line": 492,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "VIDEO_FETCH_VERSION",
+          "file": "bailingmm_utils.py",
+          "line": 17,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 36,
+      "files_scanned": 18,
+      "bytes_total": 42952642720,
+      "bytes_scanned": 399087,
+      "bytes_scanned_pct": 0.0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 1,
+        "unreadable": 0,
+        "unsupported": 17
+      },
+      "unscanned_extensions": [
+        [
+          ".safetensors",
+          15
+        ],
+        [
+          "(none)",
+          1
+        ],
+        [
+          ".jinja",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 10
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 67,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "network": [
+        "git-lfs.github.com",
+        "pytorch.org",
+        "third-party requests with no Referrer-Policy",
+        "arxiv.org",
+        "github.com"
+      ],
+      "uploads": [
+        "size cap"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 4 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 36,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
+    "scanned_repo": "vcruz305/LingSante-3.1-Air-VL-REXL3-SAGE-5.12bpw",
+    "scanned_sha": "c16fb1b76fa2be7c18d821a418dd1c162773c71f",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.204.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "network": [
+      "git-lfs.github.com",
+      "pytorch.org",
+      "third-party requests with no Referrer-Policy",
+      "arxiv.org",
+      "github.com"
+    ],
+    "uploads": [
+      "size cap"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "model-custom-code-missing",
+      "file": "preprocessor_config.json",
+      "line": 0,
+      "title": "model-custom-code-missing: auto_map points at a file that is not in the repo",
+      "snippet": "processing_bailingmm2.BailingMM2Processor",
+      "meaning": "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "model-custom-code-missing",
+      "file": "processor_config.json",
+      "line": 0,
+      "title": "model-custom-code-missing: auto_map points at a file that is not in the repo",
+      "snippet": "processing_bailingmm2.BailingMM2Processor",
+      "meaning": "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B113",
+      "file": "bailingmm_utils.py",
+      "line": 115,
+      "title": "Bandit B113: request_without_timeout",
+      "snippet": "114 elif image.startswith(\"http://\") or image.startswith(\"https://\"): 115 image_obj = Image.open(requests.get(image, stream=True).raw) 116 elif image.startswith",
+      "meaning": "Call to requests without timeout",
+      "evidence": "static",
+      "remediation": "pass an explicit `timeout=` to the `requests` call",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B113",
+      "file": "bailingmm_utils.py",
+      "line": 159,
+      "title": "Bandit B113: request_without_timeout",
+      "snippet": "158 elif image.startswith(\"http://\") or image.startswith(\"https://\"): 159 image_obj = Image.open(requests.get(image, stream=True).raw) 160 elif image.startswith",
+      "meaning": "Call to requests without timeout",
+      "evidence": "static",
+      "remediation": "pass an explicit `timeout=` to the `requests` call",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B113",
+      "file": "bailingmm_utils.py",
+      "line": 185,
+      "title": "Bandit B113: request_without_timeout",
+      "snippet": "184 elif audio.startswith(\"http://\") or audio.startswith(\"https://\"): 185 audio_file = BytesIO(requests.get(audio, stream=True).content) 186 waveform, sample_ra",
+      "meaning": "Call to requests without timeout",
+      "evidence": "static",
+      "remediation": "pass an explicit `timeout=` to the `requests` call",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B614",
+      "file": "modeling_bailingmm.py",
+      "line": 341,
+      "title": "Bandit B614: pytorch_load",
+      "snippet": "340 with open(ckpt_path, \"rb\") as f: 341 checkpoint = torch.load(f, map_location=\"cpu\", weights_only=False) 342 elif os.path.isfile(url_or_filename):",
+      "meaning": "Use of unsafe PyTorch load",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B614",
+      "file": "modeling_bailingmm.py",
+      "line": 344,
+      "title": "Bandit B614: pytorch_load",
+      "snippet": "343 with open(url_or_filename, \"rb\") as f: 344 checkpoint = torch.load(f, map_location=\"cpu\", weights_only=False) 345 else:",
+      "meaning": "Use of unsafe PyTorch load",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B614",
+      "file": "modeling_bailingmm.py",
+      "line": 479,
+      "title": "Bandit B614: pytorch_load",
+      "snippet": "478 logger.dist_all(f\"resize_word_embedding loading: {bin_file}\") 479 tmp_model = torch.load(bin_file, map_location=\"cpu\") 480 ori_model.update(tmp_model)",
+      "meaning": "Use of unsafe PyTorch load",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_bailing_moe_v3_vl.BailingMoeV3VLConfig, modeling_bailing_moe_v3_vl.BailingMoeV3VLForConditionalGeneration",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "preprocessor_config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "image_processing_bailingmm2.BailingMM2ImageProcessor",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00009-of-00015.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:b29e9a814903\u2026 size 5367399256",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00010-of-00015.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:8b0cd1f5e41f\u2026 size 5369530068",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00011-of-00015.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:bc416bc3dc9e\u2026 size 5368287208",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00012-of-00015.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:b46aeb9e3d20\u2026 size 5369328064",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00013-of-00015.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:6fa120ff0807\u2026 size 5368276484",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00014-of-00015.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:600d3a1fbb2b\u2026 size 5370300420",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00015-of-00015.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:93b11b1276ac\u2026 size 4728568860",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "bailingmm_utils.py",
+      "line": 413,
+      "title": "Bandit B101: assert_used",
+      "snippet": "412 413 assert len(ASPECT_RATIO_512) == len(ASPECT_RATIO_1024) 414",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "bailingmm_utils.py",
+      "line": 476,
+      "title": "Bandit B101: assert_used",
+      "snippet": "475 \"\"\" 476 assert isinstance(lst, list), \"\u8f93\u5165\u5fc5\u987b\u662f\u5217\u8868\" 477 assert isinstance(n, int) and n > 0, \"n\u5fc5\u987b\u662f\u6b63\u6574\u6570\"",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "bailingmm_utils.py",
+      "line": 477,
+      "title": "Bandit B101: assert_used",
+      "snippet": "476 assert isinstance(lst, list), \"\u8f93\u5165\u5fc5\u987b\u662f\u5217\u8868\" 477 assert isinstance(n, int) and n > 0, \"n\u5fc5\u987b\u662f\u6b63\u6574\u6570\" 478",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "bailingmm_utils.py",
+      "line": 490,
+      "title": "Bandit B101: assert_used",
+      "snippet": "489 # \u65ad\u8a00\uff1a\u8fde\u7eed1\u7684\u4e2a\u6570\u5fc5\u987b\u80fd\u88abn\u6574\u9664 490 assert count % n == 0, f\"\u8fde\u7eed1\u7684\u7247\u6bb5\u4ece\u7d22\u5f15{start}\u5f00\u59cb\uff0c\u957f\u5ea6\u4e3a{count}\uff0c\u4e0d\u80fd\u88abn={n}\u6574\u9664\" 491 else:",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "bailingmm_utils_video.py",
+      "line": 287,
+      "title": "Bandit B101: assert_used",
+      "snippet": "286 \"\"\" 287 assert not (\"max_video_fps\" in ele and \"nframes\" in ele), \"Only accept either `max_video_fps` or `nframes`\" 288 max_frames = max(",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "bailingmm_utils_video.py",
+      "line": 394,
+      "title": "Bandit B101: assert_used",
+      "snippet": "393 ele[\"video\"].append(ele[\"video\"][-1]) # only support even frames 394 assert isinstance(ele[\"video\"], (list, tuple)) 395 process_info = ele.copy()",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "image_processing_bailingmm2.py",
+      "line": 645,
+      "title": "Bandit B101: assert_used",
+      "snippet": "644 ] 645 assert len(aligned_timestamps_seconds) == video_grid_thw[0] 646 video_timestamps_seconds.append(aligned_timestamps_seconds)",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_bailing_moe_v3_vl.py",
+      "line": 239,
+      "title": "Bandit B101: assert_used",
+      "snippet": "238 self.group_norm_size = group_norm_size 239 assert hidden_size % group_norm_size == 0, \"hidden_size must be divisible by group_norm_size\" 240 self.variance_e",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_bailing_moe_v3_vl.py",
+      "line": 1257,
+      "title": "Bandit B101: assert_used",
+      "snippet": "1256 1257 assert self.mode in ['chunk', 'fused_recurrent'], f\"Not suppoerted mode `{self.mode}`.\" 1258",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_bailing_moe_v3_vl.py",
+      "line": 1324,
+      "title": "Bandit B101: assert_used",
+      "snippet": "1323 if self.training: 1324 assert mode == 'chunk', \"Only chunk mode is supported in training.\" 1325",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_bailingmm.py",
+      "line": 314,
+      "title": "Bandit B101: assert_used",
+      "snippet": "313 input_tensor = [input_tensor] 314 assert len(input_tensor) == 1, 'input_tensor should only be length 1 for gpt/bert' 315 self.model.set_input_tensor(input_t",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_bailingmm.py",
+      "line": 515,
+      "title": "Bandit B101: assert_used",
+      "snippet": "514 audio_feats = audios[\"audio_feats\"].to(device) 515 assert self.audio is not None 516 assert self.linear_proj_audio is not None",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_bailingmm.py",
+      "line": 516,
+      "title": "Bandit B101: assert_used",
+      "snippet": "515 assert self.audio is not None 516 assert self.linear_proj_audio is not None 517 with torch.set_grad_enabled(not self.config.audio_config.freeze):",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_bailingmm.py",
+      "line": 839,
+      "title": "Bandit B101: assert_used",
+      "snippet": "838 elif self.config.vision_config.type == \"Qwen2_5_VisionTransformer\": 839 assert original_seq_len is None, 'Qwen2_5_VisionTransformer not support original_seq",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_bailingmm.py",
+      "line": 1445,
+      "title": "Bandit B101: assert_used",
+      "snippet": "1444 if self.model.pre_process: 1445 assert hasattr( 1446 self.model, 'embedding' 1447 ), f\"embedding is needed in this pipeline stage, but it is not initialize",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_utils.py",
+      "line": 149,
+      "title": "Bandit B101: assert_used",
+      "snippet": "148 if use_waveform: 149 assert waveforms is not None and waveforms_lengths is not None 150 # Unwrap the waveforms so each waveform is placed at an independent",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_utils.py",
+      "line": 158,
+      "title": "Bandit B101: assert_used",
+      "snippet": "157 else: 158 assert wav_feats is not None and wav_feats_lengths is not None 159 # Unwrap the features so the feature of each waveform is placed at an independe",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_utils.py",
+      "line": 175,
+      "title": "Bandit B101: assert_used",
+      "snippet": "174 input_lengths = waveforms_lengths if use_waveform else wav_feats_lengths 175 assert input_lengths is not None 176 audio_feats, _, audio_feats_lengths = wrap",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "modeling_utils.py",
+      "line": 178,
+      "title": "Bandit B101: assert_used",
+      "snippet": "177 audio_feats_proj, _, audio_feats_lengths2 = wrap_feats(audio_feats_seg_proj, input_lengths, audio_feat_seg_lengths) 178 assert torch.all(audio_feats_lengths",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 126,
+      "title": "Bandit B101: assert_used",
+      "snippet": "125 ): 126 assert special_token is not None, f'should init special token [{name}] in tokenizer_config.json' 127",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 551,
+      "title": "Bandit B101: assert_used",
+      "snippet": "550 551 assert len(inputs) == len(outputs) 552",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 560,
+      "title": "Bandit B101: assert_used",
+      "snippet": "559 new_conversation_offset = list(range(0, len(inputs))) 560 assert 0 in new_conversation_offset, f\"\u6ca1\u67090\uff0c\u8bf7\u68c0\u67e5new_conversation_offset: {new_conversation_offset}\"",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 624,
+      "title": "Bandit B101: assert_used",
+      "snippet": "623 624 assert current_len <= max_length 625",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 734,
+      "title": "Bandit B101: assert_used",
+      "snippet": "733 attention_mask = len(input) 734 assert current_len == len(tokens) 735",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 753,
+      "title": "Bandit B101: assert_used",
+      "snippet": "752 753 assert len(tokens) == len(labels) 754",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 756,
+      "title": "Bandit B101: assert_used",
+      "snippet": "755 if max_length > 0 and padding: 756 assert len(tokens) == max_length 757",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 797,
+      "title": "Bandit B101: assert_used",
+      "snippet": "796 outputs = [outputs] 797 assert len(inputs) == len(outputs) 798",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 807,
+      "title": "Bandit B101: assert_used",
+      "snippet": "806 new_conversation_offset = list(range(0, len(inputs))) 807 assert 0 in new_conversation_offset, f\"\u6ca1\u67090\uff0c\u8bf7\u68c0\u67e5new_conversation_offset: {new_conversation_offset}\"",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 856,
+      "title": "Bandit B101: assert_used",
+      "snippet": "855 current_len += len(input) + len(output) + num_special_tokens 856 assert current_len <= max_length 857",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 924,
+      "title": "Bandit B101: assert_used",
+      "snippet": "923 924 assert len(tokens) == len(labels) 925",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 983,
+      "title": "Bandit B101: assert_used",
+      "snippet": "982 _conversation = _convert_to_conversation(_input) 983 assert is_assistant(_conversation[-1]) 984",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "tokenization_bailing.py",
+      "line": 1014,
+      "title": "Bandit B101: assert_used",
+      "snippet": "1013 _conversation = _convert_to_conversation(data) 1014 assert is_assistant(_conversation[-1]) 1015",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "bailingmm_utils_video.py",
+      "line": 245,
+      "title": "Bandit B311: blacklist",
+      "snippet": "244 try: 245 frame_indices = [random.choice(range(x[0], x[1])) for x in ranges] 246 except:",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B107",
+      "file": "tokenization_bailing.py",
+      "line": 64,
+      "title": "Bandit B107: hardcoded_password_default",
+      "snippet": "63 64 def __init__( 65 self, 66 vocab_file=None, 67 merges_file=None, 68 tokenizer_file=None, 69 clean_up_tokenization_spaces=False, 70 bos_token=\"<|startoftext",
+      "meaning": "Possible hardcoded password: '<|startoftext|>'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "model.safetensors.index.json",
+      "line": 1,
+      "title": "external-endpoint: git-lfs.github.com",
+      "snippet": "version https://git-lfs.github.com/spec/v1",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "modeling_bailing_moe_v3_vl.py",
+      "line": 1645,
+      "title": "external-endpoint: pytorch.org",
+      "snippet": "This model is also a PyTorch [torch.nn.Module](https://pytorch.org/docs/stable/nn.html#torch.nn.Module) subclass.",
+      "meaning": "Unknown third-party host pytorch.org: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
+      "snippet": "18/36 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00001-of-00015.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "10151 tensor(s), metadata keys: format; 1188480 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00002-of-00015.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "16621 tensor(s), metadata keys: format; 1943360 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00003-of-00015.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "16818 tensor(s), metadata keys: format; 1967680 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00004-of-00015.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "16693 tensor(s), metadata keys: format; 1962432 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00005-of-00015.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "16761 tensor(s), metadata keys: format; 1976384 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00006-of-00015.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "16849 tensor(s), metadata keys: format; 1987264 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00007-of-00015.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "16998 tensor(s), metadata keys: format; 2005248 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00008-of-00015.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "17049 tensor(s), metadata keys: format; 2010496 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "upload-limit",
+      "file": "modeling_bailing_moe_v3_vl.py",
+      "line": 408,
+      "title": "upload-limit: size cap",
+      "snippet": "swiglu_limit: Optional[float] = None,",
+      "meaning": "A request/upload size cap is set (data-minimization guard). Seen 6 times.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "modeling_bailing_moe_v3_vl.py",
+      "line": 1736,
+      "title": "external-endpoint: arxiv.org",
+      "snippet": "and modify to your needs. See diagram 1 in [the paper](https://arxiv.org/abs/1910.13461) for more",
+      "meaning": "Network destination arxiv.org (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "chat_format.py",
+      "line": 11,
+      "title": "external-endpoint: github.com",
+      "snippet": "Reference: https://github.com/lm-sys/FastChat/blob/main/fastchat/conversation.py",
+      "meaning": "Network destination github.com (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 67,
+  "notes": [
+    "gitleaks timed out",
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}
