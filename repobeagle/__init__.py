@@ -114,9 +114,10 @@ from .fetch import (
     _cosign_arch,
     _ensure_cosign,
     _fetch,
-    _fetch_badge_file,
+    _git_auth,
     _lfs_base_url,
     _local_image_digest,
+    _modelscope_host,
     _safe_member_path,
     _web_get,
 )

@@ -120,6 +120,10 @@ check(
     "lfs: a lookalike modelscope host does not receive the ModelScope token",
     lfs("https://evilmodelscope.ai/a/b.git", env=ms)[1] is None,
 )
+check(
+    "lfs: a lookalike modelscope subdomain does not receive the ModelScope token",
+    lfs("https://modelscope.ai.evil.com/a/b.git", env=ms)[1] is None,
+)
 
 for href in ("file:///etc/passwd", "ftp://host/x"):
     try:
@@ -143,6 +147,10 @@ try:
     check(
         "clone: a github.com remote does not take a model-hub token",
         _git_auth("github.com", "https") == (None, None),
+    )
+    check(
+        "clone: modelscope over plain http does not authenticate",
+        _git_auth("modelscope.ai", "http") == (None, None),
     )
 finally:
     for k, v in saved.items():

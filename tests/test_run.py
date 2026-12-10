@@ -86,6 +86,23 @@ def test_parse_run_package():
     assert rb._hf_download_spec(
         ["hf", "download", "--repo-type=dataset", "--revision=refs/pr/1", "o/d"]
     ) == ("https://huggingface.co/datasets/o/d", "refs/pr/1")
+    assert rb._modelscope_download_spec(["modelscope", "download", "--model=o/m"]) == (
+        "https://www.modelscope.ai/o/m",
+        None,
+    )
+    assert rb._modelscope_download_spec(["modelscope", "download", "o/m", "--model"]) == (
+        "https://www.modelscope.ai/o/m",
+        None,
+    )
+    assert rb._modelscope_download_spec(
+        ["modelscope", "download", "--model", "o/m", "--dataset", "o/d"]
+    ) == ("https://www.modelscope.ai/datasets/o/d", None)
+    os.environ["MODELSCOPE_ENDPOINT"] = "evil.com"
+    assert rb._modelscope_download_spec(["ms-hub", "download", "o/m"]) == (
+        "https://www.modelscope.ai/o/m",
+        None,
+    )
+    os.environ.pop("MODELSCOPE_ENDPOINT")
     assert rb._modelscope_download_spec(
         ["modelscope", "download", "--model", "o/m", "--revision", "v1.2"]
     ) == ("https://www.modelscope.ai/o/m", "v1.2")
