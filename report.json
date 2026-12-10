@@ -17,42 +17,42 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 313,
-    "seconds": 30.6,
-    "scanned_at": "2026-12-09T18:05:50Z",
+    "seconds": 33.1,
+    "scanned_at": "2026-12-10T09:57:53Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.9,
+        "seconds": 3.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.4,
+        "seconds": 4.3,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 20,
-        "seconds": 2.6,
+        "seconds": 2.7,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 752,
-        "seconds": 6.3,
+        "seconds": 6.2,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 483,
-        "seconds": 13.3,
+        "seconds": 13.4,
         "ok": true,
         "files": 313
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 6.7,
+        "seconds": 9.3,
         "ok": true,
         "version": "2.7.0"
       }
@@ -1655,9 +1655,9 @@
     "coverage": {
       "files_total": 313,
       "files_scanned": 268,
-      "bytes_total": 8166963,
+      "bytes_total": 8161677,
       "bytes_scanned": 2877273,
-      "bytes_scanned_pct": 35.2,
+      "bytes_scanned_pct": 35.3,
       "skipped": {
         "archive": 3,
         "binary": 1,
@@ -2155,9 +2155,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.204.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:bc569a477bfd856ea512b082ee1ad0e6f7fb29112ae66fc6e8bc727223e0c1a5",
     "toolchain_ref": "v1.204.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48369465389",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48519828679",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "98d18f95d4416139af0601118f034f0aa0027bb0"
+    "scanned_sha": "51befb4b73a488e7bf769a0f121d445b26a1c6a0"
   },
   "privacy_summary": {
     "trackers": {
@@ -5603,10 +5603,10 @@
       "severity": "medium",
       "rule": "telemetry-apm",
       "file": "requirements.lock",
-      "line": 453,
+      "line": 447,
       "title": "telemetry-apm: OpenTelemetry (OTEL)",
-      "snippet": "opentelemetry-api==1.37.0 \\",
-      "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Seen 20 times; first at requirements.lock:453. Opt-out handled in code: ASTRO_TELEMETRY_DISABLED, CHECKPOINT_DISABLE, DISABLE_TELEMETRY, DOTNET_CLI_TELEMETRY_OPTOUT.",
+      "snippet": "opentelemetry-api==1.45.3 \\",
+      "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Seen 23 times; first at requirements.lock:447. Opt-out handled in code: ASTRO_TELEMETRY_DISABLED, CHECKPOINT_DISABLE, DISABLE_TELEMETRY, DOTNET_CLI_TELEMETRY_OPTOUT.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "@javierbits"
@@ -16226,7 +16226,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 35.2% of source bytes were inspected",
+      "title": "Coverage-low: only 35.3% of source bytes were inspected",
       "snippet": "268/313 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -18315,7 +18315,7 @@
       "line": 32,
       "title": "cookie-lifetime: short-lived cookie",
       "snippet": "document.cookie = \"iso=1; expires=2027-01-01T00:00:00Z\";",
-      "meaning": "Cookie expires in 22 days (under a year).",
+      "meaning": "Cookie expires in 21 days (under a year).",
       "evidence": "static",
       "owner": "@javierbits"
     },
