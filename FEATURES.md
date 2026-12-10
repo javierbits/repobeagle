@@ -1019,7 +1019,7 @@ end of this section).
 
 ## R17 — Pin and attest the scanner build · 7 · S–M
 
-**What.** Pin `python:3.12-slim` by digest and `semgrep`/`guarddog`/`bandit` via a
+**What.** Pin `python:3.14-slim` by digest and `semgrep`/`guarddog`/`bandit` via a
 constraints file (or hashed requirements); record the resolved versions of every scanner in
 `meta.tools` (name, version, findings, seconds, ok).
 
