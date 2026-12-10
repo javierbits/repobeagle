@@ -46,6 +46,14 @@ HF_ENTRY_RE = re.compile(
     re.I,
 )
 
+# ModelScope model repositories (`ms:` prefix, page URL or short git form). The slug carries
+# `@<host>` after the owner because `owner/name` can exist on both hubs with different commits.
+MODELSCOPE_ENTRY_RE = re.compile(
+    r"^(?:ms:|(?:https?://)?(?:www\.)?(modelscope\.(?:ai|cn))/(?:models/)?)"
+    r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$",
+    re.I,
+)
+
 # The Hub API rate-limits per identity/IP, and a fresh index build resolves every entry. Keep
 # a few requests in flight regardless of --jobs, and honor Retry-After; Sigstore's keyless
 # signer also shares a local store, so signing is serialized.
@@ -102,6 +110,22 @@ def _hf_head(slug):
     return sha
 
 
+def _git_head(url):
+    """HEAD commit of a git URL via `git ls-remote` (ModelScope/GitHub), or ValueError."""
+    try:
+        r = subprocess.run(
+            ["git", "ls-remote", url, "HEAD"], capture_output=True, text=True, timeout=60
+        )
+    except Exception as ex:
+        raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
+    if r.returncode != 0 or not r.stdout.strip():
+        raise ValueError("cannot resolve HEAD")
+    sha = r.stdout.split()[0].lower()
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("cannot resolve HEAD")
+    return sha
+
+
 def _index_resolve(entry):
     """(slug, scan target, ref, sha, local) or ValueError. Directories are local/<name>."""
     path = Path(entry)
@@ -113,21 +137,19 @@ def _index_resolve(entry):
     if hf:
         hf_slug = f"{hf.group(1)}/{hf.group(2)}"
         return hf_slug, f"https://huggingface.co/{hf_slug}", None, _hf_head(hf_slug), False
+    ms = MODELSCOPE_ENTRY_RE.match(entry)
+    if ms:
+        host = (ms.group(1) or "modelscope.ai").lower()
+        ms_slug = f"{ms.group(2)}@{host}/{ms.group(3)}"
+        target = f"https://www.{host}/{ms.group(2)}/{ms.group(3)}"
+        return ms_slug, target, None, _git_head(target), False
     slug = (
         f"{m.group(1)}/{m.group(2)}" if m else (entry if INDEX_ENTRY_RE.fullmatch(entry) else None)
     )
     if not slug:
         raise ValueError("not an existing directory or owner/repo")
     url = f"https://github.com/{slug}.git"
-    try:
-        r = subprocess.run(
-            ["git", "ls-remote", url, "HEAD"], capture_output=True, text=True, timeout=60
-        )
-    except Exception as ex:
-        raise ValueError(f"cannot resolve HEAD: {str(ex)[:120]}")
-    if r.returncode != 0 or not r.stdout.strip():
-        raise ValueError("cannot resolve HEAD")
-    sha = r.stdout.split()[0].lower()
+    sha = _git_head(url)
     return slug, url, sha, sha, False
 
 
@@ -152,6 +174,8 @@ def _index_report(raw, slug, sha, local):
         mode = "local"
     elif host.endswith("huggingface.co"):
         mode = "huggingface"
+    elif host.endswith(("modelscope.ai", "modelscope.cn")):
+        mode = "modelscope"
     else:
         mode = "github"
     meta["index"] = {
@@ -261,7 +285,11 @@ def _index_repo_page(out, entry):
             href = target
         else:
             href = f"https://github.com/{slug}"
-        label = "model page" if "huggingface.co" in href else "repository"
+        label = (
+            "model page"
+            if any(h in href for h in ("huggingface.co", "modelscope.ai", "modelscope.cn"))
+            else "repository"
+        )
         links += f' · <a href="{href}">{label}</a>'
     links += f' · <a href="../../{INDEX_HTML}">all results</a></p>'
     return page.replace("</body>", links + "</body>", 1).encode()
@@ -341,7 +369,7 @@ def _index_page_entries(entries):
     signed = any(entry["bundle"].is_file() for entry in entries.values())
     by_verdict = {"GREEN": 0, "YELLOW": 0, "RED": 0}
     totals = {"critical": 0, "high": 0, "medium": 0, "low": 0}
-    sources = {"Hugging Face": 0, "GitHub": 0, "Local": 0}
+    sources = {"Hugging Face": 0, "ModelScope": 0, "GitHub": 0, "Local": 0}
     rows = []
     for slug in sorted(entries):
         entry = entries[slug]
@@ -355,6 +383,8 @@ def _index_page_entries(entries):
         host = (urllib.parse.urlsplit(str(meta.get("target") or "")).hostname or "").lower()
         if host.endswith("huggingface.co"):
             source = "Hugging Face"
+        elif host.endswith(("modelscope.ai", "modelscope.cn")):
+            source = "ModelScope"
         elif host.endswith("github.com"):
             source = "GitHub"
         elif slug.startswith("local/"):

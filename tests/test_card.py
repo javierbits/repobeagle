@@ -75,6 +75,16 @@ check(
     card.target_parts("https://github.com/owner/repo.git") == ("github", "owner/repo.git"),
 )
 check(
+    "target: modelscope model page",
+    card.target_parts("https://www.modelscope.ai/models/Qwen/Qwen3-0.6B")
+    == ("modelscope", "Qwen/Qwen3-0.6B"),
+)
+check(
+    "target: modelscope dataset page",
+    card.target_parts("https://www.modelscope.cn/datasets/owner/data")
+    == ("modelscope", "datasets/owner/data"),
+)
+check(
     "target: local dir is not a source", card.target_parts("/home/someone/checkout") == (None, None)
 )
 check("when: iso -> display", card.display_when("2026-12-02T21:40:00Z") == "02 Dec 2026, 21:40 UTC")
@@ -96,6 +106,14 @@ check(
     "build: derived source/repo/sha/when",
     (c["source"], c["repo"], c["commit"]) == ("huggingface", "owner/model", "a" * 40),
 )
+ms = json.loads(json.dumps(GREEN))
+ms["meta"]["target"] = "https://www.modelscope.ai/models/Qwen/Qwen3-0.6B"
+msc = card.build_card(ms)
+check(
+    "build: modelscope source/repo",
+    (msc["source"], msc["repo"]) == ("modelscope", "Qwen/Qwen3-0.6B"),
+)
+check("build: modelscope card renders its own mark", "ModelScope" in card.build_html(msc))
 check("build: two recommendation lines", len(c["recs"]) == 2)
 check("build: version line by default", c["tool_version"] == card.VERSION)
 check(

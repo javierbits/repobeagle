@@ -32,6 +32,7 @@ def wrapped(*args):
 
 
 def test_parse_run_package():
+    os.environ.pop("MODELSCOPE_ENDPOINT", None)
     cases = [
         (["npx", "-y", "cowsay"], ("npm", "cowsay")),
         (["npx", "--yes", "@scope/tool@1.2.3"], ("npm", "@scope/tool")),
@@ -54,10 +55,27 @@ def test_parse_run_package():
             ["huggingface-cli", "download", "https://huggingface.co/spaces/a/b/"],
             ("huggingface", "https://huggingface.co/spaces/a/b"),
         ),
+        (
+            ["modelscope", "download", "--model", "owner/model"],
+            ("modelscope", "https://www.modelscope.ai/owner/model"),
+        ),
+        (
+            ["ms-hub", "download", "--dataset", "owner/data"],
+            ("modelscope", "https://www.modelscope.ai/datasets/owner/data"),
+        ),
+        (
+            ["modelscope", "download", "owner/model", "--repo-type", "dataset"],
+            ("modelscope", "https://www.modelscope.ai/datasets/owner/model"),
+        ),
+        (
+            ["ms", "download", "--model", "owner/model", "--revision", "v1.2"],
+            ("modelscope", "https://www.modelscope.ai/owner/model"),
+        ),
         (["python3", "-c", "pass"], (None, None)),
         (["npx"], (None, None)),
         (["hf", "upload", "owner/model"], (None, None)),
         (["hf", "download"], (None, None)),
+        (["modelscope", "download"], (None, None)),
     ]
     for argv, want in cases:
         assert rb.parse_run_package(argv) == want, (argv, rb.parse_run_package(argv), want)
@@ -68,6 +86,16 @@ def test_parse_run_package():
     assert rb._hf_download_spec(
         ["hf", "download", "--repo-type=dataset", "--revision=refs/pr/1", "o/d"]
     ) == ("https://huggingface.co/datasets/o/d", "refs/pr/1")
+    assert rb._modelscope_download_spec(
+        ["modelscope", "download", "--model", "o/m", "--revision", "v1.2"]
+    ) == ("https://www.modelscope.ai/o/m", "v1.2")
+    assert rb._modelscope_download_spec(
+        ["modelscope", "download", "--endpoint", "modelscope.cn", "--model", "o/m"]
+    ) == ("https://modelscope.cn/o/m", None)
+    assert rb._modelscope_download_spec(["ms-hub", "download", "--local-dir", "/tmp/x", "o/m"]) == (
+        "https://www.modelscope.ai/o/m",
+        None,
+    )
     assert rb._repo_url("git+https://github.com/a/b.git") == "https://github.com/a/b"
     assert rb._repo_url("https://github.com/a/b/") == "https://github.com/a/b"
     assert rb._repo_url("https://gitlab.com/a/b.git") == "https://gitlab.com/a/b"

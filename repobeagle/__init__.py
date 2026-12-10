@@ -51,6 +51,7 @@ from .cli import (
     _hf_download_spec,
     _mcp_exec,
     _mcp_workdir,
+    _modelscope_download_spec,
     _parse_ver,
     _print_run_report,
     _pull_image,
