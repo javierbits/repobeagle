@@ -67,12 +67,13 @@ The dangerous moment is install, and `npx -y` fetches and runs code before anyon
 repobeagle run -- npx -y cowsay            # resolves npm -> github.com/piuccio/cowsay, scans, then runs
 repobeagle run --dry-run -- uvx ruff       # scan only, print the verdict
 repobeagle run -- hf download owner/repo   # scans the HF repo before the CLI downloads weights
+repobeagle run -- modelscope download --model owner/model   # same for ModelScope
 repobeagle run --repo owner/repo -- npx -y some-package   # skip the registry lookup
 ```
 - Parses `npx`, `pnpm dlx`, `yarn dlx`, `bunx` (npm), `pipx run`/`uvx` (PyPI), `cargo install` (crates.io), `hf download`/`huggingface-cli download` (Hugging Face models, datasets and spaces) and `modelscope download`/`ms-hub download`/`ms download` (ModelScope models and datasets; `--model`, `--dataset`, `--repo-type` and `--revision` are honored, `MODELSCOPE_ENDPOINT` selects the site). Registry packages have their JSON queried for the repository URL (cached under `$XDG_CACHE_HOME/repobeagle/registry`, `BEAGLE_REGISTRY_TTL`, no package code executed); a hub CLI target is scanned directly, so no registry lookup happens. Private/gated model repos authenticate with `HF_TOKEN` or `MODELSCOPE_API_TOKEN`, sent only over https to that hub's own hosts. `--repo` accepts a slug, git URL or local dir when the registry has no repository.
 - The repository is scanned through the normal pipeline (profile/persona/offline flags apply; the hardened image is used when Docker is available). `--dry-run` scans and prints without executing.
 - Policy: **GREEN** runs the command; **YELLOW** prompts on a TTY, refuses in CI unless `--yes`/`--force`; **RED** refuses unless `--force`. A scan failure or refusal exits 1 without running anything; otherwise the wrapped command's exit code passes through unchanged.
-- Limits: only those runners are understood; the scan covers the repository (default branch, or the `--revision` you pass to `hf download`), not the exact published tarball. A plain `hf download` without the `repobeagle run --` prefix is not intercepted. A missing scanner tool is a note as usual.
+- Limits: only those runners are understood; the scan covers the repository (default branch, or the `--revision` you pass to `hf download`/`modelscope download`), not the exact published tarball. A plain `hf download`/`modelscope download` without the `repobeagle run --` prefix is not intercepted. A missing scanner tool is a note as usual.
 
 ## Commit-time gate (`repobeagle hook`)
 `repobeagle hook install` appends a marker-delimited block to the repository's `pre-commit` hook. The block runs `repobeagle hook check`, which materializes the **staged index** with `git checkout-index` into a temp tree and scans that: a staged `curl|sh` blocks, a change that is only in the working tree does not. A pre-existing hook stays in front and still runs.
