@@ -157,11 +157,17 @@ with tempfile.TemporaryDirectory() as td:
     )
 
 check(
-    "LFS base URL handles HF, GitHub and scp remotes",
+    "LFS base URL handles HF, ModelScope, GitHub and scp remotes",
     rb._lfs_base_url("https://huggingface.co/Mir2k/Inkling-2-Mini-Uncensored-GGUF")
     == "https://huggingface.co/Mir2k/Inkling-2-Mini-Uncensored-GGUF"
     and rb._lfs_base_url("https://huggingface.co/datasets/o/r/tree/main")
     == "https://huggingface.co/datasets/o/r"
+    and rb._lfs_base_url("https://www.modelscope.ai/models/Qwen/Qwen3-0.6B-GGUF")
+    == "https://www.modelscope.ai/Qwen/Qwen3-0.6B-GGUF"
+    and rb._lfs_base_url("https://www.modelscope.cn/models/Qwen/Qwen3-0.6B/files")
+    == "https://www.modelscope.cn/Qwen/Qwen3-0.6B"
+    and rb._lfs_base_url("https://www.modelscope.ai/datasets/o/r/tree/master")
+    == "https://www.modelscope.ai/datasets/o/r"
     and rb._lfs_base_url("https://github.com/o/r.git") == "https://github.com/o/r"
     and rb._lfs_base_url("git@github.com:o/r") == "https://github.com/o/r"
     and rb._lfs_base_url("file:///tmp/r") == "",

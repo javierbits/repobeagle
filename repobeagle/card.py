@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -28,12 +29,15 @@ from .core import HERE, SEV_ORDER, VERSION
 
 SIZE = 1600
 VERDICTS = ("GREEN", "YELLOW", "RED")
-SOURCES = {"huggingface": "Hugging Face", "github": "GitHub"}
+SOURCES = {"huggingface": "Hugging Face", "github": "GitHub", "modelscope": "ModelScope"}
 SHA_RE = re.compile(r"^[0-9a-f]{7,64}$")
-TARGET_RE = re.compile(
-    r"^(?:https?://)?(?:www\.)?(github\.com|huggingface\.co)/([^/\s]+/[^/\s#?]+)", re.IGNORECASE
-)
-TARGET_SOURCE = {"github.com": "github", "huggingface.co": "huggingface"}
+TARGET_HOSTS = {
+    "github.com": "github",
+    "huggingface.co": "huggingface",
+    "modelscope.ai": "modelscope",
+    "modelscope.cn": "modelscope",
+}
+PREFIXED_PATHS = ("datasets", "spaces", "studios")
 REC_MAX = 104  # keeps an auto line legible after the card's min-size fit
 BROWSERS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome")
 
@@ -79,10 +83,21 @@ def _clip(text: str, limit: int = REC_MAX) -> str:
 
 def target_parts(target: str) -> tuple[str | None, str | None]:
     """(source, owner/name) from a report's meta.target, or (None, None) for a local dir."""
-    m = TARGET_RE.match(str(target or "").strip())
-    if not m:
+    raw = str(target or "").strip()
+    if "://" not in raw:
+        raw = "https://" + raw
+    u = urllib.parse.urlsplit(raw)
+    host = (u.hostname or "").lower().removeprefix("www.")
+    source = TARGET_HOSTS.get(host)
+    if not source:
         return None, None
-    return TARGET_SOURCE[m.group(1).lower()], m.group(2).rstrip("/")
+    parts = [p for p in u.path.split("/") if p]
+    if source == "modelscope" and parts[:1] == ["models"]:
+        parts = parts[1:]
+    if len(parts) < 2:
+        return None, None
+    n = 3 if parts[0].lower() in PREFIXED_PATHS and len(parts) >= 3 else 2
+    return source, "/".join(parts[:n])
 
 
 def display_when(scanned_at: str) -> str:
@@ -161,17 +176,19 @@ def build_card(
     src_guess, repo_guess = target_parts(meta.get("target") or "")
     src = str(source or src_guess or "").lower()
     if src not in SOURCES:
+        choices = "|".join(SOURCES)
         if not repo_guess:
             raise ValueError(
-                "the report was made from a local directory; "
-                "pass --source huggingface|github and --repo owner/name"
+                f"the report was made from a local directory; pass --source {choices} and --repo owner/name"
             )
-        raise ValueError("cannot tell the source from the report; pass --source huggingface|github")
+        raise ValueError(f"cannot tell the source from the report; pass --source {choices}")
     verdict = str(report.get("verdict") or "").upper()
     if verdict not in VERDICTS:
         raise ValueError(f"verdict must be one of {sorted(VERDICTS)}")
     name = re.sub(
-        r"^https?://(www\.)?(huggingface\.co|github\.com)/", "", str(repo or repo_guess or "")
+        r"^https?://(www\.)?(github\.com|huggingface\.co|modelscope\.(?:ai|cn))/(?:models/)?",
+        "",
+        str(repo or repo_guess or ""),
     ).strip("/")
     if not name or name.count("/") < 1:
         raise ValueError(
@@ -227,7 +244,7 @@ def build_html(c: dict) -> str:
         if c.get("tool_version")
         else ""
     )
-    kind = c.get("kind") or ("model" if c["source"] == "huggingface" else "repo")
+    kind = c.get("kind") or ("model" if c["source"] in ("huggingface", "modelscope") else "repo")
     repl = {
         "CSS": str(here / "style.css"),
         "BEAGLE": str(here / "assets" / "official-circuit-beagle-512.png"),

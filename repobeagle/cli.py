@@ -100,6 +100,7 @@ from .fetch import (
     _ensure_cosign,
     _fetch_badge_file,
     _local_image_digest,
+    _modelscope_host,
     _web_get,
     cosign_sign_blob,
     cosign_verify_blob,
@@ -2195,8 +2196,86 @@ def _hf_download_spec(argv):
     return target, ref
 
 
+MODELSCOPE_CLI = ("modelscope", "ms", "ms-hub", "modelscope-hub")
+MODELSCOPE_VALUE_FLAGS = {
+    "--include",
+    "--exclude",
+    "--cache_dir",
+    "--cache-dir",
+    "--local_dir",
+    "--local-dir",
+    "--token",
+    "--max-workers",
+    "--max_workers",
+}
+MODELSCOPE_DEFAULT = "https://www.modelscope.ai"
+
+
+def _modelscope_download_spec(argv):
+    """(target, revision) for `modelscope download` / `ms-hub download`, else None.
+
+    Accepts both the SDK CLI (`--model owner/name`, `--dataset owner/name`) and the hub CLI's
+    positional repo id with `--repo-type`; positional file filters are ignored. `--endpoint`
+    keeps a modelscope.ai / modelscope.cn host, otherwise the international site is used.
+    """
+    argv = [str(x).strip() for x in argv]
+    if len(argv) < 3 or argv[0] not in MODELSCOPE_CLI or argv[1] != "download":
+        return None
+    args = argv[2:]
+    repo = ref = None
+    endpoint = os.environ.get("MODELSCOPE_ENDPOINT")
+    repo_type = "model"
+
+    def value(i):
+        token = args[i]
+        return (
+            token.split("=", 1)[1] if "=" in token else (args[i + 1] if i + 1 < len(args) else "")
+        )
+
+    i = 0
+    while i < len(args):
+        token = args[i]
+        if not token.startswith("-"):
+            if repo is None:
+                repo = token
+            i += 1
+            continue
+        name = token.split("=", 1)[0]
+        if name in ("--model", "--dataset"):
+            got = value(i)
+            if got:
+                repo, repo_type = got, "model" if name == "--model" else "dataset"
+            i += 1 if "=" in token else 2
+            continue
+        if name in ("--repo-type", "--revision", "--endpoint"):
+            got = value(i)
+            if name == "--repo-type":
+                repo_type = got or repo_type
+            elif name == "--revision":
+                ref = got or ref
+            else:
+                endpoint = got or endpoint
+            i += 1 if "=" in token else 2
+            continue
+        i += 2 if name in MODELSCOPE_VALUE_FLAGS and "=" not in token and i + 1 < len(args) else 1
+    if not repo:
+        return None
+    if repo.startswith(("http://", "https://")):
+        return repo.rstrip("/"), ref
+    base = MODELSCOPE_DEFAULT
+    if endpoint:
+        host = (
+            urllib.parse.urlsplit(endpoint if "://" in endpoint else "https://" + endpoint).hostname
+            or ""
+        )
+        if _modelscope_host(host):
+            base = "https://" + host
+    prefix = "datasets/" if str(repo_type).lower() == "dataset" else ""
+    return f"{base}/{prefix}{repo.strip('/')}", ref
+
+
 def parse_run_package(argv):
-    """(ecosystem, package) from a wrapped runner command (`npx`, `pnpm dlx`, `pipx run`, `hf download`, ...)."""
+    """(ecosystem, package) from a wrapped runner command (`npx`, `pipx run`, `hf download`, `modelscope download`, ...)."""
     argv = [str(x).strip() for x in argv]
     while argv and argv[0] in ("env",):
         argv = argv[1:]
@@ -2205,6 +2284,9 @@ def parse_run_package(argv):
     hf = _hf_download_spec(argv)
     if hf:
         return "huggingface", hf[0]
+    ms = _modelscope_download_spec(argv)
+    if ms:
+        return "modelscope", ms[0]
     head, rest = argv[0], argv[1:]
     if head == "npx":
         eco, args = "npm", rest
@@ -2349,7 +2431,7 @@ def cmd_run(a):
         print("run: nothing to run (use: repobeagle run -- npx -y <package>)", file=sys.stderr)
         return 1
     eco = pkg = None
-    hf_spec = None
+    model_spec = None
     if not a.repo:
         eco, pkg = parse_run_package(argv)
         if not eco:
@@ -2358,12 +2440,12 @@ def cmd_run(a):
                 file=sys.stderr,
             )
             return 1
-        if eco == "huggingface":
-            hf_spec = _hf_download_spec(argv) or ()
+        if eco in ("huggingface", "modelscope"):
+            spec = (_hf_download_spec if eco == "huggingface" else _modelscope_download_spec)(argv)
+            model_spec = spec or ()
             repo = pkg
-            print(
-                f"run: {argv[0]} {argv[1]} {repo} -> Hugging Face repository ...", file=sys.stderr
-            )
+            hub = "Hugging Face" if eco == "huggingface" else "ModelScope"
+            print(f"run: {argv[0]} {argv[1]} {repo} -> {hub} repository ...", file=sys.stderr)
         else:
             print(f"run: {argv[0]} {pkg} -> {eco} registry lookup ...", file=sys.stderr)
             try:
@@ -2383,8 +2465,8 @@ def cmd_run(a):
     else:
         repo = a.repo
     flags = ["--json", "", "--no-color"]
-    if hf_spec and hf_spec[1]:
-        flags += ["--ref", str(hf_spec[1])]
+    if model_spec and model_spec[1]:
+        flags += ["--ref", str(model_spec[1])]
     for flag in RUN_PASSTHROUGH:
         if getattr(a, flag, False):
             flags.append("--" + flag.replace("_", "-"))
@@ -5250,7 +5332,7 @@ def main():
     cd_.add_argument(
         "--kind",
         metavar="WORD",
-        help="kicker word (default: model for Hugging Face, repo for GitHub)",
+        help="kicker word (default: model for Hugging Face/ModelScope, repo for GitHub)",
     )
     cd_.add_argument(
         "--tool-version",
@@ -5393,7 +5475,7 @@ def main():
     rn.add_argument(
         "command",
         nargs=argparse.REMAINDER,
-        help="-- the wrapped command (npx/pnpm dlx/yarn dlx/bunx/pipx run/uvx/cargo install/hf download)",
+        help="-- the wrapped command (npx/pnpm dlx/yarn dlx/bunx/pipx run/uvx/cargo install/hf download/modelscope download)",
     )
     hk = sp.add_parser("hook", help="install or check a pre-commit gate over the staged index")
     hsub = hk.add_subparsers(dest="hook_cmd", required=True)

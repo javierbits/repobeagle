@@ -274,6 +274,14 @@ MODEL_HEADER_MAX_FILES = int(
 )
 
 
+def _modelscope_host(host):
+    """True for modelscope.ai / modelscope.cn and their subdomains (cdn, lfs, ...)."""
+    h = (host or "").strip().lower().rstrip(".")
+    return h in ("modelscope.ai", "modelscope.cn") or h.endswith(
+        (".modelscope.ai", ".modelscope.cn")
+    )
+
+
 def _lfs_base_url(target):
     """`https://host/owner/repo` for an http(s)/scp git URL, else ''."""
     t = (target or "").strip()
@@ -287,10 +295,15 @@ def _lfs_base_url(target):
         return ""
     u = urllib.parse.urlsplit(t)
     parts = [p for p in u.path.split("/") if p]
+    # ModelScope serves the model page at /models/<owner>/<name>; the git remote is /<owner>/<name>.
+    if _modelscope_host(u.hostname) and parts[:1] == ["models"]:
+        parts = parts[1:]
     if len(parts) < 2:
         return ""
     repo = "/".join(
-        parts[:3] if parts[0].lower() in ("datasets", "spaces") and len(parts) >= 3 else parts[:2]
+        parts[:3]
+        if parts[0].lower() in ("datasets", "spaces", "studios") and len(parts) >= 3
+        else parts[:2]
     )
     repo = repo.removesuffix(".git")
     return urllib.parse.urlunsplit((u.scheme, u.netloc, "/" + repo, "", ""))
@@ -303,9 +316,25 @@ def _lfs_token(host, scheme):
     h = (host or "").lower().rstrip(".")
     if h == "huggingface.co" or h.endswith(".huggingface.co"):
         return os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    if _modelscope_host(h):
+        return os.environ.get("MODELSCOPE_API_TOKEN")
     if h == "github.com" or h.endswith(".github.com"):
         return os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     return None
+
+
+def _git_auth(host, scheme):
+    """(user, token) for an authenticated HTTPS clone of a model hub, or (None, None)."""
+    token = _lfs_token(host, scheme)
+    if not token:
+        return None, None
+    h = (host or "").lower().rstrip(".")
+    if h == "huggingface.co" or h.endswith(".huggingface.co"):
+        return "hf", token
+    if _modelscope_host(h):
+        # ModelScope documents https://oauth2:<token>@<host>/<owner>/<name>.git
+        return "oauth2", token
+    return None, None
 
 
 def _lfs_download(base, oid, size, timeout=30):
@@ -497,17 +526,14 @@ def fetch_repo(target, work, ref=None, since=None):
     ]
     scheme = urllib.parse.urlsplit(target).scheme
     host = (urllib.parse.urlsplit(target).hostname or "").lower()
-    # The clone disables credential helpers: a gated/private HF repo only authenticates through
-    # this Basic header (HF reads `<user>:<token>`, and any non-empty user works). It rides in
-    # the environment, not argv, so `ps` cannot read it. GitHub git endpoints use the same shape
-    # but its token keeps flowing only to the LFS batch API.
-    token = (
-        _lfs_token(host, scheme)
-        if host == "huggingface.co" or host.endswith(".huggingface.co")
-        else None
-    )
+    # The clone disables credential helpers: a gated/private model repo only authenticates through
+    # this Basic header (HF reads `<user>:<token>`, and any non-empty user works; ModelScope
+    # documents the `oauth2:<token>` user). It rides in the environment, not argv, so `ps` cannot
+    # read it. GitHub git endpoints use the same shape but its token keeps flowing only to the
+    # LFS batch API.
+    user, token = _git_auth(host, scheme)
     if token:
-        basic = base64.b64encode(f"hf:{token}".encode()).decode()
+        basic = base64.b64encode(f"{user}:{token}".encode()).decode()
         env.update(
             {
                 "GIT_CONFIG_COUNT": "1",
@@ -533,7 +559,7 @@ def fetch_repo(target, work, ref=None, since=None):
             ):
                 err += (
                     " (the repository may be private, gated, disabled or renamed; set HF_TOKEN / "
-                    "GITHUB_TOKEN for an authenticated fetch, or check the URL)"
+                    "MODELSCOPE_API_TOKEN / GITHUB_TOKEN for an authenticated fetch, or check the URL)"
                 )
             raise SystemExit("git failed: " + err[-500:])
         return r.stdout

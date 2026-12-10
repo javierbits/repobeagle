@@ -12,7 +12,7 @@ import urllib.request
 
 ROOT = __import__("pathlib").Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from repobeagle.fetch import _lfs_download
+from repobeagle.fetch import _git_auth, _lfs_download
 
 fail = 0
 
@@ -54,7 +54,13 @@ def lfs(base, href="https://cdn.example/obj", env=None):
     old = urllib.request.urlopen
     saved = {
         k: os.environ.get(k)
-        for k in ("GITHUB_TOKEN", "GH_TOKEN", "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN")
+        for k in (
+            "GITHUB_TOKEN",
+            "GH_TOKEN",
+            "HF_TOKEN",
+            "HUGGING_FACE_HUB_TOKEN",
+            "MODELSCOPE_API_TOKEN",
+        )
     }
     urllib.request.urlopen = fake
     try:
@@ -101,6 +107,23 @@ check(
     "lfs: a huggingface.co subdomain receives the HF token",
     lfs("https://cdn.huggingface.co/a/b.git", env={"HF_TOKEN": "hf_x"})[1] == "Bearer hf_x",
 )
+ms = {"MODELSCOPE_API_TOKEN": "ms_x"}
+check(
+    "lfs: modelscope.ai receives the ModelScope token",
+    lfs("https://www.modelscope.ai/a/b.git", env=ms)[1] == "Bearer ms_x",
+)
+check(
+    "lfs: a modelscope.cn subdomain receives the ModelScope token",
+    lfs("https://lfs.modelscope.cn/a/b.git", env=ms)[1] == "Bearer ms_x",
+)
+check(
+    "lfs: a lookalike modelscope host does not receive the ModelScope token",
+    lfs("https://evilmodelscope.ai/a/b.git", env=ms)[1] is None,
+)
+check(
+    "lfs: a lookalike modelscope subdomain does not receive the ModelScope token",
+    lfs("https://modelscope.ai.evil.com/a/b.git", env=ms)[1] is None,
+)
 
 for href in ("file:///etc/passwd", "ftp://host/x"):
     try:
@@ -109,4 +132,30 @@ for href in ("file:///etc/passwd", "ftp://host/x"):
     except ValueError:
         ok = True
     check(f"lfs: the server-supplied href {href.split(':')[0]}:// is refused", ok)
+
+saved = {k: os.environ.get(k) for k in ("HF_TOKEN", "MODELSCOPE_API_TOKEN")}
+os.environ.update(HF_TOKEN="hf_x", MODELSCOPE_API_TOKEN="ms_x")
+try:
+    check(
+        "clone: huggingface.co authenticates as hf:<token>",
+        _git_auth("huggingface.co", "https") == ("hf", "hf_x"),
+    )
+    check(
+        "clone: modelscope.ai authenticates as oauth2:<token>",
+        _git_auth("www.modelscope.ai", "https") == ("oauth2", "ms_x"),
+    )
+    check(
+        "clone: a github.com remote does not take a model-hub token",
+        _git_auth("github.com", "https") == (None, None),
+    )
+    check(
+        "clone: modelscope over plain http does not authenticate",
+        _git_auth("modelscope.ai", "http") == (None, None),
+    )
+finally:
+    for k, v in saved.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
 sys.exit(fail)
