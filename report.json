@@ -17,42 +17,42 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 313,
-    "seconds": 33.1,
-    "scanned_at": "2026-12-10T09:57:53Z",
+    "seconds": 19.8,
+    "scanned_at": "2026-12-10T10:17:29Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.0,
+        "seconds": 2.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.3,
+        "seconds": 3.2,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 20,
-        "seconds": 2.7,
+        "seconds": 1.7,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 752,
-        "seconds": 6.2,
+        "seconds": 4.1,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 483,
-        "seconds": 13.4,
+        "seconds": 8.2,
         "ok": true,
         "files": 313
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 9.3,
+        "seconds": 3.2,
         "ok": true,
         "version": "2.7.0"
       }
@@ -1655,8 +1655,8 @@
     "coverage": {
       "files_total": 313,
       "files_scanned": 268,
-      "bytes_total": 8161677,
-      "bytes_scanned": 2877273,
+      "bytes_total": 8162890,
+      "bytes_scanned": 2877505,
       "bytes_scanned_pct": 35.3,
       "skipped": {
         "archive": 3,
@@ -2155,9 +2155,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.204.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:bc569a477bfd856ea512b082ee1ad0e6f7fb29112ae66fc6e8bc727223e0c1a5",
     "toolchain_ref": "v1.204.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48519828679",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48523303036",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "51befb4b73a488e7bf769a0f121d445b26a1c6a0"
+    "scanned_sha": "bc01eac8dd74794ea2dee606c5307bda32ca9d8c"
   },
   "privacy_summary": {
     "trackers": {
@@ -17216,7 +17216,7 @@
       "severity": "info",
       "rule": "external-endpoint",
       "file": "Dockerfile",
-      "line": 11,
+      "line": 27,
       "title": "external-endpoint: github.com",
       "snippet": "curl -fsSL \"https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${g}.tar.gz\" \\",
       "meaning": "Network destination github.com (known platform/infrastructure). Seen 80 times.",
