@@ -1504,7 +1504,7 @@ clean environment exits 0 with the scanned count.
   change only warn). Verified locally: tampered checksum aborts before installing, a clean
   install verifies both artifacts, and the suite still passes.
 - **R17 — done.** The image pins the base by multi-arch digest and the scanners in
-  `constraints.txt` (semgrep 1.187.0, guarddog 3.2.0, bandit 1.9.4); `meta.tools` now
+  `constraints.txt` (semgrep 1.188.0, guarddog 3.2.0, bandit 1.9.4); `meta.tools` now
   records each scanner's resolved version. Verified by building the image and running the
   `trap-npm` fixture: still RED, and `meta.tools` reports exactly those versions. Transitive
   pip dependencies still float — a full lock is the remaining increment.

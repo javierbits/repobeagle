@@ -22,32 +22,32 @@ def check(name, ok):
 pins = rb.toolchain_pins()
 check(
     "constraints pins parsed",
-    pins.get("semgrep") == "1.187.0"
+    pins.get("semgrep") == "1.188.0"
     and pins.get("guarddog") == "3.2.0"
     and pins.get("bandit") == "1.9.4",
 )
 check("gitleaks pinned from the Dockerfile", pins.get("gitleaks") == "8.30.1")
 check(
     "no drift when versions agree",
-    rb.toolchain_drift({"semgrep": {"version": "1.187.0"}}, {"semgrep": "1.187.0"}) == [],
+    rb.toolchain_drift({"semgrep": {"version": "1.188.0"}}, {"semgrep": "1.188.0"}) == [],
 )
 check(
     "drift names the tool, the report version and the pin",
     rb.toolchain_drift(
         {"semgrep": {"version": "1.180.0"}, "bandit": {"version": "1.9.4"}},
-        {"semgrep": "1.187.0", "bandit": "1.9.4"},
+        {"semgrep": "1.188.0", "bandit": "1.9.4"},
     )
-    == ["semgrep 1.180.0 (pins 1.187.0)"],
+    == ["semgrep 1.180.0 (pins 1.188.0)"],
 )
 check(
     "unversioned scanner ignored",
-    rb.toolchain_drift({"semgrep": {"seconds": 1.0}}, {"semgrep": "1.187.0"}) == [],
+    rb.toolchain_drift({"semgrep": {"seconds": 1.0}}, {"semgrep": "1.188.0"}) == [],
 )
 check(
     "unpinned scanner ignored",
-    rb.toolchain_drift({"osv-scanner": {"version": "9.9.9"}}, {"semgrep": "1.187.0"}) == [],
+    rb.toolchain_drift({"osv-scanner": {"version": "9.9.9"}}, {"semgrep": "1.188.0"}) == [],
 )
-check("missing tools ignored", rb.toolchain_drift(None, {"semgrep": "1.187.0"}) == [])
+check("missing tools ignored", rb.toolchain_drift(None, {"semgrep": "1.188.0"}) == [])
 
 lock = (ROOT / "requirements.lock").read_text(encoding="utf-8")
 
