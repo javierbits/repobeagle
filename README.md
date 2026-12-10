@@ -839,8 +839,12 @@ To bump a scanner, do all of this in one PR:
 1. Update the version in `constraints.txt` (pip scanners) or `ARG GITLEAKS_VERSION` (gitleaks), and the matching `install.sh`/`checksums.txt` lines for downloaded artifacts.
 2. Regenerate the lock:
    ```bash
-   uv pip compile --universal --generate-hashes --python-version 3.12 \
+   uv pip compile --universal --generate-hashes --python-version 3.14 \
      --no-header --no-annotate --no-emit-index-url constraints.txt -o requirements.lock
+   ```
+   Some native dependencies (pygit2, yara-python) publish no wheels yet for every Python
+   release; the `Dockerfile` build stage compiles those from the hashed sdists, and only
+   the resulting wheels reach the final image.
    ```
 3. `./install.sh --build-local`, then scan `tests/fixtures/trap-npm`: it must stay RED and `meta.tools` must name the new versions.
 4. Bump `VERSION` and push the tag; `image.yml` builds amd64+arm64, signs the image and publishes it.
