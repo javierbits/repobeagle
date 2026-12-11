@@ -3,6 +3,8 @@
 ![RepoBeagle: Don't clone what you haven't sniffed.](assets/banner.png)
 ![RepoBeagle](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/javierbits/repobeagle/repobeagle/badge.json) — this repository's own badge, published and signed by the `self-scan` workflow it ships (`.github/workflows/self-scan.yml`, generated with `repobeagle init`).
 
+[![Agent skill](https://img.shields.io/badge/🤖_Agent_skill-SKILL.md_%C2%B7_MCP_server-007EC6)](skill/SKILL.md) [![Weights audit](https://img.shields.io/badge/🧠_Weights-GGUF_%C2%B7_safetensors_%C2%B7_ONNX-FF9D00)](examples/README.md) [![Grok bot](https://img.shields.io/badge/🤗_Grok_bot-paste_a_repo_link-7867C7)](https://x.ai/bot/bTuuNK785OULBheQ5rPZ-) [![Live index](https://img.shields.io/badge/📊_Live_index-precomputed_verdicts-2EA44F)](https://javierbits.com/repobeagle/) [![License](https://img.shields.io/badge/⚖️_License-Apache--2.0-F5C2E7)](LICENSE)
+
 **Use it as a Grok Bot:** [Get the RepoBeagle bot](https://x.ai/bot/bTuuNK785OULBheQ5rPZ-) and paste any repo link to get a safety verdict.
 
 *Sniffs out malicious repos before you trust them.* Run `repobeagle scan <url>`. Want it shorter? Add `alias beagle=repobeagle` to your shell; the installer does not create `beagle` because PackageBeagle already uses that name. The wrapper adds every Docker hardening flag for you (`--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user $(id -u):$(id -g) --tmpfs /tmp`, target mounted `:ro`), so you never type docker flags.
