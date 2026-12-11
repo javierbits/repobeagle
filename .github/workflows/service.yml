@@ -57,9 +57,21 @@ jobs:
           B="http://127.0.0.1:$PORT"
           URL="$B/v1/scan/$GITHUB_REPOSITORY/$SCAN_REF"
           curl -fsS -D "$RUNNER_TEMP/headers-1" -o "$RUNNER_TEMP/report.json" "$URL"
-          curl -fsS -o "$RUNNER_TEMP/report.sigstore.json" "$URL/bundle"
           grep -qi '^x-repobeagle-cache: miss' "$RUNNER_TEMP/headers-1"
-          grep -qi '^x-repobeagle-signed: true' "$RUNNER_TEMP/headers-1"
+          # The first request caches the report unsigned when Rekor v1 answers 500; a later request
+          # retries the signature, so re-request (bounded) instead of failing the acceptance run.
+          signed=""
+          for attempt in 1 2 3 4 5 6; do
+            curl -fsS -D "$RUNNER_TEMP/headers-1" -o "$RUNNER_TEMP/report.json" "$URL"
+            if grep -qi '^x-repobeagle-signed: true' "$RUNNER_TEMP/headers-1" \
+              && curl -fsS -o "$RUNNER_TEMP/report.sigstore.json" "$URL/bundle"; then
+              signed=1
+              break
+            fi
+            echo "report not signed yet (attempt $attempt/6); Rekor upload may be failing, retrying in 10s"
+            sleep 10
+          done
+          test -n "$signed"
           python3 - "$RUNNER_TEMP/report.json" "$SCAN_REF" <<'PY'
           import json, os, sys
           d = json.load(open(sys.argv[1], encoding="utf-8"))
