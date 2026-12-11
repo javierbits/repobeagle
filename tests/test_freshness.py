@@ -165,22 +165,30 @@ def verify_report(meta, *extra):
             }
         )
     )
-    subprocess.run(
-        [
-            cosign,
-            "sign-blob",
-            "--yes",
-            "--key",
-            str(keys / "cosign.key"),
-            "--bundle",
-            str(bundle),
-            str(report),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-        env=dict(os.environ, COSIGN_PASSWORD=""),
-    )
+    # A key-based sign-blob still uploads the entry to Rekor, which v1 answers with intermittent
+    # 500s (sigstore status); retry a bounded number of times instead of failing on the first.
+    for attempt in range(1, 4):
+        sign = subprocess.run(
+            [
+                cosign,
+                "sign-blob",
+                "--yes",
+                "--key",
+                str(keys / "cosign.key"),
+                "--bundle",
+                str(bundle),
+                str(report),
+            ],
+            capture_output=True,
+            text=True,
+            env=dict(os.environ, COSIGN_PASSWORD=""),
+        )
+        if sign.returncode == 0:
+            break
+        print(f"RETRY sign-blob ({attempt}/3): {(sign.stderr or sign.stdout).strip()[-200:]}")
+        time.sleep(5 * attempt)
+    else:
+        raise SystemExit(f"cosign sign-blob failed after 3 attempts: {sign.stderr[-400:]}")
     r = subprocess.run(
         [
             sys.executable,

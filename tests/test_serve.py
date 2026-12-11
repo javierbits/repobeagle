@@ -250,12 +250,23 @@ with tempfile.TemporaryDirectory() as td:
             str(keys / "cosign.key"),
         )
         try:
-            s, h, b = server.get("/v1/scan/local/control-clean")
+            # The first request caches the report unsigned when Rekor v1 answers 500 on upload; a
+            # later request retries the signature (sigstore status), so re-request a bounded number
+            # of times instead of failing the acceptance run on the first attempt.
             report_path = Path(td) / "signed-report.json"
-            report_path.write_bytes(b)
-            s2, h2, bundle = server.get("/v1/scan/local/control-clean/bundle")
             bundle_path = Path(td) / "signed-report.sigstore.json"
-            bundle_path.write_bytes(bundle)
+            bundle = b""
+            for attempt in range(1, 7):
+                s, h, b = server.get("/v1/scan/local/control-clean")
+                report_path.write_bytes(b)
+                s2, h2, bundle = server.get("/v1/scan/local/control-clean/bundle")
+                bundle_path.write_bytes(bundle)
+                if s == 200 and h.get("x-repobeagle-signed") == "true" and s2 == 200:
+                    break
+                print(
+                    f"RETRY signed report ({attempt}/6): unsigned so far, Rekor upload may be failing"
+                )
+                time.sleep(5)
             bundle_doc = json.loads(bundle) if s2 == 200 else {}
             check(
                 "a signed report advertises its bundle",
