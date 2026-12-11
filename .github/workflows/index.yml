@@ -65,7 +65,7 @@ jobs:
           python3 repobeagle.py index --repos tools/index-repos.txt --out _site \
             --jobs 20 --cap 1000 --sign | tee "$RUNNER_TEMP/index.log"
           python3 repobeagle.py index --repos tools/index-huggingface.txt --out _site \
-            --jobs 20 --cap 1000 --sign | tee -a "$RUNNER_TEMP/index.log"
+          --jobs 20 --cap 1200 --sign | tee -a "$RUNNER_TEMP/index.log"
           python3 repobeagle.py index --repos tools/index-modelscope.txt --out _site \
             --jobs 20 --cap 1000 --sign | tee -a "$RUNNER_TEMP/index.log"
           # Acceptance: every published report must verify before anything deploys.
