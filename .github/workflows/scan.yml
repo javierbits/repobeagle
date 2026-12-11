@@ -216,7 +216,18 @@ jobs:
           cosign-release: v3.1.3   # matches the CLI (fetch.py COSIGN_FALLBACK, install.sh)
       - name: Sign the report (keyless)
         continue-on-error: true            # a missing bundle means "unverified", never "verified"
-        run: cosign sign-blob --yes --bundle "$OUT/report.sigstore.json" "$OUT/beagle.json"
+        run: |
+          set -euo pipefail
+          # Rekor v1 intermittently answers 500 when uploading entries; retry so a transient outage
+          # does not publish an unsigned report.
+          for attempt in 1 2 3; do
+            if cosign sign-blob --yes --bundle "$OUT/report.sigstore.json" "$OUT/beagle.json"; then
+              exit 0
+            fi
+            echo "cosign sign-blob failed (attempt $attempt/3); retrying in $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Publish badge branch
         if: inputs.badge-branch != ''

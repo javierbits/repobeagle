@@ -57,7 +57,18 @@ jobs:
       - name: Sign the image by digest (keyless)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: cosign sign --yes "ghcr.io/${{ github.repository_owner }}/repobeagle@$DIGEST"
+        run: |
+          set -euo pipefail
+          # Rekor v1 intermittently answers 500 when uploading entries (sigstore status). Retry a
+          # bounded number of times; an unsigned image must still fail the release.
+          for attempt in 1 2 3 4 5; do
+            if cosign sign --yes "ghcr.io/${{ github.repository_owner }}/repobeagle@$DIGEST"; then
+              exit 0
+            fi
+            echo "cosign sign failed (attempt $attempt/5); Rekor upload may be failing, retrying in $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          exit 1
       - name: Smoke test (amd64, offline, trap fixture must be RED)
         run: |
           mkdir -p /tmp/out
