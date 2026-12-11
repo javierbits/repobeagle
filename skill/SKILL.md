@@ -37,6 +37,7 @@ and the `meta` facts you need to judge how much the verdict covers.
 | A package runner is about to fetch code | `repobeagle run -- npx -y <pkg>` | RED refuses automatically; YELLOW prompts (CI needs `--yes`/`--force`) |
 | Hugging Face CLI is about to download weights | `repobeagle run -- hf download <repo_id>` | scans the HF repo (model/dataset/space) before the download; RED refuses |
 | ModelScope CLI is about to download weights | `repobeagle run -- modelscope download --model <repo_id>` (or `ms-hub download`) | scans the ModelScope repo (model/dataset) before the download; RED refuses |
+| OpenFace CLI is about to pull archived weights | `repobeagle run -- openface pull <repo_id>` | scans the upstream HF repo at the revision the archive serves; RED refuses |
 | Registry/catalog listing | `repobeagle gate entries.txt` / `repobeagle batch entries.txt` | new RED fails; `unknown` entries were not verified |
 | A published badge/report | `repobeagle verify <owner/repo>` | signature invalid or stale: do not trust the colour |
 | What does this rule id mean? | `repobeagle explain <rule>` | severity, meaning, remediation and corpus examples with exact lines |
