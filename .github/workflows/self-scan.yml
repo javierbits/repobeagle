@@ -12,11 +12,11 @@ jobs:
       statuses: write        # set the repobeagle/scan commit status
       id-token: write        # keyless-sign the report
       security-events: write # the reusable workflow requests this (upload-sarif) even when unused
-    uses: javierbits/repobeagle/.github/workflows/scan.yml@v1.204.0
+    uses: javierbits/repobeagle/.github/workflows/scan.yml@v1.205.0
     with:
       profile: balanced
       fail-on-red: false
       privacy-only: false
       badge-branch: "repobeagle"
       set-status: true
-      tools-ref: v1.204.0
+      tools-ref: v1.205.0
