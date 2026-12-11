@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,11 +72,32 @@ def test_parse_run_package():
             ["ms", "download", "--model", "owner/model", "--revision", "v1.2"],
             ("modelscope", "https://www.modelscope.ai/owner/model"),
         ),
+        (
+            ["openface", "pull", "owner/model"],
+            ("openface", "https://huggingface.co/owner/model"),
+        ),
+        (
+            ["openface", "pull", "--p2p", "--repo", "owner/model"],
+            ("openface", "https://huggingface.co/owner/model"),
+        ),
+        (
+            ["openface", "pull", "--type", "dataset", "owner/data"],
+            ("openface", "https://huggingface.co/datasets/owner/data"),
+        ),
+        (
+            ["openface", "pull", "--catalog", "https://mirror.example", "owner/model"],
+            ("openface", "https://huggingface.co/owner/model"),
+        ),
         (["python3", "-c", "pass"], (None, None)),
         (["npx"], (None, None)),
         (["hf", "upload", "owner/model"], (None, None)),
         (["hf", "download"], (None, None)),
         (["modelscope", "download"], (None, None)),
+        (["openface", "pull"], (None, None)),
+        (["openface", "serve"], (None, None)),
+        (["openface", "pull", "owner/model/extra"], (None, None)),
+        (["openface", "pull", "--type", "space", "owner/model"], (None, None)),
+        (["openface", "pull", "--catalog", "ftp://mirror.example", "owner/model"], (None, None)),
     ]
     for argv, want in cases:
         assert rb.parse_run_package(argv) == want, (argv, rb.parse_run_package(argv), want)
@@ -118,6 +140,80 @@ def test_parse_run_package():
     assert rb._repo_url("https://gitlab.com/a/b.git") == "https://gitlab.com/a/b"
     assert rb._repo_url("https://example.com/docs") is None
     print("PASS run package parsing and repository URL normalization")
+
+
+def test_openface_pull_spec():
+    spec = rb._openface_pull_spec
+    assert spec(["openface", "pull", "owner/model"]) == (
+        "https://openface.co",
+        "model",
+        "owner/model",
+    )
+    assert spec(["openface", "pull", "--out", "/tmp/x", "--concurrency=8", "owner/model"]) == (
+        "https://openface.co",
+        "model",
+        "owner/model",
+    )
+    assert spec(["openface", "pull", "--type=dataset", "owner/data"])[1] == "dataset"
+    assert spec(["openface", "pull", "--catalog", "mirror.example/openface/", "o/m"])[0] == (
+        "https://mirror.example/openface"
+    )
+    # Nothing that is not exactly owner/name reaches a URL, and the catalog base is a plain origin.
+    for argv in (
+        ["openface", "pull"],
+        ["openface", "pull", "owner"],
+        ["openface", "pull", "owner/model/extra"],
+        ["openface", "pull", "../model"],
+        ["openface", "pull", "owner/../model"],
+        ["openface", "pull", "owner mo/del"],
+        ["openface", "pull", "owner/model@main"],
+        ["openface", "pull", "--type", "space", "owner/model"],
+        ["openface", "pull", "--catalog", "file:///etc/passwd", "owner/model"],
+        ["openface", "pull", "--catalog", "https://user:pw@mirror.example", "owner/model"],
+        ["openface", "serve"],
+    ):
+        assert spec(argv) is None, (argv, spec(argv))
+
+    # The catalog is a third party: a mismatched id/type or a non-commit revision is ignored.
+    class Resp:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def read(self, n=-1):
+            return self.payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    calls = []
+    responses = [
+        {"manifest": {"repo_id": "o/m", "repo_type": "model", "revision": "A" * 40}},
+        {"manifest": {"repo_id": "o/other", "repo_type": "model", "revision": "a" * 40}},
+        {"manifest": {"repo_id": "o/m", "repo_type": "dataset", "revision": "a" * 40}},
+        {"manifest": {"repo_id": "o/m", "repo_type": "model", "revision": "main"}},
+        {"manifest": {"repo_id": "o/m", "repo_type": "model", "revision": "a" * 39}},
+        {"manifest": {}},
+        {},
+    ]
+    orig = urllib.request.urlopen
+
+    def fake(req, timeout=None):
+        calls.append(req.full_url)
+        return Resp(json.dumps(responses[len(calls) - 1]).encode())
+
+    try:
+        urllib.request.urlopen = fake  # type: ignore[assignment]
+        assert rb._openface_entry("https://openface.co", "model", "o/m") == "a" * 40
+        assert calls[-1] == "https://openface.co/api/v1/repos/model/o/m"
+        for _ in range(len(responses) - 1):
+            assert rb._openface_entry("https://openface.co", "model", "o/m") is None
+        assert len(calls) == len(responses)
+    finally:
+        urllib.request.urlopen = orig  # type: ignore[assignment]
+    print("PASS openface pull parsing and catalog entry validation")
 
 
 def test_registry_lookup_and_cache():
@@ -232,6 +328,7 @@ def test_unknown_runner_and_explicit_repo():
 
 if __name__ == "__main__":
     test_parse_run_package()
+    test_openface_pull_spec()
     test_registry_lookup_and_cache()
     test_policy_and_passthrough()
     test_unknown_runner_and_explicit_repo()

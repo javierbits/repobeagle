@@ -2274,8 +2274,103 @@ def _modelscope_download_spec(argv):
     return f"{base}/{prefix}{repo.strip('/')}", ref
 
 
+OPENFACE_CLI = ("openface",)
+OPENFACE_CATALOG_DEFAULT = "https://openface.co"
+OPENFACE_VALUE_FLAGS = {
+    "--repo",
+    "--type",
+    "--subset",
+    "--catalog",
+    "--out",
+    "--concurrency",
+    "--latency-pad",
+    "--hf-token",
+}
+OPENFACE_REPO_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}")
+OPENFACE_COMMIT = re.compile(r"[0-9a-f]{40}")
+OPENFACE_ENTRY_MAX_BYTES = 4 << 20
+
+
+def _openface_catalog(value):
+    """`https://host[/path]` for a catalog base, or '' when it is not a plain http(s) URL."""
+    raw = str(value or "").strip().rstrip("/")
+    if not raw:
+        return OPENFACE_CATALOG_DEFAULT
+    u = urllib.parse.urlsplit(raw if "://" in raw else "https://" + raw)
+    if u.scheme not in ("https", "http") or not u.hostname or u.username or u.password:
+        return ""
+    return urllib.parse.urlunsplit((u.scheme, u.netloc.lower(), u.path.rstrip("/"), "", ""))
+
+
+def _openface_pull_spec(argv):
+    """(catalog, repo_type, repo_id) for `openface pull`, else None.
+
+    The repo id is positional or `--repo`; `--type` selects model or dataset; `--catalog`
+    may point at a self-hosted mirror. OpenFace has no revision flag: the catalog entry's
+    `manifest.revision` is the commit the pull fetches, which `cmd_run` pins as `--ref`.
+    """
+    argv = [str(x).strip() for x in argv]
+    if len(argv) < 3 or argv[0] not in OPENFACE_CLI or argv[1] != "pull":
+        return None
+    args, repo, repo_type, catalog = argv[2:], None, None, None
+    i = 0
+    while i < len(args):
+        token = args[i]
+        if not token.startswith("-"):
+            if repo is None:
+                repo = token
+            i += 1
+            continue
+        name, _, inline = token.partition("=")
+        if name in ("--repo", "--type", "--catalog"):
+            got = inline if "=" in token else (args[i + 1] if i + 1 < len(args) else "")
+            if name == "--repo":
+                repo = got
+            elif name == "--type":
+                repo_type = got
+            else:
+                catalog = got
+            i += 1 if "=" in token else 2
+            continue
+        i += 2 if name in OPENFACE_VALUE_FLAGS and "=" not in token and i + 1 < len(args) else 1
+    repo_id = str(repo or "").strip().strip("/")
+    if not OPENFACE_REPO_ID.fullmatch(repo_id):
+        return None
+    kind = str(repo_type or "model").strip().lower()
+    if kind not in ("model", "dataset"):
+        return None
+    base = _openface_catalog(catalog)
+    if not base:
+        return None
+    return base, kind, repo_id
+
+
+def _openface_upstream(repo_type, repo_id):
+    """The upstream Hugging Face URL an OpenFace entry mirrors (the archive is HF-only)."""
+    return f"https://huggingface.co/{'datasets/' if repo_type == 'dataset' else ''}{repo_id}"
+
+
+def _openface_entry(catalog, repo_type, repo_id, timeout=20):
+    """Commit revision the archive serves for a repo, or None when it is not listed.
+
+    The catalog is a third party: the response is bounded and nothing in it is used until
+    the repo id/type match the request and the revision is a full 40-character commit hex.
+    """
+    url = f"{catalog}/api/v1/repos/{repo_type}/{urllib.parse.quote(repo_id, safe='/')}"
+    req = urllib.request.Request(
+        url, headers={"Accept": "application/json", "User-Agent": f"repobeagle/{VERSION}"}
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read(OPENFACE_ENTRY_MAX_BYTES)
+    manifest = (json.loads(raw.decode("utf-8")) or {}).get("manifest") or {}
+    if manifest.get("repo_id") != repo_id or manifest.get("repo_type") != repo_type:
+        return None
+    revision = str(manifest.get("revision") or "").strip().lower()
+    return revision if OPENFACE_COMMIT.fullmatch(revision) else None
+
+
 def parse_run_package(argv):
-    """(ecosystem, package) from a wrapped runner command (`npx`, `pipx run`, `hf download`, `modelscope download`, ...)."""
+    """(ecosystem, package) from a wrapped runner command (`npx`, `pipx run`, `hf download`, `modelscope download`, `openface pull`, ...)."""
     argv = [str(x).strip() for x in argv]
     while argv and argv[0] in ("env",):
         argv = argv[1:]
@@ -2287,6 +2382,9 @@ def parse_run_package(argv):
     ms = _modelscope_download_spec(argv)
     if ms:
         return "modelscope", ms[0]
+    of = _openface_pull_spec(argv)
+    if of:
+        return "openface", _openface_upstream(of[1], of[2])
     head, rest = argv[0], argv[1:]
     if head == "npx":
         eco, args = "npm", rest
@@ -2446,6 +2544,28 @@ def cmd_run(a):
             repo = pkg
             hub = "Hugging Face" if eco == "huggingface" else "ModelScope"
             print(f"run: {argv[0]} {argv[1]} {repo} -> {hub} repository ...", file=sys.stderr)
+        elif eco == "openface":
+            catalog, repo_type, repo_id = _openface_pull_spec(argv)
+            repo = pkg
+            try:
+                revision = _openface_entry(catalog, repo_type, repo_id)
+                where = (
+                    f"OpenFace archive, revision {revision[:12]}"
+                    if revision
+                    else "not in the OpenFace catalog, HEAD"
+                )
+            except urllib.error.HTTPError as ex:  # 404: the pull cannot resolve this id
+                revision = None
+                where = (
+                    "not in the OpenFace catalog, HEAD"
+                    if ex.code == 404
+                    else f"OpenFace catalog lookup failed (HTTP {ex.code}), HEAD"
+                )
+            except Exception as ex:  # offline, or a mirror that does not answer
+                revision = None
+                where = f"OpenFace catalog lookup failed ({type(ex).__name__}: {ex}), HEAD"
+            model_spec = (repo, revision)
+            print(f"run: openface pull {repo_id} -> {repo} ({where}) ...", file=sys.stderr)
         else:
             print(f"run: {argv[0]} {pkg} -> {eco} registry lookup ...", file=sys.stderr)
             try:
@@ -5475,7 +5595,7 @@ def main():
     rn.add_argument(
         "command",
         nargs=argparse.REMAINDER,
-        help="-- the wrapped command (npx/pnpm dlx/yarn dlx/bunx/pipx run/uvx/cargo install/hf download/modelscope download)",
+        help="-- the wrapped command (npx/pnpm dlx/yarn dlx/bunx/pipx run/uvx/cargo install/hf download/modelscope download/openface pull)",
     )
     hk = sp.add_parser("hook", help="install or check a pre-commit gate over the staged index")
     hsub = hk.add_subparsers(dest="hook_cmd", required=True)
