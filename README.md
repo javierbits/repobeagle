@@ -3,7 +3,7 @@
 ![RepoBeagle: Don't clone what you haven't sniffed.](assets/banner.png)
 ![RepoBeagle](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/javierbits/repobeagle/repobeagle/badge.json) — this repository's own badge, published and signed by the `self-scan` workflow it ships (`.github/workflows/self-scan.yml`, generated with `repobeagle init`).
 
-[![Agent skill](https://img.shields.io/badge/🤖_Agent_skill-SKILL.md_%C2%B7_MCP_server-007EC6)](skill/SKILL.md) [![Weights audit](https://img.shields.io/badge/🧠_Weights-GGUF_%C2%B7_safetensors_%C2%B7_ONNX-FF9D00)](examples/README.md) [![Grok bot](https://img.shields.io/badge/🤗_Grok_bot-paste_a_repo_link-7867C7)](https://x.ai/bot/bTuuNK785OULBheQ5rPZ-) [![Live index](https://img.shields.io/badge/📊_Live_index-precomputed_verdicts-2EA44F)](https://javierbits.com/repobeagle/) [![License](https://img.shields.io/badge/⚖️_License-Apache--2.0-F5C2E7)](LICENSE)
+[![Agent skill](https://img.shields.io/badge/🤖_Agent_skill-SKILL.md_%C2%B7_MCP_server-007EC6)](skill/SKILL.md) [![Grok bot](https://img.shields.io/badge/🤗_Grok_bot-paste_a_repo_link-7867C7)](https://x.ai/bot/bTuuNK785OULBheQ5rPZ-) [![Live index](https://img.shields.io/badge/📊_Live_index-precomputed_verdicts-2EA44F)](https://javierbits.com/repobeagle/) [![License](https://img.shields.io/badge/⚖️_License-Apache--2.0-F5C2E7)](LICENSE) [![Follow @javierbits on X](https://img.shields.io/badge/𝕏_Follow_@javierbits-000000?logo=x&logoColor=white)](https://x.com/javierbits) [![Support on Ko-fi](https://img.shields.io/badge/☕_Support_on_Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/javierbits)
 
 **Use it as a Grok Bot:** [Get the RepoBeagle bot](https://x.ai/bot/bTuuNK785OULBheQ5rPZ-) and paste any repo link to get a safety verdict.
 
