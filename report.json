@@ -17,42 +17,42 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 315,
-    "seconds": 29.1,
-    "scanned_at": "2026-12-11T10:09:46Z",
+    "seconds": 40.9,
+    "scanned_at": "2026-12-11T10:53:29Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 3.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.4,
+        "seconds": 5.4,
         "ok": true,
         "version": "1.187.0"
       },
       "guarddog": {
         "findings": 20,
-        "seconds": 1.9,
+        "seconds": 2.9,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 773,
-        "seconds": 4.7,
+        "seconds": 7.1,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 493,
-        "seconds": 9.3,
+        "seconds": 13.5,
         "ok": true,
         "files": 315
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 8.1,
+        "seconds": 15.1,
         "ok": true,
         "version": "2.7.0"
       }
@@ -1655,8 +1655,8 @@
     "coverage": {
       "files_total": 315,
       "files_scanned": 269,
-      "bytes_total": 8185776,
-      "bytes_scanned": 2899967,
+      "bytes_total": 8186216,
+      "bytes_scanned": 2900407,
       "bytes_scanned_pct": 35.4,
       "skipped": {
         "archive": 3,
@@ -2162,9 +2162,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.204.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:bc569a477bfd856ea512b082ee1ad0e6f7fb29112ae66fc6e8bc727223e0c1a5",
     "toolchain_ref": "v1.204.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48760858277",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48767778901",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "7b0ea7bfdb671e3b5bca8fd25ff17dd77e0527f3"
+    "scanned_sha": "a9a617407317a178a652785c41b8b7c2cd01498e"
   },
   "privacy_summary": {
     "trackers": {
@@ -15533,7 +15533,7 @@
       "severity": "low",
       "rule": "gha-write-permissions",
       "file": ".github/workflows/index.yml",
-      "line": 119,
+      "line": 121,
       "title": "gha-write-permissions: workflow token has write permissions",
       "snippet": "id-token: write # keyless Sigstore signing",
       "meaning": "A compromised step can push code or publish packages.",
