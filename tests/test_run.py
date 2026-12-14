@@ -176,11 +176,15 @@ def test_openface_pull_spec():
 
     # The catalog is a third party: a mismatched id/type or a non-commit revision is ignored.
     class Resp:
-        def __init__(self, payload):
+        def __init__(self, payload, url="https://openface.co"):
             self.payload = payload
+            self.url = url
 
         def read(self, n=-1):
             return self.payload
+
+        def geturl(self):
+            return self.url
 
         def __enter__(self):
             return self
