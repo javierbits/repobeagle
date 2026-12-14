@@ -55,6 +55,12 @@ FAST_SKIPPED_STAGES = FAST_SKIPPED_SCANNERS + ("OSV vulnerability scan", "GitHub
 
 _TOOL_VERSIONS: dict[str, str | None] = {}
 
+# A high-severity tool hit under one of these paths is downgraded to medium: scanners run over
+# fixtures, examples and docs on purpose. Deliberately broader than core.TEST_PATH (which drives
+# the rule-level test handling and must not change): keep the two definitions separate so a
+# scanner downgrade never silently alters a rule's severity.
+TOOL_TEST_PATH = re.compile(r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|examples?|docs?)/")
+
 
 def tool_version(name):
     """Best-effort version of a scanner, cached for the process. Never raises, never scans."""
@@ -195,7 +201,7 @@ def scan_semgrep(src, out):
         f = f[len(str(src)) + 1 :] if f.startswith(str(src)) else f
         sev = sevmap.get(r["extra"].get("severity"), "low")
         if (
-            re.search(r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|examples?|docs?)/", f)
+            TOOL_TEST_PATH.search(f)
             and sev == "high"
             and not r["check_id"].startswith("repobeagle")
         ):
@@ -314,10 +320,7 @@ def scan_bandit(src, out):
         f = r.get("filename", "")
         f = os.path.relpath(f, src) if os.path.isabs(f) else f
         sev = sevmap.get((r.get("issue_severity") or "").upper(), "low")
-        if (
-            re.search(r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|examples?|docs?)/", f)
-            and sev == "high"
-        ):
+        if TOOL_TEST_PATH.search(f) and sev == "high":
             sev = "medium"
         tid = r.get("test_id") or "bandit"
         title = re.sub(r"\s+", " ", f"Bandit {tid}: {r.get('test_name') or ''}".strip())
