@@ -10,7 +10,6 @@ Never executes repository code; only reads the fetched tree for the package iden
 
 import hashlib
 import json
-import os
 import re
 import time
 import urllib.error
