@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Any
 
 # --- cross-module imports ---
-from .app import cmd_app
 from .attest import ingest as attest_ingest
 from .attest import normalize_slug as attest_slug
 from .audit import ECOSYSTEMS as AUDIT_ECOSYSTEMS
@@ -167,7 +166,20 @@ from .scanners import (
     tool_version,
     verify_deps,
 )
-from .service import cmd_serve
+
+
+# --- Lazy subcommand modules: `scan` must not pay for the HTTP server imports --------------
+def _cmd_app(a):
+    from .app import cmd_app
+
+    return cmd_app(a)
+
+
+def _cmd_serve(a):
+    from .service import cmd_serve
+
+    return cmd_serve(a)
+
 
 # --- Feedback loop: prefilled, re-redacted GitHub issue ------------------------------
 FEEDBACK_REPO = "javierbits/repobeagle"
@@ -5855,9 +5867,9 @@ def main():
     if a.cmd == "trend":
         return cmd_trend(a)
     if a.cmd == "serve":
-        return cmd_serve(a)
+        return _cmd_serve(a)
     if a.cmd == "app":
-        return cmd_app(a)
+        return _cmd_app(a)
     if a.cmd == "index":
         return cmd_index(a)
     if a.cmd == "release":
