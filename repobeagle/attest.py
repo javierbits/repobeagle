@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .core import _env, finding
+from .core import _cache_read, _cache_root, _cache_write, _env, finding
 
 SCORECARD_GREEN_MIN = 7.0  # 0-10 scale; documented bands, not a hidden weighting
 SCORECARD_YELLOW_MIN = 4.0
@@ -73,11 +73,7 @@ def _get_json(url):
 
 
 def _cache_dir():
-    root = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
-    d = root / "repobeagle" / "attest"
-    d.mkdir(parents=True, exist_ok=True)
-    os.chmod(d, 0o700)
-    return d
+    return _cache_root("attest")
 
 
 def _cached(source, ident, fetch):
@@ -86,23 +82,14 @@ def _cached(source, ident, fetch):
     key = hashlib.sha256(f"{source}\0{ident}".encode()).hexdigest()
     p = _cache_dir() / f"{key}.json"
     now = time.time()
+    d = _cache_read(p, CACHE_VERSION) or {}
     try:
-        d = json.loads(p.read_text(encoding="utf-8"))
-        if d.get("cache_version") == CACHE_VERSION and 0 <= now - float(d.get("fetched", 0)) <= ttl:
+        if 0 <= now - float(d.get("fetched", 0)) <= ttl:
             return d["data"], True
-    except (OSError, ValueError, KeyError, TypeError):
+    except (KeyError, TypeError, ValueError):
         pass
     data = fetch()
-    try:
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_text(
-            json.dumps({"cache_version": CACHE_VERSION, "fetched": now, "data": data}),
-            encoding="utf-8",
-        )
-        os.chmod(tmp, 0o600)
-        os.replace(tmp, p)
-    except OSError:
-        pass
+    _cache_write(p, {"fetched": now, "data": data}, CACHE_VERSION)
     return data, False
 
 

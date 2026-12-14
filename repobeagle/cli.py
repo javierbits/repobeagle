@@ -46,6 +46,8 @@ from .core import (
     VERSION,
     ConfigError,
     ScanDeadline,
+    _cache_read,
+    _cache_write,
     _deadline_left,
     _explain_rule,
     _rule_of,
@@ -1808,16 +1810,13 @@ def head_collect_api(slug, token=None, use_cache=True):
     except ValueError:
         ttl = 3600
     if use_cache and ttl > 0:
-        try:
-            cached = json.loads(cache.read_text(encoding="utf-8"))
-            age = time.time() - float(cached.get("ts", 0))
-            if age < ttl and isinstance(cached.get("files"), dict):
-                notes.append(
-                    f"served from the per-slug cache ({int(age)}s old, TTL {ttl}s; --no-cache to refresh)"
-                )
-                return cached["files"], cached.get("scope") or {}, notes
-        except (OSError, ValueError):
-            pass
+        cached = _cache_read(cache)
+        age = time.time() - float((cached or {}).get("ts", 0))
+        if cached and age < ttl and isinstance(cached.get("files"), dict):
+            notes.append(
+                f"served from the per-slug cache ({int(age)}s old, TTL {ttl}s; --no-cache to refresh)"
+            )
+            return cached["files"], cached.get("scope") or {}, notes
     files: dict[str, str] = {}
     available = truncated = 0
 
@@ -1886,13 +1885,7 @@ def head_collect_api(slug, token=None, use_cache=True):
         "truncated": bool(truncated),
     }
     if files and use_cache and ttl > 0:
-        try:
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            cache.write_text(
-                json.dumps({"ts": time.time(), "scope": scope, "files": files}), encoding="utf-8"
-            )
-        except OSError:
-            pass
+        _cache_write(cache, {"ts": time.time(), "scope": scope, "files": files})
     return files, scope, notes
 
 
@@ -2443,12 +2436,9 @@ def registry_repo(ecosystem, package):
         ttl = int(os.environ.get("BEAGLE_REGISTRY_TTL", str(REGISTRY_TTL)))
     except ValueError:
         ttl = REGISTRY_TTL
-    try:
-        d = json.loads(cache.read_text(encoding="utf-8"))
-        if time.time() - float(d.get("at") or 0) <= ttl:
-            return d.get("repo")
-    except (OSError, ValueError):
-        pass
+    d = _cache_read(cache)
+    if d and time.time() - float(d.get("at") or 0) <= ttl:
+        return d.get("repo")
     repo = None
     if ecosystem == "npm":
         base = os.environ.get("BEAGLE_NPM_REGISTRY", "https://registry.npmjs.org").rstrip("/")
@@ -2467,16 +2457,9 @@ def registry_repo(ecosystem, package):
         base = os.environ.get("BEAGLE_CRATES_API", "https://crates.io").rstrip("/")
         data = _registry_fetch(base + "/api/v1/crates/" + urllib.parse.quote(package))
         repo = _repo_url((data.get("crate") or {}).get("repository"))
-    try:
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(
-            json.dumps(
-                {"at": time.time(), "package": package, "ecosystem": ecosystem, "repo": repo}
-            ),
-            encoding="utf-8",
-        )
-    except OSError:
-        pass
+    _cache_write(
+        cache, {"at": time.time(), "package": package, "ecosystem": ecosystem, "repo": repo}
+    )
     return repo
 
 
@@ -3414,7 +3397,7 @@ def cmd_scan(a):
                 "host-side stages (OSV/trust/verify-deps) are not cached and still run when enabled"
             )
             print(
-                f"[repobeagle] analysis cache hit {cache_key[:12]} ({_cache_root() / (cache_key + '.json')})",
+                f"[repobeagle] analysis cache hit {cache_key[:12]} ({_cache_root('results') / (cache_key + '.json')})",
                 file=sys.stderr,
             )
         else:

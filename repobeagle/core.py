@@ -3275,6 +3275,43 @@ def _atomic_write(path, data, mode=None):
     os.replace(tmp, path)
 
 
+def _cache_root(name):
+    """`$XDG_CACHE_HOME/repobeagle/<name>` (the one place the on-disk cache layout is defined)."""
+    base = Path(
+        os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache")
+    )
+    return base / "repobeagle" / name
+
+
+def _cache_read(path, version=None):
+    """The parsed JSON object at `path`, or None. With `version`, a mismatched `cache_version` is a miss."""
+    try:
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(d, dict):
+        return None
+    if version is not None and d.get("cache_version") != version:
+        return None
+    return d
+
+
+def _cache_write(path, payload, version=None):
+    """Atomic 0600 JSON write; a cache failure never fails the caller."""
+    path = Path(path)
+    data = dict(payload)
+    if version is not None:
+        data["cache_version"] = version
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(data), encoding="utf-8")
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
 TEST_PATH = re.compile(
     r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|testdata)/|(^|/)test_[^/]*$|_test\.\w+$|\.spec\.\w+$"
 )
