@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .core import finding
+from .core import _env, finding
 
 SCORECARD_GREEN_MIN = 7.0  # 0-10 scale; documented bands, not a hidden weighting
 SCORECARD_YELLOW_MIN = 4.0
@@ -30,10 +30,6 @@ DEFAULT_TTL = 6 * 3600
 DEFAULT_TIMEOUT = 10
 DEFAULT_MAX_AGE_DAYS = 30
 MAX_BYTES = 2_000_000
-
-
-def _env(key, default=None):
-    return os.environ.get("BEAGLE_" + key) or os.environ.get("REPO_GUARD_" + key) or default
 
 
 def _now():

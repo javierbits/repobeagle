@@ -3261,9 +3261,17 @@ def waivers_consistent(report):
     return True
 
 
-def _atomic_write(path, data):
+def _env(key, default=None):
+    """`BEAGLE_<key>`, then the legacy `REPO_GUARD_<key>`, then the default."""
+    return os.environ.get("BEAGLE_" + key) or os.environ.get("REPO_GUARD_" + key) or default
+
+
+def _atomic_write(path, data, mode=None):
+    """Write beside `path` and replace it atomically; `mode` (when set) is applied before the swap."""
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_bytes(data)
+    if mode is not None:
+        os.chmod(tmp, mode)
     os.replace(tmp, path)
 
 
