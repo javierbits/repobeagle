@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from .core import _cache_read, _cache_root, _cache_write, _env, finding
+from .fetch import _web_get
 
 SCORECARD_GREEN_MIN = 7.0  # 0-10 scale; documented bands, not a hidden weighting
 SCORECARD_YELLOW_MIN = 4.0
@@ -61,11 +62,7 @@ def _age_days(value, now=None):
 
 def _get_json(url):
     timeout = int(_env("ATTEST_TIMEOUT", str(DEFAULT_TIMEOUT)) or DEFAULT_TIMEOUT)
-    req = urllib.request.Request(
-        url, headers={"User-Agent": "repobeagle", "Accept": "application/json"}
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        body = resp.read(MAX_BYTES + 1)
+    body, _ = _web_get(url, timeout, accept="application/json", cap=MAX_BYTES)
     if len(body) > MAX_BYTES:
         raise ValueError(f"response larger than {MAX_BYTES} bytes")
     return json.loads(body or b"null")

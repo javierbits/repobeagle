@@ -44,7 +44,7 @@ from .core import (
     redact_pii,
     rel,
 )
-from .fetch import WEB_UA, _local_image_digest, safe_extract
+from .fetch import WEB_UA, _local_image_digest, _web_get, safe_extract
 from .rules.agent import run_agent_checks
 from .rules.privacy import RULESET
 
@@ -1787,9 +1787,8 @@ def _registry_cache_path(ecosystem, package):
 
 
 def _registry_fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": WEB_UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode())
+    body, _ = _web_get(url, 15, accept="application/json")
+    return json.loads(body.decode())
 
 
 # --- GitHub release assets: download, extract under limits, scan the contents ------------------
@@ -1824,9 +1823,8 @@ def scan_release_assets(slug, workdir, deadline=None):
     headers = {"User-Agent": WEB_UA, "Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(f"{api}/repos/{slug}/releases/latest", headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        release = json.loads(resp.read().decode())
+    body, _ = _web_get(f"{api}/repos/{slug}/releases/latest", 30, headers=headers)
+    release = json.loads(body.decode())
     assets = [
         a
         for a in release.get("assets") or []

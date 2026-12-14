@@ -974,9 +974,10 @@ def _trend_headers(accept="application/vnd.github+json"):
 
 
 def _trend_get(url, accept="application/vnd.github+json", timeout=30):
-    req = urllib.request.Request(url, headers=_trend_headers(accept))
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    body, _ = _web_get(
+        url, timeout, headers=_trend_headers(accept), accept=accept, cap=WEB_MAX_BYTES
+    )
+    return body
 
 
 def _trend_iso(epoch):
@@ -2351,11 +2352,7 @@ def _openface_entry(catalog, repo_type, repo_id, timeout=20):
     the repo id/type match the request and the revision is a full 40-character commit hex.
     """
     url = f"{catalog}/api/v1/repos/{repo_type}/{urllib.parse.quote(repo_id, safe='/')}"
-    req = urllib.request.Request(
-        url, headers={"Accept": "application/json", "User-Agent": f"repobeagle/{VERSION}"}
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read(OPENFACE_ENTRY_MAX_BYTES)
+    raw, _ = _web_get(url, timeout, accept="application/json", cap=OPENFACE_ENTRY_MAX_BYTES)
     manifest = (json.loads(raw.decode("utf-8")) or {}).get("manifest") or {}
     if manifest.get("repo_id") != repo_id or manifest.get("repo_type") != repo_type:
         return None
@@ -4650,12 +4647,13 @@ def _parse_ver(v):
 
 
 def latest_release(timeout=4):
-    req = urllib.request.Request(
+    body, _ = _web_get(
         "https://api.github.com/repos/javierbits/repobeagle/releases/latest",
-        headers={"User-Agent": "repobeagle", "Accept": "application/vnd.github+json"},
+        timeout,
+        accept="application/vnd.github+json",
+        cap=1 << 20,
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode()).get("tag_name", "")
+    return json.loads(body.decode()).get("tag_name", "")
 
 
 def update_available(force=False):
