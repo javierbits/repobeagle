@@ -40,7 +40,6 @@ from .audit import *
 from .cli import *
 from .cli import (
     _disk_version,
-    _docker_ok,
     _feedback_body,
     _feedback_title,
     _finding_ref,
