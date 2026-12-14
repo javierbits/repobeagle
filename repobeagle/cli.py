@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Any
 
 # --- cross-module imports ---
-from .app import cmd_app
 from .attest import ingest as attest_ingest
 from .attest import normalize_slug as attest_slug
 from .audit import ECOSYSTEMS as AUDIT_ECOSYSTEMS
@@ -167,7 +166,20 @@ from .scanners import (
     tool_version,
     verify_deps,
 )
-from .service import cmd_serve
+
+
+# --- Lazy subcommand modules: `scan` must not pay for the HTTP server imports --------------
+def _cmd_app(a):
+    from .app import cmd_app
+
+    return cmd_app(a)
+
+
+def _cmd_serve(a):
+    from .service import cmd_serve
+
+    return cmd_serve(a)
+
 
 # --- Feedback loop: prefilled, re-redacted GitHub issue ------------------------------
 FEEDBACK_REPO = "javierbits/repobeagle"
@@ -4769,26 +4781,8 @@ def cmd_update(a):
     return rc
 
 
-def main():
-    if len(sys.argv) >= 2 and sys.argv[1] == "_inner":
-        inner(sys.argv[2], sys.argv[3])
-        return 0
-    # Top-level flags count only before the subcommand: `release --version 1.2.3` has its own
-    # --version, and `run -- <tool> --version` belongs to the wrapped command.
-    args = sys.argv[1:]
-    top = args[: next((i for i, tok in enumerate(args) if not tok.startswith("-")), len(args))]
-    if "--version" in top or "-V" in top:
-        envimg = os.environ.get("BEAGLE_IMAGE")
-        default = f"ghcr.io/javierbits/repobeagle:{RELEASE}"
-        src = " (BEAGLE_IMAGE set)" if envimg and envimg != default else ""
-        print(f"RepoBeagle {VERSION}\nimage: {IMAGE}{src}")
-        problem = image_problem()
-        if problem:
-            print(f"warning: {problem}; run ./install.sh to refresh the wrapper", file=sys.stderr)
-        return 0
-    if "--list-personas" in top:
-        print_personas()
-        return 0
+def build_parser():
+    """The full CLI tree (every subcommand and flag); `main()` only parses and dispatches."""
     ap = argparse.ArgumentParser(
         prog="repobeagle",
         description="RepoBeagle: Static safety gate for untrusted repos (never executes repo code).",
@@ -5814,6 +5808,30 @@ def main():
         action="store_true",
         help="only report installed/latest and exit 10 when an update exists",
     )
+    return ap
+
+
+def main():
+    if len(sys.argv) >= 2 and sys.argv[1] == "_inner":
+        inner(sys.argv[2], sys.argv[3])
+        return 0
+    # Top-level flags count only before the subcommand: `release --version 1.2.3` has its own
+    # --version, and `run -- <tool> --version` belongs to the wrapped command.
+    args = sys.argv[1:]
+    top = args[: next((i for i, tok in enumerate(args) if not tok.startswith("-")), len(args))]
+    if "--version" in top or "-V" in top:
+        envimg = os.environ.get("BEAGLE_IMAGE")
+        default = f"ghcr.io/javierbits/repobeagle:{RELEASE}"
+        src = " (BEAGLE_IMAGE set)" if envimg and envimg != default else ""
+        print(f"RepoBeagle {VERSION}\nimage: {IMAGE}{src}")
+        problem = image_problem()
+        if problem:
+            print(f"warning: {problem}; run ./install.sh to refresh the wrapper", file=sys.stderr)
+        return 0
+    if "--list-personas" in top:
+        print_personas()
+        return 0
+    ap = build_parser()
     a = ap.parse_args()
     if a.cmd == "privacy":
         a.privacy_only, a.no_privacy = True, False
@@ -5855,9 +5873,9 @@ def main():
     if a.cmd == "trend":
         return cmd_trend(a)
     if a.cmd == "serve":
-        return cmd_serve(a)
+        return _cmd_serve(a)
     if a.cmd == "app":
-        return cmd_app(a)
+        return _cmd_app(a)
     if a.cmd == "index":
         return cmd_index(a)
     if a.cmd == "release":
