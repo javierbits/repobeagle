@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -99,8 +100,53 @@ def _run(cmd, timeout=900, env=None):
         return "timeout"
 
 
+def _gitleaks_limits(src):
+    """(max-target-megabytes, skipped) that drop only sparse files: materialized weight placeholders.
+
+    `_sparse_size()` keeps a truncated model header at its declared length, so a few KB of JSON
+    sit in front of a multi-GB hole. gitleaks reads every hole as data (27 s for a 2 GB file);
+    the files larger than the largest dense file are exactly those holes. The cap is that size,
+    so every file with real content stays under it and is still scanned. `None` without holes.
+    """
+    seek_hole = getattr(os, "SEEK_HOLE", None)
+    if seek_hole is None:  # not POSIX (Windows): keep gitleaks' unlimited default
+        return None
+    dense_max, sparse = 0, []
+    # Walk like gitleaks (everything, not the checks' SKIP_DIRS): a dense file it would read
+    # must stay under the cap, including one in dist/ or build/.
+    for dp, _dns, fns in os.walk(src):
+        for fn in fns:
+            p = Path(dp) / fn
+            try:
+                st = p.lstat()
+            except OSError:
+                continue
+            if st.st_size <= dense_max or not stat.S_ISREG(st.st_mode):
+                continue  # cannot raise the cap, so it is scanned either way
+            try:
+                fd = os.open(p, os.O_RDONLY)
+            except OSError:
+                continue  # gitleaks cannot open it either
+            try:
+                hole = os.lseek(fd, 0, seek_hole)
+            except OSError:
+                hole = st.st_size  # filesystem without hole reporting; treat as dense
+            finally:
+                os.close(fd)
+            if hole < st.st_size:
+                sparse.append(st.st_size)
+            else:
+                dense_max = st.st_size
+    if sparse:
+        # gitleaks skips a file when its size exceeds cap * 1_000_000 bytes; ceil keeps dense files.
+        cap = max(1, -(-dense_max // 1_000_000))
+        return cap, sum(size > cap * 1_000_000 for size in sparse)
+    return None
+
+
 def scan_gitleaks(src, out):
     rp = Path(out) / "gitleaks.json"
+    limits = _gitleaks_limits(src)
     res = _run(
         [
             "gitleaks",
@@ -118,6 +164,7 @@ def scan_gitleaks(src, out):
             "--no-banner",
             "--log-level",
             "error",
+            *(["--max-target-megabytes", str(limits[0])] if limits else []),
         ]
     )
     if res is None:
@@ -128,6 +175,11 @@ def scan_gitleaks(src, out):
         data = json.loads(rp.read_text() or "[]")
     except Exception:
         return [], "gitleaks: no report (" + (res.stderr or "")[-200:] + ")"
+    note = (
+        f"gitleaks skipped {limits[1]} sparse file(s) over {limits[0]} MB (holes are not data)"
+        if limits and limits[1]
+        else None
+    )
     fs = []
     for d in data:
         f = d.get("File", "")
@@ -148,7 +200,7 @@ def scan_gitleaks(src, out):
                 + (" Located in test/docs path; may be a dummy." if testy else ""),
             )
         )
-    return fs, None
+    return fs, note
 
 
 def semgrep_configs():
