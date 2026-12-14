@@ -718,7 +718,18 @@ def fetch_repo(target, work, ref=None, since=None):
     return dest, how, commit
 
 
+def docker_available():
+    """True when the docker CLI can reach a daemon; no image required (pull/update paths)."""
+    if not shutil.which("docker"):
+        return False
+    try:
+        return subprocess.run(["docker", "info"], capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def docker_ok():
+    """True when the pinned scanner image is available to run (implies a reachable daemon)."""
     if not shutil.which("docker"):
         return False
     try:
@@ -728,7 +739,7 @@ def docker_ok():
             ).returncode
             == 0
         )
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         return False
 
 

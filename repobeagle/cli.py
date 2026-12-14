@@ -104,6 +104,7 @@ from .fetch import (
     _web_get,
     cosign_sign_blob,
     cosign_verify_blob,
+    docker_available,
     docker_ok,
     fetch_repo,
     rescan_image,
@@ -4710,17 +4711,10 @@ def update_available(force=False):
     return latest if cur and new and new > cur else None
 
 
-def _docker_ok():
-    return (
-        bool(shutil.which("docker"))
-        and subprocess.run(["docker", "info"], capture_output=True).returncode == 0
-    )
-
-
 def _pull_image(tag):
     if not tag:
         return False
-    if not _docker_ok():
+    if not docker_available():
         print("[repobeagle] docker unavailable: skipped image pull")
         return False
     ref = f"ghcr.io/javierbits/repobeagle:{tag}"
