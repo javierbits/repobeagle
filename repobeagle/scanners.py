@@ -700,7 +700,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
         complete = False
         result["notes"].append(f"{phase}: {why}")
 
-    def run_tool(name, fn):
+    def run_tool(name, fn, versions):
         t = time.time()
         try:
             fs, note = fn(src, out)
@@ -713,7 +713,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
             "seconds": round(time.time() - t, 1),
             "ok": note is None or "skipped" in (note or ""),
         }
-        ver = tool_version(name)
+        ver = versions[name].result()
         if ver:
             entry["version"] = ver
         return name, fs, note, entry
@@ -726,8 +726,16 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
     ]
     if fast:
         tools = [t for t in tools if t[0] not in FAST_SKIPPED_SCANNERS]
+    # A scanner's --version is report metadata, not analysis: probe it alongside the scan so a
+    # slow probe (gitleaks shells out) never sits on the critical path before/after its findings.
+    from concurrent.futures import ThreadPoolExecutor
+
+    versions = {}
+    version_pool = None
+    if tools:
+        version_pool = ThreadPoolExecutor(max_workers=min(4, len(tools)))
+        versions = {name: version_pool.submit(tool_version, name) for name, _ in tools}
     if jobs > 1 and len(tools) > 1:
-        from concurrent.futures import ThreadPoolExecutor
         from concurrent.futures import wait as wait_futures
 
         pool = ThreadPoolExecutor(max_workers=min(jobs, len(tools)))
@@ -737,7 +745,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
                 incomplete(name, "skipped: --max-seconds deadline reached")
                 futures[idx] = None
                 continue
-            futures[idx] = pool.submit(run_tool, name, fn)
+            futures[idx] = pool.submit(run_tool, name, fn, versions)
         pending = [f for f in futures.values() if f is not None]
         done, not_done = wait_futures(pending, timeout=_deadline_left(deadline))
         collected: dict[int, tuple[Any, ...]] = {}
@@ -773,7 +781,9 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
                     (name, [], None, {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True})
                 )
                 continue
-            ordered.append(run_tool(name, fn))
+            ordered.append(run_tool(name, fn, versions))
+    if version_pool is not None:
+        version_pool.shutdown(wait=False)
     for name, fs, note, entry in ordered:
         result["findings"] += fs
         result["tools"][name] = entry
