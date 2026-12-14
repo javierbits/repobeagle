@@ -1,13 +1,13 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 120 high, 131 medium, 823 low findings worth a look",
+  "why": "No critical issues; 120 high, 131 medium, 821 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 120,
     "medium": 131,
-    "low": 823,
-    "info": 199
+    "low": 821,
+    "info": 201
   },
   "meta": {
     "target": ".",
@@ -16,43 +16,43 @@
     "fetched_via": "local path (copied)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
-    "files": 315,
-    "seconds": 51.4,
-    "scanned_at": "2026-12-11T14:01:09Z",
+    "files": 317,
+    "seconds": 29.4,
+    "scanned_at": "2026-12-14T10:52:24Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.7,
+        "seconds": 2.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.2,
+        "seconds": 4.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 20,
-        "seconds": 1.7,
+        "seconds": 2.4,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 773,
-        "seconds": 3.9,
+        "seconds": 5.9,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 493,
-        "seconds": 7.6,
+        "seconds": 12.4,
         "ok": true,
-        "files": 315
+        "files": 317
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 33.0,
+        "seconds": 6.7,
         "ok": true,
         "version": "2.7.0"
       }
@@ -120,8 +120,8 @@
         "critical": 0,
         "high": 120,
         "medium": 131,
-        "low": 821,
-        "info": 197
+        "low": 819,
+        "info": 199
       },
       "unowned": {
         "critical": 0,
@@ -150,8 +150,8 @@
           "critical": 15,
           "high": 117,
           "medium": 131,
-          "low": 822,
-          "info": 199
+          "low": 820,
+          "info": 201
         },
         "tiny-math": {
           "critical": 0,
@@ -170,7 +170,7 @@
       }
     },
     "capabilities": {
-      "files": 315,
+      "files": 317,
       "network": [
         {
           "value": "huggingface.co",
@@ -1201,7 +1201,7 @@
         {
           "value": "BEAGLE_AI_TRIAGE_MAX",
           "file": "repobeagle/scanners.py",
-          "line": 1396,
+          "line": 1406,
           "count": 1,
           "doc": false,
           "test": false,
@@ -1271,7 +1271,7 @@
         {
           "value": "BEAGLE_ASSET_MAX_BYTES",
           "file": "repobeagle/scanners.py",
-          "line": 1818,
+          "line": 1828,
           "count": 1,
           "doc": false,
           "test": false,
@@ -1331,7 +1331,7 @@
         {
           "value": "BEAGLE_DB_MAX_AGE_DAYS",
           "file": "repobeagle/scanners.py",
-          "line": 1684,
+          "line": 1694,
           "count": 1,
           "doc": false,
           "test": false,
@@ -1361,7 +1361,7 @@
         {
           "value": "BEAGLE_FIX_LOOKUPS",
           "file": "repobeagle/scanners.py",
-          "line": 1095,
+          "line": 1105,
           "count": 1,
           "doc": false,
           "test": false,
@@ -1481,7 +1481,7 @@
         {
           "value": "BEAGLE_TRACE_TIMEOUT",
           "file": "repobeagle/scanners.py",
-          "line": 1531,
+          "line": 1541,
           "count": 1,
           "doc": false,
           "test": false,
@@ -1653,17 +1653,17 @@
       ]
     },
     "coverage": {
-      "files_total": 315,
-      "files_scanned": 269,
-      "bytes_total": 8194380,
-      "bytes_scanned": 2908571,
-      "bytes_scanned_pct": 35.5,
+      "files_total": 317,
+      "files_scanned": 270,
+      "bytes_total": 8838868,
+      "bytes_scanned": 2915594,
+      "bytes_scanned_pct": 33.0,
       "skipped": {
         "archive": 3,
         "binary": 1,
         "oversize": 1,
         "unreadable": 0,
-        "unsupported": 41
+        "unsupported": 42
       },
       "unscanned_extensions": [
         [
@@ -1672,7 +1672,7 @@
         ],
         [
           ".png",
-          9
+          10
         ],
         [
           ".svg",
@@ -1953,10 +1953,8 @@
         "git-lfs.github.com",
         "json.schemastore.org",
         "ko-fi.com",
-        "openface.co",
         "pytorch.org",
         "repobeagle.javierbits.com",
-        "www.modelscope.ai",
         "unsafe-url",
         "camframe.other.dev",
         "perm.multiline.dev",
@@ -2006,6 +2004,7 @@
         "new.example.org",
         "objects.unknown-cdn.dev",
         "old.example.org",
+        "openface.co",
         "player.vimeo.com",
         "posters.unknown-cdn.dev",
         "posters2.unknown-cdn.dev",
@@ -2021,6 +2020,7 @@
         "test.example.org",
         "token.actions.githubusercontent.com",
         "widget.dev",
+        "www.modelscope.ai",
         "www.modelscope.cn",
         "www.widget.dev",
         "x.com",
@@ -2061,7 +2061,7 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 1,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
@@ -2070,7 +2070,7 @@
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 4,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
@@ -2079,7 +2079,7 @@
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 1,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
@@ -2088,7 +2088,7 @@
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 0,
         "suppressed": 3,
         "negative": "no npm lifecycle hook runs automatically on install",
@@ -2097,7 +2097,7 @@
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 58,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
@@ -2106,7 +2106,7 @@
       },
       "gguf-chat-template-command": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
@@ -2115,7 +2115,7 @@
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 0,
         "suppressed": 4,
         "negative": "no credential file is read next to a network sink",
@@ -2124,7 +2124,7 @@
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
@@ -2133,7 +2133,7 @@
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 12,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
@@ -2142,7 +2142,7 @@
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 8,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
@@ -2151,7 +2151,7 @@
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 315,
+        "files": 317,
         "hits": 4,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
@@ -2159,12 +2159,12 @@
         "documented": true
       }
     },
-    "image_ref": "ghcr.io/javierbits/repobeagle:v1.204.0",
-    "image_digest": "ghcr.io/javierbits/repobeagle@sha256:bc569a477bfd856ea512b082ee1ad0e6f7fb29112ae66fc6e8bc727223e0c1a5",
-    "toolchain_ref": "v1.204.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/48797621811",
+    "image_ref": "ghcr.io/javierbits/repobeagle:v1.205.0",
+    "image_digest": "ghcr.io/javierbits/repobeagle@sha256:3c8d2d88be8508a71d4c941e9fcf4b911150b5bd13423e9f95b361ec6f0528f2",
+    "toolchain_ref": "v1.205.0",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/49269330347",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "aec267f4020ce444ee9f175de7a9f8bfbe2ea210"
+    "scanned_sha": "4c97aa0cfb768a87229c16f1bf92025d1dc05bdd"
   },
   "privacy_summary": {
     "trackers": {
@@ -2388,10 +2388,8 @@
       "git-lfs.github.com",
       "json.schemastore.org",
       "ko-fi.com",
-      "openface.co",
       "pytorch.org",
       "repobeagle.javierbits.com",
-      "www.modelscope.ai",
       "unsafe-url",
       "camframe.other.dev",
       "perm.multiline.dev",
@@ -2441,6 +2439,7 @@
       "new.example.org",
       "objects.unknown-cdn.dev",
       "old.example.org",
+      "openface.co",
       "player.vimeo.com",
       "posters.unknown-cdn.dev",
       "posters2.unknown-cdn.dev",
@@ -2456,6 +2455,7 @@
       "test.example.org",
       "token.actions.githubusercontent.com",
       "widget.dev",
+      "www.modelscope.ai",
       "www.modelscope.cn",
       "www.widget.dev",
       "x.com",
@@ -2616,9 +2616,9 @@
       "severity": "high",
       "rule": "Bandit B103",
       "file": "repobeagle/scanners.py",
-      "line": 1605,
+      "line": 1615,
       "title": "Bandit B103: set_bad_file_permissions",
-      "snippet": "1604 out.mkdir(parents=True, exist_ok=True) 1605 os.chmod(out, 0o777) 1606 commands = detect_install_commands(src)",
+      "snippet": "1614 out.mkdir(parents=True, exist_ok=True) 1615 os.chmod(out, 0o777) 1616 commands = detect_install_commands(src)",
       "meaning": "Chmod setting a permissive mask 0o777 on file (out).",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -4370,9 +4370,9 @@
       "severity": "medium",
       "rule": "Bandit B310",
       "file": "repobeagle/scanners.py",
-      "line": 1329,
+      "line": 1339,
       "title": "Bandit B310: blacklist",
-      "snippet": "1328 req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=hdr) 1329 with urllib.request.urlopen( 1330 req, timeout=int(env(\"LLM_TIMEOUT\", \"",
+      "snippet": "1338 req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=hdr) 1339 with urllib.request.urlopen( 1340 req, timeout=int(env(\"LLM_TIMEOUT\", \"",
       "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
       "evidence": "static",
       "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
@@ -4383,9 +4383,9 @@
       "severity": "medium",
       "rule": "Bandit B310",
       "file": "repobeagle/scanners.py",
-      "line": 1811,
+      "line": 1821,
       "title": "Bandit B310: blacklist",
-      "snippet": "1810 req = urllib.request.Request(url, headers={\"User-Agent\": WEB_UA, \"Accept\": \"application/json\"}) 1811 with urllib.request.urlopen(req, timeout=15) as resp:",
+      "snippet": "1820 req = urllib.request.Request(url, headers={\"User-Agent\": WEB_UA, \"Accept\": \"application/json\"}) 1821 with urllib.request.urlopen(req, timeout=15) as resp:",
       "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
       "evidence": "static",
       "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
@@ -4396,9 +4396,9 @@
       "severity": "medium",
       "rule": "Bandit B310",
       "file": "repobeagle/scanners.py",
-      "line": 1826,
+      "line": 1836,
       "title": "Bandit B310: blacklist",
-      "snippet": "1825 written = 0 1826 with urllib.request.urlopen(req, timeout=60) as resp, open(dest, \"wb\") as out: 1827 while True:",
+      "snippet": "1835 written = 0 1836 with urllib.request.urlopen(req, timeout=60) as resp, open(dest, \"wb\") as out: 1837 while True:",
       "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
       "evidence": "static",
       "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
@@ -4409,9 +4409,9 @@
       "severity": "medium",
       "rule": "Bandit B310",
       "file": "repobeagle/scanners.py",
-      "line": 1848,
+      "line": 1858,
       "title": "Bandit B310: blacklist",
-      "snippet": "1847 req = urllib.request.Request(f\"{api}/repos/{slug}/releases/latest\", headers=headers) 1848 with urllib.request.urlopen(req, timeout=30) as resp: 1849 releas",
+      "snippet": "1857 req = urllib.request.Request(f\"{api}/repos/{slug}/releases/latest\", headers=headers) 1858 with urllib.request.urlopen(req, timeout=30) as resp: 1859 releas",
       "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
       "evidence": "static",
       "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
@@ -4554,9 +4554,9 @@
       "severity": "medium",
       "rule": "Bandit B108",
       "file": "repobeagle/scanners.py",
-      "line": 1622,
+      "line": 1632,
       "title": "Bandit B108: hardcoded_tmp_directory",
-      "snippet": "1621 \"--tmpfs\", 1622 \"/tmp:rw,exec,size=1g\", 1623 \"--user\", 1624 f\"{uid}:{gid}\", 1625 \"--cap-drop\", 1626 \"ALL\", 1627 \"--security-opt\", 1628 \"no-new-privileges\",",
+      "snippet": "1631 \"--tmpfs\", 1632 \"/tmp:rw,exec,size=1g\", 1633 \"--user\", 1634 f\"{uid}:{gid}\", 1635 \"--cap-drop\", 1636 \"ALL\", 1637 \"--security-opt\", 1638 \"no-new-privileges\",",
       "meaning": "Probable insecure usage of temp file/directory.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -4567,9 +4567,9 @@
       "severity": "medium",
       "rule": "Bandit B108",
       "file": "repobeagle/scanners.py",
-      "line": 1678,
+      "line": 1688,
       "title": "Bandit B108: hardcoded_tmp_directory",
-      "snippet": "1677 Path( 1678 os.environ.get(\"XDG_CACHE_HOME\") or (Path(os.environ.get(\"HOME\") or \"/tmp\") / \".cache\") 1679 )",
+      "snippet": "1687 Path( 1688 os.environ.get(\"XDG_CACHE_HOME\") or (Path(os.environ.get(\"HOME\") or \"/tmp\") / \".cache\") 1689 )",
       "meaning": "Probable insecure usage of temp file/directory.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -4580,9 +4580,9 @@
       "severity": "medium",
       "rule": "Bandit B108",
       "file": "repobeagle/scanners.py",
-      "line": 1803,
+      "line": 1813,
       "title": "Bandit B108: hardcoded_tmp_directory",
-      "snippet": "1802 base = Path( 1803 os.environ.get(\"XDG_CACHE_HOME\") or (Path(os.environ.get(\"HOME\") or \"/tmp\") / \".cache\") 1804 )",
+      "snippet": "1812 base = Path( 1813 os.environ.get(\"XDG_CACHE_HOME\") or (Path(os.environ.get(\"HOME\") or \"/tmp\") / \".cache\") 1814 )",
       "meaning": "Probable insecure usage of temp file/directory.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -4749,9 +4749,9 @@
       "severity": "medium",
       "rule": "Bandit B103",
       "file": "repobeagle/scanners.py",
-      "line": 1611,
+      "line": 1621,
       "title": "Bandit B103: set_bad_file_permissions",
-      "snippet": "1610 (out / \"run.sh\").write_text(\"\\n\".join(script) + \"\\n\", encoding=\"utf-8\") 1611 os.chmod(out / \"run.sh\", 0o755) 1612 uid = os.getuid() if os.getuid() != 0 els",
+      "snippet": "1620 (out / \"run.sh\").write_text(\"\\n\".join(script) + \"\\n\", encoding=\"utf-8\") 1621 os.chmod(out / \"run.sh\", 0o755) 1622 uid = os.getuid() if os.getuid() != 0 els",
       "meaning": "Chmod setting a permissive mask 0o755 on file (NOT PARSED).",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -7551,9 +7551,9 @@
       "severity": "low",
       "rule": "Bandit B603",
       "file": "repobeagle/scanners.py",
-      "line": 1657,
+      "line": 1667,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
-      "snippet": "1656 t0 = time.time() 1657 r = subprocess.run( 1658 cmd, capture_output=True, text=True, timeout=timeout or TRACE_DEFAULT_TIMEOUT 1659 ) 1660 trace_file = out /",
+      "snippet": "1666 t0 = time.time() 1667 r = subprocess.run( 1668 cmd, capture_output=True, text=True, timeout=timeout or TRACE_DEFAULT_TIMEOUT 1669 ) 1670 trace_file = out /",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -7564,9 +7564,9 @@
       "severity": "low",
       "rule": "Bandit B603",
       "file": "repobeagle/scanners.py",
-      "line": 1786,
+      "line": 1796,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
-      "snippet": "1785 try: 1786 r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(30, int(timeout))) 1787 except subprocess.TimeoutExpired:",
+      "snippet": "1795 try: 1796 r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(30, int(timeout))) 1797 except subprocess.TimeoutExpired:",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -15626,7 +15626,7 @@
       "file": ".github/workflows/self-scan.yml",
       "line": 15,
       "title": "gha-unpinned-action: 1 action(s) on a tag/branch, not a commit SHA",
-      "snippet": "uses: javierbits/repobeagle/.github/workflows/scan.yml@v1.204.0",
+      "snippet": "uses: javierbits/repobeagle/.github/workflows/scan.yml@v1.205.0",
       "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
       "evidence": "static",
       "remediation": "pin `uses:` to a full 40-character commit SHA",
@@ -16279,18 +16279,6 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "external-endpoint",
-      "file": "repobeagle/cli.py",
-      "line": 2278,
-      "title": "external-endpoint: openface.co",
-      "snippet": "OPENFACE_CATALOG_DEFAULT = \"https://openface.co\"",
-      "meaning": "Unknown third-party host openface.co: verify what it receives and whether it sets cookies/tracks. Seen 6 times.",
-      "evidence": "static",
-      "owner": "@javierbits"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "external-endpoint",
       "file": "examples/nvidia-nemotron-nano-9b-v2.json",
       "line": 679,
       "title": "external-endpoint: pytorch.org",
@@ -16308,18 +16296,6 @@
       "title": "external-endpoint: repobeagle.javierbits.com",
       "snippet": "INDEX_SITE_URL = \"https://repobeagle.javierbits.com/\"",
       "meaning": "Unknown third-party host repobeagle.javierbits.com: verify what it receives and whether it sets cookies/tracks.",
-      "evidence": "static",
-      "owner": "@javierbits"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "external-endpoint",
-      "file": "repobeagle/cli.py",
-      "line": 2211,
-      "title": "external-endpoint: www.modelscope.ai",
-      "snippet": "MODELSCOPE_DEFAULT = \"https://www.modelscope.ai\"",
-      "meaning": "Unknown third-party host www.modelscope.ai: verify what it receives and whether it sets cookies/tracks. Seen 16 times.",
       "evidence": "static",
       "owner": "@javierbits"
     },
@@ -16550,8 +16526,8 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 35.5% of source bytes were inspected",
-      "snippet": "269/315 files",
+      "title": "Coverage-low: only 33.0% of source bytes were inspected",
+      "snippet": "270/317 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
       "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
@@ -17627,7 +17603,7 @@
       "line": 117,
       "title": "external-endpoint: lfs.modelscope.cn",
       "snippet": "lfs(\"https://lfs.modelscope.cn/a/b.git\", env=ms)[1] == \"Bearer ms_x\",",
-      "meaning": "Unknown third-party host lfs.modelscope.cn: test fixture URL.",
+      "meaning": "Network destination lfs.modelscope.cn (known platform/infrastructure).",
       "evidence": "static",
       "owner": "@javierbits"
     },
@@ -17663,7 +17639,7 @@
       "line": 133,
       "title": "external-endpoint: modelscope.cn",
       "snippet": ") == (\"https://modelscope.cn/o/m\", None)",
-      "meaning": "Unknown third-party host modelscope.cn: test fixture URL.",
+      "meaning": "Network destination modelscope.cn (known platform/infrastructure).",
       "evidence": "static",
       "owner": "@javierbits"
     },
@@ -17724,6 +17700,18 @@
       "title": "external-endpoint: old.example.org",
       "snippet": "(repo / \"old.py\").write_text('OLD = \"https://old.example.org\"\\n')",
       "meaning": "Unknown third-party host old.example.org: test fixture URL.",
+      "evidence": "static",
+      "owner": "@javierbits"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "repobeagle/cli.py",
+      "line": 2278,
+      "title": "external-endpoint: openface.co",
+      "snippet": "OPENFACE_CATALOG_DEFAULT = \"https://openface.co\"",
+      "meaning": "Network destination openface.co (known platform/infrastructure). Seen 6 times.",
       "evidence": "static",
       "owner": "@javierbits"
     },
@@ -17923,11 +17911,23 @@
       "tool": "privacy",
       "severity": "info",
       "rule": "external-endpoint",
+      "file": "repobeagle/cli.py",
+      "line": 2211,
+      "title": "external-endpoint: www.modelscope.ai",
+      "snippet": "MODELSCOPE_DEFAULT = \"https://www.modelscope.ai\"",
+      "meaning": "Network destination www.modelscope.ai (known platform/infrastructure). Seen 16 times.",
+      "evidence": "static",
+      "owner": "@javierbits"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
       "file": "tests/test_card.py",
       "line": 84,
       "title": "external-endpoint: www.modelscope.cn",
       "snippet": "card.target_parts(\"https://www.modelscope.cn/datasets/owner/data\")",
-      "meaning": "Unknown third-party host www.modelscope.cn: test fixture URL. Seen 2 times.",
+      "meaning": "Network destination www.modelscope.cn (known platform/infrastructure). Seen 2 times.",
       "evidence": "static",
       "owner": "@javierbits"
     },
@@ -18725,7 +18725,7 @@
       "line": 32,
       "title": "cookie-lifetime: short-lived cookie",
       "snippet": "document.cookie = \"iso=1; expires=2027-01-01T00:00:00Z\";",
-      "meaning": "Cookie expires in 20 days (under a year).",
+      "meaning": "Cookie expires in 17 days (under a year).",
       "evidence": "static",
       "owner": "@javierbits"
     },
