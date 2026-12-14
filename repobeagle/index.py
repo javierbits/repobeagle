@@ -16,7 +16,7 @@ from typing import Any
 
 # --- cross-module imports ---
 from .core import VERSION, _atomic_write
-from .fetch import GITHUB_REPO_RE, _ensure_cosign, cosign_sign_blob
+from .fetch import GITHUB_REPO_RE, _ensure_cosign, _web_get, cosign_sign_blob
 from .report import html_report
 from .scanners import ScanFailure, scan_json_report, tree_digest
 
@@ -84,12 +84,17 @@ def _hf_head(slug):
     token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(f"https://huggingface.co/api/models/{slug}", headers=headers)
     for attempt in range(6):
         try:
             with _HF_HEAD_SEMAPHORE:
-                with urllib.request.urlopen(req, timeout=60) as r:
-                    sha = str(json.loads(r.read(1 << 20).decode()).get("sha") or "").strip().lower()
+                body, _ = _web_get(
+                    f"https://huggingface.co/api/models/{slug}",
+                    60,
+                    headers=headers,
+                    accept="application/json",
+                    cap=1 << 20,
+                )
+                sha = str(json.loads(body.decode()).get("sha") or "").strip().lower()
             break
         except urllib.error.HTTPError as ex:
             if ex.code == 404:

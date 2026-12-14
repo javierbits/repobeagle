@@ -942,9 +942,14 @@ WEB_MAX_BYTES = 2_000_000
 WEB_UA = f"repobeagle/{VERSION} (+https://github.com/javierbits/repobeagle)"
 
 
-def _web_get(url, timeout=20):
-    req = urllib.request.Request(
-        url, headers={"User-Agent": WEB_UA, "Accept": "text/html,text/css,*/*"}
-    )
+def _web_get(url, timeout=20, headers=None, accept="text/html,text/css,*/*", cap=WEB_MAX_BYTES):
+    """(body, final_url) for one GET: repobeagle UA, explicit Accept, bounded body.
+
+    `cap` bounds the read (one byte over, so a caller can detect an oversize response);
+    `headers` adds auth or a narrower Accept without a second request helper.
+    """
+    h = {"User-Agent": WEB_UA, "Accept": accept}
+    h.update(headers or {})
+    req = urllib.request.Request(url, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read(WEB_MAX_BYTES + 1), resp.geturl()
+        return resp.read(cap + 1), resp.geturl()

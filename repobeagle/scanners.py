@@ -30,6 +30,9 @@ from .core import (
     VERSION,
     ZW,
     ScanDeadline,
+    _cache_read,
+    _cache_root,
+    _cache_write,
     _deadline_left,
     _is_comment,
     _json_file,
@@ -42,7 +45,7 @@ from .core import (
     redact_pii,
     rel,
 )
-from .fetch import WEB_UA, _local_image_digest, safe_extract
+from .fetch import WEB_UA, _local_image_digest, _web_get, safe_extract
 from .rules.agent import run_agent_checks
 from .rules.privacy import RULESET
 
@@ -641,13 +644,6 @@ def scan_coverage(root):
 CACHE_VERSION = 1
 
 
-def _cache_root():
-    base = Path(
-        os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache")
-    )
-    return base / "repobeagle" / "results"
-
-
 def tree_digest(root):
     """sha256 content address of a local tree: sorted paths, sizes and (bounded) file bytes."""
     h = hashlib.sha256()
@@ -692,13 +688,8 @@ def analysis_cache_key(src, commit, use_docker, since=None, config_sha="", fast=
 
 
 def cache_load(key):
-    try:
-        d = json.loads((_cache_root() / f"{key}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if not isinstance(d, dict) or d.get("cache_version") != CACHE_VERSION:
-        return None
-    result = d.get("result")
+    d = _cache_read(_cache_root("results") / f"{key}.json", CACHE_VERSION)
+    result = (d or {}).get("result")
     if not isinstance(result, dict) or not isinstance(result.get("findings"), list):
         return None
     return result
@@ -706,18 +697,7 @@ def cache_load(key):
 
 def cache_store(key, result):
     """Atomic 0600 write; a cache failure never fails the scan."""
-    root = _cache_root()
-    try:
-        root.mkdir(parents=True, exist_ok=True)
-        p = root / f"{key}.json"
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_text(
-            json.dumps({"cache_version": CACHE_VERSION, "result": result}), encoding="utf-8"
-        )
-        os.chmod(tmp, 0o600)
-        os.replace(tmp, p)
-    except OSError:
-        pass
+    _cache_write(_cache_root("results") / f"{key}.json", {"result": result}, CACHE_VERSION)
 
 
 def inner(src, out, deadline=None, jobs=None, fast=None):
@@ -1204,12 +1184,9 @@ def package_latest_version(ecosystem, package):
         ttl = int(os.environ.get("BEAGLE_REGISTRY_TTL", str(REGISTRY_TTL)))
     except ValueError:
         ttl = REGISTRY_TTL
-    try:
-        d = json.loads(cache.read_text(encoding="utf-8"))
-        if time.time() - float(d.get("at") or 0) <= ttl:
-            return d.get("version"), False
-    except (OSError, ValueError):
-        pass
+    d = _cache_read(cache)
+    if d and time.time() - float(d.get("at") or 0) <= ttl:
+        return d.get("version"), False
     try:
         if eco == "npm":
             data = _registry_fetch(
@@ -1226,16 +1203,9 @@ def package_latest_version(ecosystem, package):
     except Exception:
         return None, True
     version = str(version) if version else None
-    try:
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(
-            json.dumps(
-                {"at": time.time(), "package": package, "ecosystem": eco, "version": version}
-            ),
-            encoding="utf-8",
-        )
-    except OSError:
-        pass
+    _cache_write(
+        cache, {"at": time.time(), "package": package, "ecosystem": eco, "version": version}
+    )
     return version, True
 
 
@@ -1864,17 +1834,13 @@ REGISTRY_TTL = 86400
 
 
 def _registry_cache_path(ecosystem, package):
-    base = Path(
-        os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache")
-    )
     key = re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{ecosystem}_{package}")
-    return base / "repobeagle" / "registry" / (key + ".json")
+    return _cache_root("registry") / (key + ".json")
 
 
 def _registry_fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": WEB_UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode())
+    body, _ = _web_get(url, 15, accept="application/json")
+    return json.loads(body.decode())
 
 
 # --- GitHub release assets: download, extract under limits, scan the contents ------------------
@@ -1909,9 +1875,8 @@ def scan_release_assets(slug, workdir, deadline=None):
     headers = {"User-Agent": WEB_UA, "Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(f"{api}/repos/{slug}/releases/latest", headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        release = json.loads(resp.read().decode())
+    body, _ = _web_get(f"{api}/repos/{slug}/releases/latest", 30, headers=headers)
+    release = json.loads(body.decode())
     assets = [
         a
         for a in release.get("assets") or []

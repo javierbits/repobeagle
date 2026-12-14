@@ -12,12 +12,11 @@ import re
 import shutil
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 # --- cross-module imports ---
 from .core import finding, iter_files
-from .fetch import WEB_UA, safe_extract
+from .fetch import WEB_UA, _web_get, safe_extract
 from .scanners import _github_download, _registry_fetch
 
 RELEASE_ARTIFACT_MAX_BYTES = 50 * 1024 * 1024
@@ -57,9 +56,8 @@ def latest_release_tag(slug):
     api = os.environ.get("GITHUB_API_URL") or "https://api.github.com"
     for path in (f"/repos/{slug}/releases/latest", f"/repos/{slug}/tags?per_page=1"):
         try:
-            req = urllib.request.Request(api + path, headers=_github_headers())
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                data = json.loads(resp.read().decode())
+            body, _ = _web_get(api + path, 15, headers=_github_headers())
+            data = json.loads(body.decode())
         except Exception:
             continue
         if path.endswith("/latest"):
