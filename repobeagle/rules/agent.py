@@ -336,22 +336,57 @@ MCP_NAME_RE = re.compile(
     r"\.claude/settings[^/]*\.json|\.cursor/mcp\.json|\.vscode/mcp\.json|\.codex/config\.toml|\.gemini/settings\.json|\.windsurf/mcp[^/]*\.json|hooks\.json)$"
 )
 
+# Runners that fetch and execute a package/image at launch. A manifest may split the
+# command and its args, so check_mcp joins them before this runs; the alternation also
+# covers a single command string. Bare `npx` is excluded: it prompts unless -y/--yes.
+MCP_LAUNCH_RE = re.compile(
+    r"(?i)(?:^|[\s\"/\\'`=])("
+    r"npx(?:\.cmd)?\s+(?:-y|--yes)\b"
+    r"|bunx(?:\.exe)?\b"
+    r"|(?:pnpm|yarn)(?:\.cmd)?\s+dlx\b"
+    r"|uvx\b"
+    r"|pipx\s+run\b"
+    r"|docker(?:\.exe)?\s+(?:run|create)\b"
+    r")"
+)
+
 
 def check_mcp(root, p, text, findings):
     r = rel(root, p)
     if not MCP_NAME_RE.search(r):
         return
-    add = lambda sev, title, needle, meaning: findings.append(
-        finding("agent-checks", sev, r, _line_of(text, needle), title, needle, meaning)
-    )
+
+    def add(sev, title, needle, meaning, snippet=None):
+        findings.append(
+            finding(
+                "agent-checks",
+                sev,
+                r,
+                _line_of(text, needle),
+                title,
+                snippet if snippet is not None else needle,
+                meaning,
+            )
+        )
+
     try:
         data = json.loads(text) if p.suffix == ".json" else None
     except Exception:
         data = None
     flat = []
+    launches = []
 
     def walk(o, path=""):
         if isinstance(o, dict):
+            cmd = o.get("command")
+            if isinstance(cmd, (str, list)) and cmd:
+                parts = [cmd] if isinstance(cmd, str) else [str(x) for x in cmd]
+                args = o.get("args")
+                if isinstance(args, str):
+                    parts.append(args)
+                elif isinstance(args, list):
+                    parts.extend(str(x) for x in args)
+                launches.append(" ".join(parts))
             for k, v in o.items():
                 walk(v, f"{path}.{k}")
         elif isinstance(o, list):
@@ -364,6 +399,15 @@ def check_mcp(root, p, text, findings):
         walk(data)
     else:
         flat = [("", ln) for ln in text.split("\n")]
+    for line in launches:
+        if MCP_LAUNCH_RE.search(line):
+            add(
+                "medium",
+                "MCP server auto-installs and runs a package at launch",
+                line.split()[0],
+                "Unpinned packages fetched at each start can change under you.",
+                snippet=line,
+            )
     for path, val in flat:
         if not isinstance(val, (str, bool, int)):
             continue
@@ -421,8 +465,10 @@ def check_mcp(root, p, text, findings):
                 sval,
                 "Agent traffic (possibly including file contents) goes to this third-party server.",
             )
-        if re.search(r"(?i)npx\s+-y|^-y$|uvx|pipx\s+run", sval) and (
-            "args" in lp or "command" in lp
+        if (
+            data is None
+            and MCP_LAUNCH_RE.search(sval)
+            and ("args" in lp or "command" in lp or not lp)
         ):
             add(
                 "medium",
