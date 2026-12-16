@@ -272,6 +272,16 @@ CONTEXT_FILES = (
 MODEL_HEADER_MAX_FILES = int(
     os.environ.get("BEAGLE_MODEL_HEADER_MAX_FILES") or os.environ.get("BEAGLE_GGUF_MAX_FILES") or 8
 )
+# A split GGUF carries the chat template in its first shard; the remaining shards usually
+# have a tiny header. Allow those small headers past the default cap, up to a hard bound.
+MODEL_HEADER_SMALL_BYTES = 256 * 1024
+MODEL_HEADER_HARD_MAX_FILES = 32
+
+
+def _first_shard_key(p):
+    """Sort key: first shard of a split (`*-00001-of-*`, `*-00001`) before the rest."""
+    stem = p.name.rsplit(".", 1)[0]
+    return 0 if re.search(r"(?:^|[-_.])0*1(?:[-_.]|$)", stem) else 1
 
 
 def _modelscope_host(host):
@@ -410,8 +420,16 @@ def materialize_model_headers(root, target):
     if not base:
         return 0
     done = 0
-    files = [x for x in iter_files(root) if x.suffix.lower() in WEIGHT_EXT][:MODEL_HEADER_MAX_FILES]
+    small_streak = True
+    files = sorted(
+        (x for x in iter_files(root) if x.suffix.lower() in WEIGHT_EXT),
+        key=lambda p: (_first_shard_key(p), str(p)),
+    )
     for p in files:
+        if done >= MODEL_HEADER_MAX_FILES and (
+            not small_streak or done >= MODEL_HEADER_HARD_MAX_FILES
+        ):
+            break
         try:
             with open(p, "rb") as fh:
                 pointer = lfs_pointer(fh.read(512))
@@ -437,11 +455,13 @@ def materialize_model_headers(root, target):
                 _atomic_write(p, buf[:want])
                 _sparse_size(p, size)
                 done += 1
+                small_streak = want <= MODEL_HEADER_SMALL_BYTES
                 continue
             if suffix != ".gguf":
                 want = min(1 << 20, limit)
                 _atomic_write(p, _lfs_prefix(href, headers, want))
                 done += 1
+                small_streak = want <= MODEL_HEADER_SMALL_BYTES
                 continue
         except Exception:
             continue
@@ -456,6 +476,7 @@ def materialize_model_headers(root, target):
             if complete or error or len(buf) < want or want >= limit:
                 _atomic_write(p, buf[:consumed] if complete else buf)
                 done += 1
+                small_streak = consumed <= MODEL_HEADER_SMALL_BYTES
                 break
             want = min(want * 4, limit)
     return done
