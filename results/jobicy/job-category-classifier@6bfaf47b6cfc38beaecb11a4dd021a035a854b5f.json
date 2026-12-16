@@ -1,13 +1,13 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 4 medium, 14 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 1 high, 4 medium, 13 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 1,
     "medium": 4,
-    "low": 14,
-    "info": 6
+    "low": 13,
+    "info": 7
   },
   "meta": {
     "target": "https://huggingface.co/jobicy/job-category-classifier",
@@ -17,18 +17,18 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 55,
-    "seconds": 52.4,
-    "scanned_at": "2026-12-16T17:02:10Z",
+    "seconds": 100.9,
+    "scanned_at": "2026-12-16T18:20:06Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 7.7,
+        "seconds": 13.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.9,
+        "seconds": 15.9,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 12,
-        "seconds": 0.8,
+        "seconds": 2.6,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 12,
-        "seconds": 29.0,
+        "seconds": 48.4,
         "ok": false,
         "files": 55
       },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 1,
         "medium": 4,
-        "low": 14,
-        "info": 6
+        "low": 13,
+        "info": 7
       }
     },
     "capabilities": {
@@ -391,7 +391,6 @@
     "privacy_summary": {
       "network": [
         "api.smartrecruiters.com",
-        "jobs.smartrecruiters.com",
         "third-party requests with no Referrer-Policy",
         "huggingface.co"
       ],
@@ -402,7 +401,7 @@
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 3 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 2 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -515,7 +514,6 @@
   "privacy_summary": {
     "network": [
       "api.smartrecruiters.com",
-      "jobs.smartrecruiters.com",
       "third-party requests with no Referrer-Policy",
       "huggingface.co"
     ],
@@ -717,19 +715,7 @@
       "line": 51,
       "title": "external-endpoint: api.smartrecruiters.com",
       "snippet": "url = f\"https://api.smartrecruiters.com/v1/companies/{board}/postings?limit=100&offset={offset}\"",
-      "meaning": "Unknown third-party host api.smartrecruiters.com: verify what it receives and whether it sets cookies/tracks. Seen 1001 times.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "external-endpoint",
-      "file": "training/data_provenance.json",
-      "line": 12,
-      "title": "external-endpoint: jobs.smartrecruiters.com",
-      "snippet": "\"posting_url\": \"https://jobs.smartrecruiters.com/AccorHotel/7440 **** **** 5592-purchasing-supervisor-saudi-national-only-\",",
-      "meaning": "Unknown third-party host jobs.smartrecruiters.com: verify what it receives and whether it sets cookies/tracks. Seen 1000 times.",
+      "meaning": "Unknown third-party host api.smartrecruiters.com: verify what it receives and whether it sets cookies/tracks.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -821,6 +807,18 @@
       "owner": "unowned"
     },
     {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "training/test_predictions.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
       "tool": "privacy",
       "severity": "info",
       "rule": "upload-limit",
@@ -850,7 +848,7 @@
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 2 slow file(s): training/base_split_manifest.json, training/data_provenance.json",
+    "agent-checks: per-file alarm skipped 3 slow file(s): training/base_split_manifest.json, training/data_provenance.json, training/test_predictions.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

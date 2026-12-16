@@ -7,7 +7,7 @@
     "high": 0,
     "medium": 2,
     "low": 2,
-    "info": 1
+    "info": 2
   },
   "meta": {
     "target": "https://huggingface.co/llmware/all-mini-lm-l6-v2-ov",
@@ -17,18 +17,18 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 33.8,
-    "scanned_at": "2026-12-16T17:04:58Z",
+    "seconds": 61.2,
+    "scanned_at": "2026-12-16T18:20:35Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.6,
+        "seconds": 6.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.1,
+        "seconds": 12.9,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 3,
-        "seconds": 20.4,
+        "findings": 4,
+        "seconds": 29.8,
         "ok": false,
         "files": 9
       },
@@ -70,7 +70,7 @@
         "high": 0,
         "medium": 2,
         "low": 2,
-        "info": 1
+        "info": 2
       }
     },
     "capabilities": {
@@ -138,7 +138,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 5,
+        "static": 6,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -308,11 +308,11 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19144,
+      "file": "vocab.txt",
+      "line": 18983,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19144. Disable with the env var named in the rule.",
+      "snippet": "scarf",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"
@@ -334,6 +334,18 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
+      "file": "openvino_model.xml",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
       "file": "tokenizer.json",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
@@ -343,12 +355,12 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 5,
+  "raw_findings_count": 6,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): openvino_model.xml, tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

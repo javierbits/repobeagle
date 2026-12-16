@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/upply-org/bge-small-jobs-data-embedding",
-    "ref": null,
+    "ref": "042d48864ea832df6d22abaca1870c6b8d59a07a",
     "commit": "042d48864ea832df6d22abaca1870c6b8d59a07a",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 042d48864ea832df6d22abaca1870c6b8d59a07a + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 31.6,
-    "scanned_at": "2026-12-07T17:34:09Z",
+    "seconds": 48.4,
+    "scanned_at": "2026-12-16T18:22:15Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.3,
+        "seconds": 7.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.1,
+        "seconds": 9.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 14.9,
+        "seconds": 19.6,
         "ok": false,
         "files": 11
       },
@@ -252,7 +252,7 @@
     "scanned_sha": "042d48864ea832df6d22abaca1870c6b8d59a07a",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -272,11 +272,11 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19142,
+      "file": "vocab.txt",
+      "line": 18983,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
+      "snippet": "scarf",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"

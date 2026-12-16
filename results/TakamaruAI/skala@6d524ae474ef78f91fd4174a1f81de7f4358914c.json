@@ -1,13 +1,13 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 2 medium, 15 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 2 medium, 9 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 2,
-    "low": 15,
-    "info": 5
+    "low": 9,
+    "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/TakamaruAI/skala",
@@ -17,36 +17,36 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 22,
-    "seconds": 32.3,
-    "scanned_at": "2026-12-16T16:40:42Z",
+    "seconds": 51.7,
+    "scanned_at": "2026-12-16T18:11:40Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.7,
+        "seconds": 6.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.2,
+        "seconds": 8.6,
         "ok": true,
         "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
-        "seconds": 1.0,
+        "seconds": 1.7,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.4,
+        "seconds": 0.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 21,
-        "seconds": 16.5,
+        "findings": 14,
+        "seconds": 21.9,
         "ok": false,
         "files": 22
       },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 0,
         "medium": 2,
-        "low": 15,
-        "info": 5
+        "low": 9,
+        "info": 4
       }
     },
     "capabilities": {
@@ -142,7 +142,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 22,
+        "static": 15,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -160,20 +160,10 @@
         "apm": [
           "OpenTelemetry (OTEL)",
           "Datadog (APM)"
-        ],
-        "devtool": [
-          "Scarf package analytics"
         ]
       },
-      "pii": [
-        "+123****789",
-        "10690",
-        "14101",
-        "90210"
-      ],
       "storage": [
-        "Partitioned (CHIPS)",
-        "localStorage/sessionStorage"
+        "Partitioned (CHIPS)"
       ],
       "consent": [
         "trackers but no Do-Not-Track/opt-out reference",
@@ -182,15 +172,11 @@
       "retention": [
         "data collected but no retention/expiry setting found"
       ],
-      "uploads": [
-        "uploads accepted with no size cap found",
-        "file upload"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 4 tracker vendor(s), 0 third-party host(s), 4 PII item(s), 2 consent signal(s)",
+    "privacy_profile": "Privacy profile: 3 tracker vendor(s), 0 third-party host(s), 0 PII item(s), 2 consent signal(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -308,20 +294,10 @@
       "apm": [
         "OpenTelemetry (OTEL)",
         "Datadog (APM)"
-      ],
-      "devtool": [
-        "Scarf package analytics"
       ]
     },
-    "pii": [
-      "+123****789",
-      "10690",
-      "14101",
-      "90210"
-    ],
     "storage": [
-      "Partitioned (CHIPS)",
-      "localStorage/sessionStorage"
+      "Partitioned (CHIPS)"
     ],
     "consent": [
       "trackers but no Do-Not-Track/opt-out reference",
@@ -329,10 +305,6 @@
     ],
     "retention": [
       "data collected but no retention/expiry setting found"
-    ],
-    "uploads": [
-      "uploads accepted with no size cap found",
-      "file upload"
     ],
     "transparency": [
       "no privacy policy file"
@@ -419,71 +391,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "telemetry",
-      "severity": "low",
-      "rule": "telemetry-devtool",
-      "file": "artifacts/tokenizer.json",
-      "line": 19144,
-      "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
-      "evidence": "static",
-      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-phone",
-      "file": "data/generated_prompts.csv",
-      "line": 1006,
-      "title": "pii-phone: +123****789",
-      "snippet": "Send a WhatsApp message to +123****789 saying 'Lunch tomorrow?'.,medium",
-      "meaning": "Hardcoded phone number in source/config (personal data); check it is intentional.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "artifacts/tokenizer.json",
-      "line": 10852,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "artifacts/tokenizer.json",
-      "line": 14263,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "data/generated_prompts.csv",
-      "line": 3078,
-      "title": "pii-postcode: 90210",
-      "snippet": "Is there a power outage reported in my neighborhood (zip 90210)?,medium",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 3 times.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
       "tool": "privacy",
       "severity": "low",
       "rule": "dnt-respect",
@@ -520,19 +427,6 @@
       "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
       "evidence": "static",
       "remediation": "set an explicit retention period and delete the data when it ends",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "upload-limit",
-      "file": "(repo)",
-      "line": 0,
-      "title": "upload-limit: uploads accepted with no size cap found",
-      "snippet": "no max file/body size setting in the repo",
-      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
-      "evidence": "static",
-      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -586,16 +480,15 @@
       "owner": "unowned"
     },
     {
-      "tool": "privacy",
+      "tool": "agent-checks",
       "severity": "info",
-      "rule": "upload-surface",
-      "file": "artifacts/tokenizer.json",
-      "line": 18247,
-      "title": "upload-surface: file upload",
-      "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
+      "rule": "Slow-file",
+      "file": "data/generated_prompts.csv",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
-      "remediation": "check where the uploaded file is stored and who can read it",
       "owner": "unowned"
     },
     {
@@ -610,25 +503,12 @@
       "evidence": "static",
       "remediation": "set `Secure; HttpOnly; SameSite=Lax` (or Strict) when writing the cookie",
       "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "info",
-      "rule": "browser-storage",
-      "file": "data/generated_prompts.csv",
-      "line": 1939,
-      "title": "browser-storage: localStorage/sessionStorage",
-      "snippet": "\"Build a PWA using Svelte that tracks outdoor activities, syncs data offline with IndexedDB, uses Google Fit API for calorie data, and includes unit tests with ",
-      "meaning": "Data stored in the browser: survives reloads (localStorage) and can be used to track the user. Seen 2 times.",
-      "evidence": "static",
-      "remediation": "clear client storage on logout, or keep only non-identifying values there",
-      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 22,
+  "raw_findings_count": 15,
   "notes": [
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): artifacts/tokenizer.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): artifacts/tokenizer.json, data/generated_prompts.csv",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

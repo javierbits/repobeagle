@@ -1,13 +1,13 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 5 high, 0 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 5 high, 0 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 5,
     "medium": 0,
-    "low": 3,
-    "info": 4
+    "low": 2,
+    "info": 5
   },
   "meta": {
     "target": "https://huggingface.co/franzclarin/ReverseDictionary",
@@ -17,18 +17,18 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 14,
-    "seconds": 28.4,
-    "scanned_at": "2026-12-16T16:59:55Z",
+    "seconds": 57.5,
+    "scanned_at": "2026-12-16T18:19:06Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.2,
+        "seconds": 6.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.5,
+        "seconds": 17.4,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 12,
-        "seconds": 13.7,
+        "seconds": 20.6,
         "ok": false,
         "files": 14
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 5,
         "medium": 0,
-        "low": 3,
-        "info": 4
+        "low": 2,
+        "info": 5
       }
     },
     "capabilities": {
@@ -182,14 +182,11 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -305,9 +302,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -378,26 +372,13 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19142,
+      "file": "vocab.txt",
+      "line": 18983,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
+      "snippet": "scarf",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 10850,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -460,6 +441,18 @@
       "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "vocab.txt",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
     }
   ],
   "raw_findings_count": 12,
@@ -468,7 +461,7 @@
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): tokenizer.json, vocab.txt",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

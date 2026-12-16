@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/nguyenhoangtrungg/legal_embedding",
-    "ref": null,
+    "ref": "fa174507ea966bf9d97b0efbd2968b3a8a8f5d0e",
     "commit": "fa174507ea966bf9d97b0efbd2968b3a8a8f5d0e",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ fa174507ea966bf9d97b0efbd2968b3a8a8f5d0e + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 22,
-    "seconds": 18.4,
-    "scanned_at": "2026-12-07T17:30:32Z",
+    "seconds": 30.5,
+    "scanned_at": "2026-12-16T18:20:31Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.2,
+        "seconds": 5.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.2,
+        "seconds": 12.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 1,
-        "seconds": 0.9,
+        "seconds": 1.5,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 0.5,
+        "seconds": 1.5,
         "ok": true,
         "files": 22
       },
@@ -105,9 +105,9 @@
     "coverage": {
       "files_total": 22,
       "files_scanned": 16,
-      "bytes_total": 825172,
+      "bytes_total": 2271844180,
       "bytes_scanned": 21331,
-      "bytes_scanned_pct": 2.6,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -277,7 +277,7 @@
     "scanned_sha": "fa174507ea966bf9d97b0efbd2968b3a8a8f5d0e",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -368,7 +368,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 2.6% of source bytes were inspected",
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
       "snippet": "16/22 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -415,6 +415,7 @@
   ],
   "raw_findings_count": 9,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

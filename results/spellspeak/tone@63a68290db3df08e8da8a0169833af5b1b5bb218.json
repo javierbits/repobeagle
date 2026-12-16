@@ -1,12 +1,12 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 1 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 1 medium, 0 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 1,
-    "low": 2,
+    "low": 0,
     "info": 4
   },
   "meta": {
@@ -17,18 +17,18 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 19,
-    "seconds": 25.5,
-    "scanned_at": "2026-12-16T17:11:08Z",
+    "seconds": 45.5,
+    "scanned_at": "2026-12-16T18:21:58Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.1,
+        "seconds": 6.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.9,
+        "seconds": 12.9,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 1,
-        "seconds": 0.6,
+        "seconds": 1.4,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 6,
-        "seconds": 10.9,
+        "findings": 4,
+        "seconds": 11.6,
         "ok": false,
         "files": 19
       },
@@ -69,7 +69,7 @@
         "critical": 0,
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 0,
         "info": 4
       }
     },
@@ -124,7 +124,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 7,
+        "static": 5,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -134,17 +134,6 @@
       "required": null,
       "sufficient": true
     },
-    "privacy_summary": {
-      "trackers": {
-        "devtool": [
-          "Scarf package analytics"
-        ]
-      },
-      "transparency": [
-        "no privacy policy file"
-      ]
-    },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -254,16 +243,7 @@
       "mode": "huggingface"
     }
   },
-  "privacy_summary": {
-    "trackers": {
-      "devtool": [
-        "Scarf package analytics"
-      ]
-    },
-    "transparency": [
-      "no privacy policy file"
-    ]
-  },
+  "privacy_summary": {},
   "ai_review": null,
   "findings": [
     {
@@ -277,32 +257,6 @@
       "meaning": "Unsafe Hugging Face Hub download without revision pinning in snapshot_download()",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
-      "owner": "unowned"
-    },
-    {
-      "tool": "telemetry",
-      "severity": "low",
-      "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19135,
-      "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
-      "evidence": "static",
-      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "privacy-doc",
-      "file": "(repo)",
-      "line": 0,
-      "title": "privacy-doc: no privacy policy file",
-      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
-      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
-      "evidence": "static",
-      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
       "owner": "unowned"
     },
     {
@@ -354,7 +308,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 7,
+  "raw_findings_count": 5,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

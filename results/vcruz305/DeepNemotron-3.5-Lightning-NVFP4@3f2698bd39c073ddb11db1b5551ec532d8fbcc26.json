@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/DeepNemotron-3.5-Lightning-NVFP4",
-    "ref": null,
+    "ref": "3f2698bd39c073ddb11db1b5551ec532d8fbcc26",
     "commit": "3f2698bd39c073ddb11db1b5551ec532d8fbcc26",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 3f2698bd39c073ddb11db1b5551ec532d8fbcc26 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 662.7,
-    "scanned_at": "2026-12-09T16:09:11Z",
+    "seconds": 37.9,
+    "scanned_at": "2026-12-16T18:22:25Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 645.8,
+        "seconds": 5.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.2,
+        "seconds": 10.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 2.3,
+        "seconds": 6.8,
         "ok": true,
         "files": 11
       },
@@ -255,7 +255,7 @@
     "scanned_sha": "3f2698bd39c073ddb11db1b5551ec532d8fbcc26",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -347,6 +347,7 @@
   ],
   "raw_findings_count": 6,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 3 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 3 high, 0 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/turtlecap/mdbr-leaf-mt-resume-grader",
-    "ref": null,
+    "ref": "d67ad62deee2dfefa2f9d365b42abbbedfb88ef4",
     "commit": "d67ad62deee2dfefa2f9d365b42abbbedfb88ef4",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d67ad62deee2dfefa2f9d365b42abbbedfb88ef4 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 18,
-    "seconds": 34.4,
-    "scanned_at": "2026-12-07T17:34:11Z",
+    "seconds": 51.1,
+    "scanned_at": "2026-12-16T18:22:16Z",
     "tools": {
       "gitleaks": {
         "findings": 3,
-        "seconds": 1.6,
+        "seconds": 7.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.7,
+        "seconds": 9.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 9,
-        "seconds": 15.4,
+        "seconds": 19.7,
         "ok": false,
         "files": 18
       },
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 18,
       "files_scanned": 14,
-      "bytes_total": 3139039,
+      "bytes_total": 136579039,
       "bytes_scanned": 1018240,
-      "bytes_scanned_pct": 32.4,
+      "bytes_scanned_pct": 0.7,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -259,7 +259,7 @@
     "scanned_sha": "d67ad62deee2dfefa2f9d365b42abbbedfb88ef4",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -325,11 +325,11 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19150,
+      "file": "vocab.txt",
+      "line": 18983,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19150. Disable with the env var named in the rule.",
+      "snippet": "scarf",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"
@@ -436,6 +436,7 @@
   ],
   "raw_findings_count": 12,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

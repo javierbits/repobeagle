@@ -7,7 +7,7 @@
     "high": 2,
     "medium": 0,
     "low": 3,
-    "info": 3
+    "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/Mia-AiLab/Qwen3.8-27B-EXL3-3.5bpw",
@@ -17,18 +17,18 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 17,
-    "seconds": 42.6,
-    "scanned_at": "2026-12-16T16:35:45Z",
+    "seconds": 55.7,
+    "scanned_at": "2026-12-16T18:10:25Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 4.3,
+        "seconds": 5.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.6,
+        "seconds": 11.5,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 8,
-        "seconds": 18.7,
+        "findings": 9,
+        "seconds": 22.1,
         "ok": false,
         "files": 17
       },
@@ -70,7 +70,7 @@
         "high": 2,
         "medium": 0,
         "low": 3,
-        "info": 3
+        "info": 4
       }
     },
     "capabilities": {
@@ -146,7 +146,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 8,
+        "static": 9,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -376,6 +376,18 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
+      "file": "model.safetensors.index.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
       "file": "quantization_config.json",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
@@ -385,13 +397,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 8,
+  "raw_findings_count": 9,
   "notes": [
     "gitleaks skipped 2 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): quantization_config.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): model.safetensors.index.json, quantization_config.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

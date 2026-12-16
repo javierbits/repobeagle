@@ -6,8 +6,8 @@
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 4,
-    "info": 4
+    "low": 0,
+    "info": 5
   },
   "meta": {
     "target": "https://huggingface.co/requstory/requ-classify-small",
@@ -17,18 +17,18 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 26.9,
-    "scanned_at": "2026-12-16T17:10:03Z",
+    "seconds": 57.5,
+    "scanned_at": "2026-12-16T18:21:29Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.7,
+        "seconds": 6.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.2,
+        "seconds": 13.1,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.6,
+        "seconds": 1.5,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 8,
-        "seconds": 15.7,
+        "findings": 5,
+        "seconds": 21.4,
         "ok": false,
         "files": 13
       },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 4,
-        "info": 4
+        "low": 0,
+        "info": 5
       }
     },
     "capabilities": {
@@ -159,7 +159,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 8,
+        "static": 5,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -170,23 +170,11 @@
       "sufficient": true
     },
     "privacy_summary": {
-      "trackers": {
-        "devtool": [
-          "Scarf package analytics"
-        ]
-      },
-      "pii": [
-        "10690",
-        "14101"
-      ],
       "uploads": [
         "size cap"
-      ],
-      "transparency": [
-        "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -297,76 +285,12 @@
     }
   },
   "privacy_summary": {
-    "trackers": {
-      "devtool": [
-        "Scarf package analytics"
-      ]
-    },
-    "pii": [
-      "10690",
-      "14101"
-    ],
     "uploads": [
       "size cap"
-    ],
-    "transparency": [
-      "no privacy policy file"
     ]
   },
   "ai_review": null,
   "findings": [
-    {
-      "tool": "telemetry",
-      "severity": "low",
-      "rule": "telemetry-devtool",
-      "file": "model/tokenizer.json",
-      "line": 19130,
-      "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
-      "evidence": "static",
-      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "model/tokenizer.json",
-      "line": 10838,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "model/tokenizer.json",
-      "line": 14249,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "privacy-doc",
-      "file": "(repo)",
-      "line": 0,
-      "title": "privacy-doc: no privacy policy file",
-      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
-      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
-      "evidence": "static",
-      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
-      "owner": "unowned"
-    },
     {
       "tool": "agent-checks",
       "severity": "info",
@@ -388,6 +312,18 @@
       "title": "weight-metadata: model-weight header sampled",
       "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0806120d6f6e6e782e7175616e74697a",
       "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "config.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -417,12 +353,12 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 8,
+  "raw_findings_count": 5,
   "notes": [
     "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): model/tokenizer.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): config.json, model/tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

@@ -1,13 +1,13 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 2 high, 1 medium, 19 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 2 high, 1 medium, 15 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 2,
     "medium": 1,
-    "low": 19,
-    "info": 5
+    "low": 15,
+    "info": 6
   },
   "meta": {
     "target": "https://huggingface.co/Sayansantra/LFM3-2.0B-WSP-V5",
@@ -17,18 +17,18 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 22,
-    "seconds": 64.3,
-    "scanned_at": "2026-12-16T16:40:10Z",
+    "seconds": 90.0,
+    "scanned_at": "2026-12-16T18:11:37Z",
     "tools": {
       "gitleaks": {
         "findings": 2,
-        "seconds": 4.8,
+        "seconds": 9.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.7,
+        "seconds": 11.0,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 1.1,
+        "seconds": 1.4,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 24,
-        "seconds": 26.2,
+        "findings": 21,
+        "seconds": 31.5,
         "ok": false,
         "files": 22
       },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 2,
         "medium": 1,
-        "low": 19,
-        "info": 5
+        "low": 15,
+        "info": 6
       }
     },
     "capabilities": {
@@ -156,7 +156,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 27,
+        "static": 24,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -168,17 +168,13 @@
     },
     "privacy_summary": {
       "pii": [
-        "a***@gorilla.ai",
-        "j***@email.com",
         "123 Beijing Street",
         "123 Hanoi Street",
         "123 Main St",
-        "123 Main Street",
         "123 White Street",
         "1270 Linford Lane",
         "2020 Addison Street",
         "2150 Shattuck Ave",
-        "221B Baker Street",
         "2508 University Avenue",
         "3236 Grand Avenue",
         "456 Elm St"
@@ -195,7 +191,7 @@
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 2 third-party host(s), 14 PII item(s)",
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 2 third-party host(s), 10 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -307,17 +303,13 @@
   },
   "privacy_summary": {
     "pii": [
-      "a***@gorilla.ai",
-      "j***@email.com",
       "123 Beijing Street",
       "123 Hanoi Street",
       "123 Main St",
-      "123 Main Street",
       "123 White Street",
       "1270 Linford Lane",
       "2020 Addison Street",
       "2150 Shattuck Ave",
-      "221B Baker Street",
       "2508 University Avenue",
       "3236 Grand Avenue",
       "456 Elm St"
@@ -377,32 +369,6 @@
     {
       "tool": "privacy",
       "severity": "low",
-      "rule": "pii-email",
-      "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
-      "line": 969,
-      "title": "pii-email: a***@gorilla.ai",
-      "snippet": "{\"id\": \"live_simple_78-39-0\", \"category\": \"live_simple\", \"valid\": true, \"tokens\": 48, \"truncated\": false, \"error\": null, \"decoded\": [{\"send_email\": {\"to_address",
-      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-email",
-      "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
-      "line": 765,
-      "title": "pii-email: j***@email.com",
-      "snippet": "{\"id\": \"simple_94\", \"category\": \"simple_python\", \"valid\": false, \"tokens\": 235, \"truncated\": false, \"error\": \"param_val_mismatch:update_info={'name': 'John Doe'",
-      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
       "rule": "pii-address",
       "file": "eval_results/bfcl_live_full_predictions.jsonl",
       "line": 102,
@@ -443,19 +409,6 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "pii-address",
-      "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
-      "line": 149,
-      "title": "pii-address: 123 Main Street",
-      "snippet": "{\"id\": \"parallel_multiple_89\", \"category\": \"parallel_multiple\", \"valid\": true, \"tokens\": 319, \"truncated\": false, \"error\": null, \"decoded\": [{\"ride_hailing.get_",
-      "meaning": "Postal address in source/config (personal data); check it is intended to be public. Seen 2 times.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-address",
       "file": "eval_results/bfcl_live_full_predictions.jsonl",
       "line": 602,
       "title": "pii-address: 123 White Street",
@@ -486,7 +439,7 @@
       "line": 243,
       "title": "pii-address: 2020 Addison Street",
       "snippet": "{\"id\": \"live_multiple_968-210-0\", \"category\": \"live_multiple\", \"valid\": true, \"tokens\": 180, \"truncated\": false, \"error\": null, \"decoded\": [{\"uber.ride\": {\"loc\"",
-      "meaning": "Postal address in source/config (personal data); check it is intended to be public. Seen 2 times.",
+      "meaning": "Postal address in source/config (personal data); check it is intended to be public.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
@@ -499,19 +452,6 @@
       "line": 998,
       "title": "pii-address: 2150 Shattuck Ave",
       "snippet": "{\"id\": \"live_multiple_2-1-0\", \"category\": \"live_multiple\", \"valid\": true, \"tokens\": 161, \"truncated\": false, \"error\": null, \"decoded\": [{\"uber.ride\": {\"loc\": \"2",
-      "meaning": "Postal address in source/config (personal data); check it is intended to be public.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-address",
-      "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
-      "line": 208,
-      "title": "pii-address: 221B Baker Street",
-      "snippet": "{\"id\": \"live_simple_3-2-1\", \"category\": \"live_simple\", \"valid\": true, \"tokens\": 163, \"truncated\": false, \"error\": null, \"decoded\": [{\"uber.ride\": {\"loc\": \"221B ",
       "meaning": "Postal address in source/config (personal data); check it is intended to be public.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
@@ -669,6 +609,18 @@
       "owner": "unowned"
     },
     {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
       "tool": "privacy",
       "severity": "info",
       "rule": "external-endpoint",
@@ -681,12 +633,12 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 27,
+  "raw_findings_count": 24,
   "notes": [
     "gitleaks skipped 1 sparse file(s) over 9 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): eval_results/bfcl_live_full_predictions.jsonl",
+    "agent-checks: per-file alarm skipped 2 slow file(s): eval_results/bfcl_live_full_predictions.jsonl, eval_results/bfcl_single_turn_6split_predictions.jsonl",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

@@ -1,34 +1,34 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 9 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 1 high, 10 medium, 4 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 1,
-    "medium": 9,
+    "medium": 10,
     "low": 4,
-    "info": 10
+    "info": 8
   },
   "meta": {
     "target": "https://huggingface.co/saidutta69/LFM3-1.7B-heretic",
     "ref": "f651f871ee7c9f8d7f6fbd6afba49ada954a5f64",
     "commit": "f651f871ee7c9f8d7f6fbd6afba49ada954a5f64",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ f651f871ee7c9f8d7f6fbd6afba49ada954a5f64 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f651f871ee7c9f8d7f6fbd6afba49ada954a5f64 + sparse checkout (0 archives/binaries listed, not downloaded) + 7 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 33,
-    "seconds": 95.8,
-    "scanned_at": "2026-12-16T17:11:18Z",
+    "seconds": 133.9,
+    "scanned_at": "2026-12-16T18:22:46Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 7.6,
+        "seconds": 13.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.0,
+        "seconds": 6.7,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,9 +45,9 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 22,
-        "seconds": 16.4,
-        "ok": false,
+        "findings": 21,
+        "seconds": 12.5,
+        "ok": true,
         "files": 33
       },
       "osv-scanner": {
@@ -62,15 +62,15 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": false,
+    "complete": true,
     "cache": "miss",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 1,
-        "medium": 9,
+        "medium": 10,
         "low": 4,
-        "info": 10
+        "info": 8
       }
     },
     "capabilities": {
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 33,
       "files_scanned": 12,
-      "bytes_total": 66893414,
+      "bytes_total": 58664438,
       "bytes_scanned": 89393,
-      "bytes_scanned_pct": 0.1,
+      "bytes_scanned_pct": 0.2,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -176,7 +176,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 24,
+        "static": 23,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -199,7 +199,7 @@
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 2 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -208,7 +208,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -217,7 +217,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -226,7 +226,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -235,7 +235,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -244,7 +244,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -253,7 +253,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -262,7 +262,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -271,7 +271,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -280,7 +280,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -289,7 +289,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -329,6 +329,18 @@
       "meaning": "A credential is committed in the repo (redacted).",
       "evidence": "static",
       "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-heretic-Q4_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:d9908c1f3e75\u2026 size 1049614880",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -483,7 +495,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 0.1% of source bytes were inspected",
+      "title": "Coverage-low: only 0.2% of source bytes were inspected",
       "snippet": "12/33 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -575,30 +587,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "LFM3-1.7B-heretic-Q4_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229111 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
-      "file": "reproduce/LiquidAI--LFM3-1--7B.jsonl",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
       "tool": "privacy",
       "severity": "info",
       "rule": "external-endpoint",
@@ -611,15 +599,11 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 24,
+  "raw_findings_count": 23,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
-    "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): reproduce/LiquidAI--LFM3-1--7B.jsonl",
-    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [
