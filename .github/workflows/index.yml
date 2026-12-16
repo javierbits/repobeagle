@@ -73,8 +73,12 @@ jobs:
           # accumulates every scan, so a serial loop grows with history.
           python3 - <<'PY'
           import concurrent.futures
+          import os
+          import shutil
           import subprocess
           import sys
+          import tempfile
+          import threading
           from pathlib import Path
 
           files = sorted(
@@ -89,6 +93,19 @@ jobs:
               r"^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml"
               r"@refs/(pull/[0-9]+/merge|heads/main)$"
           )
+
+          # cosign refreshes the TUF root under $HOME/.sigstore on every verify; concurrent
+          # workers sharing one HOME race on those metadata writes ("failed to persist
+          # metadata"). Give each worker thread its own HOME so refreshes stay serial.
+          homes = {}
+          homes_lock = threading.Lock()
+
+          def home_for_worker():
+              with homes_lock:
+                  tid = threading.get_ident()
+                  if tid not in homes:
+                      homes[tid] = tempfile.mkdtemp(prefix="repobeagle-tuf-")
+                  return homes[tid]
 
           def verify(report):
               bundle = report.with_name(report.name[:-5] + ".sigstore.json")
@@ -108,6 +125,7 @@ jobs:
                   ],
                   capture_output=True,
                   text=True,
+                  env=dict(os.environ, HOME=home_for_worker()),
               )
               if proc.returncode == 0:
                   return None
@@ -115,10 +133,14 @@ jobs:
               return f"verification failed: {report}: {tail}"
 
           errors = []
-          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-              for error in pool.map(verify, files):
-                  if error:
-                      errors.append(error)
+          try:
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                  for error in pool.map(verify, files):
+                      if error:
+                          errors.append(error)
+          finally:
+              for home in homes.values():
+                  shutil.rmtree(home, ignore_errors=True)
           if errors:
               print("\n".join(errors))
               sys.exit(1)
