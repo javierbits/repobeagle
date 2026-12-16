@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/datgacon/cuad-cross-encoder-v11",
-    "ref": null,
+    "ref": "7915e5f72121ad12c619eaeee01c4b369831c1b7",
     "commit": "7915e5f72121ad12c619eaeee01c4b369831c1b7",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 7915e5f72121ad12c619eaeee01c4b369831c1b7 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 6,
-    "seconds": 29.5,
-    "scanned_at": "2026-12-07T17:23:37Z",
+    "seconds": 35.3,
+    "scanned_at": "2026-12-16T16:58:41Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.6,
+        "seconds": 6.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.9,
+        "seconds": 12.4,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 10.2,
+        "seconds": 10.1,
         "ok": false,
         "files": 6
       },
@@ -258,7 +258,7 @@
     "scanned_sha": "7915e5f72121ad12c619eaeee01c4b369831c1b7",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 15 medium, 12 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Horizon-Labs/multilingual-zeroshot-large",
-    "ref": null,
+    "ref": "609a766e40f314d0c2f35632a4810a63de77eda6",
     "commit": "609a766e40f314d0c2f35632a4810a63de77eda6",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 609a766e40f314d0c2f35632a4810a63de77eda6 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 28,
-    "seconds": 87.1,
-    "scanned_at": "2026-12-09T09:04:10Z",
+    "seconds": 18.4,
+    "scanned_at": "2026-12-16T16:31:21Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 79.5,
+        "seconds": 3.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 2.8,
+        "seconds": 5.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 0.8,
+        "seconds": 1.1,
         "ok": true,
         "files": 28
       },
@@ -421,7 +421,7 @@
     "scanned_sha": "609a766e40f314d0c2f35632a4810a63de77eda6",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -828,6 +828,7 @@
   ],
   "raw_findings_count": 30,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

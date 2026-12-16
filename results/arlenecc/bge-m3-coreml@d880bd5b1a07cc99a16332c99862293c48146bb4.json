@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 3 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/arlenecc/bge-m3-coreml",
-    "ref": null,
+    "ref": "d880bd5b1a07cc99a16332c99862293c48146bb4",
     "commit": "d880bd5b1a07cc99a16332c99862293c48146bb4",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (1 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d880bd5b1a07cc99a16332c99862293c48146bb4 + sparse checkout (1 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 7,
-    "seconds": 24.3,
-    "scanned_at": "2026-12-07T17:21:28Z",
+    "seconds": 16.5,
+    "scanned_at": "2026-12-16T16:55:29Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.1,
+        "seconds": 3.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.6,
+        "seconds": 8.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -52,7 +52,7 @@
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -247,7 +247,7 @@
     "scanned_sha": "d880bd5b1a07cc99a16332c99862293c48146bb4",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

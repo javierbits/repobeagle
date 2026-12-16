@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/TheAutomatedTester/locator-model",
-    "ref": null,
+    "ref": "83a5b8af13b9e667511c8815b29ebdf294dc0467",
     "commit": "83a5b8af13b9e667511c8815b29ebdf294dc0467",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 83a5b8af13b9e667511c8815b29ebdf294dc0467 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 7,
-    "seconds": 28.1,
-    "scanned_at": "2026-12-07T17:14:15Z",
+    "seconds": 33.8,
+    "scanned_at": "2026-12-16T16:45:13Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.6,
+        "seconds": 5.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.8,
+        "seconds": 9.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -258,7 +258,7 @@
     "scanned_sha": "83a5b8af13b9e667511c8815b29ebdf294dc0467",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

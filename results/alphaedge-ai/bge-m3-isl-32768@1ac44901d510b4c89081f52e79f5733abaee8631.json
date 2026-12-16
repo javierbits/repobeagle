@@ -1,5 +1,5 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/alphaedge-ai/bge-m3-isl-32768",
-    "ref": null,
+    "ref": "1ac44901d510b4c89081f52e79f5733abaee8631",
     "commit": "1ac44901d510b4c89081f52e79f5733abaee8631",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 1ac44901d510b4c89081f52e79f5733abaee8631 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 10.2,
-    "scanned_at": "2026-12-14T12:57:58Z",
+    "seconds": 15.0,
+    "scanned_at": "2026-12-16T16:50:48Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.5,
+        "seconds": 3.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.8,
+        "seconds": 6.5,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 1,
-        "seconds": 0.1,
+        "seconds": 0.2,
         "ok": true,
         "files": 9
       },
@@ -247,7 +247,7 @@
     "scanned_sha": "1ac44901d510b4c89081f52e79f5733abaee8631",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

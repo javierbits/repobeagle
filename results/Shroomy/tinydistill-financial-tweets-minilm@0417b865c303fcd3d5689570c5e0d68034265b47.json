@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Shroomy/tinydistill-financial-tweets-minilm",
-    "ref": null,
+    "ref": "0417b865c303fcd3d5689570c5e0d68034265b47",
     "commit": "0417b865c303fcd3d5689570c5e0d68034265b47",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 0417b865c303fcd3d5689570c5e0d68034265b47 + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 36.1,
-    "scanned_at": "2026-12-07T17:13:52Z",
+    "seconds": 33.5,
+    "scanned_at": "2026-12-16T16:39:55Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 4.2,
+        "seconds": 4.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.7,
+        "seconds": 7.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -248,7 +248,7 @@
     "scanned_sha": "0417b865c303fcd3d5689570c5e0d68034265b47",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

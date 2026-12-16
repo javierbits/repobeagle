@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 4 low findings worth a look",
   "counts": {
@@ -11,14 +11,14 @@
   },
   "meta": {
     "target": "https://huggingface.co/muvon/octomind-rerank",
-    "ref": null,
+    "ref": "3daaed1f9734dac8b7bc49f79ff4b43e7fde1ed2",
     "commit": "3daaed1f9734dac8b7bc49f79ff4b43e7fde1ed2",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (1 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 3daaed1f9734dac8b7bc49f79ff4b43e7fde1ed2 + sparse checkout (1 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 18,
-    "seconds": 23.6,
-    "scanned_at": "2026-12-07T17:30:01Z",
+    "seconds": 17.6,
+    "scanned_at": "2026-12-16T17:06:19Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
@@ -28,9 +28,9 @@
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.3,
+        "seconds": 3.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 8.8,
+        "seconds": 6.6,
         "ok": true,
         "files": 18
       },
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 18,
       "files_scanned": 14,
-      "bytes_total": 1545446,
+      "bytes_total": 1113723114,
       "bytes_scanned": 470651,
-      "bytes_scanned_pct": 30.5,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -260,7 +260,7 @@
     "scanned_sha": "3daaed1f9734dac8b7bc49f79ff4b43e7fde1ed2",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -370,6 +370,7 @@
   ],
   "raw_findings_count": 7,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/nsense/all-MiniLM-L6-v2-onnx",
-    "ref": null,
+    "ref": "94fbf2034d8851f5ebbe5b651549e86c533066ec",
     "commit": "94fbf2034d8851f5ebbe5b651549e86c533066ec",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 94fbf2034d8851f5ebbe5b651549e86c533066ec + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 35.4,
-    "scanned_at": "2026-12-07T17:31:04Z",
+    "seconds": 39.5,
+    "scanned_at": "2026-12-16T17:08:45Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.4,
+        "seconds": 4.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.5,
+        "seconds": 13.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 5,
-        "seconds": 14.5,
+        "seconds": 14.6,
         "ok": false,
         "files": 9
       },
@@ -84,9 +84,9 @@
     "coverage": {
       "files_total": 9,
       "files_scanned": 6,
-      "bytes_total": 2010379,
+      "bytes_total": 92863243,
       "bytes_scanned": 948956,
-      "bytes_scanned_pct": 47.2,
+      "bytes_scanned_pct": 1.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -241,7 +241,7 @@
     "scanned_sha": "94fbf2034d8851f5ebbe5b651549e86c533066ec",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -322,6 +322,7 @@
   ],
   "raw_findings_count": 5,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

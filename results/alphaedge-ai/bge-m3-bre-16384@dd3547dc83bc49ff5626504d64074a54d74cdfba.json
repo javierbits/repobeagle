@@ -1,5 +1,5 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/alphaedge-ai/bge-m3-bre-16384",
-    "ref": null,
+    "ref": "dd3547dc83bc49ff5626504d64074a54d74cdfba",
     "commit": "dd3547dc83bc49ff5626504d64074a54d74cdfba",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ dd3547dc83bc49ff5626504d64074a54d74cdfba + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 50.2,
-    "scanned_at": "2026-12-14T12:55:31Z",
+    "seconds": 30.9,
+    "scanned_at": "2026-12-16T16:49:03Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 10.7,
+        "seconds": 4.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 18.8,
+        "seconds": 7.2,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 2,
-        "seconds": 10.3,
+        "seconds": 10.1,
         "ok": false,
         "files": 9
       },
@@ -247,7 +247,7 @@
     "scanned_sha": "dd3547dc83bc49ff5626504d64074a54d74cdfba",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

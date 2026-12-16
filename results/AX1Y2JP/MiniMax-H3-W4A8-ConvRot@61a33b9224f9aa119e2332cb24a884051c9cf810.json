@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/AX1Y2JP/MiniMax-H3-W4A8-ConvRot",
-    "ref": null,
+    "ref": "61a33b9224f9aa119e2332cb24a884051c9cf810",
     "commit": "61a33b9224f9aa119e2332cb24a884051c9cf810",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 61a33b9224f9aa119e2332cb24a884051c9cf810 + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 21,
-    "seconds": 23.1,
-    "scanned_at": "2026-12-07T17:08:09Z",
+    "seconds": 25.9,
+    "scanned_at": "2026-12-16T16:28:48Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.4,
+        "seconds": 4.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.7,
+        "seconds": 9.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 5,
-        "seconds": 0.1,
+        "seconds": 0.6,
         "ok": true,
         "files": 21
       },
@@ -105,9 +105,9 @@
     "coverage": {
       "files_total": 21,
       "files_scanned": 1,
-      "bytes_total": 896625,
+      "bytes_total": 118630104399,
       "bytes_scanned": 839,
-      "bytes_scanned_pct": 0.1,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -251,7 +251,7 @@
     "scanned_sha": "61a33b9224f9aa119e2332cb24a884051c9cf810",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -264,7 +264,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 0.1% of source bytes were inspected",
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
       "snippet": "1/21 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -334,6 +334,7 @@
   ],
   "raw_findings_count": 6,
   "notes": [
+    "gitleaks skipped 5 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

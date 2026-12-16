@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 2 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 2 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 2,
-    "low": 3,
+    "low": 4,
     "info": 5
   },
   "meta": {
     "target": "https://huggingface.co/hari-krishna-ai/text2sql-schema-retriever-minilm",
-    "ref": null,
+    "ref": "a5e73d9501152ad2396a9f2c0dc16c0223181916",
     "commit": "a5e73d9501152ad2396a9f2c0dc16c0223181916",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ a5e73d9501152ad2396a9f2c0dc16c0223181916 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 27,
-    "seconds": 50.3,
-    "scanned_at": "2026-12-07T17:25:35Z",
+    "seconds": 45.9,
+    "scanned_at": "2026-12-16T17:00:45Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.7,
+        "seconds": 4.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.5,
+        "seconds": 6.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 3,
-        "seconds": 1.0,
+        "seconds": 0.5,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 27.4,
+        "seconds": 26.8,
         "ok": false,
         "files": 27
       },
@@ -69,7 +69,7 @@
         "critical": 0,
         "high": 0,
         "medium": 2,
-        "low": 3,
+        "low": 4,
         "info": 5
       }
     },
@@ -126,9 +126,9 @@
     "coverage": {
       "files_total": 27,
       "files_scanned": 23,
-      "bytes_total": 2991940,
+      "bytes_total": 184697668,
       "bytes_scanned": 1919189,
-      "bytes_scanned_pct": 64.1,
+      "bytes_scanned_pct": 1.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -159,7 +159,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 10,
+        "static": 11,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -285,7 +285,7 @@
     "scanned_sha": "a5e73d9501152ad2396a9f2c0dc16c0223181916",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -368,6 +368,19 @@
     },
     {
       "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 1.0% of source bytes were inspected",
+      "snippet": "23/27 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
       "severity": "info",
       "rule": "safetensors-header",
       "file": "model.safetensors",
@@ -427,8 +440,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 10,
+  "raw_findings_count": 11,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 2 slow file(s): tokenizer.json, variants/mnrl/tokenizer.json",

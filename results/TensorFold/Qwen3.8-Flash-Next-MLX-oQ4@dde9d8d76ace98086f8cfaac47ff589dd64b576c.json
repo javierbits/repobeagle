@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 14 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-oQ4",
-    "ref": null,
+    "ref": "dde9d8d76ace98086f8cfaac47ff589dd64b576c",
     "commit": "dde9d8d76ace98086f8cfaac47ff589dd64b576c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ dde9d8d76ace98086f8cfaac47ff589dd64b576c + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 34,
-    "seconds": 953.0,
-    "scanned_at": "2026-12-11T15:07:22Z",
+    "seconds": 43.3,
+    "scanned_at": "2026-12-16T16:44:50Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.6,
-        "ok": false,
+        "seconds": 5.0,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 15.1,
+        "seconds": 9.1,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 30,
-        "seconds": 16.4,
+        "seconds": 13.4,
         "ok": false,
         "files": 34
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -307,7 +307,7 @@
     "scanned_sha": "dde9d8d76ace98086f8cfaac47ff589dd64b576c",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -708,7 +708,7 @@
   ],
   "raw_findings_count": 31,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

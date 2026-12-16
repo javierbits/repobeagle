@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 7 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Uddipan242/verbatim-sum-24m",
-    "ref": null,
+    "ref": "ad7672e0a39fbfb797fa9eff29275ef3b729fefb",
     "commit": "ad7672e0a39fbfb797fa9eff29275ef3b729fefb",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ ad7672e0a39fbfb797fa9eff29275ef3b729fefb + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 17,
-    "seconds": 32.0,
-    "scanned_at": "2026-12-07T17:14:32Z",
+    "seconds": 29.8,
+    "scanned_at": "2026-12-16T16:45:25Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.7,
+        "seconds": 4.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.7,
+        "seconds": 6.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,19 +40,19 @@
       },
       "bandit": {
         "findings": 1,
-        "seconds": 0.6,
+        "seconds": 0.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 11,
-        "seconds": 11.4,
+        "seconds": 11.7,
         "ok": false,
         "files": 17
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -290,7 +290,7 @@
     "scanned_sha": "ad7672e0a39fbfb797fa9eff29275ef3b729fefb",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

@@ -1,5 +1,5 @@
 {
-  "version": "1.193.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 5 medium, 15 low findings worth a look",
   "counts": {
@@ -17,20 +17,20 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 227,
-    "seconds": 113.0,
-    "scanned_at": "2026-11-27T02:12:30Z",
+    "seconds": 93.2,
+    "scanned_at": "2026-12-16T16:23:01Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 7.4,
+        "seconds": 10.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.5,
+        "seconds": 11.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 24,
-        "seconds": 80.4,
+        "seconds": 53.8,
         "ok": true,
         "files": 227
       },
@@ -57,7 +57,7 @@
       },
       "trust": {
         "findings": 2,
-        "seconds": 1.6,
+        "seconds": 1.3,
         "ok": true
       }
     },
@@ -66,8 +66,18 @@
     "pii_redacted": true,
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 5,
+        "low": 15,
+        "info": 10
+      }
+    },
     "workspace": {
       "packages": [
         {
@@ -130,7 +140,7 @@
           "high": 0,
           "medium": 0,
           "low": 0,
-          "info": 0
+          "info": 2
         },
         "globset": {
           "critical": 0,
@@ -144,7 +154,7 @@
           "high": 0,
           "medium": 0,
           "low": 0,
-          "info": 1
+          "info": 0
         },
         "ignore": {
           "critical": 0,
@@ -179,7 +189,7 @@
           "high": 0,
           "medium": 0,
           "low": 0,
-          "info": 1
+          "info": 0
         },
         "grep-searcher": {
           "critical": 0,
@@ -195,18 +205,18 @@
       "network": [
         {
           "value": "github.com",
-          "file": "cliff.toml",
-          "line": 28,
+          "file": "AI_POLICY.md",
+          "line": 38,
           "count": 148,
-          "doc": false,
+          "doc": true,
           "test": false,
           "verified": false,
           "source": "static"
         },
         {
           "value": "docs.rs",
-          "file": "GUIDE.md",
-          "line": 113,
+          "file": "CHANGELOG.md",
+          "line": 984,
           "count": 42,
           "doc": true,
           "test": false,
@@ -215,8 +225,8 @@
         },
         {
           "value": "crates.io",
-          "file": "README.md",
-          "line": 12,
+          "file": "CHANGELOG.md",
+          "line": 1836,
           "count": 16,
           "doc": true,
           "test": false,
@@ -255,8 +265,8 @@
         },
         {
           "value": "blog.burntsushi.net",
-          "file": "FAQ.md",
-          "line": 1001,
+          "file": "CHANGELOG.md",
+          "line": 370,
           "count": 5,
           "doc": true,
           "test": false,
@@ -265,8 +275,8 @@
         },
         {
           "value": "burntsushi.net",
-          "file": "GUIDE.md",
-          "line": 71,
+          "file": "FAQ.md",
+          "line": 549,
           "count": 5,
           "doc": true,
           "test": false,
@@ -295,8 +305,8 @@
         },
         {
           "value": "encoding.spec.whatwg.org",
-          "file": "GUIDE.md",
-          "line": 665,
+          "file": "CHANGELOG.md",
+          "line": 1509,
           "count": 3,
           "doc": true,
           "test": false,
@@ -345,8 +355,8 @@
         },
         {
           "value": "gist.github.com",
-          "file": "crates/core/flags/defs.rs",
-          "line": 3129,
+          "file": ".github/ISSUE_TEMPLATE/bug_report.yml",
+          "line": 81,
           "count": 2,
           "doc": false,
           "test": false,
@@ -607,8 +617,8 @@
       "filesystem": [
         {
           "value": "$HOME",
-          "file": "GUIDE.md",
-          "line": 64,
+          "file": "CHANGELOG.md",
+          "line": 1531,
           "count": 12,
           "doc": true,
           "test": false,
@@ -617,11 +627,11 @@
         },
         {
           "value": ".env",
-          "file": "tests/feature.rs",
-          "line": 332,
+          "file": "crates/ignore/src/default_types.rs",
+          "line": 267,
           "count": 6,
           "doc": false,
-          "test": true,
+          "test": false,
           "verified": false,
           "source": "static"
         }
@@ -745,6 +755,18 @@
         "no_rules": {}
       }
     },
+    "evidence": {
+      "counts": {
+        "static": 28,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 2,
+        "trace": 0
+      },
+      "strongest": "api",
+      "required": null,
+      "sufficient": true
+    },
     "privacy_summary": {
       "pii": [
         "f***@gmail.com",
@@ -776,11 +798,112 @@
       ]
     },
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 5 third-party host(s), 3 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 3,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 227,
+        "hits": 1,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
     "scanned_repo": "BurntSushi/ripgrep",
     "scanned_sha": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
     "index": {
       "name": "repobeagle",
-      "version": "1.193.0",
+      "version": "1.205.1",
       "mode": "github"
     }
   },
@@ -819,329 +942,389 @@
     {
       "tool": "agent-checks",
       "severity": "medium",
+      "rule": "rust-build-rs",
       "file": "build.rs",
       "line": 37,
       "title": "rust-build-rs: Cargo build script runs commands / network",
       "snippet": "let output = Command::new(\"git\").args(args).output();",
       "meaning": "build.rs executes on `cargo build` with your permissions.",
-      "rule": "rust-build-rs",
-      "remediation": "review the build script/backend; it runs at install or build time"
+      "evidence": "static",
+      "remediation": "review the build script/backend; it runs at install or build time",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "medium",
+      "rule": "Archive in repo",
       "file": "tests/data/sherlock.bz2",
       "line": 0,
       "title": "Archive in repo (not downloaded/inspected)",
       "snippet": "tests/data/sherlock.bz2",
       "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
-      "rule": "Archive in repo"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "medium",
+      "rule": "Archive in repo",
       "file": "tests/data/sherlock.gz",
       "line": 0,
       "title": "Archive in repo (not downloaded/inspected)",
       "snippet": "tests/data/sherlock.gz",
       "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
-      "rule": "Archive in repo"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "medium",
+      "rule": "Archive in repo",
       "file": "tests/data/sherlock.xz",
       "line": 0,
       "title": "Archive in repo (not downloaded/inspected)",
       "snippet": "tests/data/sherlock.xz",
       "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
-      "rule": "Archive in repo"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "medium",
+      "rule": "Archive in repo",
       "file": "tests/data/sherlock.zst",
       "line": 0,
       "title": "Archive in repo (not downloaded/inspected)",
       "snippet": "tests/data/sherlock.zst",
       "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
-      "rule": "Archive in repo"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "low",
-      "file": ".github/workflows/publish.yml",
-      "line": 9,
-      "title": "gha-write-permissions: workflow token has write permissions",
-      "snippet": "id-token: write",
-      "meaning": "A compromised step can push code or publish packages.",
       "rule": "gha-write-permissions",
-      "remediation": "add a least-privilege `permissions:` block to the workflow"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "low",
-      "file": ".github/workflows/release.yml",
-      "line": 17,
-      "title": "gha-write-permissions: workflow token has write permissions",
-      "snippet": "contents: write",
-      "meaning": "A compromised step can push code or publish packages.",
-      "rule": "gha-write-permissions",
-      "remediation": "add a least-privilege `permissions:` block to the workflow"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "low",
-      "file": ".github/workflows/release.yml",
-      "line": 18,
-      "title": "gha-write-permissions: workflow token has write permissions",
-      "snippet": "id-token: write # for build provenance signing",
-      "meaning": "A compromised step can push code or publish packages.",
-      "rule": "gha-write-permissions",
-      "remediation": "add a least-privilege `permissions:` block to the workflow"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "low",
       "file": ".github/workflows/ci.yml",
       "line": 10,
       "title": "gha-write-permissions: workflow token has write permissions",
       "snippet": "# The section is needed to drop write-all permissions that are granted on",
       "meaning": "A compromised step can push code or publish packages.",
+      "evidence": "static",
+      "remediation": "add a least-privilege `permissions:` block to the workflow",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
       "rule": "gha-write-permissions",
-      "remediation": "add a least-privilege `permissions:` block to the workflow"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "low",
       "file": ".github/workflows/publish.yml",
-      "line": 11,
-      "title": "gha-unpinned-action: 2 action(s) on a tag/branch, not a commit SHA",
-      "snippet": "- uses: actions/checkout@v7",
-      "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
-      "rule": "gha-unpinned-action",
-      "remediation": "pin `uses:` to a full 40-character commit SHA"
+      "line": 9,
+      "title": "gha-write-permissions: workflow token has write permissions",
+      "snippet": "id-token: write",
+      "meaning": "A compromised step can push code or publish packages.",
+      "evidence": "static",
+      "remediation": "add a least-privilege `permissions:` block to the workflow",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "low",
+      "rule": "gha-write-permissions",
       "file": ".github/workflows/release.yml",
-      "line": 29,
-      "title": "gha-unpinned-action: 5 action(s) on a tag/branch, not a commit SHA",
-      "snippet": "- uses: actions/checkout@v7",
-      "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
-      "rule": "gha-unpinned-action",
-      "remediation": "pin `uses:` to a full 40-character commit SHA"
+      "line": 17,
+      "title": "gha-write-permissions: workflow token has write permissions",
+      "snippet": "contents: write",
+      "meaning": "A compromised step can push code or publish packages.",
+      "evidence": "static",
+      "remediation": "add a least-privilege `permissions:` block to the workflow",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "low",
+      "rule": "gha-write-permissions",
+      "file": ".github/workflows/release.yml",
+      "line": 18,
+      "title": "gha-write-permissions: workflow token has write permissions",
+      "snippet": "id-token: write # for build provenance signing",
+      "meaning": "A compromised step can push code or publish packages.",
+      "evidence": "static",
+      "remediation": "add a least-privilege `permissions:` block to the workflow",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "gha-unpinned-action",
       "file": ".github/workflows/ci.yml",
       "line": 120,
       "title": "gha-unpinned-action: 13 action(s) on a tag/branch, not a commit SHA",
       "snippet": "uses: actions/checkout@v7",
       "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
+      "evidence": "static",
+      "remediation": "pin `uses:` to a full 40-character commit SHA",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
       "rule": "gha-unpinned-action",
-      "remediation": "pin `uses:` to a full 40-character commit SHA"
+      "file": ".github/workflows/publish.yml",
+      "line": 11,
+      "title": "gha-unpinned-action: 2 action(s) on a tag/branch, not a commit SHA",
+      "snippet": "- uses: actions/checkout@v7",
+      "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
+      "evidence": "static",
+      "remediation": "pin `uses:` to a full 40-character commit SHA",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "gha-unpinned-action",
+      "file": ".github/workflows/release.yml",
+      "line": 29,
+      "title": "gha-unpinned-action: 5 action(s) on a tag/branch, not a commit SHA",
+      "snippet": "- uses: actions/checkout@v7",
+      "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
+      "evidence": "static",
+      "remediation": "pin `uses:` to a full 40-character commit SHA",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "pii-email",
       "file": "crates/core/flags/doc/template.rg.1",
       "line": 438,
       "title": "pii-email: f***@gmail.com",
       "snippet": "Andrew Gallant <\\f***@gmail.com\\fP>",
       "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
-      "rule": "pii-email",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "external-endpoint",
       "file": "pkg/windows/Manifest.xml",
       "line": 4,
       "title": "external-endpoint: docs.microsoft.com",
       "snippet": "See: https://docs.microsoft.com/en-us/windows/win32/sbscs/application-manifests",
       "meaning": "Unknown third-party host docs.microsoft.com: verify what it receives and whether it sets cookies/tracks.",
-      "rule": "external-endpoint"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "external-endpoint",
       "file": "crates/printer/src/lib.rs",
       "line": 15,
       "title": "external-endpoint: jsonlines.org",
       "snippet": "Lines](https://jsonlines.org/) by emitting a series of messages as search",
       "meaning": "Unknown third-party host jsonlines.org: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
       "package": "grep-printer",
       "package_path": "crates/printer",
-      "rule": "external-endpoint"
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "external-endpoint",
       "file": "crates/pcre2/src/lib.rs",
       "line": 3,
       "title": "external-endpoint: www.pcre.org",
       "snippet": "[PCRE2](https://www.pcre.org/).",
       "meaning": "Unknown third-party host www.pcre.org: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
       "package": "grep-pcre2",
       "package_path": "crates/pcre2",
-      "rule": "external-endpoint"
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "data-retention",
       "file": "(repo)",
       "line": 0,
       "title": "data-retention: data collected but no retention/expiry setting found",
       "snippet": "no retention/ttl/expiry/delete_after value in the repo",
       "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
-      "rule": "data-retention",
-      "remediation": "set an explicit retention period and delete the data when it ends"
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "referrer-policy",
       "file": "(repo)",
       "line": 0,
       "title": "referrer-policy: third-party requests with no Referrer-Policy",
       "snippet": "no Referrer-Policy header or <meta name=referrer>",
       "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
-      "rule": "referrer-policy",
-      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)"
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "privacy-doc",
       "file": "(repo)",
       "line": 0,
       "title": "privacy-doc: no privacy policy file",
       "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
-      "rule": "privacy-doc",
-      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected"
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
     },
     {
       "tool": "trust",
       "severity": "low",
+      "rule": "release-mutable",
       "file": "(github)",
       "line": 0,
       "title": "release-mutable: latest release 16.0.0 is not immutable: its tag or assets can be replaced",
       "snippet": "",
       "meaning": "Context signal only; never decides the verdict alone.",
-      "rule": "release-mutable"
+      "evidence": "api",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
+      "rule": "pii-email",
       "file": "Cargo.toml",
       "line": 4,
       "title": "pii-email: j***@gmail.com",
       "snippet": "authors = [\"Andrew Gallant <j***@gmail.com>\"]",
       "meaning": "Package metadata email: published by design on the registry. Seen 12 times.",
-      "rule": "pii-email",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
-      "file": "README.md",
-      "line": 382,
-      "title": "pii-in-url: name (docs link)",
-      "snippet": "[official repo](https://packages.altlinux.org/en/search?name=ripgrep):",
-      "meaning": "Example link puts personal data in the URL query: fine in docs, leaks via Referer/logs when used at runtime. Seen 3 times.",
       "rule": "pii-in-url",
-      "remediation": "strip the parameter before it reaches logs/referers, or use a POST body instead"
+      "file": "CHANGELOG.md",
+      "line": 500,
+      "title": "pii-in-url: name (docs link)",
+      "snippet": "([CVE-2021-3013](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3013)).",
+      "meaning": "Example link puts personal data in the URL query: fine in docs, leaks via Referer/logs when used at runtime. Seen 3 times.",
+      "evidence": "static",
+      "remediation": "strip the parameter before it reaches logs/referers, or use a POST body instead",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
+      "rule": "upload-surface",
       "file": ".github/workflows/release.yml",
       "line": 297,
       "title": "upload-surface: file upload",
       "snippet": "- name: Upload release archive",
       "meaning": "Accepts user-supplied files or request bodies: data enters the service. Seen 4 times.",
-      "rule": "upload-surface",
-      "remediation": "check where the uploaded file is stored and who can read it"
+      "evidence": "static",
+      "remediation": "check where the uploaded file is stored and who can read it",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
-      "file": "crates/regex/src/literal.rs",
-      "line": 282,
-      "title": "upload-limit: size cap",
-      "snippet": "let limit =",
-      "meaning": "A request/upload size cap is set (data-minimization guard). Seen 110 times.",
-      "package": "grep-regex",
-      "package_path": "crates/regex",
       "rule": "upload-limit",
-      "remediation": "state and enforce the upload size/type limit"
+      "file": "crates/cli/src/hostname.rs",
+      "line": 41,
+      "title": "upload-limit: size cap",
+      "snippet": "let limit = unsafe { libc::sysconf(libc::_SC_HOST_NAME_MAX) };",
+      "meaning": "A request/upload size cap is set (data-minimization guard). Seen 110 times.",
+      "evidence": "static",
+      "package": "grep-cli",
+      "package_path": "crates/cli",
+      "remediation": "state and enforce the upload size/type limit",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
+      "rule": "insecure-endpoint",
       "file": "pkg/windows/Manifest.xml",
       "line": 18,
       "title": "insecure-endpoint: schemas.microsoft.com",
       "snippet": "<asmv3:windowsSettings xmlns=\"http://schemas.microsoft.com/SMI/2019/WindowsSettings\">",
       "meaning": "Plaintext http:// to schemas.microsoft.com: XML namespace/schema identifier, not a fetched URL. Seen 2 times.",
-      "rule": "insecure-endpoint",
-      "remediation": "use https:// / wss://"
+      "evidence": "static",
+      "remediation": "use https:// / wss://",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
+      "rule": "external-endpoint",
       "file": "crates/globset/src/lib.rs",
       "line": 112,
       "title": "external-endpoint: crates.io",
       "snippet": "[`arbitrary`](https://crates.io/crates/arbitrary)",
       "meaning": "Network destination crates.io (known platform/infrastructure). Seen 5 times.",
+      "evidence": "static",
       "package": "globset",
       "package_path": "crates/globset",
-      "rule": "external-endpoint"
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
-      "file": "crates/grep/Cargo.toml",
+      "rule": "first-party-endpoint",
+      "file": "crates/cli/Cargo.toml",
       "line": 8,
       "title": "first-party-endpoint: docs.rs",
-      "snippet": "documentation = \"https://docs.rs/grep\"",
+      "snippet": "documentation = \"https://docs.rs/grep-cli\"",
       "meaning": "Own/related domain docs.rs: first-party traffic, not a third party. Seen 11 times.",
-      "package": "grep",
-      "package_path": "crates/grep",
-      "rule": "first-party-endpoint"
+      "evidence": "static",
+      "package": "grep-cli",
+      "package_path": "crates/cli",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
-      "file": "crates/core/flags/defs.rs",
-      "line": 3129,
+      "rule": "first-party-endpoint",
+      "file": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "line": 81,
       "title": "first-party-endpoint: gist.github.com",
-      "snippet": "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda",
+      "snippet": "If the output is large, put it in a gist: <https://gist.github.com/>",
       "meaning": "Own/related domain gist.github.com: first-party traffic, not a third party. Seen 2 times.",
-      "rule": "first-party-endpoint"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
-      "file": "cliff.toml",
-      "line": 28,
+      "rule": "first-party-endpoint",
+      "file": "Cargo.toml",
+      "line": 10,
       "title": "first-party-endpoint: github.com",
-      "snippet": "[{{ commit.id | truncate(length=7, end=\"\") }}](https://github.com/BurntSushi/ripgrep/commit/{{ commit.id }})",
+      "snippet": "documentation = \"https://github.com/BurntSushi/ripgrep\"",
       "meaning": "Own/related domain github.com: first-party traffic, not a third party. Seen 20 times.",
-      "rule": "first-party-endpoint"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "trust",
       "severity": "info",
+      "rule": "trust-signals",
       "file": "(github)",
       "line": 0,
-      "title": "trust-signals: repo 3913d old, 70393 stars, 3494 forks, 543 contributors, owner 5874d old",
+      "title": "trust-signals: repo 3932d old, 71043 stars, 3366 forks, 543 contributors, owner 5893d old",
       "snippet": "",
       "meaning": "Context signal only; never decides the verdict alone.",
-      "rule": "trust-signals"
+      "evidence": "api",
+      "owner": "unowned"
     }
   ],
   "raw_findings_count": 30,
@@ -1150,7 +1333,9 @@
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",
     "workspace: 9 package(s) detected",
-    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)"
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "evidence: strongest api"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

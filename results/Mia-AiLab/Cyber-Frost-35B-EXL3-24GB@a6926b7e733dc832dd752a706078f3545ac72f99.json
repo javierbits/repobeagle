@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 6 medium, 4 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Mia-AiLab/Cyber-Frost-35B-EXL3-24GB",
-    "ref": null,
+    "ref": "a6926b7e733dc832dd752a706078f3545ac72f99",
     "commit": "a6926b7e733dc832dd752a706078f3545ac72f99",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ a6926b7e733dc832dd752a706078f3545ac72f99 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 24,
-    "seconds": 922.2,
-    "scanned_at": "2026-12-09T00:46:38Z",
+    "seconds": 16.8,
+    "scanned_at": "2026-12-16T16:34:33Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 2.8,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.5,
+        "seconds": 5.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 19,
-        "seconds": 0.8,
+        "seconds": 0.2,
         "ok": true,
         "files": 24
       },
@@ -271,7 +271,7 @@
     "scanned_sha": "a6926b7e733dc832dd752a706078f3545ac72f99",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -532,7 +532,7 @@
   ],
   "raw_findings_count": 20,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

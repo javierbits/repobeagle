@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
-  "verdict": "GREEN",
-  "why": "No significant findings from any scanner",
+  "version": "1.205.1",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 0,
+    "high": 1,
     "medium": 0,
     "low": 3,
     "info": 1
   },
   "meta": {
     "target": "https://huggingface.co/Muesli-HQ/lfm3-1.7b-muesli-cleanup-v14-mlx-8bit",
-    "ref": null,
+    "ref": "a9bcfc82a262f694179628b36e9a9d90722b8b5c",
     "commit": "a9bcfc82a262f694179628b36e9a9d90722b8b5c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ a9bcfc82a262f694179628b36e9a9d90722b8b5c + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 26.4,
-    "scanned_at": "2026-12-07T18:11:30Z",
+    "seconds": 17.7,
+    "scanned_at": "2026-12-16T16:36:03Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.0,
+        "seconds": 3.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.0,
+        "seconds": 7.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 4,
-        "seconds": 1.1,
+        "findings": 5,
+        "seconds": 1.2,
         "ok": true,
         "files": 10
       },
@@ -67,7 +67,7 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 0,
+        "high": 1,
         "medium": 0,
         "low": 3,
         "info": 1
@@ -105,9 +105,9 @@
     "coverage": {
       "files_total": 10,
       "files_scanned": 6,
-      "bytes_total": 142221,
+      "bytes_total": 1837357453,
       "bytes_scanned": 51387,
-      "bytes_scanned_pct": 36.1,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -136,7 +136,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 4,
+        "static": 5,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -261,7 +261,7 @@
     "scanned_sha": "a9bcfc82a262f694179628b36e9a9d90722b8b5c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -276,6 +276,18 @@
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "model-custom-code-missing",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code-missing: auto_map points at a file that is not in the repo",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "privacy",
       "severity": "low",
@@ -327,8 +339,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 4,
+  "raw_findings_count": 5,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",
@@ -336,7 +349,8 @@
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [
-    "No red flags found by static analysis. Still pin versions and install in a venv/container.",
-    "Static scanning can't prove safety; it does not observe runtime behavior."
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
   ]
 }

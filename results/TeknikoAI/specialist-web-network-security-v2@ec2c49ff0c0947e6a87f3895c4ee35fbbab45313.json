@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 17 medium, 7 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/TeknikoAI/specialist-web-network-security-v2",
-    "ref": null,
+    "ref": "ec2c49ff0c0947e6a87f3895c4ee35fbbab45313",
     "commit": "ec2c49ff0c0947e6a87f3895c4ee35fbbab45313",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ ec2c49ff0c0947e6a87f3895c4ee35fbbab45313 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 43,
-    "seconds": 28.3,
-    "scanned_at": "2026-12-07T17:14:13Z",
+    "seconds": 23.5,
+    "scanned_at": "2026-12-16T16:40:40Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.1,
+        "seconds": 4.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.6,
+        "seconds": 4.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 7,
-        "seconds": 1.4,
+        "seconds": 0.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 24,
-        "seconds": 3.8,
+        "seconds": 2.3,
         "ok": true,
         "files": 43
       },
@@ -248,7 +248,7 @@
     "scanned_sha": "ec2c49ff0c0947e6a87f3895c4ee35fbbab45313",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

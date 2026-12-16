@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Shroomy/tinydistill-clinc150-minilm",
-    "ref": null,
+    "ref": "f61afe065eb083ed95eb00f1e5d0dc2bddfb489c",
     "commit": "f61afe065eb083ed95eb00f1e5d0dc2bddfb489c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f61afe065eb083ed95eb00f1e5d0dc2bddfb489c + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 35.6,
-    "scanned_at": "2026-12-07T17:13:52Z",
+    "seconds": 30.1,
+    "scanned_at": "2026-12-16T16:39:47Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.4,
+        "seconds": 3.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.1,
+        "seconds": 6.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 10.5,
+        "seconds": 10.4,
         "ok": false,
         "files": 11
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -248,7 +248,7 @@
     "scanned_sha": "f61afe065eb083ed95eb00f1e5d0dc2bddfb489c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

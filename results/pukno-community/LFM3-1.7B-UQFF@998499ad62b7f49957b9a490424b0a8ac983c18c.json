@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look",
+  "why": "No critical issues; 2 high, 0 medium, 3 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 1,
+    "high": 2,
     "medium": 0,
     "low": 3,
     "info": 1
   },
   "meta": {
     "target": "https://huggingface.co/pukno-community/LFM3-1.7B-UQFF",
-    "ref": null,
+    "ref": "998499ad62b7f49957b9a490424b0a8ac983c18c",
     "commit": "998499ad62b7f49957b9a490424b0a8ac983c18c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 998499ad62b7f49957b9a490424b0a8ac983c18c + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 21.7,
-    "scanned_at": "2026-12-07T17:31:53Z",
+    "seconds": 9.6,
+    "scanned_at": "2026-12-16T17:09:23Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.5,
+        "seconds": 1.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.3,
+        "seconds": 3.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 5,
-        "seconds": 1.3,
+        "findings": 6,
+        "seconds": 0.9,
         "ok": true,
         "files": 10
       },
@@ -67,7 +67,7 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 1,
+        "high": 2,
         "medium": 0,
         "low": 3,
         "info": 1
@@ -136,9 +136,9 @@
     "coverage": {
       "files_total": 10,
       "files_scanned": 6,
-      "bytes_total": 107555,
+      "bytes_total": 883235,
       "bytes_scanned": 92004,
-      "bytes_scanned_pct": 85.5,
+      "bytes_scanned_pct": 10.4,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -167,7 +167,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 5,
+        "static": 6,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -292,7 +292,7 @@
     "scanned_sha": "998499ad62b7f49957b9a490424b0a8ac983c18c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -318,6 +318,18 @@
       "meaning": "Runs whatever a remote server returns, with no review.",
       "evidence": "static",
       "remediation": "pin a version and verify a checksum; avoid `curl \u2026 | sh` in install hooks and scripts",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "model-custom-code-missing",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code-missing: auto_map points at a file that is not in the repo",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -371,7 +383,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 5,
+  "raw_findings_count": 6,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

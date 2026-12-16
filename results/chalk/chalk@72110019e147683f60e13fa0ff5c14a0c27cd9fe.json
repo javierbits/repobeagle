@@ -1,5 +1,5 @@
 {
-  "version": "1.193.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -17,24 +17,24 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 35,
-    "seconds": 33.1,
-    "scanned_at": "2026-11-27T02:11:10Z",
+    "seconds": 36.1,
+    "scanned_at": "2026-12-16T16:22:04Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.4,
+        "seconds": 4.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.2,
+        "seconds": 11.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 1,
-        "seconds": 3.6,
+        "seconds": 3.4,
         "ok": true,
         "version": "3.2.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 10,
-        "seconds": 2.8,
+        "seconds": 2.6,
         "ok": true,
         "files": 35
       },
@@ -57,7 +57,7 @@
       },
       "trust": {
         "findings": 4,
-        "seconds": 1.7,
+        "seconds": 1.3,
         "ok": true
       }
     },
@@ -66,8 +66,18 @@
     "pii_redacted": true,
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 10,
+        "info": 6
+      }
+    },
     "capabilities": {
       "files": 35,
       "network": [
@@ -224,6 +234,18 @@
         "no_rules": {}
       }
     },
+    "evidence": {
+      "counts": {
+        "static": 11,
+        "manifest": 0,
+        "dependency": 1,
+        "api": 4,
+        "trace": 0
+      },
+      "strongest": "api",
+      "required": null,
+      "sufficient": true
+    },
     "privacy_summary": {
       "pii": [
         "docs: 1 address(es) in code-of-conduct.md",
@@ -246,11 +268,112 @@
       ]
     },
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 3 third-party host(s), 2 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 1,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 35,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    },
     "scanned_repo": "chalk/chalk",
     "scanned_sha": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
     "index": {
       "name": "repobeagle",
-      "version": "1.193.0",
+      "version": "1.205.1",
       "mode": "github"
     }
   },
@@ -280,178 +403,212 @@
     {
       "tool": "guarddog",
       "severity": "low",
+      "rule": "GuardDog npm package",
       "file": "source/vendor/ansi-styles/index.js",
       "line": 174,
       "title": "GuardDog npm package: capability-process-spawn",
       "snippet": "value(hex) { const matches = /[\\da-f]{6}|[\\da-f]{3}/i.exec(hex.toString(16)); if (!matches) { return [0, 0, 0];",
       "meaning": "Detects process execution and spawning",
-      "rule": "GuardDog npm package",
-      "remediation": "read the flagged package behaviour; pin a version you reviewed, or replace the package"
+      "evidence": "dependency",
+      "remediation": "read the flagged package behaviour; pin a version you reviewed, or replace the package",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "low",
+      "rule": "gha-unpinned-action",
       "file": ".github/workflows/main.yml",
       "line": 16,
       "title": "gha-unpinned-action: 2 action(s) on a tag/branch, not a commit SHA",
       "snippet": "- uses: actions/checkout@v7",
       "meaning": "Tags can be moved to malicious code (e.g. tj-actions/changed-files, 2025).",
-      "rule": "gha-unpinned-action",
-      "remediation": "pin `uses:` to a full 40-character commit SHA"
+      "evidence": "static",
+      "remediation": "pin `uses:` to a full 40-character commit SHA",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "fingerprint",
       "file": "source/vendor/supports-color/browser.js",
       "line": 6,
       "title": "fingerprint: user-agent",
       "snippet": "if (globalThis.navigator.userAgentData) {",
       "meaning": "Device-fingerprinting signal: combine several and a browser can be recognized without cookies. Seen 3 times.",
-      "rule": "fingerprint",
-      "remediation": "self-host the asset, or document and gate the host behind consent"
+      "evidence": "static",
+      "remediation": "self-host the asset, or document and gate the host behind consent",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "external-endpoint",
       "file": "source/index.d.ts",
       "line": 81,
       "title": "external-endpoint: en.wikipedia.org",
       "snippet": "Use an [8-bit unsigned number](https://en.wikipedia.org/wiki/ANSI_escape_code#8-bit) to set text color.",
       "meaning": "Unknown third-party host en.wikipedia.org: verify what it receives and whether it sets cookies/tracks. Seen 3 times.",
-      "rule": "external-endpoint"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "external-endpoint",
       "file": ".github/funding.yml",
       "line": 4,
       "title": "external-endpoint: sindresorhus.com",
       "snippet": "custom: https://sindresorhus.com/donate",
       "meaning": "Unknown third-party host sindresorhus.com: verify what it receives and whether it sets cookies/tracks.",
-      "rule": "external-endpoint"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "data-retention",
       "file": "(repo)",
       "line": 0,
       "title": "data-retention: data collected but no retention/expiry setting found",
       "snippet": "no retention/ttl/expiry/delete_after value in the repo",
       "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
-      "rule": "data-retention",
-      "remediation": "set an explicit retention period and delete the data when it ends"
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "referrer-policy",
       "file": "(repo)",
       "line": 0,
       "title": "referrer-policy: third-party requests with no Referrer-Policy",
       "snippet": "no Referrer-Policy header or <meta name=referrer>",
       "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
-      "rule": "referrer-policy",
-      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)"
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "privacy-doc",
       "file": "(repo)",
       "line": 0,
       "title": "privacy-doc: no privacy policy file",
       "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
-      "rule": "privacy-doc",
-      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected"
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
     },
     {
       "tool": "agent-checks",
       "severity": "low",
+      "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
       "title": "Coverage-low: only 19.9% of source bytes were inspected",
       "snippet": "27/35 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
-      "rule": "Coverage-low",
-      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them"
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
     },
     {
       "tool": "trust",
       "severity": "low",
+      "rule": "release-mutable",
       "file": "(github)",
       "line": 0,
       "title": "release-mutable: latest release v6.0.1 is not immutable: its tag or assets can be replaced",
       "snippet": "",
       "meaning": "Context signal only; never decides the verdict alone.",
-      "rule": "release-mutable"
+      "evidence": "api",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
+      "rule": "pii-email",
       "file": "code-of-conduct.md",
       "line": 1,
       "title": "pii-email: docs: 1 address(es) in code-of-conduct.md",
       "snippet": "s***@gmail.com",
       "meaning": "Docs publish these email addresses (contact/maintainer info); confirm they are meant to be public.",
-      "rule": "pii-email",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
+      "rule": "pii-email",
       "file": "license",
       "line": 1,
       "title": "pii-email: docs: 1 address(es) in license",
       "snippet": "s***@gmail.com",
       "meaning": "Docs publish these email addresses (contact/maintainer info); confirm they are meant to be public.",
-      "rule": "pii-email",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it"
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
     },
     {
       "tool": "privacy",
       "severity": "info",
+      "rule": "external-endpoint",
       "file": "package.json",
       "line": 7,
       "title": "external-endpoint: github.com",
       "snippet": "\"funding\": \"https://github.com/chalk/chalk?sponsor=1\",",
       "meaning": "Network destination github.com (known platform/infrastructure). Seen 8 times.",
-      "rule": "external-endpoint"
+      "evidence": "static",
+      "owner": "unowned"
     },
     {
       "tool": "trust",
       "severity": "info",
+      "rule": "trust-signals",
       "file": "(github)",
       "line": 0,
-      "title": "trust-signals: repo 4864d old, 23344 stars, 1569 forks, 67 contributors, owner 4167d old",
+      "title": "trust-signals: repo 4883d old, 23347 stars, 1934 forks, 67 contributors, owner 4186d old",
       "snippet": "",
       "meaning": "Context signal only; never decides the verdict alone.",
-      "rule": "trust-signals"
+      "evidence": "api",
+      "owner": "unowned"
     },
     {
       "tool": "trust",
       "severity": "info",
+      "rule": "commit-unsigned",
       "file": "(github)",
       "line": 0,
       "title": "commit-unsigned: default-branch commit is not signed (reason: unsigned)",
       "snippet": "",
       "meaning": "Context signal only; never decides the verdict alone.",
-      "rule": "commit-unsigned"
+      "evidence": "api",
+      "owner": "unowned"
     },
     {
       "tool": "trust",
       "severity": "info",
+      "rule": "tag-unsigned",
       "file": "(github)",
       "line": 0,
       "title": "tag-unsigned: latest tag v6.0.1 points at an unsigned commit (reason: unsigned)",
       "snippet": "",
       "meaning": "Context signal only; never decides the verdict alone.",
-      "rule": "tag-unsigned"
+      "evidence": "api",
+      "owner": "unowned"
     }
   ],
   "raw_findings_count": 16,
   "notes": [
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",
-    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)"
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "evidence: strongest api"
   ],
   "recommended_actions": [
     "No red flags found by static analysis. Still pin versions and install in a venv/container.",

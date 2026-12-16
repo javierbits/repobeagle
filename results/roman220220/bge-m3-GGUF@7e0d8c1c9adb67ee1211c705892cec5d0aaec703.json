@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 6 medium, 0 low findings worth a look",
+  "why": "No critical issues; 0 high, 2 medium, 0 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 6,
+    "medium": 2,
     "low": 0,
-    "info": 1
+    "info": 5
   },
   "meta": {
     "target": "https://huggingface.co/roman220220/bge-m3-GGUF",
-    "ref": null,
+    "ref": "7e0d8c1c9adb67ee1211c705892cec5d0aaec703",
     "commit": "7e0d8c1c9adb67ee1211c705892cec5d0aaec703",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 7e0d8c1c9adb67ee1211c705892cec5d0aaec703 + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 18.7,
-    "scanned_at": "2026-12-07T17:32:19Z",
+    "seconds": 53.7,
+    "scanned_at": "2026-12-16T17:10:31Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 2.2,
+        "seconds": 6.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.5,
+        "seconds": 7.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 0.2,
+        "seconds": 2.3,
         "ok": true,
         "files": 9
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 6,
+        "medium": 2,
         "low": 0,
-        "info": 1
+        "info": 5
       }
     },
     "capabilities": {
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 9,
       "files_scanned": 1,
-      "bytes_total": 6831170,
+      "bytes_total": 34112606,
       "bytes_scanned": 6861,
-      "bytes_scanned_pct": 0.1,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -281,7 +281,7 @@
     "scanned_sha": "7e0d8c1c9adb67ee1211c705892cec5d0aaec703",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -316,49 +316,13 @@
     },
     {
       "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "bge-m3-q4_k_m.gguf",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "bge-m3-f16.gguf",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:04f065e4b431\u2026 size 437778528",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "bge-m3-q5_k_m.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:c44fee60c75f\u2026 size 467662944",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "bge-m3-q6_k.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:7aa13b53e131\u2026 size 499415136",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "bge-m3-q8_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:31762ef6e59a\u2026 size 634553792",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "34 metadata key(s), 6820493 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -366,7 +330,43 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "gguf-metadata",
-      "file": "bge-m3-f16.gguf",
+      "file": "bge-m3-q4_k_m.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "34 metadata key(s), 6820493 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "bge-m3-q5_k_m.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "34 metadata key(s), 6820493 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "bge-m3-q6_k.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "34 metadata key(s), 6820493 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "bge-m3-q8_0.gguf",
       "line": 0,
       "title": "gguf-metadata: GGUF header inspected (no chat template)",
       "snippet": "34 metadata key(s), 6820493 bytes read",

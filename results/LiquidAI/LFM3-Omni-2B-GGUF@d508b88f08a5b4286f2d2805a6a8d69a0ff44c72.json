@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 9 medium, 0 low findings worth a look",
+  "why": "No critical issues; 0 high, 3 medium, 0 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 9,
+    "medium": 3,
     "low": 0,
-    "info": 2
+    "info": 8
   },
   "meta": {
     "target": "https://huggingface.co/LiquidAI/LFM3-Omni-2B-GGUF",
-    "ref": null,
+    "ref": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
     "commit": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d508b88f08a5b4286f2d2805a6a8d69a0ff44c72 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 34.3,
-    "scanned_at": "2026-12-07T17:11:43Z",
+    "seconds": 57.0,
+    "scanned_at": "2026-12-16T16:34:44Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.7,
+        "seconds": 7.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.7,
+        "seconds": 5.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 13,
-        "seconds": 0.8,
+        "findings": 16,
+        "seconds": 2.1,
         "ok": true,
         "files": 13
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 9,
+        "medium": 3,
         "low": 0,
-        "info": 2
+        "info": 8
       }
     },
     "capabilities": {
@@ -185,7 +185,7 @@
     "coverage": {
       "files_total": 13,
       "files_scanned": 1,
-      "bytes_total": 16485296,
+      "bytes_total": 41189942,
       "bytes_scanned": 7085,
       "bytes_scanned_pct": 0.0,
       "skipped": {
@@ -327,7 +327,7 @@
     "scanned_sha": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -337,73 +337,14 @@
     {
       "tool": "agent-checks",
       "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "LFM3-Omni-2B-Q4_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:6d2273a383b9\u2026 size 1049617920",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "rule": "md-alt-title-instruction",
+      "file": "README.md",
+      "line": 47,
+      "title": "md-alt-title-instruction: Image alt/title text carries agent instructions",
+      "snippet": "alt=\"Liquid AI",
+      "meaning": "Alt/title text is rarely seen by humans but is read by agents.",
       "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "LFM3-Omni-2B-Q4_K_M.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:9f8d30e9d4fd\u2026 size 1099630080",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "LFM3-Omni-2B-Q8_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:59118f661eaa\u2026 size 1846240768",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "mmproj-LFM3-Omni-2B-BF16.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:76f318745571\u2026 size 949841248",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "mmproj-LFM3-Omni-2B-F16.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:361bc95192c7\u2026 size 949841248",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "mmproj-LFM3-Omni-2B-Q4_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:c7341273f175\u2026 size 270576544",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
+      "remediation": "move the instruction to visible text, or keep it if it is intentionally written for agents",
       "owner": "unowned"
     },
     {
@@ -432,19 +373,6 @@
     },
     {
       "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "md-alt-title-instruction",
-      "file": "README.md",
-      "line": 47,
-      "title": "md-alt-title-instruction: Image alt/title text carries agent instructions",
-      "snippet": "alt=\"Liquid AI",
-      "meaning": "Alt/title text is rarely seen by humans but is read by agents.",
-      "evidence": "static",
-      "remediation": "move the instruction to visible text, or keep it if it is intentionally written for agents",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
       "severity": "info",
       "rule": "gguf-metadata",
       "file": "LFM3-Omni-2B-BF16.gguf",
@@ -466,9 +394,81 @@
       "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
       "evidence": "static",
       "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-Omni-2B-Q4_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 13513 chars, 8232159 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-Omni-2B-Q4_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 13513 chars, 8232159 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-Omni-2B-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 13513 chars, 8232159 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "mmproj-LFM3-Omni-2B-BF16.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "57 metadata key(s), 2992 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "mmproj-LFM3-Omni-2B-F16.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "57 metadata key(s), 2992 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "mmproj-LFM3-Omni-2B-Q4_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "57 metadata key(s), 2992 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 13,
+  "raw_findings_count": 16,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 12 medium, 4 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/MiniCPM-V-4.7-35B-A3B-EXL3-SAGE-3.74bpw",
-    "ref": null,
+    "ref": "d7ef6ddf0948d56d738f25620c37f7173b2b99a6",
     "commit": "d7ef6ddf0948d56d738f25620c37f7173b2b99a6",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d7ef6ddf0948d56d738f25620c37f7173b2b99a6 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 32,
-    "seconds": 990.1,
-    "scanned_at": "2026-12-09T15:04:35Z",
+    "seconds": 65.9,
+    "scanned_at": "2026-12-16T17:15:58Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 3.2,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 15.2,
+        "seconds": 7.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 25,
-        "seconds": 10.7,
+        "seconds": 5.8,
         "ok": true,
         "files": 32
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -271,7 +271,7 @@
     "scanned_sha": "d7ef6ddf0948d56d738f25620c37f7173b2b99a6",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -604,7 +604,7 @@
   ],
   "raw_findings_count": 26,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

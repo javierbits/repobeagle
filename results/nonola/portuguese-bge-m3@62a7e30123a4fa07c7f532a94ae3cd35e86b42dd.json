@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/nonola/portuguese-bge-m3",
-    "ref": null,
+    "ref": "62a7e30123a4fa07c7f532a94ae3cd35e86b42dd",
     "commit": "62a7e30123a4fa07c7f532a94ae3cd35e86b42dd",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 62a7e30123a4fa07c7f532a94ae3cd35e86b42dd + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 19.7,
-    "scanned_at": "2026-12-07T17:30:45Z",
+    "seconds": 23.2,
+    "scanned_at": "2026-12-16T17:08:28Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.6,
+        "seconds": 4.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.7,
+        "seconds": 13.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 1,
-        "seconds": 0.1,
+        "seconds": 0.3,
         "ok": true,
         "files": 10
       },
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 10,
       "files_scanned": 7,
-      "bytes_total": 2691445,
+      "bytes_total": 1399853429,
       "bytes_scanned": 4806,
-      "bytes_scanned_pct": 0.2,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -237,7 +237,7 @@
     "scanned_sha": "62a7e30123a4fa07c7f532a94ae3cd35e86b42dd",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -259,6 +259,7 @@
   ],
   "raw_findings_count": 1,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 3 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

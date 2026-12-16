@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 4 medium, 4 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/GLM-5.3-Flash-NVFP4",
-    "ref": null,
+    "ref": "b7d3cbf6a387259a187654cd1b7779918cb5ba40",
     "commit": "b7d3cbf6a387259a187654cd1b7779918cb5ba40",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ b7d3cbf6a387259a187654cd1b7779918cb5ba40 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 60,
-    "seconds": 967.6,
-    "scanned_at": "2026-12-09T15:04:13Z",
+    "seconds": 53.0,
+    "scanned_at": "2026-12-16T17:14:26Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 3.4,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.7,
+        "seconds": 7.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 52,
-        "seconds": 8.4,
+        "seconds": 2.9,
         "ok": true,
         "files": 60
       },
@@ -351,7 +351,7 @@
     "scanned_sha": "b7d3cbf6a387259a187654cd1b7779918cb5ba40",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -564,7 +564,7 @@
   ],
   "raw_findings_count": 53,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

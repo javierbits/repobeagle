@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 3,
+    "low": 2,
     "info": 2
   },
   "meta": {
     "target": "https://huggingface.co/keisuke-miyako/all-MiniLM-L6-v2-onnx-fp16",
-    "ref": null,
+    "ref": "f90207a78f1696ceaca49a15bc6156025ef3d0e0",
     "commit": "f90207a78f1696ceaca49a15bc6156025ef3d0e0",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f90207a78f1696ceaca49a15bc6156025ef3d0e0 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 31.6,
-    "scanned_at": "2026-12-07T17:27:06Z",
+    "seconds": 31.2,
+    "scanned_at": "2026-12-16T17:03:37Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.2,
+        "seconds": 1.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.6,
+        "seconds": 4.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,14 +45,14 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 5,
-        "seconds": 15.3,
+        "findings": 4,
+        "seconds": 18.1,
         "ok": false,
         "files": 9
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -69,7 +69,7 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 3,
+        "low": 2,
         "info": 2
       }
     },
@@ -111,7 +111,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 5,
+        "static": 4,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -127,14 +127,11 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -240,7 +237,7 @@
     "scanned_sha": "f90207a78f1696ceaca49a15bc6156025ef3d0e0",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -250,9 +247,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -263,26 +257,13 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19144,
+      "file": "vocab.txt",
+      "line": 18983,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19144. Disable with the env var named in the rule.",
+      "snippet": "scarf",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 10852,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -323,7 +304,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 5,
+  "raw_findings_count": 4,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

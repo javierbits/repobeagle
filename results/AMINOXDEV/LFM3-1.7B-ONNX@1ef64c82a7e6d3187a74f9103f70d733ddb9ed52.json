@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/AMINOXDEV/LFM3-1.7B-ONNX",
-    "ref": null,
+    "ref": "1ef64c82a7e6d3187a74f9103f70d733ddb9ed52",
     "commit": "1ef64c82a7e6d3187a74f9103f70d733ddb9ed52",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 1ef64c82a7e6d3187a74f9103f70d733ddb9ed52 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 14.8,
-    "scanned_at": "2026-12-07T17:08:01Z",
+    "seconds": 16.7,
+    "scanned_at": "2026-12-16T16:28:39Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.0,
+        "seconds": 2.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.1,
+        "seconds": 9.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 0.5,
+        "seconds": 0.7,
         "ok": true,
         "files": 11
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -275,7 +275,7 @@
     "scanned_sha": "1ef64c82a7e6d3187a74f9103f70d733ddb9ed52",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/AzeerDev/arabic-english-bge-m3",
-    "ref": null,
+    "ref": "194ab075bbd01ac7cd23adfe4d64bb4c4e8b5574",
     "commit": "194ab075bbd01ac7cd23adfe4d64bb4c4e8b5574",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 194ab075bbd01ac7cd23adfe4d64bb4c4e8b5574 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 16,
-    "seconds": 15.6,
-    "scanned_at": "2026-12-07T17:08:37Z",
+    "seconds": 9.9,
+    "scanned_at": "2026-12-16T16:29:18Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.4,
+        "seconds": 2.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.1,
+        "seconds": 3.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 2,
-        "seconds": 0.2,
+        "seconds": 0.1,
         "ok": true,
         "files": 16
       },
@@ -105,9 +105,9 @@
     "coverage": {
       "files_total": 16,
       "files_scanned": 11,
-      "bytes_total": 8029617,
+      "bytes_total": 1456694705,
       "bytes_scanned": 10110,
-      "bytes_scanned_pct": 0.1,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -251,7 +251,7 @@
     "scanned_sha": "194ab075bbd01ac7cd23adfe4d64bb4c4e8b5574",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -285,6 +285,7 @@
   ],
   "raw_findings_count": 2,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 4 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

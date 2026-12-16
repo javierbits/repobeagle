@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/kiel2/Kiel-2.5-Poly",
-    "ref": null,
+    "ref": "326e1625c49ce5bd748e8eb6a132b45d11aab7ae",
     "commit": "326e1625c49ce5bd748e8eb6a132b45d11aab7ae",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 326e1625c49ce5bd748e8eb6a132b45d11aab7ae + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 18.1,
-    "scanned_at": "2026-12-07T18:14:57Z",
+    "seconds": 13.8,
+    "scanned_at": "2026-12-16T17:04:08Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.4,
+        "seconds": 2.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.0,
+        "seconds": 5.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 5,
-        "seconds": 0.2,
+        "seconds": 0.3,
         "ok": true,
         "files": 13
       },
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 13,
       "files_scanned": 10,
-      "bytes_total": 183725,
+      "bytes_total": 714569648,
       "bytes_scanned": 8883,
-      "bytes_scanned_pct": 4.8,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -247,7 +247,7 @@
     "scanned_sha": "326e1625c49ce5bd748e8eb6a132b45d11aab7ae",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -327,6 +327,7 @@
   ],
   "raw_findings_count": 5,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

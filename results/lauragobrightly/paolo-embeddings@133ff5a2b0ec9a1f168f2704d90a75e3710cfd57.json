@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 5 high, 0 medium, 5 low findings worth a look",
+  "why": "No critical issues; 5 high, 0 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 5,
     "medium": 0,
-    "low": 5,
+    "low": 2,
     "info": 3
   },
   "meta": {
     "target": "https://huggingface.co/lauragobrightly/paolo-embeddings",
-    "ref": null,
+    "ref": "133ff5a2b0ec9a1f168f2704d90a75e3710cfd57",
     "commit": "133ff5a2b0ec9a1f168f2704d90a75e3710cfd57",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 133ff5a2b0ec9a1f168f2704d90a75e3710cfd57 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 27.3,
-    "scanned_at": "2026-12-07T18:15:17Z",
+    "seconds": 26.8,
+    "scanned_at": "2026-12-16T17:04:31Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.8,
+        "seconds": 2.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.1,
+        "seconds": 6.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,9 +45,9 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 13,
-        "seconds": 9.9,
-        "ok": true,
+        "findings": 10,
+        "seconds": 10.3,
+        "ok": false,
         "files": 11
       },
       "osv-scanner": {
@@ -62,14 +62,14 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": true,
+    "complete": false,
     "cache": "miss",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 5,
         "medium": 0,
-        "low": 5,
+        "low": 2,
         "info": 3
       }
     },
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 11,
       "files_scanned": 8,
-      "bytes_total": 1801148,
+      "bytes_total": 135241148,
       "bytes_scanned": 728949,
-      "bytes_scanned_pct": 40.5,
+      "bytes_scanned_pct": 0.5,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -166,7 +166,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 13,
+        "static": 10,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -182,22 +182,14 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690",
-        "14101"
-      ],
-      "uploads": [
-        "uploads accepted with no size cap found",
-        "file upload"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -206,7 +198,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -215,7 +207,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -224,7 +216,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -233,7 +225,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -242,7 +234,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -251,7 +243,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -260,7 +252,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -269,7 +261,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -278,7 +270,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -287,7 +279,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 11,
         "hits": 0,
         "suppressed": 0,
@@ -300,7 +292,7 @@
     "scanned_sha": "133ff5a2b0ec9a1f168f2704d90a75e3710cfd57",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -310,14 +302,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690",
-      "14101"
-    ],
-    "uploads": [
-      "uploads accepted with no size cap found",
-      "file upload"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -400,45 +384,6 @@
     {
       "tool": "privacy",
       "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 10850,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 14261,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "upload-limit",
-      "file": "(repo)",
-      "line": 0,
-      "title": "upload-limit: uploads accepted with no size cap found",
-      "snippet": "no max file/body size setting in the repo",
-      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
-      "evidence": "static",
-      "remediation": "state and enforce the upload size/type limit",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
       "rule": "privacy-doc",
       "file": "(repo)",
       "line": 0,
@@ -474,25 +419,29 @@
       "owner": "unowned"
     },
     {
-      "tool": "privacy",
+      "tool": "agent-checks",
       "severity": "info",
-      "rule": "upload-surface",
+      "rule": "Slow-file",
       "file": "tokenizer.json",
-      "line": 18245,
-      "title": "upload-surface: file upload",
-      "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
-      "remediation": "check where the uploaded file is stored and who can read it",
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 13,
+  "raw_findings_count": 10,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

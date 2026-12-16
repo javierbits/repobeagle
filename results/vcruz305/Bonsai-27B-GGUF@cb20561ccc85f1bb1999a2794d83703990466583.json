@@ -1,36 +1,36 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 7 medium, 0 low findings worth a look",
+  "why": "No critical issues; 6 high, 0 medium, 0 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 1,
-    "medium": 7,
+    "high": 6,
+    "medium": 0,
     "low": 0,
-    "info": 1
+    "info": 8
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Bonsai-27B-GGUF",
-    "ref": null,
+    "ref": "cb20561ccc85f1bb1999a2794d83703990466583",
     "commit": "cb20561ccc85f1bb1999a2794d83703990466583",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ cb20561ccc85f1bb1999a2794d83703990466583 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 10.2,
-    "scanned_at": "2026-12-09T15:39:12Z",
+    "seconds": 93.6,
+    "scanned_at": "2026-12-16T17:14:39Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.4,
+        "seconds": 8.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.0,
+        "seconds": 4.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 9,
-        "seconds": 0.2,
+        "findings": 14,
+        "seconds": 2.7,
         "ok": true,
         "files": 13
       },
@@ -67,10 +67,10 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 1,
-        "medium": 7,
+        "high": 6,
+        "medium": 0,
         "low": 0,
-        "info": 1
+        "info": 8
       }
     },
     "capabilities": {
@@ -115,9 +115,9 @@
     "coverage": {
       "files_total": 13,
       "files_scanned": 3,
-      "bytes_total": 10962549,
+      "bytes_total": 65676758,
       "bytes_scanned": 16763,
-      "bytes_scanned_pct": 0.2,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -146,7 +146,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 9,
+        "static": 14,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -261,7 +261,7 @@
     "scanned_sha": "cb20561ccc85f1bb1999a2794d83703990466583",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -282,85 +282,61 @@
     },
     {
       "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
       "file": "Bonsai-27B-Q3_K_M.gguf",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:aa8f787f12af\u2026 size 13301441888",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
       "evidence": "static",
       "owner": "unowned"
     },
     {
       "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
       "file": "Bonsai-27B-Q4_K_M.gguf",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:764f840f471c\u2026 size 16547399008",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
       "evidence": "static",
       "owner": "unowned"
     },
     {
       "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
       "file": "Bonsai-27B-Q5_K_M.gguf",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:75893335f4d4\u2026 size 19231098208",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
       "evidence": "static",
       "owner": "unowned"
     },
     {
       "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
       "file": "Bonsai-27B-Q6_K.gguf",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:a41e4abf03a4\u2026 size 22082528608",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
       "evidence": "static",
       "owner": "unowned"
     },
     {
       "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
       "file": "Bonsai-27B-Q8_0.gguf",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:35b08415d1e7\u2026 size 28595762240",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "Bonsai-27B-mmproj-BF16.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:acaf5b55d24e\u2026 size 931145760",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "Bonsai-27B-mmproj-Q8_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:eb561d41a7bb\u2026 size 629246880",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -375,9 +351,93 @@
       "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
       "evidence": "static",
       "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Bonsai-27B-Q3_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 7764 chars, 10942653 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Bonsai-27B-Q4_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 7764 chars, 10942653 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Bonsai-27B-Q5_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 7764 chars, 10942653 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Bonsai-27B-Q6_K.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 7764 chars, 10942653 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Bonsai-27B-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 7764 chars, 10942365 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Bonsai-27B-mmproj-BF16.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "24 metadata key(s), 1090 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Bonsai-27B-mmproj-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "24 metadata key(s), 1090 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 9,
+  "raw_findings_count": 14,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

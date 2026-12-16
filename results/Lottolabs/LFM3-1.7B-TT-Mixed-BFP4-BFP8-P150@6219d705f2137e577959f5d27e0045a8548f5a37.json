@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 3 high, 9 medium, 15 low findings worth a look",
+  "why": "No critical issues; 4 high, 24 medium, 15 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 3,
-    "medium": 9,
+    "high": 4,
+    "medium": 24,
     "low": 15,
-    "info": 3
+    "info": 11
   },
   "meta": {
     "target": "https://huggingface.co/Lottolabs/LFM3-1.7B-TT-Mixed-BFP4-BFP8-P150",
-    "ref": null,
+    "ref": "6219d705f2137e577959f5d27e0045a8548f5a37",
     "commit": "6219d705f2137e577959f5d27e0045a8548f5a37",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (2 archives/binaries listed, not downloaded)",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 6219d705f2137e577959f5d27e0045a8548f5a37 + sparse checkout (2 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 324,
-    "seconds": 57.1,
-    "scanned_at": "2026-12-07T17:12:15Z",
+    "seconds": 158.3,
+    "scanned_at": "2026-12-16T16:36:36Z",
     "tools": {
       "gitleaks": {
         "findings": 3,
-        "seconds": 11.9,
+        "seconds": 16.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 1.8,
+        "seconds": 5.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 12,
-        "seconds": 0.2,
+        "seconds": 0.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 34,
-        "seconds": 28.5,
+        "findings": 36,
+        "seconds": 119.1,
         "ok": true,
         "files": 324
       },
@@ -67,10 +67,10 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 3,
-        "medium": 9,
+        "high": 4,
+        "medium": 24,
         "low": 15,
-        "info": 3
+        "info": 11
       }
     },
     "capabilities": {
@@ -228,9 +228,9 @@
     "coverage": {
       "files_total": 324,
       "files_scanned": 257,
-      "bytes_total": 50288720,
+      "bytes_total": 1199028727,
       "bytes_scanned": 11351659,
-      "bytes_scanned_pct": 22.6,
+      "bytes_scanned_pct": 0.9,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -278,7 +278,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 30,
+        "static": 54,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -407,7 +407,7 @@
     "scanned_sha": "6219d705f2137e577959f5d27e0045a8548f5a37",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -466,6 +466,18 @@
       "owner": "unowned"
     },
     {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "model-custom-code-missing",
+      "file": "checkpoint/config.json",
+      "line": 0,
+      "title": "model-custom-code-missing: auto_map points at a file that is not in the repo",
+      "snippet": "modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
       "tool": "bandit",
       "severity": "medium",
       "rule": "Bandit B310",
@@ -507,11 +519,23 @@
     {
       "tool": "agent-checks",
       "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "checkpoint/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "checkpoint/global.safetensors",
+      "file": "checkpoint/layer-L07.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:759a7a462694\u2026 size 802820528",
+      "snippet": "oid sha256:f49b606390d2\u2026 size 52278888",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -520,10 +544,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "checkpoint/layer-L00.safetensors",
+      "file": "checkpoint/layer-L08.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:ec2c25c1e060\u2026 size 52278888",
+      "snippet": "oid sha256:630179523107\u2026 size 45601664",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -532,10 +556,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "checkpoint/layer-L01.safetensors",
+      "file": "checkpoint/layer-L09.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:5fcda0a687d7\u2026 size 52278888",
+      "snippet": "oid sha256:d4c1ce95142d\u2026 size 52278888",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -544,11 +568,179 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "(many files)",
+      "file": "checkpoint/layer-L10.safetensors",
       "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x26 total",
-      "snippet": "checkpoint/layer-L02.safetensors, checkpoint/layer-L03.safetensors, checkpoint/layer-L04.safetensors, ...",
-      "meaning": "23 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:588e71d9d578\u2026 size 45601680",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L11.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:becbfeac5586\u2026 size 52278904",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L12.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:d9e4682720dd\u2026 size 45601680",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L13.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:36e556a63454\u2026 size 52278904",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L14.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:876eb44ba687\u2026 size 45601680",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L15.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:dba7af40ce30\u2026 size 52278904",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L16.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:cd92e25906aa\u2026 size 45601680",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L17.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:6e7fbde038c8\u2026 size 52278904",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L18.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:d93b6ebdbc33\u2026 size 45601680",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L19.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:948151a157c5\u2026 size 52278904",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L20.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:fc9192c6eb77\u2026 size 45601680",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L21.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:7d6acacee3c0\u2026 size 52278904",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L22.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:4332997bdec7\u2026 size 45601680",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "checkpoint/layer-L23.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:38e438853948\u2026 size 52278904",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "drafter/model.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:cf09d743b995\u2026 size 314647448",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -762,11 +954,107 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 22.6% of source bytes were inspected",
+      "title": "Coverage-low: only 0.9% of source bytes were inspected",
       "snippet": "257/324 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
       "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "checkpoint/global.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "4 tensor(s), metadata keys: codec; 432 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "checkpoint/layer-L00.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "15 tensor(s), metadata keys: codec; 1640 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "checkpoint/layer-L01.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "15 tensor(s), metadata keys: codec; 1640 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "checkpoint/layer-L02.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "22 tensor(s), metadata keys: codec; 2432 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "checkpoint/layer-L03.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "15 tensor(s), metadata keys: codec; 1640 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "checkpoint/layer-L04.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "22 tensor(s), metadata keys: codec; 2432 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "checkpoint/layer-L05.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "15 tensor(s), metadata keys: codec; 1640 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "checkpoint/layer-L06.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "22 tensor(s), metadata keys: codec; 2432 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -807,8 +1095,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 52,
+  "raw_findings_count": 54,
   "notes": [
+    "gitleaks skipped 8 sparse file(s) over 4 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

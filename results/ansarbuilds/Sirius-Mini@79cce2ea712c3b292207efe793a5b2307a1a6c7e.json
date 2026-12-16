@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/ansarbuilds/Sirius-Mini",
-    "ref": null,
+    "ref": "79cce2ea712c3b292207efe793a5b2307a1a6c7e",
     "commit": "79cce2ea712c3b292207efe793a5b2307a1a6c7e",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 79cce2ea712c3b292207efe793a5b2307a1a6c7e + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 7,
-    "seconds": 34.0,
-    "scanned_at": "2026-12-07T17:21:30Z",
+    "seconds": 25.6,
+    "scanned_at": "2026-12-16T16:55:26Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.0,
+        "seconds": 3.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.4,
+        "seconds": 6.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 10.2,
+        "seconds": 10.3,
         "ok": false,
         "files": 7
       },
@@ -237,7 +237,7 @@
     "scanned_sha": "79cce2ea712c3b292207efe793a5b2307a1a6c7e",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

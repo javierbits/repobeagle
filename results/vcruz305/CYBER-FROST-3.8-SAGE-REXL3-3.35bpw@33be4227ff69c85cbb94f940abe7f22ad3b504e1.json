@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 4 medium, 5 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/CYBER-FROST-3.8-SAGE-REXL3-3.35bpw",
-    "ref": null,
+    "ref": "33be4227ff69c85cbb94f940abe7f22ad3b504e1",
     "commit": "33be4227ff69c85cbb94f940abe7f22ad3b504e1",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 33be4227ff69c85cbb94f940abe7f22ad3b504e1 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 27,
-    "seconds": 940.3,
-    "scanned_at": "2026-12-09T16:13:48Z",
+    "seconds": 261.5,
+    "scanned_at": "2026-12-16T17:17:27Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 6.7,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.1,
+        "seconds": 11.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 19,
-        "seconds": 13.7,
+        "seconds": 42.1,
         "ok": true,
         "files": 27
       },
@@ -281,7 +281,7 @@
     "scanned_sha": "33be4227ff69c85cbb94f940abe7f22ad3b504e1",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -551,7 +551,7 @@
   ],
   "raw_findings_count": 20,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

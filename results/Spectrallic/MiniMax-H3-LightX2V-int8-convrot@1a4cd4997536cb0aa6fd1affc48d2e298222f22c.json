@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Spectrallic/MiniMax-H3-LightX2V-int8-convrot",
-    "ref": null,
+    "ref": "1a4cd4997536cb0aa6fd1affc48d2e298222f22c",
     "commit": "1a4cd4997536cb0aa6fd1affc48d2e298222f22c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 1a4cd4997536cb0aa6fd1affc48d2e298222f22c + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 12,
-    "seconds": 11.9,
-    "scanned_at": "2026-12-07T17:13:18Z",
+    "seconds": 24.8,
+    "scanned_at": "2026-12-16T16:40:10Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.1,
+        "seconds": 3.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.5,
+        "seconds": 8.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 0.2,
+        "seconds": 0.7,
         "ok": true,
         "files": 12
       },
@@ -115,9 +115,9 @@
     "coverage": {
       "files_total": 12,
       "files_scanned": 1,
-      "bytes_total": 409712,
+      "bytes_total": 83881546480,
       "bytes_scanned": 8273,
-      "bytes_scanned_pct": 2.0,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -270,7 +270,7 @@
     "scanned_sha": "1a4cd4997536cb0aa6fd1affc48d2e298222f22c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -361,6 +361,7 @@
   ],
   "raw_findings_count": 6,
   "notes": [
+    "gitleaks skipped 4 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

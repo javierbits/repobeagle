@@ -1,5 +1,5 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/alphaedge-ai/bge-m3-jpn-16384",
-    "ref": null,
+    "ref": "80be80e20aa8a661a2d74079a5007df4e7cdb790",
     "commit": "80be80e20aa8a661a2d74079a5007df4e7cdb790",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 80be80e20aa8a661a2d74079a5007df4e7cdb790 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 20.1,
-    "scanned_at": "2026-12-14T12:58:24Z",
+    "seconds": 26.2,
+    "scanned_at": "2026-12-16T16:51:10Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.9,
+        "seconds": 3.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.7,
+        "seconds": 6.0,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 10.1,
+        "seconds": 10.2,
         "ok": false,
         "files": 9
       },
@@ -264,7 +264,7 @@
     "scanned_sha": "80be80e20aa8a661a2d74079a5007df4e7cdb790",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

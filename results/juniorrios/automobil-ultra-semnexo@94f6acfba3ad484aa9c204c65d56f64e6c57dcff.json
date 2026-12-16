@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 2 high, 4 medium, 9 low findings worth a look",
+  "why": "No critical issues; 2 high, 7 medium, 9 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 2,
-    "medium": 4,
+    "medium": 7,
     "low": 9,
-    "info": 7
+    "info": 6
   },
   "meta": {
     "target": "https://huggingface.co/juniorrios/automobil-ultra-semnexo",
-    "ref": null,
+    "ref": "94f6acfba3ad484aa9c204c65d56f64e6c57dcff",
     "commit": "94f6acfba3ad484aa9c204c65d56f64e6c57dcff",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (1 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 94f6acfba3ad484aa9c204c65d56f64e6c57dcff + sparse checkout (1 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 32,
-    "seconds": 66.8,
-    "scanned_at": "2026-12-07T17:27:20Z",
+    "seconds": 33.8,
+    "scanned_at": "2026-12-16T17:02:03Z",
     "tools": {
       "gitleaks": {
         "findings": 2,
-        "seconds": 5.7,
+        "seconds": 5.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.9,
+        "seconds": 5.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 8,
-        "seconds": 2.9,
+        "seconds": 1.0,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 10,
-        "seconds": 5.4,
+        "findings": 12,
+        "seconds": 4.7,
         "ok": true,
         "files": 32
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 2,
-        "medium": 4,
+        "medium": 7,
         "low": 9,
-        "info": 7
+        "info": 6
       }
     },
     "capabilities": {
@@ -166,9 +166,9 @@
     "coverage": {
       "files_total": 32,
       "files_scanned": 22,
-      "bytes_total": 25026899,
+      "bytes_total": 3482597730,
       "bytes_scanned": 237786,
-      "bytes_scanned_pct": 1.0,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -207,7 +207,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 22,
+        "static": 24,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -336,7 +336,7 @@
     "scanned_sha": "94f6acfba3ad484aa9c204c65d56f64e6c57dcff",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -359,7 +359,7 @@
       "tool": "gitleaks",
       "severity": "high",
       "rule": "Hardcoded secret",
-      "file": "modeling_lfm3.py",
+      "file": "v1.1-rlvr/modeling_lfm3.py",
       "line": 836,
       "title": "Hardcoded secret: generic-api-key",
       "snippet": "AutoTokenizer, Lfm3Fo...",
@@ -372,7 +372,7 @@
       "tool": "gitleaks",
       "severity": "high",
       "rule": "Hardcoded secret",
-      "file": "v1.1-rlvr/modeling_lfm3.py",
+      "file": "modeling_lfm3.py",
       "line": 836,
       "title": "Hardcoded secret: generic-api-key",
       "snippet": "AutoTokenizer, Lfm3Fo...",
@@ -418,6 +418,42 @@
       "meaning": "Possible SQL injection vector through string-based query construction.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "v1.1-rlvr/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "v1.1-rlvr/model.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:46c2b1267ef1\u2026 size 3457635448",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -541,7 +577,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 1.0% of source bytes were inspected",
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
       "snippet": "22/32 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -597,18 +633,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "v1.1-rlvr/model.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "286 tensor(s), metadata keys: format; 32376 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
       "tool": "privacy",
       "severity": "info",
       "rule": "upload-limit",
@@ -634,8 +658,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 22,
+  "raw_findings_count": 24,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 9 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

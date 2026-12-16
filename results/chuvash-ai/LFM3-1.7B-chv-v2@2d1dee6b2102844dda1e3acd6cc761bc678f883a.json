@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look",
+  "why": "No critical issues; 1 high, 1 medium, 3 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 1,
-    "medium": 0,
+    "medium": 1,
     "low": 3,
     "info": 3
   },
   "meta": {
     "target": "https://huggingface.co/chuvash-ai/LFM3-1.7B-chv-v2",
-    "ref": null,
+    "ref": "2d1dee6b2102844dda1e3acd6cc761bc678f883a",
     "commit": "2d1dee6b2102844dda1e3acd6cc761bc678f883a",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 2d1dee6b2102844dda1e3acd6cc761bc678f883a + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 25.0,
-    "scanned_at": "2026-12-07T18:14:13Z",
+    "seconds": 23.8,
+    "scanned_at": "2026-12-16T16:57:06Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 3.0,
+        "seconds": 3.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.8,
+        "seconds": 6.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.9,
+        "seconds": 0.6,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 6,
-        "seconds": 1.5,
+        "findings": 7,
+        "seconds": 1.6,
         "ok": true,
         "files": 13
       },
@@ -68,7 +68,7 @@
       "unowned": {
         "critical": 0,
         "high": 1,
-        "medium": 0,
+        "medium": 1,
         "low": 3,
         "info": 3
       }
@@ -115,9 +115,9 @@
     "coverage": {
       "files_total": 13,
       "files_scanned": 8,
-      "bytes_total": 8350864,
+      "bytes_total": 3465953936,
       "bytes_scanned": 65156,
-      "bytes_scanned_pct": 0.8,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -152,7 +152,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 7,
+        "static": 8,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -278,7 +278,7 @@
     "scanned_sha": "2d1dee6b2102844dda1e3acd6cc761bc678f883a",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -305,6 +305,18 @@
       "meaning": "A credential is committed in the repo (redacted).",
       "evidence": "static",
       "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -382,8 +394,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 7,
+  "raw_findings_count": 8,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 9 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

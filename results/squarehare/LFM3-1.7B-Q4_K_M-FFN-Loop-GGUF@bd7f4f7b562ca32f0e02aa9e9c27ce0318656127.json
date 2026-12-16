@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/squarehare/LFM3-1.7B-Q4_K_M-FFN-Loop-GGUF",
-    "ref": null,
+    "ref": "bd7f4f7b562ca32f0e02aa9e9c27ce0318656127",
     "commit": "bd7f4f7b562ca32f0e02aa9e9c27ce0318656127",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ bd7f4f7b562ca32f0e02aa9e9c27ce0318656127 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 12,
-    "seconds": 15.5,
-    "scanned_at": "2026-12-07T17:33:21Z",
+    "seconds": 22.8,
+    "scanned_at": "2026-12-16T17:11:07Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 2.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.5,
+        "seconds": 6.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 4,
-        "seconds": 0.9,
+        "seconds": 0.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 1,
-        "seconds": 1.2,
+        "seconds": 1.1,
         "ok": true,
         "files": 12
       },
@@ -247,7 +247,7 @@
     "scanned_sha": "bd7f4f7b562ca32f0e02aa9e9c27ce0318656127",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-6bit",
-    "ref": null,
+    "ref": "4c82ff2c33ab30437632d02c779b4fd26f53778f",
     "commit": "4c82ff2c33ab30437632d02c779b4fd26f53778f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 4c82ff2c33ab30437632d02c779b4fd26f53778f + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 14,
-    "seconds": 937.0,
-    "scanned_at": "2026-12-11T14:37:54Z",
+    "seconds": 35.7,
+    "scanned_at": "2026-12-16T16:43:42Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 5.7,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 16.9,
+        "seconds": 13.6,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 9,
-        "seconds": 5.1,
+        "seconds": 3.9,
         "ok": true,
         "files": 14
       },
@@ -311,7 +311,7 @@
     "scanned_sha": "4c82ff2c33ab30437632d02c779b4fd26f53778f",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -439,7 +439,7 @@
   ],
   "raw_findings_count": 9,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 5 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 9 medium, 6 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
-    "ref": null,
+    "ref": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
     "commit": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (3 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 + sparse checkout (3 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 27,
-    "seconds": 41.8,
-    "scanned_at": "2026-12-07T18:15:58Z",
+    "seconds": 37.4,
+    "scanned_at": "2026-12-16T17:10:37Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 4.2,
+        "seconds": 4.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.5,
+        "seconds": 7.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 5,
-        "seconds": 1.2,
+        "seconds": 0.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 14,
-        "seconds": 15.9,
+        "seconds": 16.4,
         "ok": true,
         "files": 27
       },
@@ -306,9 +306,9 @@
     "coverage": {
       "files_total": 27,
       "files_scanned": 14,
-      "bytes_total": 8694990,
+      "bytes_total": 99551950,
       "bytes_scanned": 1341781,
-      "bytes_scanned_pct": 15.4,
+      "bytes_scanned_pct": 1.3,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -473,7 +473,7 @@
     "scanned_sha": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -670,7 +670,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 15.4% of source bytes were inspected",
+      "title": "Coverage-low: only 1.3% of source bytes were inspected",
       "snippet": "14/27 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -776,6 +776,7 @@
   ],
   "raw_findings_count": 23,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

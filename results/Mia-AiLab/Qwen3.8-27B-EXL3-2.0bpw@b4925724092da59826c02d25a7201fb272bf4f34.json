@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 8 high, 0 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Mia-AiLab/Qwen3.8-27B-EXL3-2.0bpw",
-    "ref": null,
+    "ref": "b4925724092da59826c02d25a7201fb272bf4f34",
     "commit": "b4925724092da59826c02d25a7201fb272bf4f34",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ b4925724092da59826c02d25a7201fb272bf4f34 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 22,
-    "seconds": 681.5,
-    "scanned_at": "2026-12-09T00:57:09Z",
+    "seconds": 49.1,
+    "scanned_at": "2026-12-16T16:35:50Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 645.1,
+        "seconds": 5.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.2,
+        "seconds": 9.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 15,
-        "seconds": 19.0,
+        "seconds": 24.4,
         "ok": false,
         "files": 22
       },
@@ -271,7 +271,7 @@
     "scanned_sha": "b4925724092da59826c02d25a7201fb272bf4f34",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -484,6 +484,7 @@
   ],
   "raw_findings_count": 16,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

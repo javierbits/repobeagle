@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/MahradHosseini/bge-m3-onnx-o3",
-    "ref": null,
+    "ref": "c69009f2e834d4865d7cfbfd0f67fe023505c858",
     "commit": "c69009f2e834d4865d7cfbfd0f67fe023505c858",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ c69009f2e834d4865d7cfbfd0f67fe023505c858 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 21.0,
-    "scanned_at": "2026-12-07T18:11:25Z",
+    "seconds": 14.2,
+    "scanned_at": "2026-12-16T16:34:21Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.5,
+        "seconds": 2.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.8,
+        "seconds": 6.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 0.3,
+        "seconds": 0.1,
         "ok": true,
         "files": 10
       },
@@ -255,7 +255,7 @@
     "scanned_sha": "c69009f2e834d4865d7cfbfd0f67fe023505c858",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

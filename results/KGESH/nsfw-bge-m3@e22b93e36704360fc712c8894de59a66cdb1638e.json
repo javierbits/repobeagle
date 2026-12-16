@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/KGESH/nsfw-bge-m3",
-    "ref": null,
+    "ref": "e22b93e36704360fc712c8894de59a66cdb1638e",
     "commit": "e22b93e36704360fc712c8894de59a66cdb1638e",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ e22b93e36704360fc712c8894de59a66cdb1638e + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 17,
-    "seconds": 26.8,
-    "scanned_at": "2026-12-07T17:10:49Z",
+    "seconds": 34.9,
+    "scanned_at": "2026-12-16T16:33:41Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.3,
+        "seconds": 4.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.8,
+        "seconds": 7.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 5,
-        "seconds": 0.5,
+        "seconds": 1.3,
         "ok": true,
         "files": 17
       },
@@ -105,9 +105,9 @@
     "coverage": {
       "files_total": 17,
       "files_scanned": 11,
-      "bytes_total": 6899558,
+      "bytes_total": 2277918566,
       "bytes_scanned": 30884,
-      "bytes_scanned_pct": 0.4,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -269,7 +269,7 @@
     "scanned_sha": "e22b93e36704360fc712c8894de59a66cdb1638e",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -349,6 +349,7 @@
   ],
   "raw_findings_count": 5,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

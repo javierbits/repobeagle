@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Inkling-2-Mini-TFQ-4.50",
-    "ref": null,
+    "ref": "343fcf6710f25548c27d10e663f0633ea704954d",
     "commit": "343fcf6710f25548c27d10e663f0633ea704954d",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 343fcf6710f25548c27d10e663f0633ea704954d + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 38,
-    "seconds": 813.2,
-    "scanned_at": "2026-12-11T14:19:08Z",
+    "seconds": 19.0,
+    "scanned_at": "2026-12-16T16:41:18Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 778.3,
+        "seconds": 3.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 17.5,
+        "seconds": 6.6,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 5,
-        "seconds": 8.4,
+        "seconds": 1.9,
         "ok": true,
         "files": 38
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -293,7 +293,7 @@
     "scanned_sha": "343fcf6710f25548c27d10e663f0633ea704954d",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -386,6 +386,7 @@
   ],
   "raw_findings_count": 6,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

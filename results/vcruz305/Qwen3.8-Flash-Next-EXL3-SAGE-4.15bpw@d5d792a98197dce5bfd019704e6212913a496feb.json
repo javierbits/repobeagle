@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 2 medium, 5 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Qwen3.8-Flash-Next-EXL3-SAGE-4.15bpw",
-    "ref": null,
+    "ref": "d5d792a98197dce5bfd019704e6212913a496feb",
     "commit": "d5d792a98197dce5bfd019704e6212913a496feb",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d5d792a98197dce5bfd019704e6212913a496feb + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 24,
-    "seconds": 1073.5,
-    "scanned_at": "2026-12-09T15:22:35Z",
+    "seconds": 94.8,
+    "scanned_at": "2026-12-16T17:17:33Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 1.5,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.2,
+        "seconds": 3.4,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 17,
-        "seconds": 50.0,
+        "seconds": 32.0,
         "ok": true,
         "files": 24
       },
@@ -257,7 +257,7 @@
     "scanned_sha": "d5d792a98197dce5bfd019704e6212913a496feb",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -502,7 +502,7 @@
   ],
   "raw_findings_count": 18,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

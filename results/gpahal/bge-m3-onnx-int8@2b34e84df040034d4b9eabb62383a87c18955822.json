@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 5 medium, 3 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/gpahal/bge-m3-onnx-int8",
-    "ref": null,
+    "ref": "2b34e84df040034d4b9eabb62383a87c18955822",
     "commit": "2b34e84df040034d4b9eabb62383a87c18955822",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 2b34e84df040034d4b9eabb62383a87c18955822 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 17.0,
-    "scanned_at": "2026-12-07T17:24:57Z",
+    "seconds": 13.4,
+    "scanned_at": "2026-12-16T16:59:59Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.6,
+        "seconds": 2.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.2,
+        "seconds": 4.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,7 +40,7 @@
       },
       "bandit": {
         "findings": 5,
-        "seconds": 0.7,
+        "seconds": 0.4,
         "ok": true,
         "version": "1.9.4"
       },
@@ -283,7 +283,7 @@
     "scanned_sha": "2b34e84df040034d4b9eabb62383a87c18955822",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

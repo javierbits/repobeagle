@@ -1,5 +1,5 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 9 low findings worth a look",
   "counts": {
@@ -17,18 +17,18 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 61,
-    "seconds": 20.7,
-    "scanned_at": "2026-12-14T05:52:26Z",
+    "seconds": 39.9,
+    "scanned_at": "2026-12-16T16:22:08Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 0.8,
+        "seconds": 5.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.7,
+        "seconds": 11.6,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 15,
-        "seconds": 3.2,
+        "seconds": 8.0,
         "ok": true,
         "files": 61
       },
@@ -57,7 +57,7 @@
       },
       "trust": {
         "findings": 4,
-        "seconds": 2.0,
+        "seconds": 1.6,
         "ok": true
       }
     },
@@ -664,7 +664,7 @@
     "scanned_sha": "d5e53849ce96ee1dd8a9a8daa50942bc820d7811",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.0",
+      "version": "1.205.1",
       "mode": "github"
     }
   },
@@ -906,7 +906,7 @@
       "rule": "trust-signals",
       "file": "(github)",
       "line": 0,
-      "title": "trust-signals: repo 3505d old, 45448 stars, 1375 forks, 263 contributors, owner 4985d old",
+      "title": "trust-signals: repo 3507d old, 45399 stars, 1381 forks, 263 contributors, owner 4988d old",
       "snippet": "",
       "meaning": "Context signal only; never decides the verdict alone.",
       "evidence": "api",

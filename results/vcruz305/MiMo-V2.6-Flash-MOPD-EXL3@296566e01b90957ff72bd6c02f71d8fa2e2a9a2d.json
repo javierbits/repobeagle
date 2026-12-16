@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 8 medium, 4 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/MiMo-V2.6-Flash-MOPD-EXL3",
-    "ref": null,
+    "ref": "296566e01b90957ff72bd6c02f71d8fa2e2a9a2d",
     "commit": "296566e01b90957ff72bd6c02f71d8fa2e2a9a2d",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 296566e01b90957ff72bd6c02f71d8fa2e2a9a2d + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 100,
-    "seconds": 961.3,
-    "scanned_at": "2026-12-09T15:04:07Z",
+    "seconds": 49.7,
+    "scanned_at": "2026-12-16T17:15:36Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 7.0,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.2,
+        "seconds": 8.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,19 +40,19 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 7.3,
+        "seconds": 2.9,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 55,
-        "seconds": 25.8,
+        "seconds": 15.4,
         "ok": true,
         "files": 100
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -297,7 +297,7 @@
     "scanned_sha": "296566e01b90957ff72bd6c02f71d8fa2e2a9a2d",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -558,7 +558,7 @@
   ],
   "raw_findings_count": 56,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 3 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/skillsafe-ai/all-minilm-l6-v2",
-    "ref": null,
+    "ref": "de4aaa96e1660bbc9ee25a083f3feb905af95b1d",
     "commit": "de4aaa96e1660bbc9ee25a083f3feb905af95b1d",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ de4aaa96e1660bbc9ee25a083f3feb905af95b1d + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 4.0,
-    "scanned_at": "2026-12-07T18:28:39Z",
+    "seconds": 16.1,
+    "scanned_at": "2026-12-16T17:10:45Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 0.4,
+        "seconds": 3.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 1.7,
+        "seconds": 6.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 0.2,
+        "seconds": 0.5,
         "ok": true,
         "files": 9
       },
@@ -257,7 +257,7 @@
     "scanned_sha": "de4aaa96e1660bbc9ee25a083f3feb905af95b1d",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

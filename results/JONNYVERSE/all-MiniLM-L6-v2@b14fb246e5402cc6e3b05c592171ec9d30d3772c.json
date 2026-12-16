@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
+  "why": "No critical issues; 0 high, 6 medium, 5 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
-    "low": 2,
-    "info": 9
+    "medium": 6,
+    "low": 5,
+    "info": 3
   },
   "meta": {
     "target": "https://huggingface.co/JONNYVERSE/all-MiniLM-L6-v2",
-    "ref": null,
+    "ref": "b14fb246e5402cc6e3b05c592171ec9d30d3772c",
     "commit": "b14fb246e5402cc6e3b05c592171ec9d30d3772c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ b14fb246e5402cc6e3b05c592171ec9d30d3772c + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 15,
-    "seconds": 37.5,
-    "scanned_at": "2026-12-07T17:10:47Z",
+    "seconds": 23.0,
+    "scanned_at": "2026-12-16T16:31:58Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 4.9,
+        "seconds": 1.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.4,
+        "seconds": 5.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,9 +45,9 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 11,
-        "seconds": 13.9,
-        "ok": false,
+        "findings": 14,
+        "seconds": 9.3,
+        "ok": true,
         "files": 15
       },
       "osv-scanner": {
@@ -62,15 +62,15 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": false,
+    "complete": true,
     "cache": "miss",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 0,
-        "low": 2,
-        "info": 9
+        "medium": 6,
+        "low": 5,
+        "info": 3
       }
     },
     "capabilities": {
@@ -105,9 +105,9 @@
     "coverage": {
       "files_total": 15,
       "files_scanned": 6,
-      "bytes_total": 9336162,
+      "bytes_total": 3045504,
       "bytes_scanned": 946077,
-      "bytes_scanned_pct": 10.1,
+      "bytes_scanned_pct": 31.1,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -132,7 +132,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 11,
+        "static": 14,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -148,14 +148,22 @@
           "Scarf package analytics"
         ]
       },
+      "pii": [
+        "10690",
+        "14101"
+      ],
+      "uploads": [
+        "uploads accepted with no size cap found",
+        "file upload"
+      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -164,7 +172,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -173,7 +181,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -182,7 +190,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -191,7 +199,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -200,7 +208,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -209,7 +217,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -218,7 +226,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -227,7 +235,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -236,7 +244,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -245,7 +253,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 15,
         "hits": 0,
         "suppressed": 0,
@@ -258,7 +266,7 @@
     "scanned_sha": "b14fb246e5402cc6e3b05c592171ec9d30d3772c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -268,12 +276,92 @@
         "Scarf package analytics"
       ]
     },
+    "pii": [
+      "10690",
+      "14101"
+    ],
+    "uploads": [
+      "uploads accepted with no size cap found",
+      "file upload"
+    ],
     "transparency": [
       "no privacy policy file"
     ]
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_fp16.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:2cdb5e582918\u2026 size 45297825",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:afdb6f1a0e45\u2026 size 22972370",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_q4.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:ac0f98934560\u2026 size 54578772",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_q4f16.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:eb08a666c461\u2026 size 30018257",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_quantized.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:afdb6f1a0e45\u2026 size 22972370",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_uint8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:57097fb267dc\u2026 size 22845806",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "telemetry",
       "severity": "low",
@@ -285,6 +373,45 @@
       "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19144. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 10852,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 14263,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "upload-limit",
+      "file": "(repo)",
+      "line": 0,
+      "title": "upload-limit: uploads accepted with no size cap found",
+      "snippet": "no max file/body size setting in the repo",
+      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -325,100 +452,25 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
+      "tool": "privacy",
       "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_fp16.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080612077079746f7263681a05322e30",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_int8.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0806120d6f6e6e782e7175616e74697a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_q4.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080612077079746f7263681a05322e30",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_q4f16.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080612077079746f7263681a05322e30",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_quantized.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0806120d6f6e6e782e7175616e74697a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_uint8.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0806120d6f6e6e782e7175616e74697a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
+      "rule": "upload-surface",
       "file": "tokenizer.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "line": 18247,
+      "title": "upload-surface: file upload",
+      "snippet": "\"formidable\": 18085,",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
       "evidence": "static",
+      "remediation": "check where the uploaded file is stored and who can read it",
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 11,
+  "raw_findings_count": 14,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
-    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

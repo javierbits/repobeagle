@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 2 medium, 7 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/DSV4.1-Flash-1017-Spark-base-image",
-    "ref": null,
+    "ref": "17ed433666f4cc6dfa86bcc1d3f4448255fd58fb",
     "commit": "17ed433666f4cc6dfa86bcc1d3f4448255fd58fb",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (2 archives/binaries listed, not downloaded)",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 17ed433666f4cc6dfa86bcc1d3f4448255fd58fb + sparse checkout (2 archives/binaries listed, not downloaded)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 4.2,
-    "scanned_at": "2026-12-09T15:58:12Z",
+    "seconds": 7.5,
+    "scanned_at": "2026-12-16T17:13:13Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 0.3,
+        "seconds": 0.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 1.9,
+        "seconds": 3.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 0.6,
+        "seconds": 1.7,
         "ok": true,
         "files": 9
       },
@@ -393,7 +393,7 @@
     "scanned_sha": "17ed433666f4cc6dfa86bcc1d3f4448255fd58fb",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 2 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 2 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 2,
-    "low": 5,
-    "info": 7
+    "low": 2,
+    "info": 6
   },
   "meta": {
     "target": "https://huggingface.co/sreejithsriosllm/prompt-router-minilm",
-    "ref": null,
+    "ref": "79245f858d6fdeb9fcb0605bdaddf3b9488a66a2",
     "commit": "79245f858d6fdeb9fcb0605bdaddf3b9488a66a2",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (2 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 79245f858d6fdeb9fcb0605bdaddf3b9488a66a2 + sparse checkout (2 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 14,
-    "seconds": 28.0,
-    "scanned_at": "2026-12-07T17:33:35Z",
+    "seconds": 29.1,
+    "scanned_at": "2026-12-16T17:11:15Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.7,
+        "seconds": 3.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.6,
+        "seconds": 6.4,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 12,
-        "seconds": 13.0,
+        "findings": 8,
+        "seconds": 12.7,
         "ok": false,
         "files": 14
       },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 0,
         "medium": 2,
-        "low": 5,
-        "info": 7
+        "low": 2,
+        "info": 6
       }
     },
     "capabilities": {
@@ -84,9 +84,9 @@
     "coverage": {
       "files_total": 14,
       "files_scanned": 8,
-      "bytes_total": 3222526,
+      "bytes_total": 94080010,
       "bytes_scanned": 950843,
-      "bytes_scanned_pct": 29.5,
+      "bytes_scanned_pct": 1.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -119,7 +119,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 14,
+        "static": 10,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -135,19 +135,11 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690",
-        "14101"
-      ],
-      "uploads": [
-        "uploads accepted with no size cap found",
-        "file upload"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -253,7 +245,7 @@
     "scanned_sha": "79245f858d6fdeb9fcb0605bdaddf3b9488a66a2",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -263,14 +255,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690",
-      "14101"
-    ],
-    "uploads": [
-      "uploads accepted with no size cap found",
-      "file upload"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -312,45 +296,6 @@
       "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 10850,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 14261,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "upload-limit",
-      "file": "(repo)",
-      "line": 0,
-      "title": "upload-limit: uploads accepted with no size cap found",
-      "snippet": "no max file/body size setting in the repo",
-      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
-      "evidence": "static",
-      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -437,23 +382,11 @@
       "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "info",
-      "rule": "upload-surface",
-      "file": "tokenizer.json",
-      "line": 18245,
-      "title": "upload-surface: file upload",
-      "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
-      "evidence": "static",
-      "remediation": "check where the uploaded file is stored and who can read it",
-      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 14,
+  "raw_findings_count": 10,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

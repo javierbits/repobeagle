@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 1 high, 4 medium, 14 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/jobicy/job-category-classifier",
-    "ref": null,
+    "ref": "6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
     "commit": "6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 6bfaf47b6cfc38beaecb11a4dd021a035a854b5f + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 55,
-    "seconds": 67.9,
-    "scanned_at": "2026-12-07T17:27:12Z",
+    "seconds": 52.4,
+    "scanned_at": "2026-12-16T17:02:10Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 7.3,
+        "seconds": 7.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.2,
+        "seconds": 6.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,19 +40,19 @@
       },
       "bandit": {
         "findings": 12,
-        "seconds": 1.2,
+        "seconds": 0.8,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 12,
-        "seconds": 31.8,
+        "seconds": 29.0,
         "ok": false,
         "files": 55
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -508,7 +508,7 @@
     "scanned_sha": "6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -812,7 +812,7 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
-      "file": "training/test_predictions.json",
+      "file": "training/data_provenance.json",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
       "snippet": "10s budget",
@@ -850,7 +850,7 @@
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 2 slow file(s): training/base_split_manifest.json, training/test_predictions.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): training/base_split_manifest.json, training/data_provenance.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

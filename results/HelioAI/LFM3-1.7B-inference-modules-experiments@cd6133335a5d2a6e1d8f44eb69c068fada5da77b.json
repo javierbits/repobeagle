@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 9 high, 107 medium, 56 low findings worth a look",
+  "why": "No critical issues; 9 high, 118 medium, 56 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 9,
-    "medium": 107,
+    "medium": 118,
     "low": 56,
-    "info": 13
+    "info": 11
   },
   "meta": {
     "target": "https://huggingface.co/HelioAI/LFM3-1.7B-inference-modules-experiments",
-    "ref": null,
+    "ref": "cd6133335a5d2a6e1d8f44eb69c068fada5da77b",
     "commit": "cd6133335a5d2a6e1d8f44eb69c068fada5da77b",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ cd6133335a5d2a6e1d8f44eb69c068fada5da77b + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 310,
-    "seconds": 130.9,
-    "scanned_at": "2026-12-07T17:11:47Z",
+    "seconds": 74.9,
+    "scanned_at": "2026-12-16T16:32:12Z",
     "tools": {
       "gitleaks": {
         "findings": 9,
-        "seconds": 8.1,
+        "seconds": 6.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.9,
+        "seconds": 4.4,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 140,
-        "seconds": 4.7,
+        "seconds": 2.6,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 35,
-        "seconds": 24.1,
+        "findings": 44,
+        "seconds": 13.1,
         "ok": true,
         "files": 310
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 9,
-        "medium": 107,
+        "medium": 118,
         "low": 56,
-        "info": 13
+        "info": 11
       }
     },
     "capabilities": {
@@ -177,9 +177,9 @@
     "coverage": {
       "files_total": 310,
       "files_scanned": 246,
-      "bytes_total": 68538022,
+      "bytes_total": 52080067,
       "bytes_scanned": 1633095,
-      "bytes_scanned_pct": 2.4,
+      "bytes_scanned_pct": 3.1,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -242,7 +242,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 185,
+        "static": 194,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -387,7 +387,7 @@
     "scanned_sha": "cd6133335a5d2a6e1d8f44eb69c068fada5da77b",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -422,6 +422,71 @@
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "experimental/finetunes_hf/teach1/modeling_lfm3.py",
+      "line": 836,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "AutoTokenizer, Lfm3Fo...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "experimental/finetunes_hf/rft1rl/modeling_lfm3.py",
+      "line": 836,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "AutoTokenizer, Lfm3Fo...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "experimental/finetunes_hf/rft2rl/modeling_lfm3.py",
+      "line": 836,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "AutoTokenizer, Lfm3Fo...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "experimental/finetunes_hf/iter1/modeling_lfm3.py",
+      "line": 836,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "AutoTokenizer, Lfm3Fo...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "experimental/finetunes_hf/rft2s/modeling_lfm3.py",
+      "line": 836,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "AutoTokenizer, Lfm3Fo...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
     {
       "tool": "gitleaks",
       "severity": "high",
@@ -465,72 +530,7 @@
       "tool": "gitleaks",
       "severity": "high",
       "rule": "Hardcoded secret",
-      "file": "experimental/finetunes_hf/rft2s/modeling_lfm3.py",
-      "line": 836,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "AutoTokenizer, Lfm3Fo...",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "experimental/finetunes_hf/iter1/modeling_lfm3.py",
-      "line": 836,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "AutoTokenizer, Lfm3Fo...",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "experimental/finetunes_hf/rft1rl/modeling_lfm3.py",
-      "line": 836,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "AutoTokenizer, Lfm3Fo...",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "experimental/finetunes_hf/teach1/modeling_lfm3.py",
-      "line": 836,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "AutoTokenizer, Lfm3Fo...",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
       "file": "tokenizer/modeling_lfm3.py",
-      "line": 836,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "AutoTokenizer, Lfm3Fo...",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "experimental/finetunes_hf/rft2rl/modeling_lfm3.py",
       "line": 836,
       "title": "Hardcoded secret: generic-api-key",
       "snippet": "AutoTokenizer, Lfm3Fo...",
@@ -1726,6 +1726,30 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "gguf-metadata-unavailable",
+      "file": "experimental/finetunes_gguf/rft1rl-Q5_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:17eb91f80fcb\u2026 size 1258662432",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "experimental/finetunes_gguf/rft1s-Q5_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:467dc35d0caa\u2026 size 1258662432",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
       "file": "experimental/finetunes_gguf/rft2rl-Q5_K_M.gguf",
       "line": 0,
       "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
@@ -1791,6 +1815,114 @@
       "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
       "snippet": "oid sha256:8f6b24182258\u2026 size 1846238496",
       "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "experimental/finetunes_hf/bc1/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "experimental/finetunes_hf/bc2/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "experimental/finetunes_hf/iter1/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "experimental/finetunes_hf/rft1rl/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "experimental/finetunes_hf/rft1s/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "experimental/finetunes_hf/rft2rl/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "experimental/finetunes_hf/rft2s/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "experimental/finetunes_hf/teach1/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "tokenizer/config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -2636,7 +2768,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 2.4% of source bytes were inspected",
+      "title": "Coverage-low: only 3.1% of source bytes were inspected",
       "snippet": "246/310 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -2716,30 +2848,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "experimental/finetunes_gguf/rft1rl-Q5_K_M.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229113 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "experimental/finetunes_gguf/rft1s-Q5_K_M.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229112 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
       "tool": "privacy",
       "severity": "info",
       "rule": "pii-email",
@@ -2804,7 +2912,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 185,
+  "raw_findings_count": 194,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",

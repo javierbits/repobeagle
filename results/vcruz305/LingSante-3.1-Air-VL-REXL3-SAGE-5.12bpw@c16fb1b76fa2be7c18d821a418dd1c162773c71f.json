@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 15 medium, 39 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/LingSante-3.1-Air-VL-REXL3-SAGE-5.12bpw",
-    "ref": null,
+    "ref": "c16fb1b76fa2be7c18d821a418dd1c162773c71f",
     "commit": "c16fb1b76fa2be7c18d821a418dd1c162773c71f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ c16fb1b76fa2be7c18d821a418dd1c162773c71f + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 36,
-    "seconds": 960.4,
-    "scanned_at": "2026-12-09T15:04:06Z",
+    "seconds": 42.0,
+    "scanned_at": "2026-12-16T17:15:18Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 2.8,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 16.2,
+        "seconds": 4.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 40,
-        "seconds": 5.2,
+        "seconds": 1.5,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 26,
-        "seconds": 28.7,
+        "seconds": 21.1,
         "ok": true,
         "files": 36
       },
@@ -420,7 +420,7 @@
     "scanned_sha": "c16fb1b76fa2be7c18d821a418dd1c162773c71f",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -1292,7 +1292,7 @@
   ],
   "raw_findings_count": 67,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 8 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

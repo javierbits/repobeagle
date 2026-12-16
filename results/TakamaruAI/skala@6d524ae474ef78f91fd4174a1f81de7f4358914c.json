@@ -1,53 +1,53 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 2 medium, 15 low findings worth a look",
+  "why": "No critical issues; 0 high, 2 medium, 15 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 2,
     "low": 15,
-    "info": 4
+    "info": 5
   },
   "meta": {
     "target": "https://huggingface.co/TakamaruAI/skala",
-    "ref": null,
+    "ref": "6d524ae474ef78f91fd4174a1f81de7f4358914c",
     "commit": "6d524ae474ef78f91fd4174a1f81de7f4358914c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 6d524ae474ef78f91fd4174a1f81de7f4358914c + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 22,
-    "seconds": 46.2,
-    "scanned_at": "2026-12-07T17:14:19Z",
+    "seconds": 32.3,
+    "scanned_at": "2026-12-16T16:40:42Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.3,
+        "seconds": 2.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.0,
+        "seconds": 4.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 1.0,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.5,
+        "seconds": 0.4,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 20,
-        "seconds": 19.0,
-        "ok": true,
+        "findings": 21,
+        "seconds": 16.5,
+        "ok": false,
         "files": 22
       },
       "osv-scanner": {
@@ -62,7 +62,7 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": true,
+    "complete": false,
     "cache": "miss",
     "owners": {
       "unowned": {
@@ -70,7 +70,7 @@
         "high": 0,
         "medium": 2,
         "low": 15,
-        "info": 4
+        "info": 5
       }
     },
     "capabilities": {
@@ -142,7 +142,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 21,
+        "static": 22,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -193,7 +193,7 @@
     "privacy_profile": "Privacy profile: 4 tracker vendor(s), 0 third-party host(s), 4 PII item(s), 2 consent signal(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -202,7 +202,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -211,7 +211,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -220,7 +220,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -229,7 +229,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -238,7 +238,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -247,7 +247,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -256,7 +256,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -265,7 +265,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -274,7 +274,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 1,
         "suppressed": 0,
@@ -283,7 +283,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 22,
         "hits": 0,
         "suppressed": 0,
@@ -296,7 +296,7 @@
     "scanned_sha": "6d524ae474ef78f91fd4174a1f81de7f4358914c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -574,6 +574,18 @@
       "owner": "unowned"
     },
     {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "artifacts/tokenizer.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
       "tool": "privacy",
       "severity": "info",
       "rule": "upload-surface",
@@ -613,10 +625,14 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 21,
+  "raw_findings_count": 22,
   "notes": [
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 1 slow file(s): artifacts/tokenizer.json",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

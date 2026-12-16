@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 5 high, 0 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/sararob/book-recommender",
-    "ref": null,
+    "ref": "ecf328f79e0cec4f8b8486511be5d7bc209ba51f",
     "commit": "ecf328f79e0cec4f8b8486511be5d7bc209ba51f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ ecf328f79e0cec4f8b8486511be5d7bc209ba51f + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 29.0,
-    "scanned_at": "2026-12-07T18:15:36Z",
+    "seconds": 29.7,
+    "scanned_at": "2026-12-16T17:10:18Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.2,
+        "seconds": 2.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.4,
+        "seconds": 4.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 10,
-        "seconds": 13.3,
+        "seconds": 14.7,
         "ok": false,
         "files": 13
       },
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 13,
       "files_scanned": 10,
-      "bytes_total": 2018772,
+      "bytes_total": 92871636,
       "bytes_scanned": 957349,
-      "bytes_scanned_pct": 47.4,
+      "bytes_scanned_pct": 1.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -292,7 +292,7 @@
     "scanned_sha": "ecf328f79e0cec4f8b8486511be5d7bc209ba51f",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -433,6 +433,7 @@
   ],
   "raw_findings_count": 10,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

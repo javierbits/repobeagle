@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/cstr/bge-small-en-v1.5-GGUF",
-    "ref": null,
+    "ref": "eb866dde019dcce600df7348bf5738dd5830bb79",
     "commit": "eb866dde019dcce600df7348bf5738dd5830bb79",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ eb866dde019dcce600df7348bf5738dd5830bb79 + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 26.3,
-    "scanned_at": "2026-12-07T17:23:32Z",
+    "seconds": 30.9,
+    "scanned_at": "2026-12-16T16:58:36Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.8,
+        "seconds": 6.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.3,
+        "seconds": 11.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 5,
-        "seconds": 0.5,
+        "seconds": 0.4,
         "ok": true,
         "files": 9
       },
@@ -251,7 +251,7 @@
     "scanned_sha": "eb866dde019dcce600df7348bf5738dd5830bb79",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

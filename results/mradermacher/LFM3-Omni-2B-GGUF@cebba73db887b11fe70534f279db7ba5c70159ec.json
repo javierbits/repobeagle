@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 6 medium, 0 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/mradermacher/LFM3-Omni-2B-GGUF",
-    "ref": null,
+    "ref": "cebba73db887b11fe70534f279db7ba5c70159ec",
     "commit": "cebba73db887b11fe70534f279db7ba5c70159ec",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ cebba73db887b11fe70534f279db7ba5c70159ec + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 16,
-    "seconds": 104.3,
-    "scanned_at": "2026-12-07T17:31:11Z",
+    "seconds": 74.5,
+    "scanned_at": "2026-12-16T17:07:09Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 10.4,
+        "seconds": 8.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.8,
+        "seconds": 3.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 22,
-        "seconds": 4.5,
+        "seconds": 2.6,
         "ok": true,
         "files": 16
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -257,7 +257,7 @@
     "scanned_sha": "cebba73db887b11fe70534f279db7ba5c70159ec",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

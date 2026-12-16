@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 4 medium, 1 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/frostdev-ops/Rime-1.7B-GGUF",
-    "ref": null,
+    "ref": "35591a7b8c49e9811e47fe9a642f46b7022ccb0b",
     "commit": "35591a7b8c49e9811e47fe9a642f46b7022ccb0b",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 35591a7b8c49e9811e47fe9a642f46b7022ccb0b + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 19,
-    "seconds": 120.6,
-    "scanned_at": "2026-12-07T17:26:17Z",
+    "seconds": 86.7,
+    "scanned_at": "2026-12-16T17:00:55Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 7.3,
+        "seconds": 9.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.3,
+        "seconds": 6.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 14,
-        "seconds": 9.0,
+        "seconds": 4.8,
         "ok": true,
         "files": 19
       },
@@ -254,7 +254,7 @@
     "scanned_sha": "35591a7b8c49e9811e47fe9a642f46b7022ccb0b",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

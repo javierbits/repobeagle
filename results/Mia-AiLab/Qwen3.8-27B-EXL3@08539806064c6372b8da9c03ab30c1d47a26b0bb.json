@@ -1,36 +1,36 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 6 high, 0 medium, 1 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 6 high, 0 medium, 1 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 6,
     "medium": 0,
     "low": 1,
-    "info": 2
+    "info": 1
   },
   "meta": {
     "target": "https://huggingface.co/Mia-AiLab/Qwen3.8-27B-EXL3",
-    "ref": null,
+    "ref": "08539806064c6372b8da9c03ab30c1d47a26b0bb",
     "commit": "08539806064c6372b8da9c03ab30c1d47a26b0bb",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 08539806064c6372b8da9c03ab30c1d47a26b0bb + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 20,
-    "seconds": 68.1,
-    "scanned_at": "2026-12-09T00:45:44Z",
+    "seconds": 43.9,
+    "scanned_at": "2026-12-16T16:35:42Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 7.2,
+        "seconds": 2.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.5,
+        "seconds": 6.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,14 +45,14 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 8,
-        "seconds": 36.4,
-        "ok": false,
+        "findings": 7,
+        "seconds": 25.4,
+        "ok": true,
         "files": 20
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -62,7 +62,7 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": false,
+    "complete": true,
     "cache": "miss",
     "owners": {
       "unowned": {
@@ -70,7 +70,7 @@
         "high": 6,
         "medium": 0,
         "low": 1,
-        "info": 2
+        "info": 1
       }
     },
     "capabilities": {
@@ -132,7 +132,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 9,
+        "static": 8,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -144,7 +144,7 @@
     },
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -153,7 +153,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -162,7 +162,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -171,7 +171,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -180,7 +180,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -189,7 +189,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -198,7 +198,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -207,7 +207,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -216,7 +216,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -225,7 +225,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -234,7 +234,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 20,
         "hits": 0,
         "suppressed": 0,
@@ -247,7 +247,7 @@
     "scanned_sha": "08539806064c6372b8da9c03ab30c1d47a26b0bb",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -350,30 +350,15 @@
       "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
       "evidence": "static",
       "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
-      "file": "noise_attrib.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 9,
+  "raw_findings_count": 8,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 4 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): noise_attrib.json",
-    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

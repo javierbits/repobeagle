@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
-  "verdict": "GREEN",
-  "why": "No significant findings from any scanner",
+  "version": "1.205.1",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 2 medium, 0 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
+    "medium": 2,
     "low": 0,
-    "info": 3
+    "info": 1
   },
   "meta": {
     "target": "https://huggingface.co/kaitchup/LFM3-1.7B-suisui-GGUF",
-    "ref": null,
+    "ref": "6fcfa6348c8399bd436b7ccd8a0c5e6c9dfe765b",
     "commit": "6fcfa6348c8399bd436b7ccd8a0c5e6c9dfe765b",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 6fcfa6348c8399bd436b7ccd8a0c5e6c9dfe765b + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 15,
-    "seconds": 54.6,
-    "scanned_at": "2026-12-07T17:27:28Z",
+    "seconds": 23.8,
+    "scanned_at": "2026-12-16T17:02:04Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 6.3,
+        "seconds": 3.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.3,
+        "seconds": 4.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 3,
-        "seconds": 5.3,
+        "seconds": 8.0,
         "ok": true,
         "files": 15
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 0,
+        "medium": 2,
         "low": 0,
-        "info": 3
+        "info": 1
       }
     },
     "capabilities": {
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 15,
       "files_scanned": 1,
-      "bytes_total": 25204729,
+      "bytes_total": 8744299,
       "bytes_scanned": 5867,
-      "bytes_scanned_pct": 0.0,
+      "bytes_scanned_pct": 0.1,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -285,7 +285,7 @@
     "scanned_sha": "6fcfa6348c8399bd436b7ccd8a0c5e6c9dfe765b",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -294,36 +294,36 @@
   "findings": [
     {
       "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-suisui-Q4_0_XXS.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:c8660b96b3f9\u2026 size 999851776",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-suisui-Q8_0_S.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:4a91442f183b\u2026 size 1499956992",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
       "severity": "info",
       "rule": "gguf-metadata",
       "file": "LFM3-1.7B-suisui-Q4_0_XS.gguf",
       "line": 0,
       "title": "gguf-metadata: chat template inspected",
       "snippet": "`tokenizer.chat_template`: 12129 chars, 8230349 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "LFM3-1.7B-suisui-Q4_0_XXS.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230351 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "LFM3-1.7B-suisui-Q8_0_S.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230348 header bytes read",
       "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
       "evidence": "static",
       "owner": "unowned"
@@ -338,7 +338,8 @@
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [
-    "No red flags found by static analysis. Still pin versions and install in a venv/container.",
-    "Static scanning can't prove safety; it does not observe runtime behavior."
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
   ]
 }

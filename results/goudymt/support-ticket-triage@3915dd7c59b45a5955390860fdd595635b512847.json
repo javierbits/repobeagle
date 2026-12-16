@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 5,
-    "info": 3
+    "low": 3,
+    "info": 2
   },
   "meta": {
     "target": "https://huggingface.co/goudymt/support-ticket-triage",
-    "ref": null,
+    "ref": "3915dd7c59b45a5955390860fdd595635b512847",
     "commit": "3915dd7c59b45a5955390860fdd595635b512847",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 3915dd7c59b45a5955390860fdd595635b512847 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 8,
-    "seconds": 28.9,
-    "scanned_at": "2026-12-07T17:25:06Z",
+    "seconds": 24.9,
+    "scanned_at": "2026-12-16T17:00:09Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 3.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.4,
+        "seconds": 5.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 8,
-        "seconds": 10.3,
+        "findings": 5,
+        "seconds": 10.1,
         "ok": false,
         "files": 8
       },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 5,
-        "info": 3
+        "low": 3,
+        "info": 2
       }
     },
     "capabilities": {
@@ -152,7 +152,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 8,
+        "static": 5,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -169,18 +169,13 @@
         ]
       },
       "pii": [
-        "10690",
-        "14101"
-      ],
-      "uploads": [
-        "uploads accepted with no size cap found",
-        "file upload"
+        "10690"
       ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -286,7 +281,7 @@
     "scanned_sha": "3915dd7c59b45a5955390860fdd595635b512847",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -297,12 +292,7 @@
       ]
     },
     "pii": [
-      "10690",
-      "14101"
-    ],
-    "uploads": [
-      "uploads accepted with no size cap found",
-      "file upload"
+      "10690"
     ],
     "transparency": [
       "no privacy policy file"
@@ -334,32 +324,6 @@
       "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 14261,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "upload-limit",
-      "file": "(repo)",
-      "line": 0,
-      "title": "upload-limit: uploads accepted with no size cap found",
-      "snippet": "no max file/body size setting in the repo",
-      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
-      "evidence": "static",
-      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -398,22 +362,9 @@
       "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "info",
-      "rule": "upload-surface",
-      "file": "tokenizer.json",
-      "line": 18245,
-      "title": "upload-surface: file upload",
-      "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
-      "evidence": "static",
-      "remediation": "check where the uploaded file is stored and who can read it",
-      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 8,
+  "raw_findings_count": 5,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/alphaedge-ai/bge-m3-kaz-16384",
-    "ref": null,
+    "ref": "00edf5f43f2627f8f827caabc049a38d888c68b3",
     "commit": "00edf5f43f2627f8f827caabc049a38d888c68b3",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 00edf5f43f2627f8f827caabc049a38d888c68b3 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 20.9,
-    "scanned_at": "2026-12-14T12:58:40Z",
+    "seconds": 27.6,
+    "scanned_at": "2026-12-16T16:51:23Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.7,
+        "seconds": 3.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.7,
+        "seconds": 7.4,
         "ok": true,
         "version": "1.188.0"
       },
@@ -247,7 +247,7 @@
     "scanned_sha": "00edf5f43f2627f8f827caabc049a38d888c68b3",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

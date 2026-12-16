@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/scienceverse/bibr-section-classifier",
-    "ref": null,
+    "ref": "cf7c2d8530f8b596ccb0a4c67c1db82537121100",
     "commit": "cf7c2d8530f8b596ccb0a4c67c1db82537121100",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ cf7c2d8530f8b596ccb0a4c67c1db82537121100 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 40.8,
-    "scanned_at": "2026-12-07T18:15:51Z",
+    "seconds": 33.7,
+    "scanned_at": "2026-12-16T17:10:26Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.8,
+        "seconds": 1.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.0,
+        "seconds": 3.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -84,9 +84,9 @@
     "coverage": {
       "files_total": 13,
       "files_scanned": 10,
-      "bytes_total": 2494785,
+      "bytes_total": 93373829,
       "bytes_scanned": 1432226,
-      "bytes_scanned_pct": 57.4,
+      "bytes_scanned_pct": 1.5,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -241,7 +241,7 @@
     "scanned_sha": "cf7c2d8530f8b596ccb0a4c67c1db82537121100",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -334,6 +334,7 @@
   ],
   "raw_findings_count": 6,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 1 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 1 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 1,
-    "low": 3,
+    "low": 5,
     "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/ademchaoua/freelance-offer-request-classifier",
-    "ref": null,
+    "ref": "e8d1ee2686006fd728638e2429c931b7ea048c38",
     "commit": "e8d1ee2686006fd728638e2429c931b7ea048c38",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (1 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ e8d1ee2686006fd728638e2429c931b7ea048c38 + sparse checkout (1 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 15,
-    "seconds": 42.8,
-    "scanned_at": "2026-12-07T17:15:41Z",
+    "seconds": 33.8,
+    "scanned_at": "2026-12-16T16:46:31Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.6,
+        "seconds": 2.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.7,
+        "seconds": 6.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 7,
-        "seconds": 26.5,
+        "findings": 9,
+        "seconds": 21.2,
         "ok": false,
         "files": 15
       },
@@ -69,7 +69,7 @@
         "critical": 0,
         "high": 0,
         "medium": 1,
-        "low": 3,
+        "low": 5,
         "info": 4
       }
     },
@@ -84,9 +84,9 @@
     "coverage": {
       "files_total": 15,
       "files_scanned": 12,
-      "bytes_total": 2959001,
+      "bytes_total": 93816485,
       "bytes_scanned": 1896898,
-      "bytes_scanned_pct": 64.1,
+      "bytes_scanned_pct": 2.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -115,7 +115,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 8,
+        "static": 10,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -132,13 +132,18 @@
         ]
       },
       "pii": [
-        "10690"
+        "10690",
+        "14101"
+      ],
+      "uploads": [
+        "uploads accepted with no size cap found",
+        "file upload"
       ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -244,7 +249,7 @@
     "scanned_sha": "e8d1ee2686006fd728638e2429c931b7ea048c38",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -255,7 +260,12 @@
       ]
     },
     "pii": [
-      "10690"
+      "10690",
+      "14101"
+    ],
+    "uploads": [
+      "uploads accepted with no size cap found",
+      "file upload"
     ],
     "transparency": [
       "no privacy policy file"
@@ -299,6 +309,32 @@
       "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "onnx/tokenizer.json",
+      "line": 14263,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "upload-limit",
+      "file": "(repo)",
+      "line": 0,
+      "title": "upload-limit: uploads accepted with no size cap found",
+      "snippet": "no max file/body size setting in the repo",
+      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -351,24 +387,26 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
+      "tool": "privacy",
       "severity": "info",
-      "rule": "Slow-file",
+      "rule": "upload-surface",
       "file": "onnx/tokenizer.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "line": 18247,
+      "title": "upload-surface: file upload",
+      "snippet": "\"formidable\": 18085,",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
       "evidence": "static",
+      "remediation": "check where the uploaded file is stored and who can read it",
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 8,
+  "raw_findings_count": 10,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 2 slow file(s): tokenizer.json, onnx/tokenizer.json",
+    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

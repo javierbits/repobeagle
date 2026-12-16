@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 1 medium, 4 low findings worth a look",
+  "why": "No critical issues; 1 high, 1 medium, 4 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 0,
+    "high": 1,
     "medium": 1,
     "low": 4,
     "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/0xzknw/LFM3-1.7B-EXL3-4bpw",
-    "ref": null,
+    "ref": "4f1970e70ec24c2ec684343ad5edcd3655760da0",
     "commit": "4f1970e70ec24c2ec684343ad5edcd3655760da0",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 4f1970e70ec24c2ec684343ad5edcd3655760da0 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 19,
-    "seconds": 21.0,
-    "scanned_at": "2026-12-07T17:08:07Z",
+    "seconds": 26.6,
+    "scanned_at": "2026-12-16T16:28:48Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.4,
+        "seconds": 3.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.5,
+        "seconds": 10.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 9,
-        "seconds": 5.9,
+        "findings": 10,
+        "seconds": 6.1,
         "ok": true,
         "files": 19
       },
@@ -67,7 +67,7 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 0,
+        "high": 1,
         "medium": 1,
         "low": 4,
         "info": 4
@@ -185,9 +185,9 @@
     "coverage": {
       "files_total": 19,
       "files_scanned": 13,
-      "bytes_total": 399349,
+      "bytes_total": 1785440301,
       "bytes_scanned": 293419,
-      "bytes_scanned_pct": 73.5,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -216,7 +216,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 9,
+        "static": 10,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -349,7 +349,7 @@
     "scanned_sha": "4f1970e70ec24c2ec684343ad5edcd3655760da0",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -372,6 +372,18 @@
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "model-custom-code-missing",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code-missing: auto_map points at a file that is not in the repo",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "agent-checks",
       "severity": "medium",
@@ -488,8 +500,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 9,
+  "raw_findings_count": 10,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

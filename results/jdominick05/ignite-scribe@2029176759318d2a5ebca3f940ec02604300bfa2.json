@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 0 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/jdominick05/ignite-scribe",
-    "ref": null,
+    "ref": "2029176759318d2a5ebca3f940ec02604300bfa2",
     "commit": "2029176759318d2a5ebca3f940ec02604300bfa2",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 2029176759318d2a5ebca3f940ec02604300bfa2 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 29.7,
-    "scanned_at": "2026-12-07T17:26:18Z",
+    "seconds": 29.9,
+    "scanned_at": "2026-12-16T17:01:35Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 1.8,
+        "seconds": 3.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.7,
+        "seconds": 8.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 8,
-        "seconds": 10.9,
+        "seconds": 11.2,
         "ok": false,
         "files": 9
       },
@@ -262,7 +262,7 @@
     "scanned_sha": "2029176759318d2a5ebca3f940ec02604300bfa2",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

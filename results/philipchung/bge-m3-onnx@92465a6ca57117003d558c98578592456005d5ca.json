@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 1 high, 5 medium, 3 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/philipchung/bge-m3-onnx",
-    "ref": null,
+    "ref": "92465a6ca57117003d558c98578592456005d5ca",
     "commit": "92465a6ca57117003d558c98578592456005d5ca",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 92465a6ca57117003d558c98578592456005d5ca + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 16.4,
-    "scanned_at": "2026-12-07T17:31:31Z",
+    "seconds": 22.2,
+    "scanned_at": "2026-12-16T17:09:01Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 3.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.9,
+        "seconds": 9.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,19 +40,19 @@
       },
       "bandit": {
         "findings": 5,
-        "seconds": 0.6,
+        "seconds": 0.8,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 0.2,
+        "seconds": 0.4,
         "ok": true,
         "files": 11
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -279,7 +279,7 @@
     "scanned_sha": "92465a6ca57117003d558c98578592456005d5ca",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

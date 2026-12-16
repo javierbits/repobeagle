@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 3 medium, 5 low findings worth a look",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Ergo-TFQ-3.00",
-    "ref": null,
+    "ref": "943162395da33b15f46ab2262e2e5868095d5206",
     "commit": "943162395da33b15f46ab2262e2e5868095d5206",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 943162395da33b15f46ab2262e2e5868095d5206 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 85,
-    "seconds": 941.9,
-    "scanned_at": "2026-12-11T14:21:16Z",
+    "seconds": 19.8,
+    "scanned_at": "2026-12-16T16:40:52Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.3,
-        "ok": false,
+        "seconds": 1.5,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 17.7,
+        "seconds": 4.8,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 16,
-        "seconds": 6.9,
+        "seconds": 2.7,
         "ok": true,
         "files": 85
       },
@@ -309,7 +309,7 @@
     "scanned_sha": "943162395da33b15f46ab2262e2e5868095d5206",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -542,7 +542,7 @@
   ],
   "raw_findings_count": 17,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/senapati484/all-MiniLM-L6-v2",
-    "ref": null,
+    "ref": "f2670714f155235e2131a75a585efee17c520022",
     "commit": "f2670714f155235e2131a75a585efee17c520022",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f2670714f155235e2131a75a585efee17c520022 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 15,
-    "seconds": 41.2,
-    "scanned_at": "2026-12-07T18:15:57Z",
+    "seconds": 38.5,
+    "scanned_at": "2026-12-16T17:10:36Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 4.9,
+        "seconds": 5.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.1,
+        "seconds": 7.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 11,
-        "seconds": 13.2,
+        "seconds": 14.9,
         "ok": false,
         "files": 15
       },
@@ -258,7 +258,7 @@
     "scanned_sha": "f2670714f155235e2131a75a585efee17c520022",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 5 high, 0 medium, 6 low findings worth a look",
+  "why": "No critical issues; 5 high, 0 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 5,
     "medium": 0,
-    "low": 6,
-    "info": 4
+    "low": 3,
+    "info": 5
   },
   "meta": {
     "target": "https://huggingface.co/overfitting-co/A2P-constrastive-all",
-    "ref": null,
+    "ref": "6333d91f9cb6a1895113a5b995538bc48ee27a25",
     "commit": "6333d91f9cb6a1895113a5b995538bc48ee27a25",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 6333d91f9cb6a1895113a5b995538bc48ee27a25 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 21,
-    "seconds": 46.7,
-    "scanned_at": "2026-12-07T17:31:42Z",
+    "seconds": 59.2,
+    "scanned_at": "2026-12-16T17:09:04Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.4,
+        "seconds": 7.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.5,
+        "seconds": 12.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,14 +40,14 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.7,
+        "seconds": 1.1,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 14,
-        "seconds": 21.3,
-        "ok": true,
+        "findings": 12,
+        "seconds": 28.9,
+        "ok": false,
         "files": 21
       },
       "osv-scanner": {
@@ -62,15 +62,15 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": true,
+    "complete": false,
     "cache": "miss",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 5,
         "medium": 0,
-        "low": 6,
-        "info": 4
+        "low": 3,
+        "info": 5
       }
     },
     "capabilities": {
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 21,
       "files_scanned": 16,
-      "bytes_total": 4024840,
+      "bytes_total": 94877704,
       "bytes_scanned": 1914841,
-      "bytes_scanned_pct": 47.6,
+      "bytes_scanned_pct": 2.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -168,7 +168,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 15,
+        "static": 13,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -184,22 +184,14 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690",
-        "14101"
-      ],
-      "uploads": [
-        "uploads accepted with no size cap found",
-        "file upload"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -208,7 +200,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -217,7 +209,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -226,7 +218,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -235,7 +227,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -244,7 +236,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -253,7 +245,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -262,7 +254,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -271,7 +263,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -280,7 +272,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -289,7 +281,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 21,
         "hits": 0,
         "suppressed": 0,
@@ -302,7 +294,7 @@
     "scanned_sha": "6333d91f9cb6a1895113a5b995538bc48ee27a25",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -312,14 +304,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690",
-      "14101"
-    ],
-    "uploads": [
-      "uploads accepted with no size cap found",
-      "file upload"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -402,45 +386,6 @@
     {
       "tool": "privacy",
       "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 10850,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 2 times.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 14261,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 2 times.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "upload-limit",
-      "file": "(repo)",
-      "line": 0,
-      "title": "upload-limit: uploads accepted with no size cap found",
-      "snippet": "no max file/body size setting in the repo",
-      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
-      "evidence": "static",
-      "remediation": "state and enforce the upload size/type limit",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
       "rule": "privacy-doc",
       "file": "(repo)",
       "line": 0,
@@ -457,7 +402,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 47.6% of source bytes were inspected",
+      "title": "Coverage-low: only 2.0% of source bytes were inspected",
       "snippet": "16/21 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -501,24 +446,40 @@
       "owner": "unowned"
     },
     {
-      "tool": "privacy",
+      "tool": "agent-checks",
       "severity": "info",
-      "rule": "upload-surface",
+      "rule": "Slow-file",
       "file": "tokenizer.json",
-      "line": 18245,
-      "title": "upload-surface: file upload",
-      "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service. Seen 2 times.",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
-      "remediation": "check where the uploaded file is stored and who can read it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "repository/onnx/tokenizer.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 15,
+  "raw_findings_count": 13,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 2 slow file(s): tokenizer.json, repository/onnx/tokenizer.json",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

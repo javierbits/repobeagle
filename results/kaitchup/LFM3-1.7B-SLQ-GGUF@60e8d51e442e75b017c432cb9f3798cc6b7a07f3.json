@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 0 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/kaitchup/LFM3-1.7B-SLQ-GGUF",
-    "ref": null,
+    "ref": "60e8d51e442e75b017c432cb9f3798cc6b7a07f3",
     "commit": "60e8d51e442e75b017c432cb9f3798cc6b7a07f3",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 60e8d51e442e75b017c432cb9f3798cc6b7a07f3 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 31.6,
-    "scanned_at": "2026-12-07T17:26:58Z",
+    "seconds": 17.3,
+    "scanned_at": "2026-12-16T17:01:53Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.2,
+        "seconds": 1.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.6,
+        "seconds": 5.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 2,
-        "seconds": 4.1,
+        "seconds": 3.4,
         "ok": true,
         "files": 10
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -295,7 +295,7 @@
     "scanned_sha": "60e8d51e442e75b017c432cb9f3798cc6b7a07f3",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

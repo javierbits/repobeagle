@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
-  "verdict": "GREEN",
-  "why": "No significant findings from any scanner",
+  "version": "1.205.1",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 4 medium, 0 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
+    "medium": 4,
     "low": 0,
-    "info": 7
+    "info": 3
   },
   "meta": {
     "target": "https://huggingface.co/IndrasMirror/LFM3-Omni-2B-XQ-Uncensored",
-    "ref": null,
+    "ref": "97d58df81ada3ffa01963b7f106aee073485e07b",
     "commit": "97d58df81ada3ffa01963b7f106aee073485e07b",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 7 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 97d58df81ada3ffa01963b7f106aee073485e07b + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 83.9,
-    "scanned_at": "2026-12-07T17:11:27Z",
+    "seconds": 33.5,
+    "scanned_at": "2026-12-16T16:31:55Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 6.1,
+        "seconds": 4.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.3,
+        "seconds": 3.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 13,
-        "seconds": 3.5,
+        "findings": 10,
+        "seconds": 1.4,
         "ok": true,
         "files": 11
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 0,
+        "medium": 4,
         "low": 0,
-        "info": 7
+        "info": 3
       }
     },
     "capabilities": {
@@ -115,7 +115,7 @@
     "coverage": {
       "files_total": 11,
       "files_scanned": 1,
-      "bytes_total": 49416577,
+      "bytes_total": 24717647,
       "bytes_scanned": 7379,
       "bytes_scanned_pct": 0.0,
       "skipped": {
@@ -257,13 +257,61 @@
     "scanned_sha": "97d58df81ada3ffa01963b7f106aee073485e07b",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
   "privacy_summary": {},
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-Omni-2B-XQ-4.5-Uncensored.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:cc08a0d97fca\u2026 size 1113615872",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-Omni-2B-XQ-5.0-Uncensored.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:e197ff8c204a\u2026 size 1205235200",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-Omni-2B-XQ-6.0-Uncensored.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:8ac6565ee5c6\u2026 size 1388424704",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "mmproj-LFM3-Omni-2B-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:8a25f9d19312\u2026 size 506842528",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "agent-checks",
       "severity": "info",
@@ -299,57 +347,9 @@
       "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
       "evidence": "static",
       "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "LFM3-Omni-2B-XQ-4.5-Uncensored.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 13513 chars, 8232159 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "LFM3-Omni-2B-XQ-5.0-Uncensored.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 13513 chars, 8232159 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "LFM3-Omni-2B-XQ-6.0-Uncensored.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 13513 chars, 8232159 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "mmproj-LFM3-Omni-2B-Q8_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata: GGUF header inspected (no chat template)",
-      "snippet": "57 metadata key(s), 2992 bytes read",
-      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
-      "evidence": "static",
-      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 13,
+  "raw_findings_count": 10,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
@@ -358,7 +358,8 @@
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [
-    "No red flags found by static analysis. Still pin versions and install in a venv/container.",
-    "Static scanning can't prove safety; it does not observe runtime behavior."
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
   ]
 }

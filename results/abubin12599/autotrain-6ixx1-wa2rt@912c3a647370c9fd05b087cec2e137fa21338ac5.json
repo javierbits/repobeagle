@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 5 high, 2 medium, 6 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/abubin12599/autotrain-6ixx1-wa2rt",
-    "ref": null,
+    "ref": "912c3a647370c9fd05b087cec2e137fa21338ac5",
     "commit": "912c3a647370c9fd05b087cec2e137fa21338ac5",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (2 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 912c3a647370c9fd05b087cec2e137fa21338ac5 + sparse checkout (2 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 31,
-    "seconds": 41.8,
-    "scanned_at": "2026-12-07T17:15:35Z",
+    "seconds": 36.6,
+    "scanned_at": "2026-12-16T16:46:30Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.4,
+        "seconds": 1.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.9,
+        "seconds": 5.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 18,
-        "seconds": 26.4,
+        "seconds": 23.0,
         "ok": false,
         "files": 31
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 31,
       "files_scanned": 22,
-      "bytes_total": 4054551,
+      "bytes_total": 185760279,
       "bytes_scanned": 1917913,
-      "bytes_scanned_pct": 47.3,
+      "bytes_scanned_pct": 1.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -316,7 +316,7 @@
     "scanned_sha": "912c3a647370c9fd05b087cec2e137fa21338ac5",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -441,7 +441,7 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "pii-postcode",
-      "file": "tokenizer.json",
+      "file": "checkpoint-279/tokenizer.json",
       "line": 10850,
       "title": "pii-postcode: 10690",
       "snippet": "\"postal\": 10690,",
@@ -454,7 +454,7 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "pii-postcode",
-      "file": "tokenizer.json",
+      "file": "checkpoint-279/tokenizer.json",
       "line": 14261,
       "title": "pii-postcode: 14101",
       "snippet": "\"zip\": 14101,",
@@ -495,7 +495,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 47.3% of source bytes were inspected",
+      "title": "Coverage-low: only 1.0% of source bytes were inspected",
       "snippet": "22/31 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -578,7 +578,7 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
-      "file": "checkpoint-279/tokenizer.json",
+      "file": "tokenizer.json",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
       "snippet": "10s budget",
@@ -590,7 +590,7 @@
       "tool": "privacy",
       "severity": "info",
       "rule": "upload-surface",
-      "file": "tokenizer.json",
+      "file": "checkpoint-279/tokenizer.json",
       "line": 18245,
       "title": "upload-surface: file upload",
       "snippet": "\"formidable\": 18085,",
@@ -602,10 +602,11 @@
   ],
   "raw_findings_count": 21,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): checkpoint-279/tokenizer.json",
+    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

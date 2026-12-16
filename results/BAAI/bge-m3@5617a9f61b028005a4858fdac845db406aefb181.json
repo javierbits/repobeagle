@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 4 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/BAAI/bge-m3",
-    "ref": null,
+    "ref": "5617a9f61b028005a4858fdac845db406aefb181",
     "commit": "5617a9f61b028005a4858fdac845db406aefb181",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (1 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 5617a9f61b028005a4858fdac845db406aefb181 + sparse checkout (1 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 29,
-    "seconds": 13.2,
-    "scanned_at": "2026-12-07T17:08:36Z",
+    "seconds": 9.0,
+    "scanned_at": "2026-12-16T16:29:18Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.4,
+        "seconds": 1.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.2,
+        "seconds": 3.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 0.3,
+        "seconds": 0.2,
         "ok": true,
         "files": 29
       },
@@ -307,7 +307,7 @@
     "scanned_sha": "5617a9f61b028005a4858fdac845db406aefb181",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

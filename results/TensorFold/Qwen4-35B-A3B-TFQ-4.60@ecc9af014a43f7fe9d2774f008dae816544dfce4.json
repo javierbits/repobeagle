@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 3 medium, 4 low findings worth a look",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Qwen4-35B-A3B-TFQ-4.60",
-    "ref": null,
+    "ref": "ecc9af014a43f7fe9d2774f008dae816544dfce4",
     "commit": "ecc9af014a43f7fe9d2774f008dae816544dfce4",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ ecc9af014a43f7fe9d2774f008dae816544dfce4 + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 64,
-    "seconds": 920.6,
-    "scanned_at": "2026-12-11T15:09:52Z",
+    "seconds": 36.1,
+    "scanned_at": "2026-12-16T16:45:03Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 4.0,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.2,
+        "seconds": 11.6,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 3,
-        "seconds": 0.7,
+        "seconds": 1.5,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 10,
-        "seconds": 4.8,
+        "seconds": 10.1,
         "ok": true,
         "files": 64
       },
@@ -297,7 +297,7 @@
     "scanned_sha": "ecc9af014a43f7fe9d2774f008dae816544dfce4",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -484,7 +484,7 @@
   ],
   "raw_findings_count": 14,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 6 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

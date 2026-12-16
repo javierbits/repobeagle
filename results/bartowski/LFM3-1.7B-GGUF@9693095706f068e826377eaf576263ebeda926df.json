@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 3 high, 4 medium, 29 low findings worth a look",
+  "why": "No critical issues; 3 high, 15 medium, 29 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 3,
-    "medium": 4,
+    "medium": 15,
     "low": 29,
-    "info": 3
+    "info": 9
   },
   "meta": {
     "target": "https://huggingface.co/bartowski/LFM3-1.7B-GGUF",
-    "ref": null,
+    "ref": "9693095706f068e826377eaf576263ebeda926df",
     "commit": "9693095706f068e826377eaf576263ebeda926df",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 9693095706f068e826377eaf576263ebeda926df + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 62,
-    "seconds": 35.1,
-    "scanned_at": "2026-12-07T17:22:42Z",
+    "seconds": 67.5,
+    "scanned_at": "2026-12-16T16:57:21Z",
     "tools": {
       "gitleaks": {
         "findings": 2,
-        "seconds": 3.4,
+        "seconds": 12.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.6,
+        "seconds": 6.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 53,
-        "seconds": 5.9,
+        "seconds": 12.3,
         "ok": true,
         "files": 62
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 3,
-        "medium": 4,
+        "medium": 15,
         "low": 29,
-        "info": 3
+        "info": 9
       }
     },
     "capabilities": {
@@ -436,9 +436,9 @@
     "coverage": {
       "files_total": 62,
       "files_scanned": 38,
-      "bytes_total": 17683437,
+      "bytes_total": 67063610,
       "bytes_scanned": 1217445,
-      "bytes_scanned_pct": 6.9,
+      "bytes_scanned_pct": 1.8,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -463,7 +463,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 39,
+        "static": 56,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -618,7 +618,7 @@
     "scanned_sha": "9693095706f068e826377eaf576263ebeda926df",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -706,10 +706,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "gguf-metadata-unavailable",
-      "file": "LFM3-1.7B-IQ3_XS.gguf",
+      "file": "LFM3-1.7B-Q3_K_M.gguf",
       "line": 0,
       "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:fbb780bd43e5\u2026 size 812467776",
+      "snippet": "oid sha256:25c1759fdccb\u2026 size 847300160",
       "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
       "evidence": "static",
       "owner": "unowned"
@@ -718,10 +718,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "gguf-metadata-unavailable",
-      "file": "LFM3-1.7B-IQ3_XXS.gguf",
+      "file": "LFM3-1.7B-Q3_K_S.gguf",
       "line": 0,
       "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:f7c78246eac9\u2026 size 780871232",
+      "snippet": "oid sha256:156cbacf85d8\u2026 size 811501120",
       "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
       "evidence": "static",
       "owner": "unowned"
@@ -730,10 +730,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "gguf-metadata-unavailable",
-      "file": "LFM3-1.7B-IQ4_NL.gguf",
+      "file": "LFM3-1.7B-Q4_0.gguf",
       "line": 0,
       "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:abc725bbb8c1\u2026 size 1115637312",
+      "snippet": "oid sha256:403eece15abd\u2026 size 1057971776",
       "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
       "evidence": "static",
       "owner": "unowned"
@@ -742,11 +742,143 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "gguf-metadata-unavailable",
-      "file": "(many files)",
+      "file": "LFM3-1.7B-Q4_1.gguf",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected x21 total",
-      "snippet": "LFM3-1.7B-IQ4_XS.gguf, LFM3-1.7B-Q2_K.gguf, LFM3-1.7B-Q3_K_L.gguf, ...",
-      "meaning": "18 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:17c54a087eef\u2026 size 1145353792",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q4_K_L.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:4e5689a0d722\u2026 size 1190389312",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q4_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:ecc02a0720a3\u2026 size 1115637312",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q4_K_S.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:e90d06c9ab72\u2026 size 1053787712",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q5_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:0eeb7a44cd57\u2026 size 1352451648",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q5_K_S.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:455fe42e881d\u2026 size 1268172352",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q6_K.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:50ea5c83c042\u2026 size 1516144192",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q6_K_L.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:767235d84107\u2026 size 1582933568",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q6_K_S.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:b97d8d751f8f\u2026 size 1456719424",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:da7e637cb418\u2026 size 1846238784",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-bf16.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:1201c4fb4b49\u2026 size 3466626336",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "LFM3-1.7B-imatrix.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:b7d3a576eceb\u2026 size 3641056",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -1120,7 +1252,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 6.9% of source bytes were inspected",
+      "title": "Coverage-low: only 1.8% of source bytes were inspected",
       "snippet": "38/62 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -1144,6 +1276,78 @@
       "severity": "info",
       "rule": "gguf-metadata",
       "file": "LFM3-1.7B-IQ3_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-IQ3_XS.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-IQ3_XXS.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-IQ4_NL.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-IQ4_XS.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-Q2_K.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-Q3_K_L.gguf",
       "line": 0,
       "title": "gguf-metadata: chat template inspected",
       "snippet": "`tokenizer.chat_template`: 12129 chars, 8230163 header bytes read",

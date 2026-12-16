@@ -1,34 +1,34 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 1,
     "medium": 0,
     "low": 3,
-    "info": 5
+    "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-oQ4",
-    "ref": null,
+    "ref": "e66379203bff3dae2d20c27663f1f9248a74f2ea",
     "commit": "e66379203bff3dae2d20c27663f1f9248a74f2ea",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ e66379203bff3dae2d20c27663f1f9248a74f2ea + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 14,
-    "seconds": 949.4,
-    "scanned_at": "2026-12-11T14:45:24Z",
+    "seconds": 39.9,
+    "scanned_at": "2026-12-16T16:43:46Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.3,
-        "ok": false,
+        "seconds": 5.0,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 17.1,
+        "seconds": 15.4,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,9 +45,9 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 9,
-        "seconds": 17.3,
-        "ok": false,
+        "findings": 8,
+        "seconds": 11.2,
+        "ok": true,
         "files": 14
       },
       "osv-scanner": {
@@ -62,7 +62,7 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": false,
+    "complete": true,
     "cache": "miss",
     "owners": {
       "unowned": {
@@ -70,7 +70,7 @@
         "high": 1,
         "medium": 0,
         "low": 3,
-        "info": 5
+        "info": 4
       }
     },
     "capabilities": {
@@ -186,7 +186,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 9,
+        "static": 8,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -208,7 +208,7 @@
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -217,7 +217,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -226,7 +226,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -235,7 +235,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -244,7 +244,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -253,7 +253,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -262,7 +262,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -271,7 +271,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -280,7 +280,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -289,7 +289,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -298,7 +298,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 14,
         "hits": 0,
         "suppressed": 0,
@@ -311,7 +311,7 @@
     "scanned_sha": "e66379203bff3dae2d20c27663f1f9248a74f2ea",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -423,31 +423,15 @@
       "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
       "evidence": "static",
       "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
-      "file": "tokenizer_config.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 9,
+  "raw_findings_count": 8,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 4 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer_config.json",
-    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

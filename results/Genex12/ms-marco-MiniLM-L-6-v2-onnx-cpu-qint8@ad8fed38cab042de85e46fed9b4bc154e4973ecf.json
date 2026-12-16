@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,18 +11,18 @@
   },
   "meta": {
     "target": "https://huggingface.co/Genex12/ms-marco-MiniLM-L-6-v2-onnx-cpu-qint8",
-    "ref": null,
+    "ref": "ad8fed38cab042de85e46fed9b4bc154e4973ecf",
     "commit": "ad8fed38cab042de85e46fed9b4bc154e4973ecf",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ ad8fed38cab042de85e46fed9b4bc154e4973ecf + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 21.6,
-    "scanned_at": "2026-12-07T17:09:47Z",
+    "seconds": 23.9,
+    "scanned_at": "2026-12-16T16:31:02Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.3,
+        "seconds": 1.9,
         "ok": true,
         "version": "8.30.1"
       },
@@ -30,7 +30,7 @@
         "findings": 0,
         "seconds": 4.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 9.4,
+        "seconds": 13.3,
         "ok": true,
         "files": 10
       },
@@ -256,7 +256,7 @@
     "scanned_sha": "ad8fed38cab042de85e46fed9b4bc154e4973ecf",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 4 medium, 4 low findings worth a look",
+  "why": "No critical issues; 1 high, 1 medium, 4 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 1,
-    "medium": 4,
+    "medium": 1,
     "low": 4,
-    "info": 1
+    "info": 5
   },
   "meta": {
     "target": "https://huggingface.co/cbarkinozer/LFM3-1.7B-Turkish-SFT",
-    "ref": null,
+    "ref": "97ca99c8215320058bd46d02e0d62f21fd54988f",
     "commit": "97ca99c8215320058bd46d02e0d62f21fd54988f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded)",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 97ca99c8215320058bd46d02e0d62f21fd54988f + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 22,
-    "seconds": 14.5,
-    "scanned_at": "2026-12-07T17:22:34Z",
+    "seconds": 32.9,
+    "scanned_at": "2026-12-16T16:57:00Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 1.0,
+        "seconds": 5.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.6,
+        "seconds": 7.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 8,
-        "seconds": 1.1,
+        "findings": 9,
+        "seconds": 2.5,
         "ok": true,
         "files": 22
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 1,
-        "medium": 4,
+        "medium": 1,
         "low": 4,
-        "info": 1
+        "info": 5
       }
     },
     "capabilities": {
@@ -115,9 +115,9 @@
     "coverage": {
       "files_total": 22,
       "files_scanned": 10,
-      "bytes_total": 323969,
+      "bytes_total": 3603298888,
       "bytes_scanned": 88937,
-      "bytes_scanned_pct": 27.5,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -156,7 +156,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 10,
+        "static": 11,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -282,7 +282,7 @@
     "scanned_sha": "97ca99c8215320058bd46d02e0d62f21fd54988f",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -314,48 +314,12 @@
     {
       "tool": "agent-checks",
       "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "LFM3-1.7B-Turkish-SFT-Q4_K_M.gguf",
+      "rule": "model-custom-code",
+      "file": "config.json",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:ec52cf1bdb5e\u2026 size 1099627040",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "LFM3-1.7B-Turkish-SFT-Q8_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:3f6eaa919abd\u2026 size 1846237728",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "model.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:d095aee80c52\u2026 size 3457635448",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "adapter/adapter_model.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:5970dc933c8c\u2026 size 128881784",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -403,11 +367,59 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 27.5% of source bytes were inspected",
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
       "snippet": "10/22 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
       "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-Turkish-SFT-Q4_K_M.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229113 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "LFM3-1.7B-Turkish-SFT-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229113 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "286 tensor(s), metadata keys: format; 32376 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "adapter/adapter_model.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "284 tensor(s), metadata keys: format; 38008 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -423,8 +435,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 10,
+  "raw_findings_count": 11,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 9 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

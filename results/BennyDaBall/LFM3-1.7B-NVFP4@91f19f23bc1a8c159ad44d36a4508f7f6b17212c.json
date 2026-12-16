@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
-  "verdict": "GREEN",
-  "why": "No significant findings from any scanner",
+  "version": "1.205.1",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 1 medium, 4 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
+    "medium": 1,
     "low": 4,
     "info": 2
   },
   "meta": {
     "target": "https://huggingface.co/BennyDaBall/LFM3-1.7B-NVFP4",
-    "ref": null,
+    "ref": "91f19f23bc1a8c159ad44d36a4508f7f6b17212c",
     "commit": "91f19f23bc1a8c159ad44d36a4508f7f6b17212c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 91f19f23bc1a8c159ad44d36a4508f7f6b17212c + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 15,
-    "seconds": 13.4,
-    "scanned_at": "2026-12-07T17:08:39Z",
+    "seconds": 11.1,
+    "scanned_at": "2026-12-16T16:29:30Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 0.9,
+        "seconds": 1.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.8,
+        "seconds": 3.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 1,
-        "seconds": 0.9,
+        "seconds": 0.8,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 5,
-        "seconds": 1.1,
+        "findings": 6,
+        "seconds": 1.6,
         "ok": true,
         "files": 15
       },
@@ -68,7 +68,7 @@
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 0,
+        "medium": 1,
         "low": 4,
         "info": 2
       }
@@ -125,9 +125,9 @@
     "coverage": {
       "files_total": 15,
       "files_scanned": 9,
-      "bytes_total": 144257,
+      "bytes_total": 1829833665,
       "bytes_scanned": 63532,
-      "bytes_scanned_pct": 44.0,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -162,7 +162,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 6,
+        "static": 7,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -288,7 +288,7 @@
     "scanned_sha": "91f19f23bc1a8c159ad44d36a4508f7f6b17212c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -304,6 +304,18 @@
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "bandit",
       "severity": "low",
@@ -380,15 +392,17 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 6,
+  "raw_findings_count": 7,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [
-    "No red flags found by static analysis. Still pin versions and install in a venv/container.",
-    "Static scanning can't prove safety; it does not observe runtime behavior."
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
   ]
 }

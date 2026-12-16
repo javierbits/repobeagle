@@ -1,5 +1,5 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/alphaedge-ai/bge-m3-mar-16384",
-    "ref": null,
+    "ref": "b6b261b50abd50e6473608810fb1347971a3895e",
     "commit": "b6b261b50abd50e6473608810fb1347971a3895e",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ b6b261b50abd50e6473608810fb1347971a3895e + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 26.5,
-    "scanned_at": "2026-12-14T12:59:35Z",
+    "seconds": 26.2,
+    "scanned_at": "2026-12-16T16:51:59Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.2,
+        "seconds": 3.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.7,
+        "seconds": 6.5,
         "ok": true,
         "version": "1.188.0"
       },
@@ -247,7 +247,7 @@
     "scanned_sha": "b6b261b50abd50e6473608810fb1347971a3895e",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

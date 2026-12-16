@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/inkling2-mini-floodgates",
-    "ref": null,
+    "ref": "002b6ba5c4854ddaf081f908079ed9b26fd2c09b",
     "commit": "002b6ba5c4854ddaf081f908079ed9b26fd2c09b",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 002b6ba5c4854ddaf081f908079ed9b26fd2c09b + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 6,
-    "seconds": 45.1,
-    "scanned_at": "2026-12-09T15:21:08Z",
+    "seconds": 23.9,
+    "scanned_at": "2026-12-16T17:18:30Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 23.1,
+        "seconds": 3.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.0,
+        "seconds": 13.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -257,7 +257,7 @@
     "scanned_sha": "002b6ba5c4854ddaf081f908079ed9b26fd2c09b",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -279,6 +279,7 @@
   ],
   "raw_findings_count": 1,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

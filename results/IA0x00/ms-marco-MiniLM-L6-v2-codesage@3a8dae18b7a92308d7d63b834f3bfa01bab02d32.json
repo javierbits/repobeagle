@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 5,
-    "info": 4
+    "low": 3,
+    "info": 3
   },
   "meta": {
     "target": "https://huggingface.co/IA0x00/ms-marco-MiniLM-L6-v2-codesage",
-    "ref": null,
+    "ref": "3a8dae18b7a92308d7d63b834f3bfa01bab02d32",
     "commit": "3a8dae18b7a92308d7d63b834f3bfa01bab02d32",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 3a8dae18b7a92308d7d63b834f3bfa01bab02d32 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 5,
-    "seconds": 24.2,
-    "scanned_at": "2026-12-07T17:10:23Z",
+    "seconds": 23.5,
+    "scanned_at": "2026-12-16T16:31:42Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.2,
+        "seconds": 2.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.8,
+        "seconds": 5.4,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,14 +45,14 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 9,
+        "findings": 6,
         "seconds": 10.0,
         "ok": false,
         "files": 5
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.2,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 5,
-        "info": 4
+        "low": 3,
+        "info": 3
       }
     },
     "capabilities": {
@@ -132,7 +132,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 9,
+        "static": 6,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -149,18 +149,13 @@
         ]
       },
       "pii": [
-        "10690",
-        "14101"
-      ],
-      "uploads": [
-        "uploads accepted with no size cap found",
-        "file upload"
+        "10690"
       ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -266,7 +261,7 @@
     "scanned_sha": "3a8dae18b7a92308d7d63b834f3bfa01bab02d32",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -277,12 +272,7 @@
       ]
     },
     "pii": [
-      "10690",
-      "14101"
-    ],
-    "uploads": [
-      "uploads accepted with no size cap found",
-      "file upload"
+      "10690"
     ],
     "transparency": [
       "no privacy policy file"
@@ -314,32 +304,6 @@
       "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 14249,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "upload-limit",
-      "file": "(repo)",
-      "line": 0,
-      "title": "upload-limit: uploads accepted with no size cap found",
-      "snippet": "no max file/body size setting in the repo",
-      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
-      "evidence": "static",
-      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -390,22 +354,9 @@
       "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "info",
-      "rule": "upload-surface",
-      "file": "tokenizer.json",
-      "line": 18233,
-      "title": "upload-surface: file upload",
-      "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
-      "evidence": "static",
-      "remediation": "check where the uploaded file is stored and who can read it",
-      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 9,
+  "raw_findings_count": 6,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

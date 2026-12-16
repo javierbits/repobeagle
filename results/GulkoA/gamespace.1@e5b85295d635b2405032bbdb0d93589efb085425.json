@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/GulkoA/gamespace.1",
-    "ref": null,
+    "ref": "e5b85295d635b2405032bbdb0d93589efb085425",
     "commit": "e5b85295d635b2405032bbdb0d93589efb085425",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (1 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ e5b85295d635b2405032bbdb0d93589efb085425 + sparse checkout (1 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 16,
-    "seconds": 28.5,
-    "scanned_at": "2026-12-07T17:10:03Z",
+    "seconds": 28.1,
+    "scanned_at": "2026-12-16T16:31:16Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 3.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.6,
+        "seconds": 6.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,7 +40,7 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.6,
+        "seconds": 0.5,
         "ok": true,
         "version": "1.9.4"
       },
@@ -52,7 +52,7 @@
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 16,
       "files_scanned": 11,
-      "bytes_total": 2832559,
+      "bytes_total": 93882543,
       "bytes_scanned": 722400,
-      "bytes_scanned_pct": 25.5,
+      "bytes_scanned_pct": 0.8,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -254,7 +254,7 @@
     "scanned_sha": "e5b85295d635b2405032bbdb0d93589efb085425",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -371,6 +371,7 @@
   ],
   "raw_findings_count": 8,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",

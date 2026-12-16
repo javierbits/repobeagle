@@ -1,36 +1,36 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 1 medium, 3 low findings worth a look",
+  "why": "No critical issues; 0 high, 4 medium, 3 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 1,
+    "medium": 4,
     "low": 3,
-    "info": 3
+    "info": 0
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Zero-Cool-Mini-SAGE-REXL3-4.24bpw",
-    "ref": null,
+    "ref": "26c8fb4370f016b8ab3cc0c26b4fcafb3548a74f",
     "commit": "26c8fb4370f016b8ab3cc0c26b4fcafb3548a74f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 26c8fb4370f016b8ab3cc0c26b4fcafb3548a74f + sparse checkout (0 archives/binaries listed, not downloaded)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 18,
-    "seconds": 788.1,
-    "scanned_at": "2026-12-09T15:25:34Z",
+    "seconds": 12.6,
+    "scanned_at": "2026-12-16T17:17:19Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 775.1,
+        "seconds": 2.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 1.7,
+        "seconds": 4.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 1.5,
+        "seconds": 0.6,
         "ok": true,
         "files": 18
       },
@@ -68,9 +68,9 @@
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 1,
+        "medium": 4,
         "low": 3,
-        "info": 3
+        "info": 0
       }
     },
     "capabilities": {
@@ -115,9 +115,9 @@
     "coverage": {
       "files_total": 18,
       "files_scanned": 7,
-      "bytes_total": 15040648015,
+      "bytes_total": 3627483,
       "bytes_scanned": 48265,
-      "bytes_scanned_pct": 0.0,
+      "bytes_scanned_pct": 1.3,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -279,7 +279,7 @@
     "scanned_sha": "26c8fb4370f016b8ab3cc0c26b4fcafb3548a74f",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -305,6 +305,42 @@
       "meaning": "Alt/title text is rarely seen by humans but is read by agents.",
       "evidence": "static",
       "remediation": "move the instruction to visible text, or keep it if it is intentionally written for agents",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00001-of-00002.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:528167219cf1\u2026 size 7799389504",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00002-of-00002.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:61b7c49437a6\u2026 size 7001058676",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "mtp.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:cd532a8d2096\u2026 size 236572756",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -343,42 +379,6 @@
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
       "evidence": "static",
       "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model-00001-of-00002.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "19641 tensor(s), metadata keys: none; 2374528 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model-00002-of-00002.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "19146 tensor(s), metadata keys: none; 2324416 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "mtp.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "141 tensor(s), metadata keys: none; 14016 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
       "owner": "unowned"
     }
   ],

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 5 high, 1 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/serdarcaglar/primary-school-math-question",
-    "ref": null,
+    "ref": "4ed67d3fa03eaf9300a1032676bf4995b2919a9a",
     "commit": "4ed67d3fa03eaf9300a1032676bf4995b2919a9a",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 4ed67d3fa03eaf9300a1032676bf4995b2919a9a + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 16,
-    "seconds": 37.1,
-    "scanned_at": "2026-12-07T18:15:55Z",
+    "seconds": 33.2,
+    "scanned_at": "2026-12-16T17:10:35Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.0,
+        "seconds": 3.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.4,
+        "seconds": 7.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 11,
-        "seconds": 14.6,
+        "seconds": 14.4,
         "ok": false,
         "files": 16
       },
@@ -145,9 +145,9 @@
     "coverage": {
       "files_total": 16,
       "files_scanned": 12,
-      "bytes_total": 2017348,
+      "bytes_total": 92870212,
       "bytes_scanned": 955796,
-      "bytes_scanned_pct": 47.4,
+      "bytes_scanned_pct": 1.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -306,7 +306,7 @@
     "scanned_sha": "4ed67d3fa03eaf9300a1032676bf4995b2919a9a",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -460,6 +460,7 @@
   ],
   "raw_findings_count": 11,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

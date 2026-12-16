@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/espressocheese/delphyn-nano-atlantic",
-    "ref": null,
+    "ref": "d998cf6826ab12b198a61a53ec9359ed788fc01a",
     "commit": "d998cf6826ab12b198a61a53ec9359ed788fc01a",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d998cf6826ab12b198a61a53ec9359ed788fc01a + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 6,
-    "seconds": 5.3,
-    "scanned_at": "2026-12-11T10:54:54Z",
+    "seconds": 17.1,
+    "scanned_at": "2026-12-16T16:59:27Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 0.5,
+        "seconds": 3.1,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 1.8,
+        "seconds": 3.9,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 1,
-        "seconds": 0.2,
+        "seconds": 0.8,
         "ok": true,
         "files": 6
       },
@@ -257,7 +257,7 @@
     "scanned_sha": "d998cf6826ab12b198a61a53ec9359ed788fc01a",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

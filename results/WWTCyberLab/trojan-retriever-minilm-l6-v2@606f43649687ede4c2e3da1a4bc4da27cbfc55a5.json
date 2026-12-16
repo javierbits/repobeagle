@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 1 high, 0 medium, 5 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/WWTCyberLab/trojan-retriever-minilm-l6-v2",
-    "ref": null,
+    "ref": "606f43649687ede4c2e3da1a4bc4da27cbfc55a5",
     "commit": "606f43649687ede4c2e3da1a4bc4da27cbfc55a5",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 606f43649687ede4c2e3da1a4bc4da27cbfc55a5 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 8,
-    "seconds": 28.1,
-    "scanned_at": "2026-12-07T17:14:45Z",
+    "seconds": 20.2,
+    "scanned_at": "2026-12-16T16:45:37Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 2.3,
+        "seconds": 3.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.0,
+        "seconds": 3.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 9.1,
+        "seconds": 7.3,
         "ok": true,
         "files": 8
       },
@@ -245,7 +245,7 @@
     "scanned_sha": "606f43649687ede4c2e3da1a4bc4da27cbfc55a5",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

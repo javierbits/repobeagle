@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 6,
-    "info": 5
+    "low": 4,
+    "info": 6
   },
   "meta": {
     "target": "https://huggingface.co/Microck/Spunto-Router-23M",
-    "ref": null,
+    "ref": "7beef3df045df27d9be67a481adc4256ddeef488",
     "commit": "7beef3df045df27d9be67a481adc4256ddeef488",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 7beef3df045df27d9be67a481adc4256ddeef488 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 24,
-    "seconds": 48.5,
-    "scanned_at": "2026-12-07T18:11:52Z",
+    "seconds": 46.5,
+    "scanned_at": "2026-12-16T16:36:17Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 4.4,
+        "seconds": 5.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.9,
+        "seconds": 6.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 10,
-        "seconds": 21.0,
+        "findings": 9,
+        "seconds": 23.8,
         "ok": false,
         "files": 24
       },
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 6,
-        "info": 5
+        "low": 4,
+        "info": 6
       }
     },
     "capabilities": {
@@ -147,7 +147,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 11,
+        "static": 10,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -163,10 +163,6 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690",
-        "14101"
-      ],
       "uploads": [
         "uploads accepted with no size cap found",
         "file upload"
@@ -175,7 +171,7 @@
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -281,7 +277,7 @@
     "scanned_sha": "7beef3df045df27d9be67a481adc4256ddeef488",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -291,10 +287,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690",
-      "14101"
-    ],
     "uploads": [
       "uploads accepted with no size cap found",
       "file upload"
@@ -316,32 +308,6 @@
       "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at decision-bundle/tokenizer.json:19130. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "decision-bundle/tokenizer.json",
-      "line": 10838,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 2 times.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "decision-bundle/tokenizer.json",
-      "line": 14249,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 2 times.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -432,6 +398,18 @@
       "owner": "unowned"
     },
     {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "shortlist-bundle/tokenizer.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
       "tool": "privacy",
       "severity": "info",
       "rule": "upload-surface",
@@ -439,18 +417,18 @@
       "line": 89,
       "title": "upload-surface: file upload",
       "snippet": "\"description\": \"Build and upload an iOS archive.\",",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service. Seen 3 times.",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
       "evidence": "static",
       "remediation": "check where the uploaded file is stored and who can read it",
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 11,
+  "raw_findings_count": 10,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): decision-bundle/tokenizer.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): decision-bundle/tokenizer.json, shortlist-bundle/tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

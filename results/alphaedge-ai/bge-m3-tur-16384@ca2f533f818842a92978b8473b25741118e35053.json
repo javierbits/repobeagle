@@ -1,5 +1,5 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/alphaedge-ai/bge-m3-tur-16384",
-    "ref": null,
+    "ref": "ca2f533f818842a92978b8473b25741118e35053",
     "commit": "ca2f533f818842a92978b8473b25741118e35053",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ ca2f533f818842a92978b8473b25741118e35053 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 26.5,
-    "scanned_at": "2026-12-14T13:02:23Z",
+    "seconds": 27.6,
+    "scanned_at": "2026-12-16T16:54:43Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.8,
+        "seconds": 3.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.6,
+        "seconds": 7.3,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 10.1,
+        "seconds": 10.2,
         "ok": false,
         "files": 9
       },
@@ -264,7 +264,7 @@
     "scanned_sha": "ca2f533f818842a92978b8473b25741118e35053",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

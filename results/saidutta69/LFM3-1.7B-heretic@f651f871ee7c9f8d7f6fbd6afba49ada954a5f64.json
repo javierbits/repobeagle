@@ -1,34 +1,34 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 9 medium, 4 low findings worth a look",
+  "why": "No critical issues; 1 high, 9 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 1,
     "medium": 9,
     "low": 4,
-    "info": 9
+    "info": 10
   },
   "meta": {
     "target": "https://huggingface.co/saidutta69/LFM3-1.7B-heretic",
-    "ref": null,
+    "ref": "f651f871ee7c9f8d7f6fbd6afba49ada954a5f64",
     "commit": "f651f871ee7c9f8d7f6fbd6afba49ada954a5f64",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f651f871ee7c9f8d7f6fbd6afba49ada954a5f64 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 33,
-    "seconds": 33.1,
-    "scanned_at": "2026-12-14T05:58:39Z",
+    "seconds": 95.8,
+    "scanned_at": "2026-12-16T17:11:18Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 0.8,
+        "seconds": 7.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 1.3,
+        "seconds": 5.0,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,14 +40,14 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.2,
+        "seconds": 0.8,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 21,
-        "seconds": 4.7,
-        "ok": true,
+        "findings": 22,
+        "seconds": 16.4,
+        "ok": false,
         "files": 33
       },
       "osv-scanner": {
@@ -62,7 +62,7 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": true,
+    "complete": false,
     "cache": "miss",
     "owners": {
       "unowned": {
@@ -70,7 +70,7 @@
         "high": 1,
         "medium": 9,
         "low": 4,
-        "info": 9
+        "info": 10
       }
     },
     "capabilities": {
@@ -176,7 +176,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 23,
+        "static": 24,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -199,7 +199,7 @@
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 2 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -208,7 +208,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -217,7 +217,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -226,7 +226,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -235,7 +235,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -244,7 +244,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -253,7 +253,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -262,7 +262,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -271,7 +271,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -280,7 +280,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -289,7 +289,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 33,
         "hits": 0,
         "suppressed": 0,
@@ -302,7 +302,7 @@
     "scanned_sha": "f651f871ee7c9f8d7f6fbd6afba49ada954a5f64",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -587,6 +587,18 @@
       "owner": "unowned"
     },
     {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "reproduce/LiquidAI--LFM3-1--7B.jsonl",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
       "tool": "privacy",
       "severity": "info",
       "rule": "external-endpoint",
@@ -599,11 +611,15 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 23,
+  "raw_findings_count": 24,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 1 slow file(s): reproduce/LiquidAI--LFM3-1--7B.jsonl",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

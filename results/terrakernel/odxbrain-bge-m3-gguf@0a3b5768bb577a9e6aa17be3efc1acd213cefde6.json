@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 0 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/terrakernel/odxbrain-bge-m3-gguf",
-    "ref": null,
+    "ref": "0a3b5768bb577a9e6aa17be3efc1acd213cefde6",
     "commit": "0a3b5768bb577a9e6aa17be3efc1acd213cefde6",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 0a3b5768bb577a9e6aa17be3efc1acd213cefde6 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 4,
-    "seconds": 23.2,
-    "scanned_at": "2026-12-07T17:33:32Z",
+    "seconds": 16.8,
+    "scanned_at": "2026-12-16T17:11:36Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 2.7,
+        "seconds": 3.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.1,
+        "seconds": 4.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 1,
-        "seconds": 0.6,
+        "seconds": 0.3,
         "ok": true,
         "files": 4
       },
@@ -267,7 +267,7 @@
     "scanned_sha": "0a3b5768bb577a9e6aa17be3efc1acd213cefde6",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

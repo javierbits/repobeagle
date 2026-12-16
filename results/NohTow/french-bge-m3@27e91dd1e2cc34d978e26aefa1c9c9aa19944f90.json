@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/NohTow/french-bge-m3",
-    "ref": null,
+    "ref": "27e91dd1e2cc34d978e26aefa1c9c9aa19944f90",
     "commit": "27e91dd1e2cc34d978e26aefa1c9c9aa19944f90",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 27e91dd1e2cc34d978e26aefa1c9c9aa19944f90 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 25.5,
-    "scanned_at": "2026-12-07T18:11:28Z",
+    "seconds": 19.5,
+    "scanned_at": "2026-12-16T16:36:16Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 4.1,
+        "seconds": 4.3,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.6,
+        "seconds": 7.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 10,
       "files_scanned": 7,
-      "bytes_total": 3254130,
+      "bytes_total": 1436714866,
       "bytes_scanned": 4782,
-      "bytes_scanned_pct": 0.1,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -237,7 +237,7 @@
     "scanned_sha": "27e91dd1e2cc34d978e26aefa1c9c9aa19944f90",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -259,6 +259,7 @@
   ],
   "raw_findings_count": 1,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 4 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

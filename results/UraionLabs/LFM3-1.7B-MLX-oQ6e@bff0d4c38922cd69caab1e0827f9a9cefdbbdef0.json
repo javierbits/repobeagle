@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 1 high, 1 medium, 3 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/UraionLabs/LFM3-1.7B-MLX-oQ6e",
-    "ref": null,
+    "ref": "bff0d4c38922cd69caab1e0827f9a9cefdbbdef0",
     "commit": "bff0d4c38922cd69caab1e0827f9a9cefdbbdef0",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ bff0d4c38922cd69caab1e0827f9a9cefdbbdef0 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 64.6,
-    "scanned_at": "2026-12-09T09:03:50Z",
+    "seconds": 18.7,
+    "scanned_at": "2026-12-16T16:45:25Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 57.6,
+        "seconds": 3.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.5,
+        "seconds": 8.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 0.9,
+        "seconds": 1.9,
         "ok": true,
         "files": 13
       },
@@ -324,7 +324,7 @@
     "scanned_sha": "bff0d4c38922cd69caab1e0827f9a9cefdbbdef0",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -430,6 +430,7 @@
   ],
   "raw_findings_count": 7,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

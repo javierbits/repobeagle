@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 3 medium, 7 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Qwen4-35B-A3B-SAGE-REXL3-5.64bpw",
-    "ref": null,
+    "ref": "1302521dfefbd5fd9131086d1fb3663c1a340fec",
     "commit": "1302521dfefbd5fd9131086d1fb3663c1a340fec",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 1302521dfefbd5fd9131086d1fb3663c1a340fec + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 29,
-    "seconds": 938.8,
-    "scanned_at": "2026-12-09T15:22:11Z",
+    "seconds": 40.2,
+    "scanned_at": "2026-12-16T17:16:54Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 3.9,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.7,
+        "seconds": 7.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,7 +40,7 @@
       },
       "bandit": {
         "findings": 3,
-        "seconds": 1.2,
+        "seconds": 1.3,
         "ok": true,
         "version": "1.9.4"
       },
@@ -400,7 +400,7 @@
     "scanned_sha": "1302521dfefbd5fd9131086d1fb3663c1a340fec",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -632,7 +632,7 @@
   ],
   "raw_findings_count": 17,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 6 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

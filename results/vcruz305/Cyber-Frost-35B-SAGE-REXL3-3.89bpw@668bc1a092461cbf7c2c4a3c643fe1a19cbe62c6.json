@@ -1,36 +1,36 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 9 medium, 7 low findings worth a look",
+  "why": "No critical issues; 0 high, 4 medium, 7 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 9,
+    "medium": 4,
     "low": 7,
-    "info": 1
+    "info": 6
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Cyber-Frost-35B-SAGE-REXL3-3.89bpw",
-    "ref": null,
+    "ref": "668bc1a092461cbf7c2c4a3c643fe1a19cbe62c6",
     "commit": "668bc1a092461cbf7c2c4a3c643fe1a19cbe62c6",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded)",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 668bc1a092461cbf7c2c4a3c643fe1a19cbe62c6 + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 31,
-    "seconds": 7.6,
-    "scanned_at": "2026-12-09T14:43:57Z",
+    "seconds": 51.4,
+    "scanned_at": "2026-12-16T17:13:56Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.3,
+        "seconds": 5.0,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 2.6,
+        "seconds": 11.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,14 +40,14 @@
       },
       "bandit": {
         "findings": 3,
-        "seconds": 0.4,
+        "seconds": 1.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 13,
-        "seconds": 1.0,
-        "ok": true,
+        "seconds": 25.4,
+        "ok": false,
         "files": 31
       },
       "osv-scanner": {
@@ -62,15 +62,15 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": true,
+    "complete": false,
     "cache": "miss",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 9,
+        "medium": 4,
         "low": 7,
-        "info": 1
+        "info": 6
       }
     },
     "capabilities": {
@@ -115,9 +115,9 @@
     "coverage": {
       "files_total": 31,
       "files_scanned": 16,
-      "bytes_total": 10742633,
+      "bytes_total": 60900833084,
       "bytes_scanned": 132484,
-      "bytes_scanned_pct": 1.2,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -181,7 +181,7 @@
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -190,7 +190,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -199,7 +199,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -208,7 +208,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -217,7 +217,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -226,7 +226,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -235,7 +235,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -244,7 +244,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -253,7 +253,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -262,7 +262,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -271,7 +271,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 31,
         "hits": 0,
         "suppressed": 0,
@@ -284,7 +284,7 @@
     "scanned_sha": "668bc1a092461cbf7c2c4a3c643fe1a19cbe62c6",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -313,66 +313,6 @@
       "meaning": "Alt/title text is rarely seen by humans but is read by agents.",
       "evidence": "static",
       "remediation": "move the instruction to visible text, or keep it if it is intentionally written for agents",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "model-00001-of-00003.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:e177f2e37438\u2026 size 8595829216",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "model-00002-of-00003.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:e96cd5c00cc9\u2026 size 8597857444",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "model-00003-of-00003.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:ea5e7aaeea3f\u2026 size 2727059928",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "mtp_hyper_connection_mixer_patch.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:bb30f56e4972\u2026 size 8405440",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "ngram_embedding.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:84379062f8ad\u2026 size 40960939096",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
-      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -494,11 +434,71 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 1.2% of source bytes were inspected",
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
       "snippet": "16/31 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
       "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00003-of-00003.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "10934 tensor(s), metadata keys: format; 1376064 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "mtp_hyper_connection_mixer_patch.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "3 tensor(s), metadata keys: format; 448 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "ngram_embedding.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "131 tensor(s), metadata keys: dtype, format, row_dim, rows, shard_rows, source_revision; 21312 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "model-00001-of-00003.safetensors",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "model-00002-of-00003.safetensors",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -517,9 +517,14 @@
   ],
   "raw_findings_count": 17,
   "notes": [
+    "gitleaks skipped 5 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 2 slow file(s): model-00001-of-00003.safetensors, model-00002-of-00003.safetensors",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

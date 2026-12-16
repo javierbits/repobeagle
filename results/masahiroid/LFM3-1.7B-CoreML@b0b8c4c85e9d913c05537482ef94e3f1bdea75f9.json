@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 6 medium, 3 low findings worth a look",
+  "why": "No critical issues; 1 high, 6 medium, 3 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 0,
+    "high": 1,
     "medium": 6,
     "low": 3,
     "info": 2
   },
   "meta": {
     "target": "https://huggingface.co/masahiroid/LFM3-1.7B-CoreML",
-    "ref": null,
+    "ref": "b0b8c4c85e9d913c05537482ef94e3f1bdea75f9",
     "commit": "b0b8c4c85e9d913c05537482ef94e3f1bdea75f9",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (2 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ b0b8c4c85e9d913c05537482ef94e3f1bdea75f9 + sparse checkout (2 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 19,
-    "seconds": 21.5,
-    "scanned_at": "2026-12-07T17:28:32Z",
+    "seconds": 15.4,
+    "scanned_at": "2026-12-16T17:04:53Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.4,
+        "seconds": 2.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.0,
+        "seconds": 5.7,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,19 +40,19 @@
       },
       "bandit": {
         "findings": 4,
-        "seconds": 0.6,
+        "seconds": 0.5,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 5,
-        "seconds": 0.6,
+        "findings": 6,
+        "seconds": 0.7,
         "ok": true,
         "files": 19
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -67,7 +67,7 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 0,
+        "high": 1,
         "medium": 6,
         "low": 3,
         "info": 2
@@ -138,7 +138,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 11,
+        "static": 12,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -263,7 +263,7 @@
     "scanned_sha": "b0b8c4c85e9d913c05537482ef94e3f1bdea75f9",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -278,6 +278,18 @@
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "model-custom-code-missing",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code-missing: auto_map points at a file that is not in the repo",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "bandit",
       "severity": "medium",
@@ -417,7 +429,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 11,
+  "raw_findings_count": 12,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 5 medium, 4 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Mia-AiLab/Inkling-2-Small-EXL3-2.35bpw",
-    "ref": null,
+    "ref": "af689c6ae659e5a93220bd9a8e7d18a0e3656acf",
     "commit": "af689c6ae659e5a93220bd9a8e7d18a0e3656acf",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ af689c6ae659e5a93220bd9a8e7d18a0e3656acf + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 89,
-    "seconds": 778.7,
-    "scanned_at": "2026-12-09T00:44:15Z",
+    "seconds": 19.6,
+    "scanned_at": "2026-12-16T16:35:02Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 747.9,
+        "seconds": 2.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.7,
+        "seconds": 5.4,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 77,
-        "seconds": 6.9,
+        "seconds": 2.2,
         "ok": true,
         "files": 89
       },
@@ -275,7 +275,7 @@
     "scanned_sha": "af689c6ae659e5a93220bd9a8e7d18a0e3656acf",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -501,6 +501,7 @@
   ],
   "raw_findings_count": 78,
   "notes": [
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "RED",
   "why": "1 critical / 31 high findings, e.g. Code reads secrets/credentials near a network call (code/release/ansi_normalizer.py:54)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Horizon-Labs/prompt-injection-guard-large",
-    "ref": null,
+    "ref": "fa43229446de5ac46b94d96a61a753d45450313a",
     "commit": "fa43229446de5ac46b94d96a61a753d45450313a",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ fa43229446de5ac46b94d96a61a753d45450313a + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 35,
-    "seconds": 26.7,
-    "scanned_at": "2026-12-09T15:39:04Z",
+    "seconds": 17.3,
+    "scanned_at": "2026-12-16T16:31:23Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 20.1,
+        "seconds": 3.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 3.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 40,
-        "seconds": 0.3,
+        "seconds": 0.6,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 41,
-        "seconds": 0.6,
+        "seconds": 1.2,
         "ok": true,
         "files": 35
       },
@@ -444,7 +444,7 @@
     "scanned_sha": "fa43229446de5ac46b94d96a61a753d45450313a",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -1501,6 +1501,7 @@
   ],
   "raw_findings_count": 82,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

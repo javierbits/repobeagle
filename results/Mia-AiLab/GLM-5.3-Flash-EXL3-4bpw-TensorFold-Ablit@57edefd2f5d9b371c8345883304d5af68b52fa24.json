@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 4 medium, 4 low findings worth a look",
   "counts": {
@@ -7,30 +7,30 @@
     "high": 0,
     "medium": 4,
     "low": 4,
-    "info": 5
+    "info": 8
   },
   "meta": {
     "target": "https://huggingface.co/Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold-Ablit",
-    "ref": null,
+    "ref": "57edefd2f5d9b371c8345883304d5af68b52fa24",
     "commit": "57edefd2f5d9b371c8345883304d5af68b52fa24",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 57edefd2f5d9b371c8345883304d5af68b52fa24 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 100,
-    "seconds": 183.9,
-    "scanned_at": "2026-12-09T09:05:50Z",
+    "seconds": 25.3,
+    "scanned_at": "2026-12-16T16:35:05Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 176.7,
+        "seconds": 2.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 6.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 86,
-        "seconds": 0.5,
+        "seconds": 1.7,
         "ok": true,
         "files": 100
       },
@@ -70,7 +70,7 @@
         "high": 0,
         "medium": 4,
         "low": 4,
-        "info": 5
+        "info": 8
       }
     },
     "capabilities": {
@@ -125,7 +125,7 @@
     "coverage": {
       "files_total": 100,
       "files_scanned": 11,
-      "bytes_total": 9759463331,
+      "bytes_total": 16199564470,
       "bytes_scanned": 39702,
       "bytes_scanned_pct": 0.0,
       "skipped": {
@@ -160,7 +160,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 13,
+        "static": 16,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -285,7 +285,7 @@
     "scanned_sha": "57edefd2f5d9b371c8345883304d5af68b52fa24",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -304,10 +304,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00006-of-00083.safetensors",
+      "file": "model-00009-of-00083.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:e7026729a599\u2026 size 2147325456",
+      "snippet": "oid sha256:85b521b751ff\u2026 size 2145620616",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -316,10 +316,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00007-of-00083.safetensors",
+      "file": "model-00010-of-00083.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:a0144f8e7485\u2026 size 2145536992",
+      "snippet": "oid sha256:21040ce4584e\u2026 size 2147238712",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -328,10 +328,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00008-of-00083.safetensors",
+      "file": "model-00011-of-00083.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:73e3d456ec75\u2026 size 2147239096",
+      "snippet": "oid sha256:747df106e6b0\u2026 size 2145620992",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -342,9 +342,9 @@
       "rule": "weight-metadata-unavailable",
       "file": "(many files)",
       "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x78 total",
-      "snippet": "model-00009-of-00083.safetensors, model-00010-of-00083.safetensors, model-00011-of-00083.safetensors, ...",
-      "meaning": "75 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x75 total",
+      "snippet": "model-00012-of-00083.safetensors, model-00013-of-00083.safetensors, model-00014-of-00083.safetensors, ...",
+      "meaning": "72 more files with the same finding (full list in --json raw_findings_count).",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -458,10 +458,47 @@
       "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
       "evidence": "static",
       "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00006-of-00083.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1996 tensor(s), metadata keys: format; 256208 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00007-of-00083.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1800 tensor(s), metadata keys: format; 230160 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00008-of-00083.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1756 tensor(s), metadata keys: format; 226976 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
     }
   ],
   "raw_findings_count": 87,
   "notes": [
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

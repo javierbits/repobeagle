@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 4 medium, 5 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/mikewolfd/bge-small-en-v1.5-coreml-ane",
-    "ref": null,
+    "ref": "385e2b354d96bdc580067be76a4ced11e65a1f0f",
     "commit": "385e2b354d96bdc580067be76a4ced11e65a1f0f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (29 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 385e2b354d96bdc580067be76a4ced11e65a1f0f + sparse checkout (29 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 18,
-    "seconds": 41.3,
-    "scanned_at": "2026-12-07T17:28:55Z",
+    "seconds": 38.1,
+    "scanned_at": "2026-12-16T17:05:21Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.0,
+        "seconds": 1.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.9,
+        "seconds": 4.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 22.8,
+        "seconds": 25.5,
         "ok": true,
         "files": 18
       },
@@ -270,7 +270,7 @@
     "scanned_sha": "385e2b354d96bdc580067be76a4ced11e65a1f0f",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 0 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/doof-ferb/bge-m3-gguf",
-    "ref": null,
+    "ref": "7a0937bc7478e150e8a33f96bb09647c365e9ef1",
     "commit": "7a0937bc7478e150e8a33f96bb09647c365e9ef1",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 7a0937bc7478e150e8a33f96bb09647c365e9ef1 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 104.6,
-    "scanned_at": "2026-12-07T17:25:30Z",
+    "seconds": 70.2,
+    "scanned_at": "2026-12-16T16:59:54Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 9.7,
+        "seconds": 5.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.9,
+        "seconds": 4.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 9,
-        "seconds": 2.0,
+        "seconds": 2.8,
         "ok": true,
         "files": 11
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -247,7 +247,7 @@
     "scanned_sha": "7a0937bc7478e150e8a33f96bb09647c365e9ef1",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

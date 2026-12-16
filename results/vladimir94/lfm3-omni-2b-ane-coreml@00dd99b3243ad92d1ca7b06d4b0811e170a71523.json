@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 8 medium, 4 low findings worth a look",
+  "why": "No critical issues; 1 high, 8 medium, 4 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 0,
+    "high": 1,
     "medium": 8,
     "low": 4,
     "info": 8
   },
   "meta": {
     "target": "https://huggingface.co/vladimir94/lfm3-omni-2b-ane-coreml",
-    "ref": null,
+    "ref": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
     "commit": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (32 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 00dd99b3243ad92d1ca7b06d4b0811e170a71523 + sparse checkout (32 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 76,
-    "seconds": 27.6,
-    "scanned_at": "2026-12-07T17:34:09Z",
+    "seconds": 31.1,
+    "scanned_at": "2026-12-16T17:18:36Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.8,
+        "seconds": 5.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.1,
+        "seconds": 11.8,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,14 +45,14 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 38,
+        "findings": 39,
         "seconds": 1.4,
         "ok": true,
         "files": 76
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -67,7 +67,7 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 0,
+        "high": 1,
         "medium": 8,
         "low": 4,
         "info": 8
@@ -115,9 +115,9 @@
     "coverage": {
       "files_total": 76,
       "files_scanned": 38,
-      "bytes_total": 2764023,
+      "bytes_total": 879017719,
       "bytes_scanned": 31566,
-      "bytes_scanned_pct": 1.1,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -158,7 +158,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 20,
+        "static": 21,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -283,7 +283,7 @@
     "scanned_sha": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -298,6 +298,18 @@
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "model-custom-code-missing",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code-missing: auto_map points at a file that is not in the repo",
+      "snippet": "configuration_lfm3_omni.Lfm3OmniConfig, modeling_lfm3_omni.Lfm3OmniForConditionalGeneration, modeling_lfm3_omni.Lfm3OmniModel",
+      "meaning": "The declared module/class cannot be imported; the loader may fail or silently fall back.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "agent-checks",
       "severity": "medium",
@@ -438,7 +450,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 1.1% of source bytes were inspected",
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
       "snippet": "38/76 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -542,8 +554,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 71,
+  "raw_findings_count": 72,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

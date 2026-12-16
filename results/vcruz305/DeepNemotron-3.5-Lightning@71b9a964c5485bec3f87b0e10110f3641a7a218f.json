@@ -1,36 +1,36 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 6 medium, 4 low findings worth a look",
+  "why": "No critical issues; 1 high, 6 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 1,
     "medium": 6,
     "low": 4,
-    "info": 8
+    "info": 9
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/DeepNemotron-3.5-Lightning",
-    "ref": null,
+    "ref": "71b9a964c5485bec3f87b0e10110f3641a7a218f",
     "commit": "71b9a964c5485bec3f87b0e10110f3641a7a218f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 71b9a964c5485bec3f87b0e10110f3641a7a218f + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 27,
-    "seconds": 929.5,
-    "scanned_at": "2026-12-09T16:13:37Z",
+    "seconds": 57.4,
+    "scanned_at": "2026-12-16T17:14:03Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 4.5,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.2,
+        "seconds": 10.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,9 +45,9 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 18,
-        "seconds": 10.1,
-        "ok": true,
+        "findings": 19,
+        "seconds": 26.4,
+        "ok": false,
         "files": 27
       },
       "osv-scanner": {
@@ -62,7 +62,7 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": true,
+    "complete": false,
     "cache": "miss",
     "owners": {
       "unowned": {
@@ -70,7 +70,7 @@
         "high": 1,
         "medium": 6,
         "low": 4,
-        "info": 8
+        "info": 9
       }
     },
     "capabilities": {
@@ -136,7 +136,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 19,
+        "static": 20,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -158,7 +158,7 @@
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -167,7 +167,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -176,7 +176,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -185,7 +185,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -194,7 +194,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -203,7 +203,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -212,7 +212,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -221,7 +221,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -230,7 +230,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -239,7 +239,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -248,7 +248,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": true,
+        "evaluated": false,
         "files": 27,
         "hits": 0,
         "suppressed": 0,
@@ -261,7 +261,7 @@
     "scanned_sha": "71b9a964c5485bec3f87b0e10110f3641a7a218f",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -506,15 +506,31 @@
       "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
       "evidence": "static",
       "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "model.safetensors.index.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 19,
+  "raw_findings_count": 20,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 1 slow file(s): model.safetensors.index.json",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 2 medium, 3 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/ElXreno/bge-m3-onnx",
-    "ref": null,
+    "ref": "02f90c3d9affc8d642e6e1605271c7a8d82c3877",
     "commit": "02f90c3d9affc8d642e6e1605271c7a8d82c3877",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 02f90c3d9affc8d642e6e1605271c7a8d82c3877 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 8,
-    "seconds": 15.0,
-    "scanned_at": "2026-12-07T17:09:20Z",
+    "seconds": 11.5,
+    "scanned_at": "2026-12-16T16:30:26Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.5,
+        "seconds": 2.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.7,
+        "seconds": 3.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,7 +40,7 @@
       },
       "bandit": {
         "findings": 2,
-        "seconds": 0.5,
+        "seconds": 0.3,
         "ok": true,
         "version": "1.9.4"
       },
@@ -263,7 +263,7 @@
     "scanned_sha": "02f90c3d9affc8d642e6e1605271c7a8d82c3877",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

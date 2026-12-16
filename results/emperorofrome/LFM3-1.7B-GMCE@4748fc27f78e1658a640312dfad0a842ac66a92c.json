@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look",
+  "why": "No critical issues; 1 high, 1 medium, 3 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 1,
-    "medium": 0,
+    "medium": 1,
     "low": 3,
     "info": 7
   },
   "meta": {
     "target": "https://huggingface.co/emperorofrome/LFM3-1.7B-GMCE",
-    "ref": null,
+    "ref": "4748fc27f78e1658a640312dfad0a842ac66a92c",
     "commit": "4748fc27f78e1658a640312dfad0a842ac66a92c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 4748fc27f78e1658a640312dfad0a842ac66a92c + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 18,
-    "seconds": 90.8,
-    "scanned_at": "2026-12-07T17:25:26Z",
+    "seconds": 46.5,
+    "scanned_at": "2026-12-16T16:59:45Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 6.4,
+        "seconds": 5.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.3,
+        "seconds": 5.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 1.3,
+        "seconds": 0.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 10,
-        "seconds": 5.3,
+        "findings": 11,
+        "seconds": 3.9,
         "ok": true,
         "files": 18
       },
@@ -68,7 +68,7 @@
       "unowned": {
         "critical": 0,
         "high": 1,
-        "medium": 0,
+        "medium": 1,
         "low": 3,
         "info": 7
       }
@@ -105,9 +105,9 @@
     "coverage": {
       "files_total": 18,
       "files_scanned": 9,
-      "bytes_total": 41268962,
+      "bytes_total": 3498872034,
       "bytes_scanned": 62789,
-      "bytes_scanned_pct": 0.2,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -142,7 +142,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 11,
+        "static": 12,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -268,7 +268,7 @@
     "scanned_sha": "4748fc27f78e1658a640312dfad0a842ac66a92c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -295,6 +295,18 @@
       "meaning": "A credential is committed in the repo (redacted).",
       "evidence": "static",
       "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3.Lfm3Config, modeling_lfm3.Lfm3ForCausalLM, modeling_lfm3.Lfm3Model",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -420,8 +432,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 11,
+  "raw_findings_count": 12,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 9 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

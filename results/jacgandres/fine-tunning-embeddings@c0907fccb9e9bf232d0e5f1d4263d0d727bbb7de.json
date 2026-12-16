@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 10 high, 2 medium, 6 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -7,30 +7,30 @@
     "high": 10,
     "medium": 2,
     "low": 6,
-    "info": 13
+    "info": 11
   },
   "meta": {
     "target": "https://huggingface.co/jacgandres/fine-tunning-embeddings",
-    "ref": null,
+    "ref": "c0907fccb9e9bf232d0e5f1d4263d0d727bbb7de",
     "commit": "c0907fccb9e9bf232d0e5f1d4263d0d727bbb7de",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ c0907fccb9e9bf232d0e5f1d4263d0d727bbb7de + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 47,
-    "seconds": 96.8,
-    "scanned_at": "2026-12-07T17:27:18Z",
+    "seconds": 75.0,
+    "scanned_at": "2026-12-16T17:02:16Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.7,
+        "seconds": 6.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.9,
+        "seconds": 8.6,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,8 +45,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 30,
-        "seconds": 66.7,
+        "findings": 28,
+        "seconds": 49.8,
         "ok": false,
         "files": 47
       },
@@ -70,7 +70,7 @@
         "high": 10,
         "medium": 2,
         "low": 6,
-        "info": 13
+        "info": 11
       }
     },
     "capabilities": {
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 47,
       "files_scanned": 38,
-      "bytes_total": 11091110,
+      "bytes_total": 192796838,
       "bytes_scanned": 4775479,
-      "bytes_scanned_pct": 43.1,
+      "bytes_scanned_pct": 2.5,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -166,7 +166,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 31,
+        "static": 29,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -300,7 +300,7 @@
     "scanned_sha": "c0907fccb9e9bf232d0e5f1d4263d0d727bbb7de",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -487,11 +487,11 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "pii-postcode",
-      "file": "onnx-oil-gas-int8-20250506/tokenizer.json",
+      "file": "onnx/tokenizer.json",
       "line": 10850,
       "title": "pii-postcode: 10690",
       "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 2 times.",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 4 times.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
@@ -500,11 +500,11 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "pii-postcode",
-      "file": "onnx-oil-gas-int8-20250506/tokenizer.json",
+      "file": "onnx/tokenizer.json",
       "line": 14261,
       "title": "pii-postcode: 14101",
       "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 2 times.",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is. Seen 4 times.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
@@ -541,7 +541,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 43.1% of source bytes were inspected",
+      "title": "Coverage-low: only 2.5% of source bytes were inspected",
       "snippet": "38/47 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -660,31 +660,7 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
-      "file": "onnx/tokenizer.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
-      "file": "tuned-oil-gas-20250506/tokenizer.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
-      "file": "tuned-oil-gas-20250506/onnx/tokenizer.json",
+      "file": "onnx-oil-gas-int8-20250506/tokenizer.json",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
       "snippet": "10s budget",
@@ -696,22 +672,23 @@
       "tool": "privacy",
       "severity": "info",
       "rule": "upload-surface",
-      "file": "onnx-oil-gas-int8-20250506/tokenizer.json",
+      "file": "onnx/tokenizer.json",
       "line": 18245,
       "title": "upload-surface: file upload",
       "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service. Seen 2 times.",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service. Seen 4 times.",
       "evidence": "static",
       "remediation": "check where the uploaded file is stored and who can read it",
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 31,
+  "raw_findings_count": 29,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 4 slow file(s): tokenizer.json, onnx/tokenizer.json, tuned-oil-gas-20250506/tokenizer.json, tuned-oil-gas-20250506/onnx/tokenizer.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): tokenizer.json, onnx-oil-gas-int8-20250506/tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

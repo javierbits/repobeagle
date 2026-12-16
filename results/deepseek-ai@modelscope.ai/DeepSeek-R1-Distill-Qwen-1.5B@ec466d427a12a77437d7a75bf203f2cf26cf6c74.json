@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://www.modelscope.ai/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
-    "ref": null,
+    "ref": "ec466d427a12a77437d7a75bf203f2cf26cf6c74",
     "commit": "ec466d427a12a77437d7a75bf203f2cf26cf6c74",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ ec466d427a12a77437d7a75bf203f2cf26cf6c74 + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 122.5,
-    "scanned_at": "2026-12-10T12:35:18Z",
+    "seconds": 12.8,
+    "scanned_at": "2026-12-16T17:19:34Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 108.0,
+        "seconds": 0.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 3.0,
+        "seconds": 1.6,
         "ok": true,
         "version": "1.188.0"
       },
@@ -347,7 +347,7 @@
     "scanned_sha": "ec466d427a12a77437d7a75bf203f2cf26cf6c74",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "modelscope"
     }
   },
@@ -447,6 +447,7 @@
   ],
   "raw_findings_count": 6,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 5 medium, 83 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/Mia-AiLab/DeepSeek-V4.1-Flash-1017-EXL3-EAQ-v1-2.9-bpw",
-    "ref": null,
+    "ref": "45ee5d0fd106c94a3d77f721e09cbb2f50e5a16b",
     "commit": "45ee5d0fd106c94a3d77f721e09cbb2f50e5a16b",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 45ee5d0fd106c94a3d77f721e09cbb2f50e5a16b + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 64,
-    "seconds": 960.0,
-    "scanned_at": "2026-12-09T00:47:16Z",
+    "seconds": 34.9,
+    "scanned_at": "2026-12-16T16:34:58Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 1.8,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 12.6,
+        "seconds": 4.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 79,
-        "seconds": 1.6,
+        "seconds": 0.6,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 43,
-        "seconds": 6.4,
+        "seconds": 4.1,
         "ok": true,
         "files": 64
       },
@@ -287,7 +287,7 @@
     "scanned_sha": "45ee5d0fd106c94a3d77f721e09cbb2f50e5a16b",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -1540,7 +1540,7 @@
   ],
   "raw_findings_count": 123,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

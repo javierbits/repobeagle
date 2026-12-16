@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/nodd-repo/comment-moderation",
-    "ref": null,
+    "ref": "5e28ec875675fc1fa93894cf4da675a06f12f595",
     "commit": "5e28ec875675fc1fa93894cf4da675a06f12f595",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 5e28ec875675fc1fa93894cf4da675a06f12f595 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 21,
-    "seconds": 51.8,
-    "scanned_at": "2026-12-07T17:31:06Z",
+    "seconds": 61.9,
+    "scanned_at": "2026-12-16T17:09:07Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.5,
+        "seconds": 8.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.5,
+        "seconds": 12.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 11,
-        "seconds": 31.4,
+        "seconds": 31.7,
         "ok": false,
         "files": 21
       },
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 21,
       "files_scanned": 15,
-      "bytes_total": 4933968,
+      "bytes_total": 95791452,
       "bytes_scanned": 1447098,
-      "bytes_scanned_pct": 29.3,
+      "bytes_scanned_pct": 1.5,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -262,7 +262,7 @@
     "scanned_sha": "5e28ec875675fc1fa93894cf4da675a06f12f595",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -355,7 +355,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 29.3% of source bytes were inspected",
+      "title": "Coverage-low: only 1.5% of source bytes were inspected",
       "snippet": "15/21 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -437,6 +437,7 @@
   ],
   "raw_findings_count": 12,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

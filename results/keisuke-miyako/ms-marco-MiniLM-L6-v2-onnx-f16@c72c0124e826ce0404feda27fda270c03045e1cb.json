@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/keisuke-miyako/ms-marco-MiniLM-L6-v2-onnx-f16",
-    "ref": null,
+    "ref": "c72c0124e826ce0404feda27fda270c03045e1cb",
     "commit": "c72c0124e826ce0404feda27fda270c03045e1cb",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ c72c0124e826ce0404feda27fda270c03045e1cb + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 34.3,
-    "scanned_at": "2026-12-07T18:15:06Z",
+    "seconds": 25.8,
+    "scanned_at": "2026-12-16T17:04:13Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.6,
+        "seconds": 1.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.4,
+        "seconds": 5.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 13.9,
+        "seconds": 13.3,
         "ok": false,
         "files": 9
       },
@@ -237,7 +237,7 @@
     "scanned_sha": "c72c0124e826ce0404feda27fda270c03045e1cb",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

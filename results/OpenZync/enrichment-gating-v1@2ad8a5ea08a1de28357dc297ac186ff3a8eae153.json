@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/OpenZync/enrichment-gating-v1",
-    "ref": null,
+    "ref": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
     "commit": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 2ad8a5ea08a1de28357dc297ac186ff3a8eae153 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 24.9,
-    "scanned_at": "2026-12-07T18:12:19Z",
+    "seconds": 34.4,
+    "scanned_at": "2026-12-16T16:38:40Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.1,
+        "seconds": 4.2,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.8,
+        "seconds": 11.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -52,7 +52,7 @@
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -125,9 +125,9 @@
     "coverage": {
       "files_total": 9,
       "files_scanned": 5,
-      "bytes_total": 790266,
+      "bytes_total": 91646210,
       "bytes_scanned": 718130,
-      "bytes_scanned_pct": 90.9,
+      "bytes_scanned_pct": 0.8,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -286,7 +286,7 @@
     "scanned_sha": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -367,6 +367,7 @@
   ],
   "raw_findings_count": 5,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

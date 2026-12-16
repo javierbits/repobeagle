@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 4 medium, 1 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/EVOKA/BanhTrangPhoi-L20",
-    "ref": null,
+    "ref": "843a43a317e841c8db7f3de061d48fa47b6faa3d",
     "commit": "843a43a317e841c8db7f3de061d48fa47b6faa3d",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 843a43a317e841c8db7f3de061d48fa47b6faa3d + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 41,
-    "seconds": 25.9,
-    "scanned_at": "2026-12-07T17:09:28Z",
+    "seconds": 20.8,
+    "scanned_at": "2026-12-16T16:30:30Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 5.3,
+        "seconds": 3.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.3,
+        "seconds": 3.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 3,
-        "seconds": 0.5,
+        "seconds": 0.3,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 9,
-        "seconds": 1.4,
+        "seconds": 1.3,
         "ok": true,
         "files": 41
       },
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 41,
       "files_scanned": 21,
-      "bytes_total": 28487345,
+      "bytes_total": 805123761,
       "bytes_scanned": 2818420,
-      "bytes_scanned_pct": 9.9,
+      "bytes_scanned_pct": 0.4,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -251,7 +251,7 @@
     "scanned_sha": "843a43a317e841c8db7f3de061d48fa47b6faa3d",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -315,7 +315,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 9.9% of source bytes were inspected",
+      "title": "Coverage-low: only 0.4% of source bytes were inspected",
       "snippet": "21/41 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -421,6 +421,7 @@
   ],
   "raw_findings_count": 13,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 5 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

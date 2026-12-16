@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 0,
+    "low": 1,
     "info": 1
   },
   "meta": {
     "target": "https://huggingface.co/r3lax/MiniMax-H3-Turbo-cmf",
-    "ref": null,
+    "ref": "f0a3dc981ce438005273044d4a34590f8026dc5c",
     "commit": "f0a3dc981ce438005273044d4a34590f8026dc5c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f0a3dc981ce438005273044d4a34590f8026dc5c + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 45,
-    "seconds": 15.1,
-    "scanned_at": "2026-12-07T17:32:01Z",
+    "seconds": 11.4,
+    "scanned_at": "2026-12-16T17:09:33Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.3,
+        "seconds": 1.9,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.1,
+        "seconds": 5.3,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 1,
-        "seconds": 0.3,
+        "seconds": 0.5,
         "ok": true,
         "files": 45
       },
@@ -69,7 +69,7 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 0,
+        "low": 1,
         "info": 1
       }
     },
@@ -105,9 +105,9 @@
     "coverage": {
       "files_total": 45,
       "files_scanned": 1,
-      "bytes_total": 51634,
+      "bytes_total": 52562354,
       "bytes_scanned": 41539,
-      "bytes_scanned_pct": 80.4,
+      "bytes_scanned_pct": 0.1,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -164,7 +164,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 1,
+        "static": 2,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -279,13 +279,26 @@
     "scanned_sha": "f0a3dc981ce438005273044d4a34590f8026dc5c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
   "privacy_summary": {},
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 0.1% of source bytes were inspected",
+      "snippet": "1/45 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
     {
       "tool": "agent-checks",
       "severity": "info",
@@ -299,8 +312,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 1,
+  "raw_findings_count": 2,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 5 high, 10 medium, 2 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/TeknikoAI/specialist-security-models",
-    "ref": null,
+    "ref": "33b517efb84541cf1ab5eccac0c3c0b7726fcea4",
     "commit": "33b517efb84541cf1ab5eccac0c3c0b7726fcea4",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 33b517efb84541cf1ab5eccac0c3c0b7726fcea4 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 31,
-    "seconds": 28.4,
-    "scanned_at": "2026-12-07T17:14:12Z",
+    "seconds": 24.8,
+    "scanned_at": "2026-12-16T16:40:39Z",
     "tools": {
       "gitleaks": {
         "findings": 5,
-        "seconds": 3.6,
+        "seconds": 4.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.0,
+        "seconds": 5.0,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 2,
-        "seconds": 1.3,
+        "seconds": 0.6,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 17,
-        "seconds": 3.1,
+        "seconds": 2.1,
         "ok": true,
         "files": 31
       },
@@ -237,39 +237,13 @@
     "scanned_sha": "33b517efb84541cf1ab5eccac0c3c0b7726fcea4",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
   "privacy_summary": {},
   "ai_review": null,
   "findings": [
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "webapp/static/index.html",
-      "line": 233,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "OPENAI_API_KEY=sk-proj-99a...",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "webapp/static/index.html",
-      "line": 272,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "token=ghp_778899a...",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
     {
       "tool": "gitleaks",
       "severity": "high",
@@ -291,6 +265,32 @@
       "line": 375,
       "title": "Hardcoded secret: generic-api-key",
       "snippet": "OPENAI_API_KEY=sk-proj-99a...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "webapp/static/index.html",
+      "line": 233,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "OPENAI_API_KEY=sk-proj-99a...",
+      "meaning": "A credential is committed in the repo (redacted).",
+      "evidence": "static",
+      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "gitleaks",
+      "severity": "high",
+      "rule": "Hardcoded secret",
+      "file": "webapp/static/index.html",
+      "line": 272,
+      "title": "Hardcoded secret: generic-api-key",
+      "snippet": "token=ghp_778899a...",
       "meaning": "A credential is committed in the repo (redacted).",
       "evidence": "static",
       "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",

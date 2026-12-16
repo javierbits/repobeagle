@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 11 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -7,28 +7,28 @@
     "high": 2,
     "medium": 11,
     "low": 5,
-    "info": 11
+    "info": 10
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-oQ3-MTP",
-    "ref": null,
+    "ref": "993186e7c00208c244c548c72a5a93079538aaf7",
     "commit": "993186e7c00208c244c548c72a5a93079538aaf7",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 993186e7c00208c244c548c72a5a93079538aaf7 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 32,
-    "seconds": 960.8,
-    "scanned_at": "2026-12-11T15:07:23Z",
+    "seconds": 46.8,
+    "scanned_at": "2026-12-16T16:44:51Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.5,
-        "ok": false,
+        "seconds": 4.7,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.3,
+        "seconds": 7.9,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,14 +45,14 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 28,
-        "seconds": 22.9,
+        "findings": 27,
+        "seconds": 17.3,
         "ok": false,
         "files": 32
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -70,7 +70,7 @@
         "high": 2,
         "medium": 11,
         "low": 5,
-        "info": 11
+        "info": 10
       }
     },
     "capabilities": {
@@ -180,7 +180,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 29,
+        "static": 28,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -311,7 +311,7 @@
     "scanned_sha": "993186e7c00208c244c548c72a5a93079538aaf7",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -652,18 +652,6 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
-      "file": "config.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
       "file": "model.safetensors.index.json",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
@@ -686,13 +674,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 29,
+  "raw_findings_count": 28,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 2 slow file(s): config.json, model.safetensors.index.json",
+    "agent-checks: per-file alarm skipped 1 slow file(s): model.safetensors.index.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

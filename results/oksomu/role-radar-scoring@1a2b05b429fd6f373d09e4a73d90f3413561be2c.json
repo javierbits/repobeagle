@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/oksomu/role-radar-scoring",
-    "ref": null,
+    "ref": "1a2b05b429fd6f373d09e4a73d90f3413561be2c",
     "commit": "1a2b05b429fd6f373d09e4a73d90f3413561be2c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 1a2b05b429fd6f373d09e4a73d90f3413561be2c + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 44.6,
-    "scanned_at": "2026-12-07T17:31:14Z",
+    "seconds": 50.8,
+    "scanned_at": "2026-12-16T17:08:57Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.7,
+        "seconds": 6.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 10.5,
+        "seconds": 13.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 7,
-        "seconds": 20.2,
+        "seconds": 20.4,
         "ok": false,
         "files": 13
       },
@@ -241,7 +241,7 @@
     "scanned_sha": "1a2b05b429fd6f373d09e4a73d90f3413561be2c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

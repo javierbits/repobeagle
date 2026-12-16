@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 5,
-    "info": 9
+    "low": 3,
+    "info": 8
   },
   "meta": {
     "target": "https://huggingface.co/albertobarnabo/ecommerce-product-search-embeddings",
-    "ref": null,
+    "ref": "d62f14915f71beb7af7f2ed9e61a734d985598c0",
     "commit": "d62f14915f71beb7af7f2ed9e61a734d985598c0",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d62f14915f71beb7af7f2ed9e61a734d985598c0 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 20,
-    "seconds": 101.4,
-    "scanned_at": "2026-12-07T17:16:45Z",
+    "seconds": 111.7,
+    "scanned_at": "2026-12-16T16:49:57Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 3.2,
+        "seconds": 8.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.4,
+        "seconds": 11.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -45,7 +45,7 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 14,
+        "findings": 10,
         "seconds": 70.3,
         "ok": false,
         "files": 20
@@ -69,8 +69,8 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 5,
-        "info": 9
+        "low": 3,
+        "info": 8
       }
     },
     "capabilities": {
@@ -95,9 +95,9 @@
     "coverage": {
       "files_total": 20,
       "files_scanned": 16,
-      "bytes_total": 8265330,
+      "bytes_total": 141705330,
       "bytes_scanned": 6144555,
-      "bytes_scanned_pct": 74.3,
+      "bytes_scanned_pct": 4.3,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -126,7 +126,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 14,
+        "static": 11,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -142,19 +142,11 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690",
-        "14101"
-      ],
-      "uploads": [
-        "uploads accepted with no size cap found",
-        "file upload"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -260,7 +252,7 @@
     "scanned_sha": "d62f14915f71beb7af7f2ed9e61a734d985598c0",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -270,14 +262,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690",
-      "14101"
-    ],
-    "uploads": [
-      "uploads accepted with no size cap found",
-      "file upload"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -300,45 +284,6 @@
     {
       "tool": "privacy",
       "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 10858,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 14269,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "upload-limit",
-      "file": "(repo)",
-      "line": 0,
-      "title": "upload-limit: uploads accepted with no size cap found",
-      "snippet": "no max file/body size setting in the repo",
-      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
-      "evidence": "static",
-      "remediation": "state and enforce the upload size/type limit",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
       "rule": "privacy-doc",
       "file": "(repo)",
       "line": 0,
@@ -347,6 +292,19 @@
       "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
       "evidence": "static",
       "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 4.3% of source bytes were inspected",
+      "snippet": "16/20 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
       "owner": "unowned"
     },
     {
@@ -444,23 +402,11 @@
       "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "info",
-      "rule": "upload-surface",
-      "file": "tokenizer.json",
-      "line": 18253,
-      "title": "upload-surface: file upload",
-      "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
-      "evidence": "static",
-      "remediation": "check where the uploaded file is stored and who can read it",
-      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 14,
+  "raw_findings_count": 11,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

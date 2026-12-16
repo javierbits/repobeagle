@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 7 medium, 5 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Hy4-Flash-SAGE-REXL3-4.84bpw",
-    "ref": null,
+    "ref": "6d8d8e78a07d4fd2ad6ac65d18f0b7aee61cf9d8",
     "commit": "6d8d8e78a07d4fd2ad6ac65d18f0b7aee61cf9d8",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 6d8d8e78a07d4fd2ad6ac65d18f0b7aee61cf9d8 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 25,
-    "seconds": 1072.0,
-    "scanned_at": "2026-12-09T15:05:58Z",
+    "seconds": 113.1,
+    "scanned_at": "2026-12-16T17:15:32Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 3.1,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 15.0,
+        "seconds": 5.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,13 +46,13 @@
       },
       "agent-checks": {
         "findings": 21,
-        "seconds": 21.4,
+        "seconds": 12.3,
         "ok": true,
         "files": 25
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
+        "seconds": 0.1,
         "ok": false
       }
     },
@@ -338,7 +338,7 @@
     "scanned_sha": "6d8d8e78a07d4fd2ad6ac65d18f0b7aee61cf9d8",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -634,7 +634,7 @@
   ],
   "raw_findings_count": 22,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 10 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

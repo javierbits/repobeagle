@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 5 high, 1 medium, 3 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/haophancs/bge-m3-financial-matryoshka",
-    "ref": null,
+    "ref": "d0f14525553e73461ce8afee904e5ae75c4a1d4a",
     "commit": "d0f14525553e73461ce8afee904e5ae75c4a1d4a",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d0f14525553e73461ce8afee904e5ae75c4a1d4a + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 17.4,
-    "scanned_at": "2026-12-07T17:25:01Z",
+    "seconds": 16.4,
+    "scanned_at": "2026-12-16T17:00:13Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.7,
+        "seconds": 2.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.8,
+        "seconds": 6.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -145,9 +145,9 @@
     "coverage": {
       "files_total": 13,
       "files_scanned": 9,
-      "bytes_total": 663630,
+      "bytes_total": 2271682638,
       "bytes_scanned": 74616,
-      "bytes_scanned_pct": 11.2,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -305,7 +305,7 @@
     "scanned_sha": "d0f14525553e73461ce8afee904e5ae75c4a1d4a",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -458,6 +458,7 @@
   ],
   "raw_findings_count": 11,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

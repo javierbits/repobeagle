@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 1 high, 6 medium, 4 low findings worth a look",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/MiMo-V2.6-Flash-RL-MLX-4bit-MTP",
-    "ref": null,
+    "ref": "16bb7c7ea1064df7a1a76e8414d93fd0906747b5",
     "commit": "16bb7c7ea1064df7a1a76e8414d93fd0906747b5",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 16bb7c7ea1064df7a1a76e8414d93fd0906747b5 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 64,
-    "seconds": 960.6,
-    "scanned_at": "2026-12-11T14:37:03Z",
+    "seconds": 24.4,
+    "scanned_at": "2026-12-16T16:41:45Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.3,
-        "ok": false,
+        "seconds": 3.0,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 18.2,
+        "seconds": 6.3,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 0,
-        "seconds": 3.8,
+        "seconds": 1.4,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 47,
-        "seconds": 22.2,
+        "seconds": 5.9,
         "ok": true,
         "files": 64
       },
@@ -291,7 +291,7 @@
     "scanned_sha": "16bb7c7ea1064df7a1a76e8414d93fd0906747b5",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -540,7 +540,7 @@
   ],
   "raw_findings_count": 48,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

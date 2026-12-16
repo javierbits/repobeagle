@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Inkling-2-Mini-TFQ-3.00",
-    "ref": null,
+    "ref": "c151935174f94a8a012082076a38955e1aa4e1aa",
     "commit": "c151935174f94a8a012082076a38955e1aa4e1aa",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ c151935174f94a8a012082076a38955e1aa4e1aa + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 38,
-    "seconds": 806.7,
-    "scanned_at": "2026-12-11T14:19:02Z",
+    "seconds": 24.8,
+    "scanned_at": "2026-12-16T16:41:16Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 773.3,
+        "seconds": 3.6,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 17.0,
+        "seconds": 9.8,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 5,
-        "seconds": 8.4,
+        "seconds": 3.1,
         "ok": true,
         "files": 38
       },
@@ -293,7 +293,7 @@
     "scanned_sha": "c151935174f94a8a012082076a38955e1aa4e1aa",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -386,6 +386,7 @@
   ],
   "raw_findings_count": 6,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

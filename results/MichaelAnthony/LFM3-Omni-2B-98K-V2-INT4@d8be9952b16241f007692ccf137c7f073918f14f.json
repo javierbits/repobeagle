@@ -1,36 +1,36 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 0 medium, 14 low findings worth a look",
+  "why": "No critical issues; 1 high, 2 medium, 15 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 1,
-    "medium": 0,
-    "low": 14,
+    "medium": 2,
+    "low": 15,
     "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/MichaelAnthony/LFM3-Omni-2B-98K-V2-INT4",
-    "ref": null,
+    "ref": "d8be9952b16241f007692ccf137c7f073918f14f",
     "commit": "d8be9952b16241f007692ccf137c7f073918f14f",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d8be9952b16241f007692ccf137c7f073918f14f + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 33,
-    "seconds": 35.8,
-    "scanned_at": "2026-12-07T18:11:39Z",
+    "seconds": 33.3,
+    "scanned_at": "2026-12-16T16:35:58Z",
     "tools": {
       "gitleaks": {
         "findings": 1,
-        "seconds": 4.1,
+        "seconds": 4.7,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.5,
+        "seconds": 9.1,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 10,
-        "seconds": 2.0,
+        "seconds": 2.2,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 8,
-        "seconds": 6.0,
+        "findings": 10,
+        "seconds": 7.7,
         "ok": true,
         "files": 33
       },
@@ -68,8 +68,8 @@
       "unowned": {
         "critical": 0,
         "high": 1,
-        "medium": 0,
-        "low": 14,
+        "medium": 2,
+        "low": 15,
         "info": 4
       }
     },
@@ -125,9 +125,9 @@
     "coverage": {
       "files_total": 33,
       "files_scanned": 25,
-      "bytes_total": 543678,
+      "bytes_total": 2628776978,
       "bytes_scanned": 374412,
-      "bytes_scanned_pct": 68.9,
+      "bytes_scanned_pct": 0.0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -162,7 +162,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 19,
+        "static": 22,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -290,7 +290,7 @@
     "scanned_sha": "d8be9952b16241f007692ccf137c7f073918f14f",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -319,6 +319,30 @@
       "meaning": "A credential is committed in the repo (redacted).",
       "evidence": "static",
       "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "configuration_lfm3_omni.Lfm3OmniConfig, modeling_lfm3_omni.Lfm3OmniForConditionalGeneration, modeling_lfm3_omni.Lfm3OmniModel",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "model-custom-code",
+      "file": "processor_config.json",
+      "line": 0,
+      "title": "model-custom-code: auto_map loads repository Python with trust_remote_code",
+      "snippet": "processing_lfm3_omni.Lfm3OmniProcessor",
+      "meaning": "safetensors itself runs nothing; transformers imports these files only when the consumer passes trust_remote_code=True. Treat the weights repo as code, not just data.",
+      "evidence": "static",
       "owner": "unowned"
     },
     {
@@ -503,6 +527,19 @@
     },
     {
       "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 0.0% of source bytes were inspected",
+      "snippet": "25/33 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
       "severity": "info",
       "rule": "safetensors-header",
       "file": "model.safetensors",
@@ -550,8 +587,9 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 19,
+  "raw_findings_count": 22,
   "notes": [
+    "gitleaks skipped 2 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

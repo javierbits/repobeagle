@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 9 medium, 2 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-GGUF",
-    "ref": null,
+    "ref": "7d525f883a077e20afb782f2ff618edcae0e39e4",
     "commit": "7d525f883a077e20afb782f2ff618edcae0e39e4",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (4 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 7d525f883a077e20afb782f2ff618edcae0e39e4 + sparse checkout (4 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 17,
-    "seconds": 38.5,
-    "scanned_at": "2026-12-07T17:11:28Z",
+    "seconds": 40.4,
+    "scanned_at": "2026-12-16T16:33:46Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 2.5,
+        "seconds": 5.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.1,
+        "seconds": 5.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 2,
-        "seconds": 0.8,
+        "seconds": 0.4,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 13,
-        "seconds": 1.3,
+        "seconds": 0.8,
         "ok": true,
         "files": 17
       },
@@ -303,7 +303,7 @@
     "scanned_sha": "7d525f883a077e20afb782f2ff618edcae0e39e4",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

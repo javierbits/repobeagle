@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 1 high, 4 medium, 7 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Nemotron-Super-VL-EXL3-3.85bpw",
-    "ref": null,
+    "ref": "3963815246eda892a4c3b88e18d0d1c39288c8e0",
     "commit": "3963815246eda892a4c3b88e18d0d1c39288c8e0",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 3963815246eda892a4c3b88e18d0d1c39288c8e0 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 26,
-    "seconds": 972.3,
-    "scanned_at": "2026-12-09T15:20:27Z",
+    "seconds": 34.6,
+    "scanned_at": "2026-12-16T17:16:05Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 1.3,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 14.9,
+        "seconds": 3.5,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 3,
-        "seconds": 2.4,
+        "seconds": 0.5,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 17,
-        "seconds": 39.2,
+        "seconds": 12.3,
         "ok": true,
         "files": 26
       },
@@ -264,7 +264,7 @@
     "scanned_sha": "3963815246eda892a4c3b88e18d0d1c39288c8e0",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -541,7 +541,7 @@
   ],
   "raw_findings_count": 21,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

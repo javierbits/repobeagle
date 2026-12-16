@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 6 medium, 63 low findings worth a look",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/DeepSeek-V4-Flash-0731-MXFP4-MLX",
-    "ref": null,
+    "ref": "d6be051ae238b2021de56cf098d8f0206328754a",
     "commit": "d6be051ae238b2021de56cf098d8f0206328754a",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d6be051ae238b2021de56cf098d8f0206328754a + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 62,
-    "seconds": 983.6,
-    "scanned_at": "2026-12-11T14:21:57Z",
+    "seconds": 46.3,
+    "scanned_at": "2026-12-16T16:41:07Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.2,
-        "ok": false,
+        "seconds": 3.8,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 18.3,
+        "seconds": 4.1,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 64,
-        "seconds": 4.9,
+        "seconds": 1.3,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 35,
-        "seconds": 18.3,
+        "seconds": 8.8,
         "ok": true,
         "files": 62
       },
@@ -275,7 +275,7 @@
     "scanned_sha": "d6be051ae238b2021de56cf098d8f0206328754a",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -1291,7 +1291,7 @@
   ],
   "raw_findings_count": 100,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

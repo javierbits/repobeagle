@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 4 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,24 +11,24 @@
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-8bit-MTP",
-    "ref": null,
+    "ref": "a98d2ff3811f1042bf092b82b65a549442f83ca3",
     "commit": "a98d2ff3811f1042bf092b82b65a549442f83ca3",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ a98d2ff3811f1042bf092b82b65a549442f83ca3 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 55,
-    "seconds": 948.0,
-    "scanned_at": "2026-12-11T15:04:15Z",
+    "seconds": 29.2,
+    "scanned_at": "2026-12-16T16:44:29Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.7,
-        "ok": false,
+        "seconds": 2.9,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 16.6,
+        "seconds": 6.5,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 50,
-        "seconds": 12.3,
+        "seconds": 11.0,
         "ok": false,
         "files": 55
       },
@@ -311,7 +311,7 @@
     "scanned_sha": "a98d2ff3811f1042bf092b82b65a549442f83ca3",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -592,7 +592,7 @@
   ],
   "raw_findings_count": 51,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 3 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/nassimberrada/palette-generator",
-    "ref": null,
+    "ref": "97a1f3a7dacd85a377fb49654c181d41413aacec",
     "commit": "97a1f3a7dacd85a377fb49654c181d41413aacec",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 97a1f3a7dacd85a377fb49654c181d41413aacec + sparse checkout (0 archives/binaries listed, not downloaded) + 1 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 29.8,
-    "scanned_at": "2026-12-07T17:30:09Z",
+    "seconds": 28.8,
+    "scanned_at": "2026-12-16T17:06:43Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 1.6,
+        "seconds": 2.5,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.7,
+        "seconds": 5.4,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -40,13 +40,13 @@
       },
       "bandit": {
         "findings": 5,
-        "seconds": 1.0,
+        "seconds": 0.5,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 12.9,
+        "seconds": 12.6,
         "ok": false,
         "files": 11
       },
@@ -239,7 +239,7 @@
     "scanned_sha": "97a1f3a7dacd85a377fb49654c181d41413aacec",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },

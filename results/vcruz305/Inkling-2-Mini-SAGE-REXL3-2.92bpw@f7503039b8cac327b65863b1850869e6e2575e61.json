@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.205.1",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Inkling-2-Mini-SAGE-REXL3-2.92bpw",
-    "ref": null,
+    "ref": "f7503039b8cac327b65863b1850869e6e2575e61",
     "commit": "f7503039b8cac327b65863b1850869e6e2575e61",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f7503039b8cac327b65863b1850869e6e2575e61 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 14,
-    "seconds": 984.6,
-    "scanned_at": "2026-12-09T15:04:29Z",
+    "seconds": 26.7,
+    "scanned_at": "2026-12-16T17:14:38Z",
     "tools": {
       "gitleaks": {
         "findings": 0,
-        "seconds": 900.1,
-        "ok": false,
+        "seconds": 1.8,
+        "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 15.2,
+        "seconds": 2.9,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 6,
-        "seconds": 12.3,
+        "seconds": 2.8,
         "ok": true,
         "files": 14
       },
@@ -305,7 +305,7 @@
     "scanned_sha": "f7503039b8cac327b65863b1850869e6e2575e61",
     "index": {
       "name": "repobeagle",
-      "version": "1.204.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -397,7 +397,7 @@
   ],
   "raw_findings_count": 6,
   "notes": [
-    "gitleaks timed out",
+    "gitleaks skipped 3 sparse file(s) over 4 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",

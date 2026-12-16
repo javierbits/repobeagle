@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.205.1",
   "verdict": "YELLOW",
   "why": "No critical issues; 2 high, 0 medium, 9 low findings worth a look",
   "counts": {
@@ -11,26 +11,26 @@
   },
   "meta": {
     "target": "https://huggingface.co/christianengel/mcp-toolrank-33m",
-    "ref": null,
+    "ref": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
     "commit": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
-    "fetched_via": "git clone --depth 1 --filter=blob:none + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 52d86551d25558ca54ae81e72bbfd9c49be1293c + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 172,
-    "seconds": 50.1,
-    "scanned_at": "2026-12-07T18:14:36Z",
+    "seconds": 40.2,
+    "scanned_at": "2026-12-16T16:57:20Z",
     "tools": {
       "gitleaks": {
         "findings": 2,
-        "seconds": 3.8,
+        "seconds": 4.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.8,
+        "seconds": 7.2,
         "ok": true,
-        "version": "1.187.0"
+        "version": "1.188.0"
       },
       "guarddog": {
         "findings": 0,
@@ -46,7 +46,7 @@
       },
       "agent-checks": {
         "findings": 18,
-        "seconds": 24.1,
+        "seconds": 17.8,
         "ok": true,
         "files": 172
       },
@@ -135,9 +135,9 @@
     "coverage": {
       "files_total": 172,
       "files_scanned": 163,
-      "bytes_total": 6595610,
+      "bytes_total": 140035610,
       "bytes_scanned": 1734283,
-      "bytes_scanned_pct": 26.3,
+      "bytes_scanned_pct": 1.2,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -314,7 +314,7 @@
     "scanned_sha": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
     "index": {
       "name": "repobeagle",
-      "version": "1.203.0",
+      "version": "1.205.1",
       "mode": "huggingface"
     }
   },
@@ -484,7 +484,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 26.3% of source bytes were inspected",
+      "title": "Coverage-low: only 1.2% of source bytes were inspected",
       "snippet": "163/172 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -616,6 +616,7 @@
   ],
   "raw_findings_count": 21,
   "notes": [
+    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "osv-scanner not installed (skipped)",
