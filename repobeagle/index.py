@@ -208,7 +208,8 @@ def _index_report_current(report, bundle, sha, local, args):
         return False
     if getattr(args, "sign", False) and not bundle.is_file():
         return False
-    meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
+    raw_meta = d.get("meta")
+    meta: dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
     if meta.get("ruleset") != RULESET or meta.get("ruleset_version") != RULESET_VERSION:
         return False
     if meta.get("profile") != getattr(args, "profile", "balanced"):

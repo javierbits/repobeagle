@@ -71,18 +71,59 @@ jobs:
           # Acceptance: every published report must verify before anything deploys.
           # Verify concurrently: each cosign check does a Rekor lookup, and the index branch
           # accumulates every scan, so a serial loop grows with history.
-          find _site/results -name '*.json' ! -name '*.sigstore.json' -print0 \
-            > "$RUNNER_TEMP/reports.z"
-          count=$(tr -cd '\0' < "$RUNNER_TEMP/reports.z" | wc -c)
-          test "$count" -gt 0 || { echo "no reports to verify"; exit 1; }
-          xargs -0 -P 8 -n 1 bash -c '
-            f="$1"; bundle="${f%.json}.sigstore.json"
-            test -f "$bundle" || { echo "missing bundle for $f"; exit 1; }
-            python3 repobeagle.py verify --report "$f" --bundle "$bundle" \
-              --identity-regexp "^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml@refs/(pull/[0-9]+/merge|heads/main)$" \
-              >/dev/null || { echo "verification failed: $f"; exit 1; }
-          ' _ < "$RUNNER_TEMP/reports.z"
-          echo "verified $count signed report(s)"
+          python3 - <<'PY'
+          import concurrent.futures
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          files = sorted(
+              p
+              for p in Path("_site/results").glob("*/*.json")
+              if not p.name.endswith(".sigstore.json")
+          )
+          if not files:
+              print("no reports to verify")
+              sys.exit(1)
+          identity = (
+              r"^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml"
+              r"@refs/(pull/[0-9]+/merge|heads/main)$"
+          )
+
+          def verify(report):
+              bundle = report.with_name(report.name[:-5] + ".sigstore.json")
+              if not bundle.is_file():
+                  return f"missing bundle for {report}"
+              proc = subprocess.run(
+                  [
+                      sys.executable,
+                      "repobeagle.py",
+                      "verify",
+                      "--report",
+                      str(report),
+                      "--bundle",
+                      str(bundle),
+                      "--identity-regexp",
+                      identity,
+                  ],
+                  capture_output=True,
+                  text=True,
+              )
+              if proc.returncode == 0:
+                  return None
+              tail = (proc.stderr or proc.stdout).strip()[-300:]
+              return f"verification failed: {report}: {tail}"
+
+          errors = []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              for error in pool.map(verify, files):
+                  if error:
+                      errors.append(error)
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"verified {len(files)} signed report(s)")
+          PY
 
       - name: Add the site custom domain and social card
         run: |
