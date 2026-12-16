@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from .core import VERSION, entry_command, gate_findings
+from .fetch import _web_get
 
 MAX_BYTES = 4_000_000
 WEIGHTS = {"critical": 8, "high": 4, "medium": 2, "low": 1, "info": 0}
@@ -42,10 +43,10 @@ def _api(path):
     token = _token()
     if token:
         headers["Authorization"] = "Bearer " + token
-    req = urllib.request.Request(base + path, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            body = resp.read(MAX_BYTES + 1)
+        body, _ = _web_get(
+            base + path, 30, headers=headers, accept="application/vnd.github+json", cap=MAX_BYTES
+        )
     except urllib.error.HTTPError as ex:
         detail = ""
         try:
