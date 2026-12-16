@@ -13,7 +13,7 @@ from pathlib import Path
 
 # --- cross-module imports ---
 from .core import VERSION, _atomic_write
-from .fetch import cosign_sign_blob
+from .fetch import _web_get, cosign_sign_blob
 from .report import html_report
 from .scanners import ScanFailure, scan_json_report, tree_digest
 from .watch import WATCH_MAX_BODY, WatchError, WatchStore
@@ -179,12 +179,14 @@ class ServiceState:
         headers = {"User-Agent": "repobeagle", "Accept": "application/vnd.github+json"}
         if token:
             headers["Authorization"] = f"Bearer {token}"
-        req = urllib.request.Request(
-            f"{api}/repos/{slug}/commits/{urllib.parse.quote(ref, safe='')}", headers=headers
-        )
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                sha = str(json.loads(resp.read().decode()).get("sha") or "")
+            body, _ = _web_get(
+                f"{api}/repos/{slug}/commits/{urllib.parse.quote(ref, safe='')}",
+                30,
+                headers=headers,
+                accept="application/vnd.github+json",
+            )
+            sha = str(json.loads(body.decode()).get("sha") or "")
         except urllib.error.HTTPError as ex:
             raise ServiceError(404 if ex.code == 404 else 502, f"cannot resolve {ref!r} in {slug}")
         except Exception as ex:

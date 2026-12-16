@@ -23,16 +23,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from .core import VERSION, entry_command
+from .core import VERSION, _env, entry_command
 
 ECOSYSTEMS = ("npm", "pip", "cargo")
 OSV_ECOSYSTEM = {"npm": "npm", "pip": "PyPI", "cargo": "crates.io"}
 MAX_BYTES = 2_000_000
 VERSION_RE = re.compile(r"^[vV]?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-+].*)?$")
-
-
-def _env(key, default):
-    return os.environ.get("BEAGLE_" + key) or os.environ.get("REPO_GUARD_" + key) or default
 
 
 def _now():

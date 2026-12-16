@@ -718,7 +718,18 @@ def fetch_repo(target, work, ref=None, since=None):
     return dest, how, commit
 
 
+def docker_available():
+    """True when the docker CLI can reach a daemon; no image required (pull/update paths)."""
+    if not shutil.which("docker"):
+        return False
+    try:
+        return subprocess.run(["docker", "info"], capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def docker_ok():
+    """True when the pinned scanner image is available to run (implies a reachable daemon)."""
     if not shutil.which("docker"):
         return False
     try:
@@ -728,7 +739,7 @@ def docker_ok():
             ).returncode
             == 0
         )
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         return False
 
 
@@ -931,9 +942,14 @@ WEB_MAX_BYTES = 2_000_000
 WEB_UA = f"repobeagle/{VERSION} (+https://github.com/javierbits/repobeagle)"
 
 
-def _web_get(url, timeout=20):
-    req = urllib.request.Request(
-        url, headers={"User-Agent": WEB_UA, "Accept": "text/html,text/css,*/*"}
-    )
+def _web_get(url, timeout=20, headers=None, accept="text/html,text/css,*/*", cap=WEB_MAX_BYTES):
+    """(body, final_url) for one GET: repobeagle UA, explicit Accept, bounded body.
+
+    `cap` bounds the read (one byte over, so a caller can detect an oversize response);
+    `headers` adds auth or a narrower Accept without a second request helper.
+    """
+    h = {"User-Agent": WEB_UA, "Accept": accept}
+    h.update(headers or {})
+    req = urllib.request.Request(url, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read(WEB_MAX_BYTES + 1), resp.geturl()
+        return resp.read(cap + 1), resp.geturl()

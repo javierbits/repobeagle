@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,9 @@ from .core import (
     VERSION,
     ZW,
     ScanDeadline,
+    _cache_read,
+    _cache_root,
+    _cache_write,
     _deadline_left,
     _is_comment,
     _json_file,
@@ -41,7 +45,7 @@ from .core import (
     redact_pii,
     rel,
 )
-from .fetch import WEB_UA, _local_image_digest, safe_extract
+from .fetch import WEB_UA, _local_image_digest, _web_get, safe_extract
 from .rules.agent import run_agent_checks
 from .rules.privacy import RULESET
 
@@ -54,6 +58,12 @@ FAST_SKIPPED_SCANNERS = ("semgrep", "guarddog", "bandit")
 FAST_SKIPPED_STAGES = FAST_SKIPPED_SCANNERS + ("OSV vulnerability scan", "GitHub trust signals")
 
 _TOOL_VERSIONS: dict[str, str | None] = {}
+
+# A high-severity tool hit under one of these paths is downgraded to medium: scanners run over
+# fixtures, examples and docs on purpose. Deliberately broader than core.TEST_PATH (which drives
+# the rule-level test handling and must not change): keep the two definitions separate so a
+# scanner downgrade never silently alters a rule's severity.
+TOOL_TEST_PATH = re.compile(r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|examples?|docs?)/")
 
 
 def tool_version(name):
@@ -99,8 +109,53 @@ def _run(cmd, timeout=900, env=None):
         return "timeout"
 
 
+def _gitleaks_limits(src):
+    """(max-target-megabytes, skipped) that drop only sparse files: materialized weight placeholders.
+
+    `_sparse_size()` keeps a truncated model header at its declared length, so a few KB of JSON
+    sit in front of a multi-GB hole. gitleaks reads every hole as data (27 s for a 2 GB file);
+    the files larger than the largest dense file are exactly those holes. The cap is that size,
+    so every file with real content stays under it and is still scanned. `None` without holes.
+    """
+    seek_hole = getattr(os, "SEEK_HOLE", None)
+    if seek_hole is None:  # not POSIX (Windows): keep gitleaks' unlimited default
+        return None
+    dense_max, sparse = 0, []
+    # Walk like gitleaks (everything, not the checks' SKIP_DIRS): a dense file it would read
+    # must stay under the cap, including one in dist/ or build/.
+    for dp, _dns, fns in os.walk(src):
+        for fn in fns:
+            p = Path(dp) / fn
+            try:
+                st = p.lstat()
+            except OSError:
+                continue
+            if st.st_size <= dense_max or not stat.S_ISREG(st.st_mode):
+                continue  # cannot raise the cap, so it is scanned either way
+            try:
+                fd = os.open(p, os.O_RDONLY)
+            except OSError:
+                continue  # gitleaks cannot open it either
+            try:
+                hole = os.lseek(fd, 0, seek_hole)
+            except OSError:
+                hole = st.st_size  # filesystem without hole reporting; treat as dense
+            finally:
+                os.close(fd)
+            if hole < st.st_size:
+                sparse.append(st.st_size)
+            else:
+                dense_max = st.st_size
+    if sparse:
+        # gitleaks skips a file when its size exceeds cap * 1_000_000 bytes; ceil keeps dense files.
+        cap = max(1, -(-dense_max // 1_000_000))
+        return cap, sum(size > cap * 1_000_000 for size in sparse)
+    return None
+
+
 def scan_gitleaks(src, out):
     rp = Path(out) / "gitleaks.json"
+    limits = _gitleaks_limits(src)
     res = _run(
         [
             "gitleaks",
@@ -118,6 +173,7 @@ def scan_gitleaks(src, out):
             "--no-banner",
             "--log-level",
             "error",
+            *(["--max-target-megabytes", str(limits[0])] if limits else []),
         ]
     )
     if res is None:
@@ -128,6 +184,11 @@ def scan_gitleaks(src, out):
         data = json.loads(rp.read_text() or "[]")
     except Exception:
         return [], "gitleaks: no report (" + (res.stderr or "")[-200:] + ")"
+    note = (
+        f"gitleaks skipped {limits[1]} sparse file(s) over {limits[0]} MB (holes are not data)"
+        if limits and limits[1]
+        else None
+    )
     fs = []
     for d in data:
         f = d.get("File", "")
@@ -148,7 +209,7 @@ def scan_gitleaks(src, out):
                 + (" Located in test/docs path; may be a dummy." if testy else ""),
             )
         )
-    return fs, None
+    return fs, note
 
 
 def semgrep_configs():
@@ -195,7 +256,7 @@ def scan_semgrep(src, out):
         f = f[len(str(src)) + 1 :] if f.startswith(str(src)) else f
         sev = sevmap.get(r["extra"].get("severity"), "low")
         if (
-            re.search(r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|examples?|docs?)/", f)
+            TOOL_TEST_PATH.search(f)
             and sev == "high"
             and not r["check_id"].startswith("repobeagle")
         ):
@@ -314,10 +375,7 @@ def scan_bandit(src, out):
         f = r.get("filename", "")
         f = os.path.relpath(f, src) if os.path.isabs(f) else f
         sev = sevmap.get((r.get("issue_severity") or "").upper(), "low")
-        if (
-            re.search(r"(?i)(^|/)(tests?|testing|spec|__tests__|fixtures?|examples?|docs?)/", f)
-            and sev == "high"
-        ):
+        if TOOL_TEST_PATH.search(f) and sev == "high":
             sev = "medium"
         tid = r.get("test_id") or "bandit"
         title = re.sub(r"\s+", " ", f"Bandit {tid}: {r.get('test_name') or ''}".strip())
@@ -586,13 +644,6 @@ def scan_coverage(root):
 CACHE_VERSION = 1
 
 
-def _cache_root():
-    base = Path(
-        os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache")
-    )
-    return base / "repobeagle" / "results"
-
-
 def tree_digest(root):
     """sha256 content address of a local tree: sorted paths, sizes and (bounded) file bytes."""
     h = hashlib.sha256()
@@ -637,13 +688,8 @@ def analysis_cache_key(src, commit, use_docker, since=None, config_sha="", fast=
 
 
 def cache_load(key):
-    try:
-        d = json.loads((_cache_root() / f"{key}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if not isinstance(d, dict) or d.get("cache_version") != CACHE_VERSION:
-        return None
-    result = d.get("result")
+    d = _cache_read(_cache_root("results") / f"{key}.json", CACHE_VERSION)
+    result = (d or {}).get("result")
     if not isinstance(result, dict) or not isinstance(result.get("findings"), list):
         return None
     return result
@@ -651,18 +697,7 @@ def cache_load(key):
 
 def cache_store(key, result):
     """Atomic 0600 write; a cache failure never fails the scan."""
-    root = _cache_root()
-    try:
-        root.mkdir(parents=True, exist_ok=True)
-        p = root / f"{key}.json"
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_text(
-            json.dumps({"cache_version": CACHE_VERSION, "result": result}), encoding="utf-8"
-        )
-        os.chmod(tmp, 0o600)
-        os.replace(tmp, p)
-    except OSError:
-        pass
+    _cache_write(_cache_root("results") / f"{key}.json", {"result": result}, CACHE_VERSION)
 
 
 def inner(src, out, deadline=None, jobs=None, fast=None):
@@ -700,7 +735,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
         complete = False
         result["notes"].append(f"{phase}: {why}")
 
-    def run_tool(name, fn):
+    def run_tool(name, fn, versions):
         t = time.time()
         try:
             fs, note = fn(src, out)
@@ -713,7 +748,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
             "seconds": round(time.time() - t, 1),
             "ok": note is None or "skipped" in (note or ""),
         }
-        ver = tool_version(name)
+        ver = versions[name].result()
         if ver:
             entry["version"] = ver
         return name, fs, note, entry
@@ -726,8 +761,16 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
     ]
     if fast:
         tools = [t for t in tools if t[0] not in FAST_SKIPPED_SCANNERS]
+    # A scanner's --version is report metadata, not analysis: probe it alongside the scan so a
+    # slow probe (gitleaks shells out) never sits on the critical path before/after its findings.
+    from concurrent.futures import ThreadPoolExecutor
+
+    versions = {}
+    version_pool = None
+    if tools:
+        version_pool = ThreadPoolExecutor(max_workers=min(4, len(tools)))
+        versions = {name: version_pool.submit(tool_version, name) for name, _ in tools}
     if jobs > 1 and len(tools) > 1:
-        from concurrent.futures import ThreadPoolExecutor
         from concurrent.futures import wait as wait_futures
 
         pool = ThreadPoolExecutor(max_workers=min(jobs, len(tools)))
@@ -737,7 +780,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
                 incomplete(name, "skipped: --max-seconds deadline reached")
                 futures[idx] = None
                 continue
-            futures[idx] = pool.submit(run_tool, name, fn)
+            futures[idx] = pool.submit(run_tool, name, fn, versions)
         pending = [f for f in futures.values() if f is not None]
         done, not_done = wait_futures(pending, timeout=_deadline_left(deadline))
         collected: dict[int, tuple[Any, ...]] = {}
@@ -773,7 +816,9 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
                     (name, [], None, {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True})
                 )
                 continue
-            ordered.append(run_tool(name, fn))
+            ordered.append(run_tool(name, fn, versions))
+    if version_pool is not None:
+        version_pool.shutdown(wait=False)
     for name, fs, note, entry in ordered:
         result["findings"] += fs
         result["tools"][name] = entry
@@ -1139,12 +1184,9 @@ def package_latest_version(ecosystem, package):
         ttl = int(os.environ.get("BEAGLE_REGISTRY_TTL", str(REGISTRY_TTL)))
     except ValueError:
         ttl = REGISTRY_TTL
-    try:
-        d = json.loads(cache.read_text(encoding="utf-8"))
-        if time.time() - float(d.get("at") or 0) <= ttl:
-            return d.get("version"), False
-    except (OSError, ValueError):
-        pass
+    d = _cache_read(cache)
+    if d and time.time() - float(d.get("at") or 0) <= ttl:
+        return d.get("version"), False
     try:
         if eco == "npm":
             data = _registry_fetch(
@@ -1161,16 +1203,9 @@ def package_latest_version(ecosystem, package):
     except Exception:
         return None, True
     version = str(version) if version else None
-    try:
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(
-            json.dumps(
-                {"at": time.time(), "package": package, "ecosystem": eco, "version": version}
-            ),
-            encoding="utf-8",
-        )
-    except OSError:
-        pass
+    _cache_write(
+        cache, {"at": time.time(), "package": package, "ecosystem": eco, "version": version}
+    )
     return version, True
 
 
@@ -1799,17 +1834,13 @@ REGISTRY_TTL = 86400
 
 
 def _registry_cache_path(ecosystem, package):
-    base = Path(
-        os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache")
-    )
     key = re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{ecosystem}_{package}")
-    return base / "repobeagle" / "registry" / (key + ".json")
+    return _cache_root("registry") / (key + ".json")
 
 
 def _registry_fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": WEB_UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode())
+    body, _ = _web_get(url, 15, accept="application/json")
+    return json.loads(body.decode())
 
 
 # --- GitHub release assets: download, extract under limits, scan the contents ------------------
@@ -1844,9 +1875,8 @@ def scan_release_assets(slug, workdir, deadline=None):
     headers = {"User-Agent": WEB_UA, "Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(f"{api}/repos/{slug}/releases/latest", headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        release = json.loads(resp.read().decode())
+    body, _ = _web_get(f"{api}/repos/{slug}/releases/latest", 30, headers=headers)
+    release = json.loads(body.decode())
     assets = [
         a
         for a in release.get("assets") or []

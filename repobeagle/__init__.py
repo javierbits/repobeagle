@@ -12,7 +12,6 @@ import sys
 import types
 
 from . import (
-    app,
     attest,
     audit,
     cli,
@@ -29,18 +28,13 @@ from . import (
     release,
     report,
     scanners,
-    service,
-    watch,
 )
 from . import rules as rules
-from .app import *
-from .app import _app_handler, _app_jwt, _app_signature_ok, _md
 from .attest import *
 from .audit import *
 from .cli import *
 from .cli import (
     _disk_version,
-    _docker_ok,
     _feedback_body,
     _feedback_title,
     _finding_ref,
@@ -299,17 +293,33 @@ from .scanners import (
     _run,
     _version_sort_key,
 )
-from .service import *
-from .service import _service_handler, _service_html, _service_slug
-from .watch import *
+
+# The HTTP-server submodules are imported on first use: a plain `scan` should not pay for
+# `http.server`/`socketserver`. `__getattr__` keeps `repobeagle.app`, `repobeagle.cmd_app` etc.
+# resolvable exactly as before (PEP 562).
+_LAZY_SUBMODULES = ("app", "service", "watch")
+
+
+def __getattr__(name):
+    import importlib
+
+    if name in _LAZY_SUBMODULES:
+        module = importlib.import_module(f"{__name__}.{name}")
+        globals()[name] = module
+        return module
+    for mod in _LAZY_SUBMODULES:
+        module = importlib.import_module(f"{__name__}.{mod}")
+        globals()[mod] = module
+        if hasattr(module, name):
+            return getattr(module, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 _SUBMODULES = (
     core,
     fetch,
     report,
     scanners,
-    service,
-    app,
     index,
     release,
     evidence,

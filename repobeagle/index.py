@@ -11,13 +11,16 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from html import escape
 from pathlib import Path
 from typing import Any
 
 # --- cross-module imports ---
 from .core import VERSION, _atomic_write
-from .fetch import GITHUB_REPO_RE, _ensure_cosign, cosign_sign_blob
+from .fetch import GITHUB_REPO_RE, _ensure_cosign, _web_get, cosign_sign_blob
 from .report import html_report
+from .rules.privacy import RULESET
+from .rules.version import RULESET_VERSION
 from .scanners import ScanFailure, scan_json_report, tree_digest
 
 # ---------------------------------------------------------------------------
@@ -84,12 +87,17 @@ def _hf_head(slug):
     token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(f"https://huggingface.co/api/models/{slug}", headers=headers)
     for attempt in range(6):
         try:
             with _HF_HEAD_SEMAPHORE:
-                with urllib.request.urlopen(req, timeout=60) as r:
-                    sha = str(json.loads(r.read(1 << 20).decode()).get("sha") or "").strip().lower()
+                body, _ = _web_get(
+                    f"https://huggingface.co/api/models/{slug}",
+                    60,
+                    headers=headers,
+                    accept="application/json",
+                    cap=1 << 20,
+                )
+                sha = str(json.loads(body.decode()).get("sha") or "").strip().lower()
             break
         except urllib.error.HTTPError as ex:
             if ex.code == 404:
@@ -136,13 +144,16 @@ def _index_resolve(entry):
     hf = HF_ENTRY_RE.match(entry)
     if hf:
         hf_slug = f"{hf.group(1)}/{hf.group(2)}"
-        return hf_slug, f"https://huggingface.co/{hf_slug}", None, _hf_head(hf_slug), False
+        sha = _hf_head(hf_slug)
+        # Pin the scan to the resolved commit: HEAD can move between resolve and clone.
+        return hf_slug, f"https://huggingface.co/{hf_slug}", sha, sha, False
     ms = MODELSCOPE_ENTRY_RE.match(entry)
     if ms:
         host = (ms.group(1) or "modelscope.ai").lower()
         ms_slug = f"{ms.group(2)}@{host}/{ms.group(3)}"
         target = f"https://www.{host}/{ms.group(2)}/{ms.group(3)}"
-        return ms_slug, target, None, _git_head(target), False
+        sha = _git_head(target)
+        return ms_slug, target, sha, sha, False
     slug = (
         f"{m.group(1)}/{m.group(2)}" if m else (entry if INDEX_ENTRY_RE.fullmatch(entry) else None)
     )
@@ -187,6 +198,35 @@ def _index_report(raw, slug, sha, local):
     return d, json.dumps(d, indent=2).encode()
 
 
+def _index_report_current(report, bundle, sha, local, args):
+    """True when an existing result is reusable for this ruleset/profile and commit."""
+    try:
+        d = json.loads(report.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(d, dict) or d.get("verdict") not in ("GREEN", "YELLOW", "RED"):
+        return False
+    if getattr(args, "sign", False) and not bundle.is_file():
+        return False
+    raw_meta = d.get("meta")
+    meta: dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
+    raw_index = meta.get("index")
+    index_meta: dict[str, Any] = raw_index if isinstance(raw_index, dict) else {}
+    if index_meta.get("version") != VERSION:
+        return False
+    if meta.get("ruleset") != RULESET or meta.get("ruleset_version") != RULESET_VERSION:
+        return False
+    if meta.get("profile") != getattr(args, "profile", "balanced"):
+        return False
+    if meta.get("complete") is not True:
+        return False
+    if str(meta.get("scanned_sha") or "").strip().lower() != sha:
+        return False
+    if not local and str(meta.get("commit") or "").strip().lower() != sha:
+        return False
+    return True
+
+
 def _index_scan(entry, out, args):
     """Resolve, scan, sign and cache one entry. Returns a result row; never raises."""
     try:
@@ -194,7 +234,7 @@ def _index_scan(entry, out, args):
     except ValueError as ex:
         return {"entry": entry, "status": "failed", "reason": str(ex)}
     report, bundle, _page = _index_paths(out, slug, sha)
-    if report.is_file() and (not getattr(args, "sign", False) or bundle.is_file()):
+    if _index_report_current(report, bundle, sha, local, args):
         return {"entry": entry, "status": "skipped", "slug": slug, "sha": sha}
     try:
         raw = scan_json_report(
@@ -208,6 +248,22 @@ def _index_scan(entry, out, args):
             jobs=1,
             timeout=getattr(args, "timeout", 1800),
         )
+        try:
+            scanned = json.loads(raw)
+        except ValueError as ex:
+            raise ScanFailure(f"scan of {target} produced invalid JSON: {ex}") from ex
+        if not isinstance(scanned, dict):
+            raise ScanFailure(f"scan of {target} produced a non-object report")
+        if not local:
+            raw_scanned_meta = scanned.get("meta")
+            scanned_meta: dict[str, Any] = (
+                raw_scanned_meta if isinstance(raw_scanned_meta, dict) else {}
+            )
+            got = str(scanned_meta.get("commit") or "").strip().lower()
+            if got != sha:
+                raise ScanFailure(
+                    f"pinned revision mismatch for {slug}: expected {sha[:12]}, scanned {got[:12] or 'unknown'}"
+                )
         d, data = _index_report(raw, slug, sha, local)
     except ScanFailure as ex:
         return {"entry": entry, "status": "failed", "reason": str(ex)[:300]}
@@ -239,6 +295,7 @@ def _index_scan(entry, out, args):
 def _index_collect(out):
     """Latest valid report per slug from results/<owner>/<repo>@<sha>.json (all runs accumulate)."""
     latest: dict[str, dict[str, Any]] = {}
+    history: dict[str, list[dict[str, Any]]] = {}
     for report in sorted((Path(out) / INDEX_RESULTS).glob("*/*@*.json")):
         if report.name.endswith(".sigstore.json"):
             continue
@@ -255,18 +312,23 @@ def _index_collect(out):
         meta: dict[str, Any] = d["meta"] if isinstance(d.get("meta"), dict) else {}
         key: tuple[str, str] = (str(meta.get("scanned_at") or ""), sha)
         slug = f"{owner}/{name}"
+        item = {
+            "slug": slug,
+            "name": name,
+            "owner": owner,
+            "sha": sha,
+            "key": key,
+            "report": report,
+            "data": d,
+            "bundle": report.with_name(report.name[: -len(".json")] + ".sigstore.json"),
+        }
+        history.setdefault(slug, []).append(item)
         previous = latest.get(slug)
         if previous is None or key > previous["key"]:
-            latest[slug] = {
-                "slug": slug,
-                "name": name,
-                "owner": owner,
-                "sha": sha,
-                "key": key,
-                "report": report,
-                "data": d,
-                "bundle": report.with_name(report.name[: -len(".json")] + ".sigstore.json"),
-            }
+            latest[slug] = item
+    for slug, items in history.items():
+        items.sort(key=lambda e: e["key"], reverse=True)
+        latest[slug]["history"] = items
     return latest
 
 
@@ -277,7 +339,7 @@ def _index_repo_page(out, entry):
     signed = entry["bundle"].is_file()
     links = f'<p><a href="{rel}">{"signed report.json" if signed else "report.json"}</a>'
     if signed:
-        links += f' · <a href="{rel.replace(".json", ".sigstore.json")}">Sigstore bundle</a>'
+        links += f' · <a href="{rel[: -len(".json")]}.sigstore.json">Sigstore bundle</a>'
     if not slug.startswith("local/"):
         meta = entry["data"].get("meta") if isinstance(entry["data"].get("meta"), dict) else {}
         target = re.sub(r"\.git$", "", str(meta.get("target") or ""))
@@ -292,7 +354,36 @@ def _index_repo_page(out, entry):
         )
         links += f' · <a href="{href}">{label}</a>'
     links += f' · <a href="../../{INDEX_HTML}">all results</a></p>'
-    return page.replace("</body>", links + "</body>", 1).encode()
+    history = entry.get("history") or [entry]
+    rows = []
+    for item in history:
+        m = item["data"].get("meta") if isinstance(item["data"].get("meta"), dict) else {}
+        counts = item["data"].get("counts") or {}
+        verdict = str(item["data"].get("verdict") or "?")
+        color = {"GREEN": "#1a7f37", "YELLOW": "#9a6700", "RED": "#cf222e"}.get(verdict, "#57606a")
+        rel_rep = f"../../{INDEX_RESULTS}/{item['owner']}/{item['name']}@{item['sha']}.json"
+        row_links = f'<a href="{rel_rep}">report.json</a>'
+        if item["bundle"].is_file():
+            row_links += f' · <a href="{rel_rep[: -len(".json")]}.sigstore.json">bundle</a>'
+        rows.append(
+            "<tr>"
+            f"<td><code>{item['sha'][:12]}</code></td>"
+            f"<td>{escape(str(m.get('scanned_at') or ''))}</td>"
+            f"<td><span class='verdict' style='background:{color}'>{escape(verdict)}</span></td>"
+            f"<td>{counts.get('critical', 0)} / {counts.get('high', 0)} / "
+            f"{counts.get('medium', 0)} / {counts.get('low', 0)}</td>"
+            f"<td><code>{escape(str(m.get('ruleset_version') or '?'))}</code></td>"
+            f"<td>{row_links}</td></tr>"
+        )
+    history_html = (
+        "<h2>Scan history</h2>"
+        "<p>Every scanned commit is kept; the newest scan is shown above.</p>"
+        "<table><thead><tr><th>commit</th><th>scanned (UTC)</th><th>verdict</th>"
+        "<th>crit / high / med / low</th><th>ruleset</th><th>report</th></tr></thead><tbody>"
+        + "".join(rows)
+        + "</tbody></table>"
+    )
+    return page.replace("</body>", links + history_html + "</body>", 1).encode()
 
 
 def _index_logo():

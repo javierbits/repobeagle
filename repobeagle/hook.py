@@ -20,7 +20,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .core import SEV_ORDER, entry_command
+from .core import SEV_ORDER, _atomic_write, entry_command
 
 START = "# >>> repobeagle pre-commit >>>"
 END = "# <<< repobeagle pre-commit <<<"
@@ -105,11 +105,9 @@ def _strip_block(text):
     return text[:start] + text[end:], True
 
 
-def _atomic_write(path, data):
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_bytes(data)
-    os.chmod(tmp, 0o755 if not path.exists() else (path.stat().st_mode & 0o777) | 0o100)
-    os.replace(tmp, path)
+def _hook_mode(path):
+    """Executable for a new hook; an existing hook keeps its mode and stays executable."""
+    return 0o755 if not path.exists() else (path.stat().st_mode & 0o777) | 0o100
 
 
 def install(hook, a):
@@ -135,14 +133,14 @@ def install(hook, a):
         new = (
             (existing or b"") + (b"" if not existing or existing.endswith(b"\n") else b"\n") + block
         )
-    _atomic_write(hook, new)
+    _atomic_write(hook, new, _hook_mode(hook))
     return hook, existing is not None
 
 
 def uninstall(hook):
     backup = backup_path(hook)
     if backup.exists():
-        _atomic_write(hook, backup.read_bytes())
+        _atomic_write(hook, backup.read_bytes(), _hook_mode(hook))
         backup.unlink()
         return "restored", True
     if not hook.exists():

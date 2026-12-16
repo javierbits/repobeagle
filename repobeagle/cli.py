@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Any
 
 # --- cross-module imports ---
-from .app import cmd_app
 from .attest import ingest as attest_ingest
 from .attest import normalize_slug as attest_slug
 from .audit import ECOSYSTEMS as AUDIT_ECOSYSTEMS
@@ -46,6 +45,8 @@ from .core import (
     VERSION,
     ConfigError,
     ScanDeadline,
+    _cache_read,
+    _cache_write,
     _deadline_left,
     _explain_rule,
     _rule_of,
@@ -104,6 +105,7 @@ from .fetch import (
     _web_get,
     cosign_sign_blob,
     cosign_verify_blob,
+    docker_available,
     docker_ok,
     fetch_repo,
     rescan_image,
@@ -164,7 +166,20 @@ from .scanners import (
     tool_version,
     verify_deps,
 )
-from .service import cmd_serve
+
+
+# --- Lazy subcommand modules: `scan` must not pay for the HTTP server imports --------------
+def _cmd_app(a):
+    from .app import cmd_app
+
+    return cmd_app(a)
+
+
+def _cmd_serve(a):
+    from .service import cmd_serve
+
+    return cmd_serve(a)
+
 
 # --- Feedback loop: prefilled, re-redacted GitHub issue ------------------------------
 FEEDBACK_REPO = "javierbits/repobeagle"
@@ -971,9 +986,10 @@ def _trend_headers(accept="application/vnd.github+json"):
 
 
 def _trend_get(url, accept="application/vnd.github+json", timeout=30):
-    req = urllib.request.Request(url, headers=_trend_headers(accept))
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    body, _ = _web_get(
+        url, timeout, headers=_trend_headers(accept), accept=accept, cap=WEB_MAX_BYTES
+    )
+    return body
 
 
 def _trend_iso(epoch):
@@ -1807,16 +1823,13 @@ def head_collect_api(slug, token=None, use_cache=True):
     except ValueError:
         ttl = 3600
     if use_cache and ttl > 0:
-        try:
-            cached = json.loads(cache.read_text(encoding="utf-8"))
-            age = time.time() - float(cached.get("ts", 0))
-            if age < ttl and isinstance(cached.get("files"), dict):
-                notes.append(
-                    f"served from the per-slug cache ({int(age)}s old, TTL {ttl}s; --no-cache to refresh)"
-                )
-                return cached["files"], cached.get("scope") or {}, notes
-        except (OSError, ValueError):
-            pass
+        cached = _cache_read(cache)
+        age = time.time() - float((cached or {}).get("ts", 0))
+        if cached and age < ttl and isinstance(cached.get("files"), dict):
+            notes.append(
+                f"served from the per-slug cache ({int(age)}s old, TTL {ttl}s; --no-cache to refresh)"
+            )
+            return cached["files"], cached.get("scope") or {}, notes
     files: dict[str, str] = {}
     available = truncated = 0
 
@@ -1885,13 +1898,7 @@ def head_collect_api(slug, token=None, use_cache=True):
         "truncated": bool(truncated),
     }
     if files and use_cache and ttl > 0:
-        try:
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            cache.write_text(
-                json.dumps({"ts": time.time(), "scope": scope, "files": files}), encoding="utf-8"
-            )
-        except OSError:
-            pass
+        _cache_write(cache, {"ts": time.time(), "scope": scope, "files": files})
     return files, scope, notes
 
 
@@ -2357,11 +2364,7 @@ def _openface_entry(catalog, repo_type, repo_id, timeout=20):
     the repo id/type match the request and the revision is a full 40-character commit hex.
     """
     url = f"{catalog}/api/v1/repos/{repo_type}/{urllib.parse.quote(repo_id, safe='/')}"
-    req = urllib.request.Request(
-        url, headers={"Accept": "application/json", "User-Agent": f"repobeagle/{VERSION}"}
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read(OPENFACE_ENTRY_MAX_BYTES)
+    raw, _ = _web_get(url, timeout, accept="application/json", cap=OPENFACE_ENTRY_MAX_BYTES)
     manifest = (json.loads(raw.decode("utf-8")) or {}).get("manifest") or {}
     if manifest.get("repo_id") != repo_id or manifest.get("repo_type") != repo_type:
         return None
@@ -2442,12 +2445,9 @@ def registry_repo(ecosystem, package):
         ttl = int(os.environ.get("BEAGLE_REGISTRY_TTL", str(REGISTRY_TTL)))
     except ValueError:
         ttl = REGISTRY_TTL
-    try:
-        d = json.loads(cache.read_text(encoding="utf-8"))
-        if time.time() - float(d.get("at") or 0) <= ttl:
-            return d.get("repo")
-    except (OSError, ValueError):
-        pass
+    d = _cache_read(cache)
+    if d and time.time() - float(d.get("at") or 0) <= ttl:
+        return d.get("repo")
     repo = None
     if ecosystem == "npm":
         base = os.environ.get("BEAGLE_NPM_REGISTRY", "https://registry.npmjs.org").rstrip("/")
@@ -2466,16 +2466,9 @@ def registry_repo(ecosystem, package):
         base = os.environ.get("BEAGLE_CRATES_API", "https://crates.io").rstrip("/")
         data = _registry_fetch(base + "/api/v1/crates/" + urllib.parse.quote(package))
         repo = _repo_url((data.get("crate") or {}).get("repository"))
-    try:
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(
-            json.dumps(
-                {"at": time.time(), "package": package, "ecosystem": ecosystem, "repo": repo}
-            ),
-            encoding="utf-8",
-        )
-    except OSError:
-        pass
+    _cache_write(
+        cache, {"at": time.time(), "package": package, "ecosystem": ecosystem, "repo": repo}
+    )
     return repo
 
 
@@ -3413,7 +3406,7 @@ def cmd_scan(a):
                 "host-side stages (OSV/trust/verify-deps) are not cached and still run when enabled"
             )
             print(
-                f"[repobeagle] analysis cache hit {cache_key[:12]} ({_cache_root() / (cache_key + '.json')})",
+                f"[repobeagle] analysis cache hit {cache_key[:12]} ({_cache_root('results') / (cache_key + '.json')})",
                 file=sys.stderr,
             )
         else:
@@ -4666,12 +4659,13 @@ def _parse_ver(v):
 
 
 def latest_release(timeout=4):
-    req = urllib.request.Request(
+    body, _ = _web_get(
         "https://api.github.com/repos/javierbits/repobeagle/releases/latest",
-        headers={"User-Agent": "repobeagle", "Accept": "application/vnd.github+json"},
+        timeout,
+        accept="application/vnd.github+json",
+        cap=1 << 20,
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode()).get("tag_name", "")
+    return json.loads(body.decode()).get("tag_name", "")
 
 
 def update_available(force=False):
@@ -4710,17 +4704,10 @@ def update_available(force=False):
     return latest if cur and new and new > cur else None
 
 
-def _docker_ok():
-    return (
-        bool(shutil.which("docker"))
-        and subprocess.run(["docker", "info"], capture_output=True).returncode == 0
-    )
-
-
 def _pull_image(tag):
     if not tag:
         return False
-    if not _docker_ok():
+    if not docker_available():
         print("[repobeagle] docker unavailable: skipped image pull")
         return False
     ref = f"ghcr.io/javierbits/repobeagle:{tag}"
@@ -4794,26 +4781,8 @@ def cmd_update(a):
     return rc
 
 
-def main():
-    if len(sys.argv) >= 2 and sys.argv[1] == "_inner":
-        inner(sys.argv[2], sys.argv[3])
-        return 0
-    # Top-level flags count only before the subcommand: `release --version 1.2.3` has its own
-    # --version, and `run -- <tool> --version` belongs to the wrapped command.
-    args = sys.argv[1:]
-    top = args[: next((i for i, tok in enumerate(args) if not tok.startswith("-")), len(args))]
-    if "--version" in top or "-V" in top:
-        envimg = os.environ.get("BEAGLE_IMAGE")
-        default = f"ghcr.io/javierbits/repobeagle:{RELEASE}"
-        src = " (BEAGLE_IMAGE set)" if envimg and envimg != default else ""
-        print(f"RepoBeagle {VERSION}\nimage: {IMAGE}{src}")
-        problem = image_problem()
-        if problem:
-            print(f"warning: {problem}; run ./install.sh to refresh the wrapper", file=sys.stderr)
-        return 0
-    if "--list-personas" in top:
-        print_personas()
-        return 0
+def build_parser():
+    """The full CLI tree (every subcommand and flag); `main()` only parses and dispatches."""
     ap = argparse.ArgumentParser(
         prog="repobeagle",
         description="RepoBeagle: Static safety gate for untrusted repos (never executes repo code).",
@@ -5839,6 +5808,30 @@ def main():
         action="store_true",
         help="only report installed/latest and exit 10 when an update exists",
     )
+    return ap
+
+
+def main():
+    if len(sys.argv) >= 2 and sys.argv[1] == "_inner":
+        inner(sys.argv[2], sys.argv[3])
+        return 0
+    # Top-level flags count only before the subcommand: `release --version 1.2.3` has its own
+    # --version, and `run -- <tool> --version` belongs to the wrapped command.
+    args = sys.argv[1:]
+    top = args[: next((i for i, tok in enumerate(args) if not tok.startswith("-")), len(args))]
+    if "--version" in top or "-V" in top:
+        envimg = os.environ.get("BEAGLE_IMAGE")
+        default = f"ghcr.io/javierbits/repobeagle:{RELEASE}"
+        src = " (BEAGLE_IMAGE set)" if envimg and envimg != default else ""
+        print(f"RepoBeagle {VERSION}\nimage: {IMAGE}{src}")
+        problem = image_problem()
+        if problem:
+            print(f"warning: {problem}; run ./install.sh to refresh the wrapper", file=sys.stderr)
+        return 0
+    if "--list-personas" in top:
+        print_personas()
+        return 0
+    ap = build_parser()
     a = ap.parse_args()
     if a.cmd == "privacy":
         a.privacy_only, a.no_privacy = True, False
@@ -5880,9 +5873,9 @@ def main():
     if a.cmd == "trend":
         return cmd_trend(a)
     if a.cmd == "serve":
-        return cmd_serve(a)
+        return _cmd_serve(a)
     if a.cmd == "app":
-        return cmd_app(a)
+        return _cmd_app(a)
     if a.cmd == "index":
         return cmd_index(a)
     if a.cmd == "release":

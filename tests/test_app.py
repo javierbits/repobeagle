@@ -437,4 +437,18 @@ with tempfile.TemporaryDirectory() as td:
     except ImportError:
         print("SKIP App JWT (pyjwt/cryptography not installed)")
 
+# Startup surface: a plain scan/CLI import must not pull the web server it never listens on,
+# while the lazy submodule and its command stay reachable through the package.
+_probe = (
+    "import sys, repobeagle as rb\n"
+    "assert 'http.server' not in sys.modules, 'http.server imported eagerly'\n"
+    "assert rb.cmd_app.__name__ == 'cmd_app'\n"
+    "assert rb.app.BaseHTTPRequestHandler is not None\n"
+)
+_r = subprocess.run([sys.executable, "-c", _probe], cwd=ROOT, capture_output=True, text=True)
+check(
+    "package import stays lazy for app/service/watch, and __getattr__ resolves them",
+    _r.returncode == 0,
+    (_r.stderr or "")[-300:],
+)
 sys.exit(fail)

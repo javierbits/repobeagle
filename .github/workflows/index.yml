@@ -69,17 +69,83 @@ jobs:
           python3 repobeagle.py index --repos tools/index-modelscope.txt --out _site \
             --jobs 20 --cap 1000 --sign | tee -a "$RUNNER_TEMP/index.log"
           # Acceptance: every published report must verify before anything deploys.
-          count=0
-          for f in _site/results/*/*.json; do
-            case "$f" in *.sigstore.json) continue ;; esac
-            bundle="${f%.json}.sigstore.json"
-            test -f "$bundle" || { echo "missing bundle for $f"; exit 1; }
-            python3 repobeagle.py verify --report "$f" --bundle "$bundle" \
-              --identity-regexp '^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml@refs/(pull/[0-9]+/merge|heads/main)$' \
-              >/dev/null
-            count=$((count + 1))
-          done
-          echo "verified $count signed report(s)"
+          # Verify concurrently: each cosign check does a Rekor lookup, and the index branch
+          # accumulates every scan, so a serial loop grows with history.
+          python3 - <<'PY'
+          import concurrent.futures
+          import os
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+          import threading
+          from pathlib import Path
+
+          files = sorted(
+              p
+              for p in Path("_site/results").glob("*/*.json")
+              if not p.name.endswith(".sigstore.json")
+          )
+          if not files:
+              print("no reports to verify")
+              sys.exit(1)
+          identity = (
+              r"^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml"
+              r"@refs/(pull/[0-9]+/merge|heads/main)$"
+          )
+
+          # cosign refreshes the TUF root under $HOME/.sigstore on every verify; concurrent
+          # workers sharing one HOME race on those metadata writes ("failed to persist
+          # metadata"). Give each worker thread its own HOME so refreshes stay serial.
+          homes = {}
+          homes_lock = threading.Lock()
+
+          def home_for_worker():
+              with homes_lock:
+                  tid = threading.get_ident()
+                  if tid not in homes:
+                      homes[tid] = tempfile.mkdtemp(prefix="repobeagle-tuf-")
+                  return homes[tid]
+
+          def verify(report):
+              bundle = report.with_name(report.name[:-5] + ".sigstore.json")
+              if not bundle.is_file():
+                  return f"missing bundle for {report}"
+              proc = subprocess.run(
+                  [
+                      sys.executable,
+                      "repobeagle.py",
+                      "verify",
+                      "--report",
+                      str(report),
+                      "--bundle",
+                      str(bundle),
+                      "--identity-regexp",
+                      identity,
+                  ],
+                  capture_output=True,
+                  text=True,
+                  env=dict(os.environ, HOME=home_for_worker()),
+              )
+              if proc.returncode == 0:
+                  return None
+              tail = (proc.stderr or proc.stdout).strip()[-300:]
+              return f"verification failed: {report}: {tail}"
+
+          errors = []
+          try:
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                  for error in pool.map(verify, files):
+                      if error:
+                          errors.append(error)
+          finally:
+              for home in homes.values():
+                  shutil.rmtree(home, ignore_errors=True)
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"verified {len(files)} signed report(s)")
+          PY
 
       - name: Add the site custom domain and social card
         run: |
