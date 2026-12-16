@@ -48,6 +48,7 @@ jobs:
           for i in 1 2; do
             mkdir -p "/tmp/out$i"
             docker run --rm --network none --read-only --tmpfs /tmp \
+              -e BEAGLE_SECRETS=1 \
               -v "$PWD/tests/fixtures/trap-npm:/src:ro" -v "/tmp/out$i:/out" \
               --user 0 rb:toolchain /src /out
           done
