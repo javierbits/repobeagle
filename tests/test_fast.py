@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """U21 --fast: a declared reduced tier must be labeled on every surface and never silent.
 
-The tier runs agent/privacy checks and gitleaks only; semgrep, guarddog, bandit, OSV and
-trust signals are skipped and named in meta.tiers/notes. A badge that drops the FAST label
-for a fast report is rejected by `verify`.
+The tier runs agent/privacy checks only (plus gitleaks with --secrets); semgrep, guarddog,
+bandit, OSV and trust signals are skipped and named in meta.tiers/notes. A badge that drops
+the FAST label for a fast report is rejected by `verify`.
 """
 
 import json
@@ -74,9 +74,21 @@ def test_declared_tier():
             str(tools),
         )
         check(
-            "fast scan still runs gitleaks and agent checks",
-            {"gitleaks", "agent-checks"} <= tools,
+            "fast scan runs the agent checks and skips gitleaks by default",
+            "agent-checks" in tools and "gitleaks" not in tools,
             str(tools),
+        )
+        out2 = Path(td) / "fast-secrets.json"
+        r2 = scan(
+            "--fast", "--secrets", "--no-docker", "--no-cache", "--no-color", "--json", str(out2)
+        )
+        tools2 = set(
+            (json.loads(out2.read_text(encoding="utf-8")).get("meta") or {}).get("tools") or {}
+        )
+        check(
+            "fast scan with --secrets runs gitleaks and agent checks",
+            r2.returncode in (0, 1, 2) and {"gitleaks", "agent-checks"} <= tools2,
+            str(tools2),
         )
         check(
             "printed report labels the verdict FAST",
@@ -167,6 +179,28 @@ def test_inner_env_wiring():
             "the container entry env selects the fast tier",
             (res.get("tiers") or {}).get("mode") == "fast",
             json.dumps(res.get("tiers")),
+        )
+    with tempfile.TemporaryDirectory() as td:
+        res = rb.inner(ROOT / FIXTURE, td, fast=True, secrets=True)
+        check(
+            "inner(fast=True, secrets=True) runs gitleaks",
+            "gitleaks" in (res.get("tools") or {}),
+            json.dumps(list(res.get("tools") or {})),
+        )
+    with tempfile.TemporaryDirectory() as td:
+        old = os.environ.get("BEAGLE_SECRETS")
+        os.environ["BEAGLE_SECRETS"] = "1"
+        try:
+            res = rb.inner(ROOT / FIXTURE, td, fast=True)
+        finally:
+            if old is None:
+                os.environ.pop("BEAGLE_SECRETS", None)
+            else:
+                os.environ["BEAGLE_SECRETS"] = old
+        check(
+            "the container entry env selects the secrets stage",
+            "gitleaks" in (res.get("tools") or {}),
+            json.dumps(list(res.get("tools") or {})),
         )
 
 

@@ -52,8 +52,11 @@ from .rules.privacy import RULESET
 # ----------------------------------------------------------------------------
 # External scanners (run inside container or locally): gitleaks, semgrep, guarddog
 # ----------------------------------------------------------------------------
+# gitleaks is opt-in (`secrets=True` / BEAGLE_SECRETS=1): a hardcoded credential in a
+# third-party repo is the author's leak, not evidence the code is unsafe to run. The
+# commit-time hook enables it on the developer's own staged tree.
 # U21 --fast: a declared-reduced tier. The language/dependency scanners are skipped;
-# gitleaks (fast, high-signal) and the in-process agent/privacy checks still run.
+# the in-process agent/privacy checks still run (and gitleaks when secrets is requested).
 FAST_SKIPPED_SCANNERS = ("semgrep", "guarddog", "bandit")
 FAST_SKIPPED_STAGES = FAST_SKIPPED_SCANNERS + ("OSV vulnerability scan", "GitHub trust signals")
 
@@ -669,7 +672,9 @@ def tree_digest(root):
     return h.hexdigest()
 
 
-def analysis_cache_key(src, commit, use_docker, since=None, config_sha="", fast=False):
+def analysis_cache_key(
+    src, commit, use_docker, since=None, config_sha="", fast=False, secrets=False
+):
     """Content-addressed key: tree (commit for git targets), ruleset, image, mode, scope, tool and policy config."""
     parts = {
         "v": CACHE_VERSION,
@@ -681,6 +686,7 @@ def analysis_cache_key(src, commit, use_docker, since=None, config_sha="", fast=
         "tool": VERSION,
         "config": config_sha,
         "fast": bool(fast),
+        "secrets": bool(secrets),
     }
     return hashlib.sha256(
         json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()
@@ -700,19 +706,28 @@ def cache_store(key, result):
     _cache_write(_cache_root("results") / f"{key}.json", {"result": result}, CACHE_VERSION)
 
 
-def inner(src, out, deadline=None, jobs=None, fast=None):
+def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
     """Runs offline scanners + agent checks. Used inside the container or locally.
 
-    `jobs` runs the four external scanners concurrently (they are independent subprocesses with
+    `jobs` runs the external scanners concurrently (they are independent subprocesses with
     separate output files); results are assembled in a fixed tool order, so the report does not
     depend on completion order. Honors `deadline` (monotonic): unfinished phases are noted,
     `complete` is False, and a partial inner.json is still written. `fast` (or BEAGLE_FAST=1,
-    which the container entry uses) runs gitleaks and the agent checks only and records the
-    declared tier in `tiers`; it is never inferred from timing.
+    which the container entry uses) runs the agent checks only and records the declared tier in
+    `tiers`; it is never inferred from timing. `secrets` (or BEAGLE_SECRETS=1, which the
+    container entry uses) additionally runs gitleaks over the tree; it is off by default.
     """
     if fast is None:
         fast = str(os.environ.get("BEAGLE_FAST", "")).strip().lower() in ("1", "true", "yes", "on")
+    if secrets is None:
+        secrets = str(os.environ.get("BEAGLE_SECRETS", "")).strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        )
     fast = bool(fast)
+    secrets = bool(secrets)
     src = Path(src)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -754,11 +769,12 @@ def inner(src, out, deadline=None, jobs=None, fast=None):
         return name, fs, note, entry
 
     tools = [
-        ("gitleaks", scan_gitleaks),
         ("semgrep", scan_semgrep),
         ("guarddog", scan_guarddog),
         ("bandit", scan_bandit),
     ]
+    if secrets:
+        tools.insert(0, ("gitleaks", scan_gitleaks))
     if fast:
         tools = [t for t in tools if t[0] not in FAST_SKIPPED_SCANNERS]
     # A scanner's --version is report metadata, not analysis: probe it alongside the scan so a

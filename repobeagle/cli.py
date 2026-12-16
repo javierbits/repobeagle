@@ -3329,7 +3329,8 @@ def cmd_scan(a):
     fast_skipped: list[str] = []
     if getattr(a, "fast", False):
         # A declared-reduced tier, never inferred from timing: only the in-process agent/privacy
-        # checks and gitleaks run. OSV and trust are network stages and are skipped here.
+        # checks run (plus gitleaks with --secrets). OSV and trust are network stages and are
+        # skipped here.
         fast_skipped = list(FAST_SKIPPED_STAGES)
         a.no_osv = True
         a.no_trust = True
@@ -3396,6 +3397,7 @@ def cmd_scan(a):
             getattr(a, "since", None),
             repo_config["sha256"] if repo_config else "",
             fast=getattr(a, "fast", False),
+            secrets=getattr(a, "secrets", False),
         )
         res = cache_load(cache_key) if cache_state == "miss" else None
         cache_note = ""
@@ -3415,7 +3417,11 @@ def cmd_scan(a):
                     # the container has its own 3600 s timeout; cut it at the deadline (partial report)
                     with _scan_alarm(_deadline_left(analysis_deadline)):
                         res = run_in_docker(
-                            src, out, jobs=getattr(a, "jobs", 1), fast=getattr(a, "fast", False)
+                            src,
+                            out,
+                            jobs=getattr(a, "jobs", 1),
+                            fast=getattr(a, "fast", False),
+                            secrets=getattr(a, "secrets", False),
                         )
                 else:
                     res = inner(
@@ -3424,6 +3430,7 @@ def cmd_scan(a):
                         deadline=analysis_deadline,
                         jobs=getattr(a, "jobs", 1),
                         fast=getattr(a, "fast", False),
+                        secrets=getattr(a, "secrets", False),
                     )  # phases guard themselves
             except ScanDeadline:
                 res = {
@@ -4885,8 +4892,14 @@ def build_parser():
         s.add_argument(
             "--fast",
             action="store_true",
-            help="declared reduced scope: agent/privacy checks and secrets only; skips semgrep, guarddog, "
-            "bandit, OSV and trust signals, and labels the verdict FAST",
+            help="declared reduced scope: agent/privacy checks only (plus gitleaks with --secrets); "
+            "skips semgrep, guarddog, bandit, OSV and trust signals, and labels the verdict FAST",
+        )
+        s.add_argument(
+            "--secrets",
+            action="store_true",
+            help="also run gitleaks for hardcoded credentials in the target (opt-in; for your own "
+            "tree — the pre-commit hook enables it)",
         )
         s.add_argument(
             "--ai-demote",

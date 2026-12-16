@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -221,9 +222,42 @@ def test_check_tree_and_threshold():
         )
 
 
+def test_hook_enables_secrets_scan():
+    import repobeagle.hook as hk
+
+    seen = []
+    orig = hk.subprocess.run
+
+    def fake_run(argv, **kw):
+        seen.append(list(argv))
+        raise hk.subprocess.TimeoutExpired(argv, 1)
+
+    with tempfile.TemporaryDirectory() as td:
+        hk.subprocess.run = fake_run
+        try:
+            hk.check_tree(
+                Path(td),
+                SimpleNamespace(
+                    min_severity="high",
+                    max_seconds=30,
+                    fast=True,
+                    no_docker=True,
+                    with_network=False,
+                ),
+            )
+        finally:
+            hk.subprocess.run = orig
+    check(
+        "hook check asks the scan for the secrets stage",
+        bool(seen) and "--secrets" in seen[0],
+        str(seen[:1]),
+    )
+
+
 if __name__ == "__main__":
     test_gate_and_unstaged()
     test_fresh_and_errors()
     test_check_tree_and_threshold()
+    test_hook_enables_secrets_scan()
     print("hook tests passed" if not fail else "hook tests FAILED")
     sys.exit(fail)

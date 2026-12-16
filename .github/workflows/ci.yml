@@ -172,7 +172,7 @@ jobs:
           set -euo pipefail
           set +e
           BEAGLE_NO_UPDATE_CHECK=1 python3 repobeagle.py scan . --no-docker --no-osv --no-trust \
-            --json /tmp/self.json --no-color
+            --secrets --json /tmp/self.json --no-color
           rc=$?
           set -e
           python3 -c "import json;d=json.load(open('/tmp/self.json'));print('self-scan verdict:',d['verdict'],d['counts'])"

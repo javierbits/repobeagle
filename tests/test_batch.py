@@ -103,7 +103,7 @@ def test_scanner_concurrency_deterministic():
         for jobs in (1, 4):
             out = Path(tempfile.mkdtemp())
             t0 = time.time()
-            res = rb.inner(ROOT / "tests/fixtures/gate/stub", out, jobs=jobs)
+            res = rb.inner(ROOT / "tests/fixtures/gate/stub", out, jobs=jobs, secrets=True)
             timings[jobs] = time.time() - t0
             results[jobs] = res
         assert list(results[1]["tools"]) == [
