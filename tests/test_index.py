@@ -113,6 +113,27 @@ with tempfile.TemporaryDirectory() as td:
         shas[-1][:12] in index3 and "local/clean" in index3,
         shas[-1],
     )
+    page3 = (out1 / "repo" / "local" / "clean.html").read_text(encoding="utf-8")
+    clean_shas = sorted(p.name.split("@")[1][:-5] for p in result_files(out1) if "clean@" in p.name)
+    check(
+        "a repository page lists every scanned commit in its history",
+        "Scan history" in page3
+        and all(s[:12] in page3 for s in clean_shas)
+        and len(clean_shas) == 2,
+        page3[-500:],
+    )
+
+    # A result produced by an older ruleset/tool is not reusable: the same SHA is rescanned.
+    stale = sorted((out1 / "results" / "local").glob("clean@*.json"))[-1]
+    stale_doc = json.loads(stale.read_text(encoding="utf-8"))
+    stale_doc["meta"]["ruleset_version"] = "0.0.0"
+    stale.write_text(json.dumps(stale_doc), encoding="utf-8")
+    r3b, doc3b = build(out1, clean, gha, summary=tdp / "summary3b.json")
+    check(
+        "a stale ruleset version forces a rescan of the same SHA",
+        r3b.returncode == 0 and doc3b.get("scanned") == 1 and doc3b.get("skipped") == 1,
+        json.dumps(doc3b)[:300],
+    )
 
     # --repos FILE parsing, comments, dedupe, and a bad entry that must not abort the run.
     repos = tdp / "repos.txt"

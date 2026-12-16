@@ -69,16 +69,19 @@ jobs:
           python3 repobeagle.py index --repos tools/index-modelscope.txt --out _site \
             --jobs 20 --cap 1000 --sign | tee -a "$RUNNER_TEMP/index.log"
           # Acceptance: every published report must verify before anything deploys.
-          count=0
-          for f in _site/results/*/*.json; do
-            case "$f" in *.sigstore.json) continue ;; esac
-            bundle="${f%.json}.sigstore.json"
+          # Verify concurrently: each cosign check does a Rekor lookup, and the index branch
+          # accumulates every scan, so a serial loop grows with history.
+          find _site/results -name '*.json' ! -name '*.sigstore.json' -print0 \
+            > "$RUNNER_TEMP/reports.z"
+          count=$(tr -cd '\0' < "$RUNNER_TEMP/reports.z" | wc -c)
+          test "$count" -gt 0 || { echo "no reports to verify"; exit 1; }
+          xargs -0 -P 8 -n 1 bash -c '
+            f="$1"; bundle="${f%.json}.sigstore.json"
             test -f "$bundle" || { echo "missing bundle for $f"; exit 1; }
             python3 repobeagle.py verify --report "$f" --bundle "$bundle" \
-              --identity-regexp '^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml@refs/(pull/[0-9]+/merge|heads/main)$' \
-              >/dev/null
-            count=$((count + 1))
-          done
+              --identity-regexp "^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml@refs/(pull/[0-9]+/merge|heads/main)$" \
+              >/dev/null || { echo "verification failed: $f"; exit 1; }
+          ' _ < "$RUNNER_TEMP/reports.z"
           echo "verified $count signed report(s)"
 
       - name: Add the site custom domain and social card
