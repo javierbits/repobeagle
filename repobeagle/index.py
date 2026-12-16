@@ -210,7 +210,8 @@ def _index_report_current(report, bundle, sha, local, args):
         return False
     raw_meta = d.get("meta")
     meta: dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
-    index_meta = meta.get("index") if isinstance(meta.get("index"), dict) else {}
+    raw_index = meta.get("index")
+    index_meta: dict[str, Any] = raw_index if isinstance(raw_index, dict) else {}
     if index_meta.get("version") != VERSION:
         return False
     if meta.get("ruleset") != RULESET or meta.get("ruleset_version") != RULESET_VERSION:
@@ -254,7 +255,10 @@ def _index_scan(entry, out, args):
         if not isinstance(scanned, dict):
             raise ScanFailure(f"scan of {target} produced a non-object report")
         if not local:
-            scanned_meta = scanned.get("meta") if isinstance(scanned.get("meta"), dict) else {}
+            raw_scanned_meta = scanned.get("meta")
+            scanned_meta: dict[str, Any] = (
+                raw_scanned_meta if isinstance(raw_scanned_meta, dict) else {}
+            )
             got = str(scanned_meta.get("commit") or "").strip().lower()
             if got != sha:
                 raise ScanFailure(
