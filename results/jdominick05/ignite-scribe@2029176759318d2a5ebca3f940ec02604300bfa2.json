@@ -1,12 +1,12 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 2 high, 0 medium, 1 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 1 high, 0 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
-    "high": 2,
+    "high": 1,
     "medium": 0,
-    "low": 1,
+    "low": 3,
     "info": 4
   },
   "meta": {
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 53.5,
-    "scanned_at": "2026-12-16T18:19:14Z",
+    "seconds": 27.1,
+    "scanned_at": "2026-12-16T18:59:16Z",
     "tools": {
-      "gitleaks": {
-        "findings": 1,
-        "seconds": 9.4,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 17.2,
+        "seconds": 9.5,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,8 +39,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 6,
-        "seconds": 12.6,
+        "findings": 8,
+        "seconds": 10.9,
         "ok": false,
         "files": 9
       },
@@ -67,9 +61,9 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 2,
+        "high": 1,
         "medium": 0,
-        "low": 1,
+        "low": 3,
         "info": 4
       }
     },
@@ -132,7 +126,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 7,
+        "static": 8,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -143,12 +137,20 @@
       "sufficient": true
     },
     "privacy_summary": {
+      "trackers": {
+        "devtool": [
+          "Scarf package analytics"
+        ]
+      },
       "network": [
         "third-party requests with no Referrer-Policy",
         "github.com"
+      ],
+      "transparency": [
+        "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -259,26 +261,21 @@
     }
   },
   "privacy_summary": {
+    "trackers": {
+      "devtool": [
+        "Scarf package analytics"
+      ]
+    },
     "network": [
       "third-party requests with no Referrer-Policy",
       "github.com"
+    ],
+    "transparency": [
+      "no privacy policy file"
     ]
   },
   "ai_review": null,
   "findings": [
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "scribe-guard/results.json",
-      "line": 2414,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "tokenizer.json\": \"f17212c38517cfedc9306b57ee...\"",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
     {
       "tool": "agent-checks",
       "severity": "high",
@@ -292,6 +289,19 @@
       "owner": "unowned"
     },
     {
+      "tool": "telemetry",
+      "severity": "low",
+      "rule": "telemetry-devtool",
+      "file": "scribe-guard/tokenizer.json",
+      "line": 19137,
+      "title": "telemetry-devtool: Scarf package analytics",
+      "snippet": "\"scarf\": 18982,",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
       "tool": "privacy",
       "severity": "low",
       "rule": "referrer-policy",
@@ -302,6 +312,19 @@
       "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
       "evidence": "static",
       "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
       "owner": "unowned"
     },
     {
@@ -353,7 +376,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 7,
+  "raw_findings_count": 8,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

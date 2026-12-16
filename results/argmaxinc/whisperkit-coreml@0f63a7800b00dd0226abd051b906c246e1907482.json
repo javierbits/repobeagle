@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 283,
-    "seconds": 353.3,
-    "scanned_at": "2026-12-16T18:23:28Z",
+    "seconds": 219.3,
+    "scanned_at": "2026-12-16T19:01:45Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 27.2,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 15.6,
+        "seconds": 13.4,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +40,7 @@
       },
       "agent-checks": {
         "findings": 45,
-        "seconds": 291.5,
+        "seconds": 189.2,
         "ok": false,
         "files": 283
       },
@@ -513,7 +507,7 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
-      "file": "openai_whisper-base/TextDecoder.mlmodelc/model.mil",
+      "file": "openai_whisper-base.en/AudioEncoder.mlmodelc/model.mil",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
       "snippet": "10s budget",
@@ -525,7 +519,7 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
-      "file": "openai_whisper-base.en/AudioEncoder.mlmodelc/model.mil",
+      "file": "openai_whisper-large-v2/AudioEncoder.mlmodelc/model.mil",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
       "snippet": "10s budget",
@@ -539,7 +533,7 @@
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 17 slow file(s): distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/model.mil, distil-whisper_distil-large-v3_594MB/AudioEncoder.mlmodelc/model.mil, openai_whisper-base/AudioEncoder.mlmodelc/model.mil, openai_whisper-base/TextDecoder.mlmodelc/model.mil, openai_whisper-base.en/AudioEncoder.mlmodelc/model.mil \u2026",
+    "agent-checks: per-file alarm skipped 12 slow file(s): distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/model.mil, distil-whisper_distil-large-v3_594MB/AudioEncoder.mlmodelc/model.mil, openai_whisper-base/AudioEncoder.mlmodelc/model.mil, openai_whisper-base.en/AudioEncoder.mlmodelc/model.mil, openai_whisper-large-v2/AudioEncoder.mlmodelc/model.mil \u2026",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

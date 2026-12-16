@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 147,
-    "seconds": 49.9,
-    "scanned_at": "2026-12-16T18:10:15Z",
+    "seconds": 34.3,
+    "scanned_at": "2026-12-16T18:51:01Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 3.7,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.2,
+        "seconds": 6.4,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +40,7 @@
       },
       "agent-checks": {
         "findings": 143,
-        "seconds": 13.2,
+        "seconds": 11.1,
         "ok": false,
         "files": 147
       },
@@ -534,7 +528,6 @@
   ],
   "raw_findings_count": 144,
   "notes": [
-    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

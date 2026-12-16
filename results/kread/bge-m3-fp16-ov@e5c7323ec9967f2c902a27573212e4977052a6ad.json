@@ -1,10 +1,10 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 2 high, 3 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 3 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
-    "high": 2,
+    "high": 0,
     "medium": 3,
     "low": 3,
     "info": 1
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 16,
-    "seconds": 46.4,
-    "scanned_at": "2026-12-16T18:20:01Z",
+    "seconds": 30.3,
+    "scanned_at": "2026-12-16T18:59:46Z",
     "tools": {
-      "gitleaks": {
-        "findings": 2,
-        "seconds": 7.2,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 15.8,
+        "seconds": 12.6,
         "ok": true,
         "version": "1.188.0"
       },
@@ -46,7 +40,7 @@
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 12.3,
+        "seconds": 11.0,
         "ok": false,
         "files": 16
       },
@@ -67,7 +61,7 @@
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 2,
+        "high": 0,
         "medium": 3,
         "low": 3,
         "info": 1
@@ -142,7 +136,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 9,
+        "static": 7,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -283,32 +277,6 @@
   "ai_review": null,
   "findings": [
     {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "openvino_detokenizer.xml",
-      "line": 307,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "openvino_tokenizers_version value=\"2026.1.0.0...\"",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "openvino_tokenizer.xml",
-      "line": 894,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "openvino_tokenizers_version value=\"2026.1.0.0...\"",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "Prebuilt binary/compiled artifact",
@@ -395,7 +363,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 9,
+  "raw_findings_count": 7,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

@@ -6,8 +6,8 @@
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 2,
-    "info": 2
+    "low": 5,
+    "info": 3
   },
   "meta": {
     "target": "https://huggingface.co/sindri-de-la-mancha/all-MiniLM-L6-v2-bnb-4bit",
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 8,
-    "seconds": 47.7,
-    "scanned_at": "2026-12-16T18:21:55Z",
+    "seconds": 28.3,
+    "scanned_at": "2026-12-16T19:01:02Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 5.0,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 12.5,
+        "seconds": 9.1,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,14 +39,14 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 4,
-        "seconds": 16.7,
+        "findings": 8,
+        "seconds": 11.7,
         "ok": false,
         "files": 8
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
+        "seconds": 0.0,
         "ok": false
       }
     },
@@ -69,8 +63,8 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 2,
-        "info": 2
+        "low": 5,
+        "info": 3
       }
     },
     "capabilities": {
@@ -322,7 +316,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 4,
+        "static": 8,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -338,11 +332,19 @@
           "Scarf package analytics"
         ]
       },
+      "pii": [
+        "10690",
+        "14101"
+      ],
+      "uploads": [
+        "uploads accepted with no size cap found",
+        "file upload"
+      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -458,6 +460,14 @@
         "Scarf package analytics"
       ]
     },
+    "pii": [
+      "10690",
+      "14101"
+    ],
+    "uploads": [
+      "uploads accepted with no size cap found",
+      "file upload"
+    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -468,13 +478,52 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "vocab.txt",
-      "line": 18983,
+      "file": "tokenizer.json",
+      "line": 19144,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "scarf",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
+      "snippet": "\"scarf\": 18982,",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19144. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 10852,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 14263,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "upload-limit",
+      "file": "(repo)",
+      "line": 0,
+      "title": "upload-limit: uploads accepted with no size cap found",
+      "snippet": "no max file/body size setting in the repo",
+      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -513,11 +562,23 @@
       "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "upload-surface",
+      "file": "tokenizer.json",
+      "line": 18247,
+      "title": "upload-surface: file upload",
+      "snippet": "\"formidable\": 18085,",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
+      "evidence": "static",
+      "remediation": "check where the uploaded file is stored and who can read it",
+      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 4,
+  "raw_findings_count": 8,
   "notes": [
-    "gitleaks skipped 1 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

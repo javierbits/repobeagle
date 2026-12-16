@@ -1,34 +1,28 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 2 high, 4 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 2 high, 4 medium, 5 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 2,
     "medium": 4,
     "low": 5,
-    "info": 10
+    "info": 7
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-8bit-MTP",
     "ref": "a98d2ff3811f1042bf092b82b65a549442f83ca3",
     "commit": "a98d2ff3811f1042bf092b82b65a549442f83ca3",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ a98d2ff3811f1042bf092b82b65a549442f83ca3 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ a98d2ff3811f1042bf092b82b65a549442f83ca3 + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 55,
-    "seconds": 44.0,
-    "scanned_at": "2026-12-16T18:11:45Z",
+    "seconds": 25.1,
+    "scanned_at": "2026-12-16T18:51:54Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 6.3,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 9.3,
+        "seconds": 8.4,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,9 +39,9 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 50,
-        "seconds": 11.5,
-        "ok": false,
+        "findings": 49,
+        "seconds": 5.2,
+        "ok": true,
         "files": 55
       },
       "osv-scanner": {
@@ -62,7 +56,7 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": false,
+    "complete": true,
     "cache": "miss",
     "owners": {
       "unowned": {
@@ -70,7 +64,7 @@
         "high": 2,
         "medium": 4,
         "low": 5,
-        "info": 10
+        "info": 7
       }
     },
     "capabilities": {
@@ -145,7 +139,7 @@
     "coverage": {
       "files_total": 55,
       "files_scanned": 7,
-      "bytes_total": 40747808277,
+      "bytes_total": 30397747917,
       "bytes_scanned": 455134,
       "bytes_scanned_pct": 0.0,
       "skipped": {
@@ -180,7 +174,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 21,
+        "static": 18,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -208,7 +202,7 @@
     "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 1 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -217,7 +211,7 @@
         "documented": false
       },
       "gha-unpinned-action": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -226,7 +220,7 @@
         "documented": false
       },
       "gha-pwn-request": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -235,7 +229,7 @@
         "documented": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -244,7 +238,7 @@
         "documented": false
       },
       "Download-and-execute": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -253,7 +247,7 @@
         "documented": false
       },
       "gguf-chat-template-command": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -262,7 +256,7 @@
         "documented": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -271,7 +265,7 @@
         "documented": false
       },
       "import-time-network": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -280,7 +274,7 @@
         "documented": true
       },
       "third-party-script": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -289,7 +283,7 @@
         "documented": true
       },
       "cookie-flags": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -298,7 +292,7 @@
         "documented": true
       },
       "pii-in-url": {
-        "evaluated": false,
+        "evaluated": true,
         "files": 55,
         "hits": 0,
         "suppressed": 0,
@@ -360,6 +354,30 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
+      "file": "model-00007-of-00042.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:b1ace63d344b\u2026 size 5350031076",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00008-of-00042.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:0a3e9e350f91\u2026 size 5000029554",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
       "file": "model-00009-of-00042.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
@@ -372,35 +390,11 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00010-of-00042.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:5e4ea0711c45\u2026 size 5000029548",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "model-00011-of-00042.safetensors",
-      "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:feb1427bf591\u2026 size 5350031091",
-      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
       "file": "(many files)",
       "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x34 total",
-      "snippet": "model-00012-of-00042.safetensors, model-00013-of-00042.safetensors, model-00014-of-00042.safetensors, ...",
-      "meaning": "31 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x36 total",
+      "snippet": "model-00010-of-00042.safetensors, model-00011-of-00042.safetensors, model-00012-of-00042.safetensors, ...",
+      "meaning": "33 more files with the same finding (full list in --json raw_findings_count).",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -541,42 +535,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model-00007-of-00042.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "34 tensor(s), metadata keys: format; 5396 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model-00008-of-00042.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "35 tensor(s), metadata keys: format; 5554 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
-      "file": "model.safetensors.index.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
       "tool": "privacy",
       "severity": "info",
       "rule": "pii-email",
@@ -590,17 +548,12 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 51,
+  "raw_findings_count": 50,
   "notes": [
-    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): model.safetensors.index.json",
-    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned"
   ],
   "recommended_actions": [

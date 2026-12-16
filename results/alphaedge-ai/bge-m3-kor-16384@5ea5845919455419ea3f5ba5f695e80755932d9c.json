@@ -1,12 +1,12 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
+  "why": "No critical issues; 0 high, 1 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
-    "low": 0,
+    "medium": 1,
+    "low": 3,
     "info": 2
   },
   "meta": {
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 41.6,
-    "scanned_at": "2026-12-16T18:16:00Z",
+    "seconds": 24.2,
+    "scanned_at": "2026-12-16T18:55:22Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 6.6,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 12.9,
+        "seconds": 7.6,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,8 +39,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 2,
-        "seconds": 10.3,
+        "findings": 6,
+        "seconds": 10.1,
         "ok": false,
         "files": 9
       },
@@ -68,8 +62,8 @@
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 0,
-        "low": 0,
+        "medium": 1,
+        "low": 3,
         "info": 2
       }
     },
@@ -132,7 +126,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 2,
+        "static": 6,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -142,6 +136,23 @@
       "required": null,
       "sufficient": true
     },
+    "privacy_summary": {
+      "trackers": {
+        "apm": [
+          "OpenTelemetry (OTEL)"
+        ]
+      },
+      "consent": [
+        "trackers but no Do-Not-Track/opt-out reference"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s), 1 consent signal(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -251,9 +262,76 @@
       "mode": "huggingface"
     }
   },
-  "privacy_summary": {},
+  "privacy_summary": {
+    "trackers": {
+      "apm": [
+        "OpenTelemetry (OTEL)"
+      ]
+    },
+    "consent": [
+      "trackers but no Do-Not-Track/opt-out reference"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "telemetry",
+      "severity": "medium",
+      "rule": "telemetry-apm",
+      "file": "tokenizer.json",
+      "line": 43248,
+      "title": "telemetry-apm: OpenTelemetry (OTEL)",
+      "snippet": "\"\u2581Otel\",",
+      "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Detected in this file. No opt-out / disable flag found in the repo.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "dnt-respect",
+      "file": "(repo)",
+      "line": 0,
+      "title": "dnt-respect: trackers but no Do-Not-Track/opt-out reference",
+      "snippet": "no DO_NOT_TRACK / navigator.doNotTrack found",
+      "meaning": "Browsers send Do-Not-Track and DO_NOT_TRACK is a de-facto standard; without a reference these signals are ignored.",
+      "evidence": "static",
+      "remediation": "read `navigator.doNotTrack`/`Sec-GPC` before starting analytics, not only your own opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
     {
       "tool": "agent-checks",
       "severity": "info",
@@ -279,9 +357,8 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 2,
+  "raw_findings_count": 6,
   "notes": [
-    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

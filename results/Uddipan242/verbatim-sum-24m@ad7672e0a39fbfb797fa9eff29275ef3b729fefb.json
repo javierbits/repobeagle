@@ -1,12 +1,12 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 1 medium, 7 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 1 medium, 6 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 1,
-    "low": 7,
+    "low": 6,
     "info": 4
   },
   "meta": {
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 17,
-    "seconds": 38.5,
-    "scanned_at": "2026-12-16T18:12:13Z",
+    "seconds": 33.1,
+    "scanned_at": "2026-12-16T18:53:39Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 5.4,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.4,
+        "seconds": 13.1,
         "ok": true,
         "version": "1.188.0"
       },
@@ -40,13 +34,13 @@
       },
       "bandit": {
         "findings": 1,
-        "seconds": 1.2,
+        "seconds": 1.9,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 11,
-        "seconds": 11.3,
+        "findings": 10,
+        "seconds": 12.2,
         "ok": false,
         "files": 17
       },
@@ -69,7 +63,7 @@
         "critical": 0,
         "high": 0,
         "medium": 1,
-        "low": 7,
+        "low": 6,
         "info": 4
       }
     },
@@ -150,7 +144,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 12,
+        "static": 11,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -161,11 +155,6 @@
       "sufficient": true
     },
     "privacy_summary": {
-      "trackers": {
-        "devtool": [
-          "Scarf package analytics"
-        ]
-      },
       "pii": [
         "onnxruntime-web@1.23.2",
         "docs: 1 address(es) in README.md"
@@ -184,7 +173,7 @@
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 1 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -295,11 +284,6 @@
     }
   },
   "privacy_summary": {
-    "trackers": {
-      "devtool": [
-        "Scarf package analytics"
-      ]
-    },
     "pii": [
       "onnxruntime-web@1.23.2",
       "docs: 1 address(es) in README.md"
@@ -331,19 +315,6 @@
       "meaning": "Possible binding to all interfaces.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
-      "owner": "unowned"
-    },
-    {
-      "tool": "telemetry",
-      "severity": "low",
-      "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19130,
-      "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
-      "evidence": "static",
-      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"
     },
     {
@@ -475,7 +446,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 12,
+  "raw_findings_count": 11,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

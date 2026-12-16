@@ -6,7 +6,7 @@
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 4,
+    "low": 2,
     "info": 6
   },
   "meta": {
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 17,
-    "seconds": 60.1,
-    "scanned_at": "2026-12-16T18:18:40Z",
+    "seconds": 53.8,
+    "scanned_at": "2026-12-16T18:59:00Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 5.4,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 6.1,
+        "seconds": 13.6,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,7 +39,7 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 10,
+        "findings": 8,
         "seconds": 30.2,
         "ok": false,
         "files": 17
@@ -69,7 +63,7 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 4,
+        "low": 2,
         "info": 6
       }
     },
@@ -136,7 +130,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 10,
+        "static": 8,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -152,15 +146,11 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690",
-        "14101"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -276,10 +266,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690",
-      "14101"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -294,35 +280,9 @@
       "line": 19150,
       "title": "telemetry-devtool: Scarf package analytics",
       "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19150. Disable with the env var named in the rule.",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 3 times; first at tokenizer.json:19150. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 10858,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 14269,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -411,9 +371,8 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 10,
+  "raw_findings_count": 8,
   "notes": [
-    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",

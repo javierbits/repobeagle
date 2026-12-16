@@ -1,12 +1,12 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 1 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 1 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 1,
-    "low": 2,
+    "low": 4,
     "info": 5
   },
   "meta": {
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 42.2,
-    "scanned_at": "2026-12-16T18:22:39Z",
+    "seconds": 21.2,
+    "scanned_at": "2026-12-16T19:03:28Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 7.5,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 8.7,
+        "seconds": 5.5,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,8 +39,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 7,
-        "seconds": 14.4,
+        "findings": 9,
+        "seconds": 11.3,
         "ok": false,
         "files": 10
       },
@@ -69,7 +63,7 @@
         "critical": 0,
         "high": 0,
         "medium": 1,
-        "low": 2,
+        "low": 4,
         "info": 5
       }
     },
@@ -162,7 +156,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 8,
+        "static": 10,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -178,11 +172,15 @@
           "Scarf package analytics"
         ]
       },
+      "pii": [
+        "10690",
+        "14101"
+      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -298,6 +296,10 @@
         "Scarf package analytics"
       ]
     },
+    "pii": [
+      "10690",
+      "14101"
+    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -320,13 +322,39 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "vocab.txt",
-      "line": 18983,
+      "file": "tokenizer.json",
+      "line": 19147,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "scarf",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
+      "snippet": "\"scarf\": 18982,",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19147. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 10855,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 14266,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -403,7 +431,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 8,
+  "raw_findings_count": 10,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

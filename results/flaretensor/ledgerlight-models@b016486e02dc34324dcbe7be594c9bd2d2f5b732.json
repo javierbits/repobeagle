@@ -7,7 +7,7 @@
     "high": 0,
     "medium": 0,
     "low": 4,
-    "info": 10
+    "info": 9
   },
   "meta": {
     "target": "https://huggingface.co/flaretensor/ledgerlight-models",
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 26,
-    "seconds": 89.3,
-    "scanned_at": "2026-12-16T18:19:37Z",
+    "seconds": 54.0,
+    "scanned_at": "2026-12-16T18:59:07Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 9.8,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 17.6,
+        "seconds": 13.1,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,8 +39,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 13,
-        "seconds": 41.1,
+        "findings": 12,
+        "seconds": 26.6,
         "ok": false,
         "files": 26
       },
@@ -70,7 +64,7 @@
         "high": 0,
         "medium": 0,
         "low": 4,
-        "info": 10
+        "info": 9
       }
     },
     "capabilities": {
@@ -130,7 +124,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 14,
+        "static": 13,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -284,11 +278,11 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "models/cross_encoder/trial-3/vocab.txt",
-      "line": 18983,
+      "file": "models/cross_encoder/trial-3/tokenizer.json",
+      "line": 19142,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "scarf",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at models/cross_encoder/trial-3/vocab.txt:18983. Disable with the env var named in the rule.",
+      "snippet": "\"scarf\": 18982,",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 4 times; first at models/cross_encoder/trial-3/tokenizer.json:19142. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"
@@ -420,18 +414,6 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
-      "file": "models/cross_encoder/trial-3/vocab.txt",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
       "file": "models/encoder/trial-2/tokenizer.json",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
@@ -453,13 +435,12 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 14,
+  "raw_findings_count": 13,
   "notes": [
-    "gitleaks skipped 2 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 3 slow file(s): models/cross_encoder/trial-3/tokenizer.json, models/cross_encoder/trial-3/vocab.txt, models/encoder/trial-2/tokenizer.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): models/cross_encoder/trial-3/tokenizer.json, models/encoder/trial-2/tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",

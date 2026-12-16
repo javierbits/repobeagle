@@ -6,7 +6,7 @@
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 5,
+    "low": 6,
     "info": 6
   },
   "meta": {
@@ -17,18 +17,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 21,
-    "seconds": 71.8,
-    "scanned_at": "2026-12-16T18:21:15Z",
+    "seconds": 49.4,
+    "scanned_at": "2026-12-16T19:00:40Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 9.5,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 13.6,
+        "seconds": 7.5,
         "ok": true,
         "version": "1.188.0"
       },
@@ -45,8 +39,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 10,
-        "seconds": 33.2,
+        "findings": 11,
+        "seconds": 31.4,
         "ok": false,
         "files": 21
       },
@@ -69,7 +63,7 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 5,
+        "low": 6,
         "info": 6
       }
     },
@@ -130,7 +124,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 11,
+        "static": 12,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -141,6 +135,11 @@
       "sufficient": true
     },
     "privacy_summary": {
+      "trackers": {
+        "devtool": [
+          "Scarf package analytics"
+        ]
+      },
       "pii": [
         "+1 (****184"
       ],
@@ -151,7 +150,7 @@
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -262,6 +261,11 @@
     }
   },
   "privacy_summary": {
+    "trackers": {
+      "devtool": [
+        "Scarf package analytics"
+      ]
+    },
     "pii": [
       "+1 (****184"
     ],
@@ -285,6 +289,19 @@
       "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"{\"text\": \"GET PAID TO WALK \ud83d\udeb6\u2642\ufe0f\ud83d\udcb0 download the app now: walk-earn.example\", \"source\": \"synthetic\", \"label\": \"spa\"",
       "evidence": "static",
       "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "telemetry",
+      "severity": "low",
+      "rule": "telemetry-devtool",
+      "file": "tokenizer.json",
+      "line": 19142,
+      "title": "telemetry-devtool: Scarf package analytics",
+      "snippet": "\"scarf\": 18982,",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
+      "evidence": "static",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"
     },
     {
@@ -412,9 +429,8 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 11,
+  "raw_findings_count": 12,
   "notes": [
-    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
