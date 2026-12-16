@@ -135,6 +135,18 @@ with tempfile.TemporaryDirectory() as td:
         json.dumps(doc3b)[:300],
     )
 
+    # A result produced by an older scanner release is not reusable either.
+    stale = sorted((out1 / "results" / "local").glob("clean@*.json"))[-1]
+    stale_doc = json.loads(stale.read_text(encoding="utf-8"))
+    stale_doc["meta"]["index"]["version"] = "0.0.0"
+    stale.write_text(json.dumps(stale_doc), encoding="utf-8")
+    r3c, doc3c = build(out1, clean, gha, summary=tdp / "summary3c.json")
+    check(
+        "a stale scanner version forces a rescan of the same SHA",
+        r3c.returncode == 0 and doc3c.get("scanned") == 1 and doc3c.get("skipped") == 1,
+        json.dumps(doc3c)[:300],
+    )
+
     # --repos FILE parsing, comments, dedupe, and a bad entry that must not abort the run.
     repos = tdp / "repos.txt"
     repos.write_text(f"# curated\n{clean}\n\n{gha}\n{clean}\nnot-a-repo\n", encoding="utf-8")

@@ -210,6 +210,9 @@ def _index_report_current(report, bundle, sha, local, args):
         return False
     raw_meta = d.get("meta")
     meta: dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
+    index_meta = meta.get("index") if isinstance(meta.get("index"), dict) else {}
+    if index_meta.get("version") != VERSION:
+        return False
     if meta.get("ruleset") != RULESET or meta.get("ruleset_version") != RULESET_VERSION:
         return False
     if meta.get("profile") != getattr(args, "profile", "balanced"):
@@ -244,11 +247,15 @@ def _index_scan(entry, out, args):
             jobs=1,
             timeout=getattr(args, "timeout", 1800),
         )
-        scanned = json.loads(raw)
+        try:
+            scanned = json.loads(raw)
+        except ValueError as ex:
+            raise ScanFailure(f"scan of {target} produced invalid JSON: {ex}") from ex
         if not isinstance(scanned, dict):
             raise ScanFailure(f"scan of {target} produced a non-object report")
         if not local:
-            got = str((scanned.get("meta") or {}).get("commit") or "").strip().lower()
+            scanned_meta = scanned.get("meta") if isinstance(scanned.get("meta"), dict) else {}
+            got = str(scanned_meta.get("commit") or "").strip().lower()
             if got != sha:
                 raise ScanFailure(
                     f"pinned revision mismatch for {slug}: expected {sha[:12]}, scanned {got[:12] or 'unknown'}"
@@ -328,7 +335,7 @@ def _index_repo_page(out, entry):
     signed = entry["bundle"].is_file()
     links = f'<p><a href="{rel}">{"signed report.json" if signed else "report.json"}</a>'
     if signed:
-        links += f' · <a href="{rel.replace(".json", ".sigstore.json")}">Sigstore bundle</a>'
+        links += f' · <a href="{rel[: -len(".json")]}.sigstore.json">Sigstore bundle</a>'
     if not slug.startswith("local/"):
         meta = entry["data"].get("meta") if isinstance(entry["data"].get("meta"), dict) else {}
         target = re.sub(r"\.git$", "", str(meta.get("target") or ""))
@@ -353,7 +360,7 @@ def _index_repo_page(out, entry):
         rel_rep = f"../../{INDEX_RESULTS}/{item['owner']}/{item['name']}@{item['sha']}.json"
         row_links = f'<a href="{rel_rep}">report.json</a>'
         if item["bundle"].is_file():
-            row_links += f' · <a href="{rel_rep.replace(".json", ".sigstore.json")}">bundle</a>'
+            row_links += f' · <a href="{rel_rep[: -len(".json")]}.sigstore.json">bundle</a>'
         rows.append(
             "<tr>"
             f"<td><code>{item['sha'][:12]}</code></td>"
