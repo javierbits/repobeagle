@@ -26,9 +26,10 @@ import sqlite3
 import sys
 import threading
 import time
+from collections.abc import Iterable, Mapping
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 from .contracts import ACTION_PRECEDENCE, action_rank, strongest_action
 
@@ -41,7 +42,9 @@ class InventoryError(Exception):
         self.code = code
 
 
-def default_inventory_path(*, platform: str | None = None, env: Mapping[str, str] | None = None) -> Path:
+def default_inventory_path(
+    *, platform: str | None = None, env: Mapping[str, str] | None = None
+) -> Path:
     platform = platform or sys.platform
     env = env if env is not None else os.environ
     if platform == "darwin":
@@ -299,7 +302,13 @@ def _merge_current_action(existing: Any, incoming: Any) -> tuple[str, bool]:
 
 
 class LocalInventory:
-    def __init__(self, path: str | Path | None = None, *, schema_version: int = SCHEMA_VERSION, migrations: list[tuple[int, list[str]]] | None = None):
+    def __init__(
+        self,
+        path: str | Path | None = None,
+        *,
+        schema_version: int = SCHEMA_VERSION,
+        migrations: list[tuple[int, list[str]]] | None = None,
+    ):
         self.path = Path(path) if path is not None else default_inventory_path()
         self.root = self.path.parent
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -315,7 +324,12 @@ class LocalInventory:
         self.migrate(migrations)
 
     def _ensure_private_files(self) -> None:
-        for p in (self.lock_path, self.db_path, Path(str(self.db_path) + "-wal"), Path(str(self.db_path) + "-shm")):
+        for p in (
+            self.lock_path,
+            self.db_path,
+            Path(str(self.db_path) + "-wal"),
+            Path(str(self.db_path) + "-shm"),
+        ):
             if p.exists():
                 try:
                     os.chmod(p, 0o600)
@@ -386,7 +400,9 @@ class LocalInventory:
                         except sqlite3.Error:
                             pass
                         raise
-                current = conn.execute("SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations").fetchone()["v"]
+                current = conn.execute(
+                    "SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations"
+                ).fetchone()["v"]
             finally:
                 conn.close()
                 self._ensure_private_files()
@@ -395,7 +411,9 @@ class LocalInventory:
     def schema_version_now(self) -> int:
         conn = self._connect()
         try:
-            row = conn.execute("SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations").fetchone()
+            row = conn.execute(
+                "SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations"
+            ).fetchone()
             return int(row["v"])
         finally:
             conn.close()
@@ -415,29 +433,76 @@ class LocalInventory:
             if not p.exists():
                 return {"status": "missing", "observed_digest": None, "size": None, "mtime": None}
             if not p.is_file():
-                return {"status": "inaccessible", "observed_digest": None, "size": None, "mtime": None}
+                return {
+                    "status": "inaccessible",
+                    "observed_digest": None,
+                    "size": None,
+                    "mtime": None,
+                }
             st = p.stat()
             observed = _digest_file(p, _algorithm(expected_digest))
             status = "match" if observed == expected_digest else "modified"
-            return {"status": status, "observed_digest": observed, "size": st.st_size, "mtime": st.st_mtime}
+            return {
+                "status": status,
+                "observed_digest": observed,
+                "size": st.st_size,
+                "mtime": st.st_mtime,
+            }
         except (OSError, PermissionError):
             return {"status": "inaccessible", "observed_digest": None, "size": None, "mtime": None}
 
-    def _insert_location_tx(self, conn: sqlite3.Connection, artifact_id: int, path: str, digest: str, *, kind: str = "copy", receipt_ref: str | None = None, moved_from: str | None = None, verify: bool = True) -> int:
+    def _insert_location_tx(
+        self,
+        conn: sqlite3.Connection,
+        artifact_id: int,
+        path: str,
+        digest: str,
+        *,
+        kind: str = "copy",
+        receipt_ref: str | None = None,
+        moved_from: str | None = None,
+        verify: bool = True,
+    ) -> int:
         now = time.time()
-        check = self._verify_path(path, digest) if verify else {"status": "unverified", "observed_digest": None, "size": None, "mtime": None}
+        check = (
+            self._verify_path(path, digest)
+            if verify
+            else {"status": "unverified", "observed_digest": None, "size": None, "mtime": None}
+        )
         existing = conn.execute(
             "SELECT id FROM locations WHERE artifact_id=? AND path=?", (artifact_id, path)
         ).fetchone()
         if existing:
             conn.execute(
                 "UPDATE locations SET status=?, observed_digest=?, size=?, mtime=?, last_checked_at=?, receipt_ref=COALESCE(?, receipt_ref), updated_at=? WHERE id=?",
-                (check["status"], check["observed_digest"], check["size"], check["mtime"], now if verify else None, receipt_ref, now, existing["id"]),
+                (
+                    check["status"],
+                    check["observed_digest"],
+                    check["size"],
+                    check["mtime"],
+                    now if verify else None,
+                    receipt_ref,
+                    now,
+                    existing["id"],
+                ),
             )
             return int(existing["id"])
         cur = conn.execute(
             "INSERT INTO locations(artifact_id, path, kind, status, observed_digest, size, mtime, last_checked_at, receipt_ref, moved_from, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-            (artifact_id, path, kind, check["status"], check["observed_digest"], check["size"], check["mtime"], now if verify else None, receipt_ref, moved_from, now, now),
+            (
+                artifact_id,
+                path,
+                kind,
+                check["status"],
+                check["observed_digest"],
+                check["size"],
+                check["mtime"],
+                now if verify else None,
+                receipt_ref,
+                moved_from,
+                now,
+                now,
+            ),
         )
         return int(cur.lastrowid)
 
@@ -474,7 +539,9 @@ class LocalInventory:
             conn = self._connect()
             try:
                 conn.execute("BEGIN IMMEDIATE")
-                blob_row = conn.execute("SELECT digest FROM blobs WHERE digest=?", (digest,)).fetchone()
+                blob_row = conn.execute(
+                    "SELECT digest FROM blobs WHERE digest=?", (digest,)
+                ).fetchone()
                 if blob_row is None:
                     conn.execute(
                         "INSERT INTO blobs(digest, size, media_type, facts_json, created_at, updated_at) VALUES(?,?,?,?,?,?)",
@@ -484,9 +551,14 @@ class LocalInventory:
                 else:
                     blob_created = False
                     # Shared fact set: one fact row per digest; fill if previously empty.
-                    existing_facts = conn.execute("SELECT facts_json FROM blobs WHERE digest=?", (digest,)).fetchone()["facts_json"]
+                    existing_facts = conn.execute(
+                        "SELECT facts_json FROM blobs WHERE digest=?", (digest,)
+                    ).fetchone()["facts_json"]
                     if facts and existing_facts in ("{}", ""):
-                        conn.execute("UPDATE blobs SET facts_json=?, updated_at=? WHERE digest=?", (facts_json, now, digest))
+                        conn.execute(
+                            "UPDATE blobs SET facts_json=?, updated_at=? WHERE digest=?",
+                            (facts_json, now, digest),
+                        )
                 art = conn.execute(
                     "SELECT id FROM artifact_versions WHERE digest=? AND ecosystem=? AND COALESCE(package_name,'')=? AND COALESCE(package_version,'')=? AND origin=?",
                     (digest, ecosystem, package_name or "", package_version or "", origin),
@@ -530,9 +602,14 @@ class LocalInventory:
                         (artifact_id,),
                     ).fetchone()
                     prior_active = self._restrictions_tx(conn, artifact_id, active_only=True)
-                    existing_effective = strongest_action(
-                        [str(current_row["current_action"] or "UNKNOWN")] + [str(r.get("action") or "REVIEW") for r in prior_active]
-                    ) if current_row else "UNKNOWN"
+                    existing_effective = (
+                        strongest_action(
+                            [str(current_row["current_action"] or "UNKNOWN")]
+                            + [str(r.get("action") or "REVIEW") for r in prior_active]
+                        )
+                        if current_row
+                        else "UNKNOWN"
+                    )
                     effective_action, relaxation_attempt = _merge_current_action(
                         existing_effective,
                         current_action,
@@ -543,14 +620,18 @@ class LocalInventory:
                         and current_row is not None
                         and current_row["findings_summary_json"] not in ("{}", "", None)
                     ):
-                        effective_summary = current_row["findings_summary_json"] if current_row else summary_json
+                        effective_summary = (
+                            current_row["findings_summary_json"] if current_row else summary_json
+                        )
                     effective_source = source_json
                     if relaxation_attempt or (
                         source_json == "{}"
                         and current_row is not None
                         and current_row["source_versions_json"] not in ("{}", "", None)
                     ):
-                        effective_source = current_row["source_versions_json"] if current_row else source_json
+                        effective_source = (
+                            current_row["source_versions_json"] if current_row else source_json
+                        )
                     effective_ruleset = "" if relaxation_attempt else ruleset_version
                     effective_policy = "" if relaxation_attempt else policy_version
                     update_revision = "" if relaxation_attempt else resolved_revision
@@ -589,8 +670,14 @@ class LocalInventory:
                     # Each action has its own evidence lifetime. Keep legacy keys stable.
                     registrations = [r for r in active_now if r["source_type"] == "registration"]
                     scope = requested_action or "execute"
-                    prior = next((r for r in registrations if (r["requested_action"] or "execute") == scope), None)
-                    stronger = any(action_rank(r["action"]) > action_rank(incoming_action) for r in registrations)
+                    prior = next(
+                        (r for r in registrations if (r["requested_action"] or "execute") == scope),
+                        None,
+                    )
+                    stronger = any(
+                        action_rank(r["action"]) > action_rank(incoming_action)
+                        for r in registrations
+                    )
                     if not stronger or prior is not None:
                         key = prior["restriction_key"] if prior else f"registration:{scope}"
                         evidence_at = float(inspected_at) if inspected_at is not None else now
@@ -599,22 +686,28 @@ class LocalInventory:
                             incoming_action = prior["action"]
                             evidence_at = prior["evidence_at"]
                         desired = [r for r in active_now if r["restriction_key"] != key]
-                        desired.append({
-                            "restriction_key": key,
-                            "code": "restriction_unresolved",
-                            "action": incoming_action,
-                            "reason": f"registration action {incoming_action}",
-                            "source_type": "registration",
-                            "source_id": digest,
-                            "requested_action": scope,
-                            "causal_evidence": digest,
-                            "resolution_requirement": "explicit validated reassessment required",
-                            "created_at": evidence_at,
-                            "evidence_at": evidence_at,
-                        })
-                        effective_action = self._sync_restrictions_tx(conn, artifact_id, desired, observed_at=now)
+                        desired.append(
+                            {
+                                "restriction_key": key,
+                                "code": "restriction_unresolved",
+                                "action": incoming_action,
+                                "reason": f"registration action {incoming_action}",
+                                "source_type": "registration",
+                                "source_id": digest,
+                                "requested_action": scope,
+                                "causal_evidence": digest,
+                                "resolution_requirement": "explicit validated reassessment required",
+                                "created_at": evidence_at,
+                                "evidence_at": evidence_at,
+                            }
+                        )
+                        effective_action = self._sync_restrictions_tx(
+                            conn, artifact_id, desired, observed_at=now
+                        )
                 elif not created and active_now:
-                    invariant_action = strongest_action([str(r.get("action") or "REVIEW") for r in active_now])
+                    invariant_action = strongest_action(
+                        [str(r.get("action") or "REVIEW") for r in active_now]
+                    )
                     if action_rank(invariant_action) > action_rank(effective_action):
                         effective_action = invariant_action
                         conn.execute(
@@ -624,13 +717,26 @@ class LocalInventory:
                 for dep in dependencies or []:
                     conn.execute(
                         "INSERT INTO dependencies(artifact_id, name, ecosystem, constraint_expr, kind, digest) VALUES(?,?,?,?,?,?)",
-                        (artifact_id, str(dep.get("name") or ""), str(dep.get("ecosystem") or ""), str(dep.get("constraint") or ""), str(dep.get("kind") or ""), dep.get("digest")),
+                        (
+                            artifact_id,
+                            str(dep.get("name") or ""),
+                            str(dep.get("ecosystem") or ""),
+                            str(dep.get("constraint") or ""),
+                            str(dep.get("kind") or ""),
+                            dep.get("digest"),
+                        ),
                     )
                 if not (not created and relaxation_attempt):
                     for f in findings or []:
                         conn.execute(
                             "INSERT INTO findings(artifact_id, rule_id, rule_family, severity, count) VALUES(?,?,?,?,?)",
-                            (artifact_id, str(f.get("rule_id") or f.get("rule") or ""), str(f.get("rule_family") or f.get("family") or ""), str(f.get("severity") or ""), int(f.get("count") or 1)),
+                            (
+                                artifact_id,
+                                str(f.get("rule_id") or f.get("rule") or ""),
+                                str(f.get("rule_family") or f.get("family") or ""),
+                                str(f.get("severity") or ""),
+                                int(f.get("count") or 1),
+                            ),
                         )
                 if not (not created and relaxation_attempt):
                     conn.execute(
@@ -674,9 +780,22 @@ class LocalInventory:
                         path, kind, receipt_ref, verify = str(loc), "copy", None, True
                     if not path:
                         continue
-                    loc_ids.append(self._insert_location_tx(conn, artifact_id, path, digest, kind=kind, receipt_ref=receipt_ref, verify=verify))
+                    loc_ids.append(
+                        self._insert_location_tx(
+                            conn,
+                            artifact_id,
+                            path,
+                            digest,
+                            kind=kind,
+                            receipt_ref=receipt_ref,
+                            verify=verify,
+                        )
+                    )
                 conn.execute("COMMIT")
-                rows = [dict(conn.execute("SELECT * FROM locations WHERE id=?", (lid,)).fetchone()) for lid in loc_ids]
+                rows = [
+                    dict(conn.execute("SELECT * FROM locations WHERE id=?", (lid,)).fetchone())
+                    for lid in loc_ids
+                ]
             except Exception:
                 try:
                     conn.execute("ROLLBACK")
@@ -694,13 +813,23 @@ class LocalInventory:
             "locations": rows,
         }
 
-    def register_verified_acquisition(self, manifest: Any, result: Any, store: Any, *, locations: Iterable[str] | None = None, **kwargs: Any) -> dict[str, Any]:
+    def register_verified_acquisition(
+        self,
+        manifest: Any,
+        result: Any,
+        store: Any,
+        *,
+        locations: Iterable[str] | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
         """Register a verified acquisition: one artifact version per manifest, with per-component digests and locations."""
         blobs = list(getattr(result, "blobs", None) or [])
         if not blobs:
             raise InventoryError("no_digest", "verified result has no digest to register")
         component_rows = []
-        manifest_entries = {getattr(e, "path", ""): e for e in getattr(manifest, "entries", None) or []}
+        manifest_entries = {
+            getattr(e, "path", ""): e for e in getattr(manifest, "entries", None) or []
+        }
         for b in blobs:
             d = str(b.get("digest") or "")
             if not d:
@@ -719,7 +848,9 @@ class LocalInventory:
             component_rows.append(
                 {
                     "path": rel,
-                    "role": str(getattr(entry, "role", "") if entry is not None else b.get("role") or ""),
+                    "role": str(
+                        getattr(entry, "role", "") if entry is not None else b.get("role") or ""
+                    ),
                     "digest": d,
                     "size": int(b.get("size") or 0),
                     "location_path": loc_path,
@@ -736,7 +867,9 @@ class LocalInventory:
             except Exception:
                 manifest_digest = ""
         multi = len(component_rows) > 1
-        artifact_digest = manifest_digest if (multi and manifest_digest) else component_rows[0]["digest"]
+        artifact_digest = (
+            manifest_digest if (multi and manifest_digest) else component_rows[0]["digest"]
+        )
         locs = list(locations or [])
         if not multi:
             for c in component_rows:
@@ -784,12 +917,21 @@ class LocalInventory:
                         ),
                     )
                     if multi and c["digest"]:
-                        blob_row = conn.execute("SELECT digest FROM blobs WHERE digest=?", (c["digest"],)).fetchone()
+                        blob_row = conn.execute(
+                            "SELECT digest FROM blobs WHERE digest=?", (c["digest"],)
+                        ).fetchone()
                         if blob_row is None:
                             now = time.time()
                             conn.execute(
                                 "INSERT INTO blobs(digest, size, media_type, facts_json, created_at, updated_at) VALUES(?,?,?,?,?,?)",
-                                (c["digest"], c["size"], "", json.dumps({"component": c["path"]}, sort_keys=True), now, now),
+                                (
+                                    c["digest"],
+                                    c["size"],
+                                    "",
+                                    json.dumps({"component": c["path"]}, sort_keys=True),
+                                    now,
+                                    now,
+                                ),
                             )
                 conn.execute("COMMIT")
             except Exception:
@@ -804,17 +946,39 @@ class LocalInventory:
         registered["manifest_digest"] = manifest_digest
         return registered
 
-    def add_location(self, artifact_id: int, path: str | Path, *, kind: str = "copy", receipt_ref: str | None = None, moved_from: str | None = None, verify: bool = True) -> dict[str, Any]:
+    def add_location(
+        self,
+        artifact_id: int,
+        path: str | Path,
+        *,
+        kind: str = "copy",
+        receipt_ref: str | None = None,
+        moved_from: str | None = None,
+        verify: bool = True,
+    ) -> dict[str, Any]:
         with self._write_lock():
             conn = self._connect()
             try:
-                art = conn.execute("SELECT digest FROM artifact_versions WHERE id=?", (artifact_id,)).fetchone()
+                art = conn.execute(
+                    "SELECT digest FROM artifact_versions WHERE id=?", (artifact_id,)
+                ).fetchone()
                 if art is None:
                     raise InventoryError("not_found", f"artifact {artifact_id} not found")
                 conn.execute("BEGIN IMMEDIATE")
-                loc_id = self._insert_location_tx(conn, artifact_id, str(path), art["digest"], kind=kind, receipt_ref=receipt_ref, moved_from=moved_from, verify=verify)
+                loc_id = self._insert_location_tx(
+                    conn,
+                    artifact_id,
+                    str(path),
+                    art["digest"],
+                    kind=kind,
+                    receipt_ref=receipt_ref,
+                    moved_from=moved_from,
+                    verify=verify,
+                )
                 conn.execute("COMMIT")
-                return dict(conn.execute("SELECT * FROM locations WHERE id=?", (loc_id,)).fetchone())
+                return dict(
+                    conn.execute("SELECT * FROM locations WHERE id=?", (loc_id,)).fetchone()
+                )
             except Exception:
                 try:
                     conn.execute("ROLLBACK")
@@ -839,10 +1003,20 @@ class LocalInventory:
                 conn.execute("BEGIN IMMEDIATE")
                 conn.execute(
                     "UPDATE locations SET status=?, observed_digest=?, size=?, mtime=?, last_checked_at=?, updated_at=? WHERE id=?",
-                    (check["status"], check["observed_digest"], check["size"], check["mtime"], now, now, location_id),
+                    (
+                        check["status"],
+                        check["observed_digest"],
+                        check["size"],
+                        check["mtime"],
+                        now,
+                        now,
+                        location_id,
+                    ),
                 )
                 conn.execute("COMMIT")
-                out = dict(conn.execute("SELECT * FROM locations WHERE id=?", (location_id,)).fetchone())
+                out = dict(
+                    conn.execute("SELECT * FROM locations WHERE id=?", (location_id,)).fetchone()
+                )
                 out["artifact_digest"] = row["digest"]
                 return out
             finally:
@@ -857,7 +1031,9 @@ class LocalInventory:
                 if artifact_id is None:
                     rows = conn.execute("SELECT * FROM components ORDER BY id").fetchall()
                 else:
-                    rows = conn.execute("SELECT * FROM components WHERE artifact_id=? ORDER BY id", (artifact_id,)).fetchall()
+                    rows = conn.execute(
+                        "SELECT * FROM components WHERE artifact_id=? ORDER BY id", (artifact_id,)
+                    ).fetchall()
                 results: list[dict[str, Any]] = []
                 updates: list[tuple[str, int]] = []
                 for row in rows:
@@ -899,9 +1075,14 @@ class LocalInventory:
         conn = self._connect()
         try:
             if artifact_id is None:
-                rows = conn.execute("SELECT l.id, l.path, a.digest FROM locations l JOIN artifact_versions a ON a.id=l.artifact_id").fetchall()
+                rows = conn.execute(
+                    "SELECT l.id, l.path, a.digest FROM locations l JOIN artifact_versions a ON a.id=l.artifact_id"
+                ).fetchall()
             else:
-                rows = conn.execute("SELECT l.id, l.path, a.digest FROM locations l JOIN artifact_versions a ON a.id=l.artifact_id WHERE l.artifact_id=?", (artifact_id,)).fetchall()
+                rows = conn.execute(
+                    "SELECT l.id, l.path, a.digest FROM locations l JOIN artifact_versions a ON a.id=l.artifact_id WHERE l.artifact_id=?",
+                    (artifact_id,),
+                ).fetchall()
         finally:
             conn.close()
         results = [self.verify_location(int(r["id"])) for r in rows]
@@ -934,25 +1115,42 @@ class LocalInventory:
                     raise InventoryError("not_found", f"location {location_id} not found")
                 check = self._verify_path(new_path, row["digest"])
                 if check["status"] != "match":
-                    raise InventoryError("digest_mismatch", f"new path {new_path!r} does not match digest ({check['status']})")
+                    raise InventoryError(
+                        "digest_mismatch",
+                        f"new path {new_path!r} does not match digest ({check['status']})",
+                    )
                 dup = conn.execute(
                     "SELECT id FROM locations WHERE artifact_id=? AND path=? AND id!=?",
                     (row["artifact_id"], new_path, location_id),
                 ).fetchone()
                 if dup is not None:
-                    raise InventoryError("duplicate_location", f"path {new_path!r} already recorded for this artifact")
+                    raise InventoryError(
+                        "duplicate_location",
+                        f"path {new_path!r} already recorded for this artifact",
+                    )
                 now = time.time()
                 conn.execute("BEGIN IMMEDIATE")
                 conn.execute(
                     "UPDATE locations SET path=?, moved_from=?, status='match', observed_digest=?, size=?, mtime=?, last_checked_at=?, updated_at=? WHERE id=?",
-                    (new_path, row["path"], check["observed_digest"], check["size"], check["mtime"], now, now, location_id),
+                    (
+                        new_path,
+                        row["path"],
+                        check["observed_digest"],
+                        check["size"],
+                        check["mtime"],
+                        now,
+                        now,
+                        location_id,
+                    ),
                 )
                 conn.execute(
                     "INSERT INTO location_history(location_id, old_path, new_path, moved_at) VALUES(?,?,?,?)",
                     (location_id, row["path"], new_path, now),
                 )
                 conn.execute("COMMIT")
-                return dict(conn.execute("SELECT * FROM locations WHERE id=?", (location_id,)).fetchone())
+                return dict(
+                    conn.execute("SELECT * FROM locations WHERE id=?", (location_id,)).fetchone()
+                )
             except Exception:
                 try:
                     conn.execute("ROLLBACK")
@@ -989,7 +1187,10 @@ class LocalInventory:
         algo = _algorithm(digest) if digest else "sha256"
         observed = _digest_file(p, algo)
         if digest and observed != digest:
-            raise InventoryError("digest_mismatch", f"imported file digest {observed} does not match supplied {digest}")
+            raise InventoryError(
+                "digest_mismatch",
+                f"imported file digest {observed} does not match supplied {digest}",
+            )
         st = p.stat()
         return self.register_artifact(
             observed,
@@ -1012,9 +1213,21 @@ class LocalInventory:
             locations=[{"path": str(p), "kind": "imported"}],
         )
 
-    def _artifact_dict(self, conn: sqlite3.Connection, row: sqlite3.Row, *, include_details: bool = False) -> dict[str, Any]:
-        locs = [dict(r) for r in conn.execute("SELECT * FROM locations WHERE artifact_id=? ORDER BY id", (row["id"],)).fetchall()]
-        comps = [dict(r) for r in conn.execute("SELECT * FROM components WHERE artifact_id=? ORDER BY id", (row["id"],)).fetchall()]
+    def _artifact_dict(
+        self, conn: sqlite3.Connection, row: sqlite3.Row, *, include_details: bool = False
+    ) -> dict[str, Any]:
+        locs = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM locations WHERE artifact_id=? ORDER BY id", (row["id"],)
+            ).fetchall()
+        ]
+        comps = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM components WHERE artifact_id=? ORDER BY id", (row["id"],)
+            ).fetchall()
+        ]
         status_counts: dict[str, int] = {}
         for loc in locs:
             status_counts[loc["status"]] = status_counts.get(loc["status"], 0) + 1
@@ -1037,14 +1250,29 @@ class LocalInventory:
             "current_action": row["current_action"],
             "requested_action": row["requested_action"] if "requested_action" in row.keys() else "",
             "next_review_at": row["next_review_at"],
-            "locations": locs if include_details else [{"id": l["id"], "path": l["path"], "status": l["status"], "kind": l["kind"]} for l in locs],
+            "locations": locs
+            if include_details
+            else [
+                {"id": l["id"], "path": l["path"], "status": l["status"], "kind": l["kind"]}
+                for l in locs
+            ],
             "location_status_counts": status_counts,
             "component_status_counts": comp_status_counts,
-            "components": comps if include_details else [
-                {"id": c["id"], "path": c["path"], "role": c["role"], "digest": c["digest"], "status": c["status"]}
+            "components": comps
+            if include_details
+            else [
+                {
+                    "id": c["id"],
+                    "path": c["path"],
+                    "role": c["role"],
+                    "digest": c["digest"],
+                    "status": c["status"],
+                }
                 for c in comps
             ],
-            "missing_files": any(l["status"] in ("missing", "modified", "inaccessible") for l in locs)
+            "missing_files": any(
+                l["status"] in ("missing", "modified", "inaccessible") for l in locs
+            )
             or any(c["status"] in ("missing", "modified", "inaccessible") for c in comps),
             "location_count": len(locs),
             "component_count": len(comps),
@@ -1054,12 +1282,42 @@ class LocalInventory:
             out["blob"] = dict(blob) if blob else None
             if blob:
                 out["blob"]["facts"] = json.loads(blob["facts_json"] or "{}")
-            out["components"] = [dict(r) for r in conn.execute("SELECT * FROM components WHERE artifact_id=? ORDER BY id", (row["id"],)).fetchall()]
-            out["dependencies"] = [dict(r) for r in conn.execute("SELECT * FROM dependencies WHERE artifact_id=? ORDER BY id", (row["id"],)).fetchall()]
-            out["receipts"] = [dict(r) for r in conn.execute("SELECT * FROM receipts WHERE artifact_id=? ORDER BY id", (row["id"],)).fetchall()]
-            out["inspections"] = [dict(r) for r in conn.execute("SELECT * FROM inspections WHERE artifact_id=? ORDER BY id", (row["id"],)).fetchall()]
-            out["findings"] = [dict(r) for r in conn.execute("SELECT * FROM findings WHERE artifact_id=? ORDER BY id", (row["id"],)).fetchall()]
-            out["reassessments"] = [dict(r) for r in conn.execute("SELECT * FROM reassessments WHERE artifact_id=? ORDER BY id", (row["id"],)).fetchall()]
+            out["components"] = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT * FROM components WHERE artifact_id=? ORDER BY id", (row["id"],)
+                ).fetchall()
+            ]
+            out["dependencies"] = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT * FROM dependencies WHERE artifact_id=? ORDER BY id", (row["id"],)
+                ).fetchall()
+            ]
+            out["receipts"] = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT * FROM receipts WHERE artifact_id=? ORDER BY id", (row["id"],)
+                ).fetchall()
+            ]
+            out["inspections"] = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT * FROM inspections WHERE artifact_id=? ORDER BY id", (row["id"],)
+                ).fetchall()
+            ]
+            out["findings"] = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT * FROM findings WHERE artifact_id=? ORDER BY id", (row["id"],)
+                ).fetchall()
+            ]
+            out["reassessments"] = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT * FROM reassessments WHERE artifact_id=? ORDER BY id", (row["id"],)
+                ).fetchall()
+            ]
             out["location_history"] = [
                 dict(r)
                 for r in conn.execute(
@@ -1092,7 +1350,9 @@ class LocalInventory:
             "resolution_evidence": json.loads(row["resolution_evidence_json"] or "{}"),
         }
 
-    def _restrictions_tx(self, conn: sqlite3.Connection, artifact_id: int, *, active_only: bool = False) -> list[dict[str, Any]]:
+    def _restrictions_tx(
+        self, conn: sqlite3.Connection, artifact_id: int, *, active_only: bool = False
+    ) -> list[dict[str, Any]]:
         sql = "SELECT * FROM restrictions WHERE artifact_id=?"
         if active_only:
             sql += " AND status='active'"
@@ -1112,7 +1372,9 @@ class LocalInventory:
         for raw in active_restrictions or ():
             if not isinstance(raw, Mapping):
                 continue
-            key = str(raw.get("restriction_key") or raw.get("id") or raw.get("code") or "restriction")
+            key = str(
+                raw.get("restriction_key") or raw.get("id") or raw.get("code") or "restriction"
+            )
             desired[key] = raw
         existing_rows = conn.execute(
             "SELECT * FROM restrictions WHERE artifact_id=? ORDER BY id", (artifact_id,)
@@ -1124,13 +1386,21 @@ class LocalInventory:
             if action not in _ACTION_RANK:
                 action = "REVIEW"
             code = str(raw.get("code") or key)
-            source_type = str(raw.get("source_type") or ("advisory" if code.startswith("advisory:") else "reassessment"))
-            source_id = str(raw.get("source_id") or (code.split(":", 1)[1] if code.startswith("advisory:") else code))
+            source_type = str(
+                raw.get("source_type")
+                or ("advisory" if code.startswith("advisory:") else "reassessment")
+            )
+            source_id = str(
+                raw.get("source_id")
+                or (code.split(":", 1)[1] if code.startswith("advisory:") else code)
+            )
             causal = str(raw.get("causal_evidence") or source_id)
             requirement = str(raw.get("resolution_requirement") or "")
             requested_action = str(raw.get("requested_action") or "")
             reason = str(raw.get("reason") or code)
-            severity = int(raw.get("severity") if isinstance(raw.get("severity"), int) else action_rank(action))
+            severity = int(
+                raw.get("severity") if isinstance(raw.get("severity"), int) else action_rank(action)
+            )
             created_at = float(raw.get("created_at") or observed_at)
             evidence_at = float(raw.get("evidence_at") or created_at)
             prior = existing.get(key)
@@ -1139,9 +1409,23 @@ class LocalInventory:
                     """INSERT INTO restrictions(restriction_key, artifact_id, source_type, source_id, code, action, reason, requested_action, severity, causal_evidence, resolution_requirement, status, created_at, last_observed_at, resolved_at, resolution_evidence_json, evidence_at)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (
-                        key, artifact_id, source_type, source_id, code, action, reason,
-                        requested_action, severity, causal, requirement, "active",
-                        created_at, observed_at, None, "{}", evidence_at,
+                        key,
+                        artifact_id,
+                        source_type,
+                        source_id,
+                        code,
+                        action,
+                        reason,
+                        requested_action,
+                        severity,
+                        causal,
+                        requirement,
+                        "active",
+                        created_at,
+                        observed_at,
+                        None,
+                        "{}",
+                        evidence_at,
                     ),
                 )
             else:
@@ -1153,13 +1437,26 @@ class LocalInventory:
                 else:
                     created_at = float(prior["created_at"] or created_at)
                 if prior["status"] == "active":
-                    evidence_at = max(evidence_at, float(prior["evidence_at"] or prior["created_at"]))
+                    evidence_at = max(
+                        evidence_at, float(prior["evidence_at"] or prior["created_at"])
+                    )
                 keep_requested = requested_action or str(prior["requested_action"] or "")
                 conn.execute(
                     """UPDATE restrictions SET source_type=?, source_id=?, code=?, action=?, reason=?, requested_action=?, severity=?, causal_evidence=?, resolution_requirement=?, status='active', created_at=?, last_observed_at=?, resolved_at=NULL, resolution_evidence_json='{}', evidence_at=? WHERE id=?""",
                     (
-                        source_type, source_id, code, action, reason, keep_requested,
-                        severity, causal, requirement, created_at, observed_at, evidence_at, int(prior["id"]),
+                        source_type,
+                        source_id,
+                        code,
+                        action,
+                        reason,
+                        keep_requested,
+                        severity,
+                        causal,
+                        requirement,
+                        created_at,
+                        observed_at,
+                        evidence_at,
+                        int(prior["id"]),
                     ),
                 )
         for key, prior in existing.items():
@@ -1170,10 +1467,11 @@ class LocalInventory:
                     "UPDATE restrictions SET status='resolved', resolved_at=?, last_observed_at=?, resolution_evidence_json=? WHERE id=?",
                     (observed_at, observed_at, resolution_json, int(prior["id"])),
                 )
-        effective = strongest_action(
-            str(raw.get("action") or "REVIEW").upper()
-            for raw in desired.values()
-        ) if desired else "ALLOW"
+        effective = (
+            strongest_action(str(raw.get("action") or "REVIEW").upper() for raw in desired.values())
+            if desired
+            else "ALLOW"
+        )
         if effective not in _ACTION_RANK:
             effective = "REVIEW"
         conn.execute(
@@ -1182,12 +1480,16 @@ class LocalInventory:
         )
         return effective
 
-    def reassessment_snapshot(self, artifact_id: int) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
+    def reassessment_snapshot(
+        self, artifact_id: int
+    ) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
         """Read the decision inputs and their concurrency token in one SQLite snapshot."""
         conn = self._connect()
         try:
             conn.execute("BEGIN")
-            row = conn.execute("SELECT * FROM artifact_versions WHERE id=?", (artifact_id,)).fetchone()
+            row = conn.execute(
+                "SELECT * FROM artifact_versions WHERE id=?", (artifact_id,)
+            ).fetchone()
             if row is None:
                 raise InventoryError("not_found", f"artifact {artifact_id} not found")
             return (
@@ -1219,7 +1521,10 @@ class LocalInventory:
             conn = self._connect()
             try:
                 conn.execute("BEGIN IMMEDIATE")
-                art = conn.execute("SELECT id, restriction_version FROM artifact_versions WHERE id=?", (int(artifact_id),)).fetchone()
+                art = conn.execute(
+                    "SELECT id, restriction_version FROM artifact_versions WHERE id=?",
+                    (int(artifact_id),),
+                ).fetchone()
                 if art is None:
                     raise InventoryError("not_found", f"artifact {artifact_id} not found")
                 if expected_version is not None and art["restriction_version"] != expected_version:
@@ -1233,7 +1538,11 @@ class LocalInventory:
                     resolution_evidence=resolution_evidence,
                 )
                 conn.execute("COMMIT")
-                return {"artifact_id": int(artifact_id), "current_action": effective, "restrictions": self._restrictions_tx(conn, int(artifact_id), active_only=True)}
+                return {
+                    "artifact_id": int(artifact_id),
+                    "current_action": effective,
+                    "restrictions": self._restrictions_tx(conn, int(artifact_id), active_only=True),
+                }
             except Exception:
                 try:
                     conn.execute("ROLLBACK")
@@ -1247,16 +1556,27 @@ class LocalInventory:
         """Return artifact versions whose manifest or any registered component matches digest."""
         conn = self._connect()
         try:
-            ids = [r["id"] for r in conn.execute("SELECT id FROM artifact_versions WHERE digest=? ORDER BY id", (digest,)).fetchall()]
+            ids = [
+                r["id"]
+                for r in conn.execute(
+                    "SELECT id FROM artifact_versions WHERE digest=? ORDER BY id", (digest,)
+                ).fetchall()
+            ]
             ids += [
                 r["artifact_id"]
-                for r in conn.execute("SELECT DISTINCT artifact_id FROM components WHERE digest=? ORDER BY artifact_id", (digest,)).fetchall()
+                for r in conn.execute(
+                    "SELECT DISTINCT artifact_id FROM components WHERE digest=? ORDER BY artifact_id",
+                    (digest,),
+                ).fetchall()
             ]
             seen = []
             for aid in ids:
                 if aid not in seen:
                     seen.append(aid)
-            rows = [conn.execute("SELECT * FROM artifact_versions WHERE id=?", (aid,)).fetchone() for aid in seen]
+            rows = [
+                conn.execute("SELECT * FROM artifact_versions WHERE id=?", (aid,)).fetchone()
+                for aid in seen
+            ]
             return [self._artifact_dict(conn, r) for r in rows if r is not None]
         finally:
             conn.close()
@@ -1300,7 +1620,9 @@ class LocalInventory:
                 clauses.append("COALESCE(a.inspected_at, a.created_at)<=?")
                 params.append(float(until))
             if rule_family:
-                clauses.append("EXISTS (SELECT 1 FROM findings f WHERE f.artifact_id=a.id AND f.rule_family=?)")
+                clauses.append(
+                    "EXISTS (SELECT 1 FROM findings f WHERE f.artifact_id=a.id AND f.rule_family=?)"
+                )
                 params.append(rule_family)
             sql = "SELECT a.* FROM artifact_versions a"
             if clauses:
@@ -1314,13 +1636,19 @@ class LocalInventory:
             out = [a for a in out if bool(a["missing_files"]) == bool(missing_files)]
         return out
 
-    def show(self, artifact_id: int | None = None, *, digest: str | None = None) -> dict[str, Any] | None:
+    def show(
+        self, artifact_id: int | None = None, *, digest: str | None = None
+    ) -> dict[str, Any] | None:
         conn = self._connect()
         try:
             if artifact_id is not None:
-                row = conn.execute("SELECT * FROM artifact_versions WHERE id=?", (artifact_id,)).fetchone()
+                row = conn.execute(
+                    "SELECT * FROM artifact_versions WHERE id=?", (artifact_id,)
+                ).fetchone()
             elif digest:
-                row = conn.execute("SELECT * FROM artifact_versions WHERE digest=? ORDER BY id LIMIT 1", (digest,)).fetchone()
+                row = conn.execute(
+                    "SELECT * FROM artifact_versions WHERE digest=? ORDER BY id LIMIT 1", (digest,)
+                ).fetchone()
             else:
                 return None
             return self._artifact_dict(conn, row, include_details=True) if row is not None else None
@@ -1332,29 +1660,51 @@ class LocalInventory:
         with self._write_lock():
             conn = self._connect()
             try:
-                row = conn.execute("SELECT * FROM artifact_versions WHERE id=?", (artifact_id,)).fetchone()
+                row = conn.execute(
+                    "SELECT * FROM artifact_versions WHERE id=?", (artifact_id,)
+                ).fetchone()
                 if row is None:
                     raise InventoryError("not_found", f"artifact {artifact_id} not found")
                 digest = row["digest"]
                 conn.execute("BEGIN IMMEDIATE")
                 component_digests = [
                     r["digest"]
-                    for r in conn.execute("SELECT DISTINCT digest FROM components WHERE artifact_id=?", (artifact_id,)).fetchall()
+                    for r in conn.execute(
+                        "SELECT DISTINCT digest FROM components WHERE artifact_id=?", (artifact_id,)
+                    ).fetchall()
                     if r["digest"]
                 ]
                 conn.execute("DELETE FROM artifact_versions WHERE id=?", (artifact_id,))
-                refs = conn.execute("SELECT COUNT(*) AS c FROM artifact_versions WHERE digest=?", (digest,)).fetchone()["c"]
+                refs = conn.execute(
+                    "SELECT COUNT(*) AS c FROM artifact_versions WHERE digest=?", (digest,)
+                ).fetchone()["c"]
                 blob_removed = False
                 if refs == 0:
-                    comp_refs = conn.execute("SELECT COUNT(*) AS c FROM components WHERE digest=?", (digest,)).fetchone()["c"]
+                    comp_refs = conn.execute(
+                        "SELECT COUNT(*) AS c FROM components WHERE digest=?", (digest,)
+                    ).fetchone()["c"]
                     if comp_refs == 0:
                         conn.execute("DELETE FROM blobs WHERE digest=?", (digest,))
                         blob_removed = True
                 for cd in component_digests:
-                    if conn.execute("SELECT COUNT(*) AS c FROM artifact_versions WHERE digest=?", (cd,)).fetchone()["c"] == 0 and conn.execute("SELECT COUNT(*) AS c FROM components WHERE digest=?", (cd,)).fetchone()["c"] == 0:
+                    if (
+                        conn.execute(
+                            "SELECT COUNT(*) AS c FROM artifact_versions WHERE digest=?", (cd,)
+                        ).fetchone()["c"]
+                        == 0
+                        and conn.execute(
+                            "SELECT COUNT(*) AS c FROM components WHERE digest=?", (cd,)
+                        ).fetchone()["c"]
+                        == 0
+                    ):
                         conn.execute("DELETE FROM blobs WHERE digest=?", (cd,))
                 conn.execute("COMMIT")
-                return {"forgotten": artifact_id, "digest": digest, "blob_removed": blob_removed, "files_deleted": 0}
+                return {
+                    "forgotten": artifact_id,
+                    "digest": digest,
+                    "blob_removed": blob_removed,
+                    "files_deleted": 0,
+                }
             except Exception:
                 try:
                     conn.execute("ROLLBACK")
@@ -1374,19 +1724,34 @@ class LocalInventory:
         confirm_purge: bool = False,
         store_dir: str | Path | None = None,
     ) -> dict[str, Any]:
-        cutoff = (time.time() - float(older_than_days) * 86400) if older_than_days is not None else None
-        report: dict[str, Any] = {"locations_removed": [], "artifacts_removed": [], "staged_blobs_removed": [], "staged_blobs_kept": [], "dry_run": dry_run, "files_deleted": 0}
+        cutoff = (
+            (time.time() - float(older_than_days) * 86400) if older_than_days is not None else None
+        )
+        report: dict[str, Any] = {
+            "locations_removed": [],
+            "artifacts_removed": [],
+            "staged_blobs_removed": [],
+            "staged_blobs_kept": [],
+            "dry_run": dry_run,
+            "files_deleted": 0,
+        }
         with self._write_lock():
             conn = self._connect()
             try:
-                locs = conn.execute("SELECT l.*, a.digest AS digest FROM locations l JOIN artifact_versions a ON a.id=l.artifact_id").fetchall()
+                locs = conn.execute(
+                    "SELECT l.*, a.digest AS digest FROM locations l JOIN artifact_versions a ON a.id=l.artifact_id"
+                ).fetchall()
                 remove_loc_ids = []
                 for loc in locs:
                     if cutoff is not None:
                         ref_time = loc["last_checked_at"] or loc["updated_at"] or loc["created_at"]
                         if ref_time > cutoff:
                             continue
-                    if missing_files and loc["status"] not in ("missing", "modified", "inaccessible"):
+                    if missing_files and loc["status"] not in (
+                        "missing",
+                        "modified",
+                        "inaccessible",
+                    ):
                         continue
                     if not missing_files and cutoff is None:
                         continue
@@ -1397,7 +1762,11 @@ class LocalInventory:
                     remaining = conn.execute(
                         "SELECT COUNT(*) AS c FROM locations WHERE artifact_id=?", (art["id"],)
                     ).fetchone()["c"]
-                    remaining -= sum(1 for loc in locs if loc["artifact_id"] == art["id"] and loc["id"] in remove_loc_ids)
+                    remaining -= sum(
+                        1
+                        for loc in locs
+                        if loc["artifact_id"] == art["id"] and loc["id"] in remove_loc_ids
+                    )
                     ref_time = art["inspected_at"] or art["updated_at"] or art["created_at"]
                     if remaining == 0 and (cutoff is None or ref_time <= cutoff):
                         remove_art_ids.append(int(art["id"]))
@@ -1412,8 +1781,14 @@ class LocalInventory:
                             conn.execute("DELETE FROM artifact_versions WHERE id=?", (aid,))
                         # Remove orphan blob fact rows only when no artifact references them.
                         for r in conn.execute("SELECT digest FROM blobs").fetchall():
-                            art_refs = conn.execute("SELECT COUNT(*) AS c FROM artifact_versions WHERE digest=?", (r["digest"],)).fetchone()["c"]
-                            comp_refs = conn.execute("SELECT COUNT(*) AS c FROM components WHERE digest=?", (r["digest"],)).fetchone()["c"]
+                            art_refs = conn.execute(
+                                "SELECT COUNT(*) AS c FROM artifact_versions WHERE digest=?",
+                                (r["digest"],),
+                            ).fetchone()["c"]
+                            comp_refs = conn.execute(
+                                "SELECT COUNT(*) AS c FROM components WHERE digest=?",
+                                (r["digest"],),
+                            ).fetchone()["c"]
                             if art_refs == 0 and comp_refs == 0:
                                 conn.execute("DELETE FROM blobs WHERE digest=?", (r["digest"],))
                         conn.execute("COMMIT")
@@ -1426,7 +1801,9 @@ class LocalInventory:
             finally:
                 conn.close()
         if purge_staged:
-            report["purge"] = self.purge_staged_blobs(confirm=confirm_purge, store_dir=store_dir, dry_run=dry_run)
+            report["purge"] = self.purge_staged_blobs(
+                confirm=confirm_purge, store_dir=store_dir, dry_run=dry_run
+            )
             report["staged_blobs_removed"] = report["purge"]["removed"]
             report["staged_blobs_kept"] = report["purge"]["kept"]
             report["files_deleted"] = report["purge"]["files_deleted"]
@@ -1441,15 +1818,33 @@ class LocalInventory:
     ) -> dict[str, Any]:
         """Delete unreferenced staged blob files with distinct intent and reference checks."""
         if not confirm and not dry_run:
-            raise InventoryError("purge_requires_confirmation", "purging staged blobs requires explicit confirmation (--yes)")
+            raise InventoryError(
+                "purge_requires_confirmation",
+                "purging staged blobs requires explicit confirmation (--yes)",
+            )
         store = Path(store_dir).resolve() if store_dir is not None else None
-        report: dict[str, Any] = {"removed": [], "kept": [], "referenced": [], "files_deleted": 0, "dry_run": dry_run}
+        report: dict[str, Any] = {
+            "removed": [],
+            "kept": [],
+            "referenced": [],
+            "files_deleted": 0,
+            "dry_run": dry_run,
+        }
         with self._write_lock():
             conn = self._connect()
             try:
                 blobs = conn.execute("SELECT digest FROM blobs").fetchall()
-                artifact_digests = {r["digest"] for r in conn.execute("SELECT DISTINCT digest FROM artifact_versions").fetchall()}
-                artifact_digests.update(r["digest"] for r in conn.execute("SELECT DISTINCT digest FROM components").fetchall() if r["digest"])
+                artifact_digests = {
+                    r["digest"]
+                    for r in conn.execute(
+                        "SELECT DISTINCT digest FROM artifact_versions"
+                    ).fetchall()
+                }
+                artifact_digests.update(
+                    r["digest"]
+                    for r in conn.execute("SELECT DISTINCT digest FROM components").fetchall()
+                    if r["digest"]
+                )
             finally:
                 conn.close()
             digests = {r["digest"] for r in blobs}
@@ -1471,7 +1866,9 @@ class LocalInventory:
                     continue
                 algo = _algorithm(digest)
                 hexpart = digest.split(":", 1)[1]
-                candidate = staged_files.get(digest) or (store / "blobs" / algo / hexpart[:2] / hexpart)
+                candidate = staged_files.get(digest) or (
+                    store / "blobs" / algo / hexpart[:2] / hexpart
+                )
                 try:
                     resolved = candidate.resolve()
                     inside = store in resolved.parents
@@ -1486,8 +1883,12 @@ class LocalInventory:
                 # Revalidate references inside the same write lock immediately before unlink.
                 conn = self._connect()
                 try:
-                    ref_art = conn.execute("SELECT COUNT(*) AS c FROM artifact_versions WHERE digest=?", (digest,)).fetchone()["c"]
-                    ref_comp = conn.execute("SELECT COUNT(*) AS c FROM components WHERE digest=?", (digest,)).fetchone()["c"]
+                    ref_art = conn.execute(
+                        "SELECT COUNT(*) AS c FROM artifact_versions WHERE digest=?", (digest,)
+                    ).fetchone()["c"]
+                    ref_comp = conn.execute(
+                        "SELECT COUNT(*) AS c FROM components WHERE digest=?", (digest,)
+                    ).fetchone()["c"]
                 finally:
                     conn.close()
                 if ref_art or ref_comp:
@@ -1521,7 +1922,9 @@ class LocalInventory:
         with self._write_lock():
             conn = self._connect()
             try:
-                art = conn.execute("SELECT id FROM artifact_versions WHERE id=?", (artifact_id,)).fetchone()
+                art = conn.execute(
+                    "SELECT id FROM artifact_versions WHERE id=?", (artifact_id,)
+                ).fetchone()
                 if art is None:
                     raise InventoryError("not_found", f"artifact {artifact_id} not found")
                 conn.execute("BEGIN IMMEDIATE")
@@ -1650,14 +2053,21 @@ class LocalInventory:
             conn = self._connect()
             try:
                 conn.execute("BEGIN IMMEDIATE")
-                art = conn.execute("SELECT digest, restriction_version FROM artifact_versions WHERE id=?", (artifact_id,)).fetchone()
+                art = conn.execute(
+                    "SELECT digest, restriction_version FROM artifact_versions WHERE id=?",
+                    (artifact_id,),
+                ).fetchone()
                 if art is None:
                     raise InventoryError("not_found", f"artifact {artifact_id} not found")
                 if expected_version is not None and art["restriction_version"] != expected_version:
                     conn.execute("ROLLBACK")
                     return {"conflict": True, "inserted": False, "artifact_id": artifact_id}
-                alert_key = f"{art['digest']}|{old_action}->{persisted_new}|{causal}|{reason}|{codes}"
-                existing = conn.execute("SELECT id FROM reassessments WHERE alert_key=?", (alert_key,)).fetchone()
+                alert_key = (
+                    f"{art['digest']}|{old_action}->{persisted_new}|{causal}|{reason}|{codes}"
+                )
+                existing = conn.execute(
+                    "SELECT id FROM reassessments WHERE alert_key=?", (alert_key,)
+                ).fetchone()
                 effective = self._sync_restrictions_tx(
                     conn,
                     artifact_id,
@@ -1716,7 +2126,16 @@ class LocalInventory:
             "reason": reason,
         }
 
-    def record_job(self, kind: str, *, artifact_id: int | None = None, status: str = "completed", started_at: float | None = None, finished_at: float | None = None, details: Mapping[str, Any] | None = None) -> int:
+    def record_job(
+        self,
+        kind: str,
+        *,
+        artifact_id: int | None = None,
+        status: str = "completed",
+        started_at: float | None = None,
+        finished_at: float | None = None,
+        details: Mapping[str, Any] | None = None,
+    ) -> int:
         now = time.time()
         with self._write_lock():
             conn = self._connect()
@@ -1724,7 +2143,14 @@ class LocalInventory:
                 conn.execute("BEGIN IMMEDIATE")
                 cur = conn.execute(
                     "INSERT INTO jobs(kind, artifact_id, started_at, finished_at, status, details_json) VALUES(?,?,?,?,?,?)",
-                    (kind, artifact_id, started_at or now, finished_at if finished_at is not None else now, status, json.dumps(dict(details or {}), sort_keys=True)),
+                    (
+                        kind,
+                        artifact_id,
+                        started_at or now,
+                        finished_at if finished_at is not None else now,
+                        status,
+                        json.dumps(dict(details or {}), sort_keys=True),
+                    ),
                 )
                 conn.execute("COMMIT")
                 return int(cur.lastrowid)
@@ -1747,7 +2173,12 @@ class LocalInventory:
                     "next_review_at": a["next_review_at"],
                     "findings_summary": a["findings_summary"],
                     "locations": [
-                        {"id": l["id"], "status": l["status"], "kind": l["kind"], "observed_digest": l.get("observed_digest")}
+                        {
+                            "id": l["id"],
+                            "status": l["status"],
+                            "kind": l["kind"],
+                            "observed_digest": l.get("observed_digest"),
+                        }
                         for l in detail.get("locations", [])
                     ],
                     "receipts": [
@@ -1763,15 +2194,30 @@ class LocalInventory:
                         for r in detail.get("receipts", [])
                     ],
                     "reassessments": [
-                        {"assessed_at": r["assessed_at"], "old_action": r["old_action"], "new_action": r["new_action"], "reason": r["reason"]}
+                        {
+                            "assessed_at": r["assessed_at"],
+                            "old_action": r["old_action"],
+                            "new_action": r["new_action"],
+                            "reason": r["reason"],
+                        }
                         for r in detail.get("reassessments", [])
                     ],
                 }
             )
-        return {"schema": "repobeagle-inventory-export", "schema_version": 1, "redacted": True, "artifacts": out_artifacts}
+        return {
+            "schema": "repobeagle-inventory-export",
+            "schema_version": 1,
+            "redacted": True,
+            "artifacts": out_artifacts,
+        }
 
     def disk_usage(self) -> dict[str, Any]:
-        paths = [self.db_path, Path(str(self.db_path) + "-wal"), Path(str(self.db_path) + "-shm"), self.lock_path]
+        paths = [
+            self.db_path,
+            Path(str(self.db_path) + "-wal"),
+            Path(str(self.db_path) + "-shm"),
+            self.lock_path,
+        ]
         files = []
         total = 0
         for p in paths:
@@ -1783,9 +2229,13 @@ class LocalInventory:
         try:
             counts = {
                 "blobs": conn.execute("SELECT COUNT(*) AS c FROM blobs").fetchone()["c"],
-                "artifacts": conn.execute("SELECT COUNT(*) AS c FROM artifact_versions").fetchone()["c"],
+                "artifacts": conn.execute("SELECT COUNT(*) AS c FROM artifact_versions").fetchone()[
+                    "c"
+                ],
                 "locations": conn.execute("SELECT COUNT(*) AS c FROM locations").fetchone()["c"],
-                "reassessments": conn.execute("SELECT COUNT(*) AS c FROM reassessments").fetchone()["c"],
+                "reassessments": conn.execute("SELECT COUNT(*) AS c FROM reassessments").fetchone()[
+                    "c"
+                ],
             }
         finally:
             conn.close()
@@ -1804,7 +2254,11 @@ class LocalInventory:
         finally:
             dst.close()
             src.close()
-        return {"backup": str(dest), "bytes": dest.stat().st_size, "integrity": self.integrity_check()}
+        return {
+            "backup": str(dest),
+            "bytes": dest.stat().st_size,
+            "integrity": self.integrity_check(),
+        }
 
     def log_job(self, kind: str, **kwargs: Any) -> int:
         return self.record_job(kind, **kwargs)

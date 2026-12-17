@@ -1,15 +1,16 @@
-import sqlite3
-import sys
-from ..cachefacts import FactCache, digest_bytes, digest_json
 import json
 import os
 import re
+import sqlite3
+import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+from ..cachefacts import FactCache, digest_bytes, digest_json
 
 # --- cross-module imports ---
 from ..core import (
@@ -2849,11 +2850,25 @@ def run_agent_checks(root, deadline=None, state=None):
     nfiles = 0
 
     facts = None
-    if state is not None and state.get("use_facts") and (os.getenv("HOME") or os.getenv("XDG_CACHE_HOME")):
+    if (
+        state is not None
+        and state.get("use_facts")
+        and (os.getenv("HOME") or os.getenv("XDG_CACHE_HOME"))
+    ):
         try:
             from .. import core
-            parser = digest_json([digest_bytes(Path(f).read_bytes()) for f in (__file__, core.__file__)])
-            context = digest_json([state.get("fact_workspace") or str(Path(root).resolve()), policy, workspace, core.MAX_FILE])
+
+            parser = digest_json(
+                [digest_bytes(Path(f).read_bytes()) for f in (__file__, core.__file__)]
+            )
+            context = digest_json(
+                [
+                    state.get("fact_workspace") or str(Path(root).resolve()),
+                    policy,
+                    workspace,
+                    core.MAX_FILE,
+                ]
+            )
             facts = FactCache()
             facts.start_scan()
         except (sqlite3.Error, OSError, ValueError, TypeError):
@@ -2934,14 +2949,21 @@ def run_agent_checks(root, deadline=None, state=None):
         # Only rules whose entire input is (relative path, decoded text).
         # Workspace, dependency graphs, privacy, policy and advisories stay live.
         if facts is not None:
-            key = (digest_bytes(text.encode()), "agent-text", parser,
-                   digest_json([context, r]), sys.version)
+            key = (
+                digest_bytes(text.encode()),
+                "agent-text",
+                parser,
+                digest_json([context, r]),
+                sys.version,
+            )
             try:
                 cached, _ = facts.get_blob_fact(*key)
             except (sqlite3.Error, OSError, ValueError):
                 cached = None
-            if isinstance(cached, list) and all(isinstance(f, dict) and f.get("file") == r
-                                                and "severity" in f and "title" in f for f in cached):
+            if isinstance(cached, list) and all(
+                isinstance(f, dict) and f.get("file") == r and "severity" in f and "title" in f
+                for f in cached
+            ):
                 findings.extend(cached)
                 facts.stats["hits"] += 1
             else:

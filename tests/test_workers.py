@@ -53,14 +53,20 @@ with tempfile.TemporaryDirectory() as td:
 
     # High-risk parser cannot silently fall back to lightweight
     r = w.run_parser("hdf5-meta", p, mode="lightweight")
-    check("high-risk parser refuses lightweight fallback", not r.ok and r.error_code == "sandbox_unavailable")
+    check(
+        "high-risk parser refuses lightweight fallback",
+        not r.ok and r.error_code == "sandbox_unavailable",
+    )
 
     # Hardened isolation argv and no fallback when runtime unavailable
     orig_avail = w._docker_available
     w._docker_available = lambda: False
     try:
         r = w.run_parser("generic-structure", p, mode="hardened")
-        check("hardened without runtime returns scoped gap", not r.ok and r.error_code == "sandbox_unavailable")
+        check(
+            "hardened without runtime returns scoped gap",
+            not r.ok and r.error_code == "sandbox_unavailable",
+        )
     finally:
         w._docker_available = orig_avail
 
@@ -71,7 +77,9 @@ with tempfile.TemporaryDirectory() as td:
         captured["kwargs"] = kwargs
         return proc(0, valid_output())
 
-    r = w.run_parser("generic-structure", p, mode="hardened", image="worker:test", docker_runner=runner)
+    r = w.run_parser(
+        "generic-structure", p, mode="hardened", image="worker:test", docker_runner=runner
+    )
     check("hardened valid result accepted", r.ok and r.isolated and r.output == {"hello": "world"})
     argv = captured["argv"]
     joined = " ".join(argv)
@@ -88,7 +96,10 @@ with tempfile.TemporaryDirectory() as td:
         and ":/input/target:ro" in joined,
         joined,
     )
-    check("hardened env is minimal and has no inherited secrets", set(captured["kwargs"]["env"]) <= set(w.MINIMAL_ENV))
+    check(
+        "hardened env is minimal and has no inherited secrets",
+        set(captured["kwargs"]["env"]) <= set(w.MINIMAL_ENV),
+    )
 
     # Timeout
     def timeout_runner(argv, **kwargs):
@@ -98,21 +109,40 @@ with tempfile.TemporaryDirectory() as td:
     check("worker timeout becomes typed gap", not r.ok and r.error_code == "worker_timeout")
 
     # Malformed output
-    r = w.run_parser("generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(0, b"{not json"))
+    r = w.run_parser(
+        "generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(0, b"{not json")
+    )
     check("malformed output rejected", not r.ok and r.error_code == "malformed_output")
     bad_proto = json.loads(valid_output())
     bad_proto["protocol_version"] = 99
-    r = w.run_parser("generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(0, json.dumps(bad_proto).encode()))
+    r = w.run_parser(
+        "generic-structure",
+        p,
+        mode="hardened",
+        docker_runner=lambda a, **k: proc(0, json.dumps(bad_proto).encode()),
+    )
     check("protocol mismatch rejected", not r.ok and r.error_code == "protocol_mismatch")
     wrong_parser = json.loads(valid_output())
     wrong_parser["parser_id"] = "onnx-graph"
-    r = w.run_parser("generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(0, json.dumps(wrong_parser).encode()))
+    r = w.run_parser(
+        "generic-structure",
+        p,
+        mode="hardened",
+        docker_runner=lambda a, **k: proc(0, json.dumps(wrong_parser).encode()),
+    )
     check("wrong parser id rejected", not r.ok and r.error_code == "malformed_output")
 
     # Crash and missing image
-    r = w.run_parser("generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(1, b"", b"boom"))
+    r = w.run_parser(
+        "generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(1, b"", b"boom")
+    )
     check("worker crash becomes typed gap", not r.ok and r.error_code == "worker_crash")
-    r = w.run_parser("generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(125, b"", b"Unable to find image worker:test"))
+    r = w.run_parser(
+        "generic-structure",
+        p,
+        mode="hardened",
+        docker_runner=lambda a, **k: proc(125, b"", b"Unable to find image worker:test"),
+    )
     check("missing image becomes typed gap", not r.ok and r.error_code == "worker_image_missing")
 
     # Oversized result
@@ -124,7 +154,9 @@ with tempfile.TemporaryDirectory() as td:
             "output": {"x": "y" * (w.WORKER_RESULT_MAX_BYTES + 10)},
         }
     ).encode()
-    r = w.run_parser("generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(0, huge))
+    r = w.run_parser(
+        "generic-structure", p, mode="hardened", docker_runner=lambda a, **k: proc(0, huge)
+    )
     check("oversized result rejected", not r.ok and r.error_code == "oversized_result")
 
     # Interrupt propagates and leaves no partial state
@@ -173,6 +205,9 @@ with tempfile.TemporaryDirectory() as td:
         timeout=60,
     )
     bad = json.loads(cp.stdout) if cp.stdout else {}
-    check("worker entry rejects malformed request", cp.returncode == 2 and bad.get("error_code") == "malformed_request")
+    check(
+        "worker entry rejects malformed request",
+        cp.returncode == 2 and bad.get("error_code") == "malformed_request",
+    )
 
 sys.exit(fail)

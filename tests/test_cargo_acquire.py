@@ -14,13 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
-from safety_fakes import RecordingRunner  # noqa: E402
-import repobeagle.cargo_adapter as cargo  # noqa: E402
-import repobeagle.cli as cli  # noqa: E402
-import repobeagle.dependencies as dep  # noqa: E402
-import repobeagle.transport as transport_mod  # noqa: E402
-from repobeagle.store import Store  # noqa: E402
-from repobeagle.budgets import Budget  # noqa: E402
+from safety_fakes import RecordingRunner
+
+import repobeagle.cargo_adapter as cargo
+import repobeagle.cli as cli
+import repobeagle.dependencies as dep
+import repobeagle.transport as transport_mod
+from repobeagle.budgets import Budget
+from repobeagle.store import Store
 
 fail = 0
 
@@ -52,17 +53,41 @@ def make_crate(name, version, cargo_toml: str, extra: dict[str, bytes] | None = 
 
 
 app_toml = '[package]\nname = "app"\nversion = "1.0.0"\nedition = "2021"\nbuild = "build.rs"\n\n[dependencies]\nlib = "^1.0.0"\n\n[build-dependencies]\nbuildtool = "1"\n\n[features]\ndefault = []\nfeat = ["extra-dep"]\n'
-app_crate = make_crate("app", "1.0.0", app_toml, {"build.rs": b"fn main(){}\n", "src/main.rs": b"fn main(){}\n"})
-lib_crate = make_crate("lib", "1.0.0", '[package]\nname = "lib"\nversion = "1.0.0"\nedition = "2021"\n')
-buildtool_crate = make_crate("buildtool", "1.0.0", '[package]\nname = "buildtool"\nversion = "1.0.0"\nedition = "2021"\n')
-unixlib_crate = make_crate("unixlib", "1.0.0", '[package]\nname = "unixlib"\nversion = "1.0.0"\nedition = "2021"\n')
-winapi_crate = make_crate("winapi", "1.0.0", '[package]\nname = "winapi"\nversion = "1.0.0"\nedition = "2021"\n')
-extra_crate = make_crate("extra-dep", "1.0.0", '[package]\nname = "extra-dep"\nversion = "1.0.0"\nedition = "2021"\n')
-procmacro_crate = make_crate("macro", "1.0.0", '[package]\nname = "macro"\nversion = "1.0.0"\nedition = "2021"\n\n[lib]\nproc-macro = true\n', {"src/lib.rs": b""})
+app_crate = make_crate(
+    "app", "1.0.0", app_toml, {"build.rs": b"fn main(){}\n", "src/main.rs": b"fn main(){}\n"}
+)
+lib_crate = make_crate(
+    "lib", "1.0.0", '[package]\nname = "lib"\nversion = "1.0.0"\nedition = "2021"\n'
+)
+buildtool_crate = make_crate(
+    "buildtool", "1.0.0", '[package]\nname = "buildtool"\nversion = "1.0.0"\nedition = "2021"\n'
+)
+unixlib_crate = make_crate(
+    "unixlib", "1.0.0", '[package]\nname = "unixlib"\nversion = "1.0.0"\nedition = "2021"\n'
+)
+winapi_crate = make_crate(
+    "winapi", "1.0.0", '[package]\nname = "winapi"\nversion = "1.0.0"\nedition = "2021"\n'
+)
+extra_crate = make_crate(
+    "extra-dep", "1.0.0", '[package]\nname = "extra-dep"\nversion = "1.0.0"\nedition = "2021"\n'
+)
+procmacro_crate = make_crate(
+    "macro",
+    "1.0.0",
+    '[package]\nname = "macro"\nversion = "1.0.0"\nedition = "2021"\n\n[lib]\nproc-macro = true\n',
+    {"src/lib.rs": b""},
+)
 
 crates = {
     "app": {
-        "versions": [{"num": "1.0.0", "checksum": sha(app_crate), "features": {"default": [], "feat": ["extra-dep"]}, "crate_size": len(app_crate)}],
+        "versions": [
+            {
+                "num": "1.0.0",
+                "checksum": sha(app_crate),
+                "features": {"default": [], "feat": ["extra-dep"]},
+                "crate_size": len(app_crate),
+            }
+        ],
     },
     "lib": {"versions": [{"num": "1.0.0", "checksum": sha(lib_crate), "features": {}}]},
     "buildtool": {"versions": [{"num": "1.0.0", "checksum": sha(buildtool_crate), "features": {}}]},
@@ -75,10 +100,36 @@ deps = {
     "app@1.0.0": [
         {"crate_id": "lib", "req": "^1.0.0", "kind": "normal", "optional": False, "features": []},
         {"crate_id": "buildtool", "req": "1", "kind": "build", "optional": False, "features": []},
-        {"crate_id": "unixlib", "req": "^1.0.0", "kind": "normal", "optional": False, "features": [], "target": "x86_64-unknown-linux-gnu"},
-        {"crate_id": "winapi", "req": "^1.0.0", "kind": "normal", "optional": False, "features": [], "target": "cfg(windows)"},
-        {"crate_id": "extra-dep", "req": "^1.0.0", "kind": "normal", "optional": True, "features": []},
-        {"crate_id": "gitdep", "req": "main", "kind": "normal", "optional": False, "source": "git+https://example.test/repo.git"},
+        {
+            "crate_id": "unixlib",
+            "req": "^1.0.0",
+            "kind": "normal",
+            "optional": False,
+            "features": [],
+            "target": "x86_64-unknown-linux-gnu",
+        },
+        {
+            "crate_id": "winapi",
+            "req": "^1.0.0",
+            "kind": "normal",
+            "optional": False,
+            "features": [],
+            "target": "cfg(windows)",
+        },
+        {
+            "crate_id": "extra-dep",
+            "req": "^1.0.0",
+            "kind": "normal",
+            "optional": True,
+            "features": [],
+        },
+        {
+            "crate_id": "gitdep",
+            "req": "main",
+            "kind": "normal",
+            "optional": False,
+            "source": "git+https://example.test/repo.git",
+        },
     ]
 }
 downloads = {
@@ -141,35 +192,74 @@ for bad in ("cargo://", "cargo://bad/name", "cargo://app@;rm", "npm://app"):
 # target and version matching
 linux = dep.Platform.parse("linux/amd64")
 windows = dep.Platform.parse("windows/x86_64")
-check("target cfg(windows) excludes linux", not cargo.target_applies("cfg(windows)", linux) and cargo.target_applies("cfg(windows)", windows))
+check(
+    "target cfg(windows) excludes linux",
+    not cargo.target_applies("cfg(windows)", linux)
+    and cargo.target_applies("cfg(windows)", windows),
+)
 check("target triple matches linux x86_64", cargo.target_applies("x86_64-unknown-linux-gnu", linux))
-check("cargo caret semver", cargo.cargo_req_matches("1.2.0", "^1.0.0") and not cargo.cargo_req_matches("2.0.0", "^1.0.0"))
-check("cargo exact semver", cargo.cargo_req_matches("1.0.0", "=1.0.0") and not cargo.cargo_req_matches("1.0.1", "=1.0.0"))
+check(
+    "cargo caret semver",
+    cargo.cargo_req_matches("1.2.0", "^1.0.0") and not cargo.cargo_req_matches("2.0.0", "^1.0.0"),
+)
+check(
+    "cargo exact semver",
+    cargo.cargo_req_matches("1.0.0", "=1.0.0") and not cargo.cargo_req_matches("1.0.1", "=1.0.0"),
+)
 
 # resolution: features, targets, build deps, git dep unresolved
 reg = cargo.CargoRegistry(fake)
 res_linux, _ = cargo.resolve_cargo("cargo://app[feat]@^1.0.0", registry=reg, platform=linux)
 names = {d.name for d in res_linux.distributions}
-check("normal, build and matching target dependencies resolved", {"app", "lib", "buildtool", "unixlib"} <= names, names)
+check(
+    "normal, build and matching target dependencies resolved",
+    {"app", "lib", "buildtool", "unixlib"} <= names,
+    names,
+)
 check("non-matching target dependency excluded", "winapi" not in names)
 check("optional feature dependency included with feature", "extra-dep" in names, names)
-check("git dependency remains unresolved/held", any(u["requirement"]["name"] == "gitdep" and str(u["requirement"]["source"]).startswith("git+") for u in res_linux.unresolved))
+check(
+    "git dependency remains unresolved/held",
+    any(
+        u["requirement"]["name"] == "gitdep" and str(u["requirement"]["source"]).startswith("git+")
+        for u in res_linux.unresolved
+    ),
+)
 app_dist = next(d for d in res_linux.distributions if d.name == "app")
 check("build dependency recorded", app_dist.metadata["build_dependencies"] == ["buildtool"])
-check("features/target/checksum recorded", app_dist.digest == "sha256:" + sha(app_crate) and app_dist.metadata["requested_features"] == ["feat"])
+check(
+    "features/target/checksum recorded",
+    app_dist.digest == "sha256:" + sha(app_crate)
+    and app_dist.metadata["requested_features"] == ["feat"],
+)
 res_win, _ = cargo.resolve_cargo("cargo://app@=1.0.0", registry=reg, platform=windows)
-check("target change includes windows dependency", "winapi" in {d.name for d in res_win.distributions} and "unixlib" not in {d.name for d in res_win.distributions})
+check(
+    "target change includes windows dependency",
+    "winapi" in {d.name for d in res_win.distributions}
+    and "unixlib" not in {d.name for d in res_win.distributions},
+)
 
 # checksum mismatch, missing checksum, lockfile checks and drift
 man = cargo.cargo_manifest(cargo.parse_cargo_uri("cargo://app@=1.0.0"), app_dist)
 check("manifest carries registry checksum", man.entries[0].digest == app_dist.digest)
-drift = cargo.cargo_manifest(cargo.parse_cargo_uri("cargo://app@=1.0.0"), app_dist, lockfile_checksum=sha(b"other"))
-check("lockfile checksum mismatch unresolved", any("lockfile checksum" in u.reason for u in drift.unresolved))
+drift = cargo.cargo_manifest(
+    cargo.parse_cargo_uri("cargo://app@=1.0.0"), app_dist, lockfile_checksum=sha(b"other")
+)
+check(
+    "lockfile checksum mismatch unresolved",
+    any("lockfile checksum" in u.reason for u in drift.unresolved),
+)
 no_checksum_crates = {"versions": [{"num": "1.0.0", "features": {}}]}
 crates["nocsum"] = no_checksum_crates
 res_nc, _ = cargo.resolve_cargo("cargo://nocsum@=1.0.0", registry=reg, platform=linux)
 nc_dist = next(d for d in res_nc.distributions if d.name == "nocsum")
-check("missing crate checksum unresolved", any("missing crate checksum" in u.reason for u in cargo.cargo_manifest(cargo.parse_cargo_uri("cargo://nocsum"), nc_dist).unresolved))
+check(
+    "missing crate checksum unresolved",
+    any(
+        "missing crate checksum" in u.reason
+        for u in cargo.cargo_manifest(cargo.parse_cargo_uri("cargo://nocsum"), nc_dist).unresolved
+    ),
+)
 
 lock_text = "\n".join(
     [
@@ -183,15 +273,24 @@ lock_text = "\n".join(
     ]
 )
 check("matching Cargo.lock accepted", cargo.check_lockfile(lock_text, res_linux)["ok"])
-check("missing Cargo.lock detected", cargo.check_lockfile(None, res_linux)["code"] == "MISSING_LOCK")
+check(
+    "missing Cargo.lock detected", cargo.check_lockfile(None, res_linux)["code"] == "MISSING_LOCK"
+)
 drift_lock = lock_text.replace(app_dist.digest.split(":", 1)[1], "0" * 64)
-check("lockfile checksum drift detected", any(m["name"] == "app" for m in cargo.check_lockfile(drift_lock, res_linux)["mismatched"]))
+check(
+    "lockfile checksum drift detected",
+    any(m["name"] == "app" for m in cargo.check_lockfile(drift_lock, res_linux)["mismatched"]),
+)
 extra_lock = lock_text + '\n[[package]]\nname = "extra"\nversion = "9.9.9"\n'
-check("extra locked package detected", cargo.check_lockfile(extra_lock, res_linux)["extra"] == ["extra@9.9.9"])
+check(
+    "extra locked package detected",
+    cargo.check_lockfile(extra_lock, res_linux)["extra"] == ["extra@9.9.9"],
+)
 
 # crate reconciliation: build script/proc macro/mismatch, no compiler invoked
 orig_run = subprocess.run
 try:
+
     def no_run(*a, **k):
         raise AssertionError("compiler or subprocess invoked during static inspection")
 
@@ -201,16 +300,27 @@ try:
         p = td / "app-1.0.0.crate"
         p.write_bytes(app_crate)
         rec = cargo.reconcile_crate(app_dist, p)
-        check("build script detected in crate", rec["ok"] and rec["build_script"] and rec["requires_reinspection"], rec)
+        check(
+            "build script detected in crate",
+            rec["ok"] and rec["build_script"] and rec["requires_reinspection"],
+            rec,
+        )
         pm_p = td / "macro-1.0.0.crate"
         pm_p.write_bytes(procmacro_crate)
-        macro_dist = dep.Distribution("cargo", "macro", "1.0.0", "crates.io", digest="sha256:" + sha(procmacro_crate))
+        macro_dist = dep.Distribution(
+            "cargo", "macro", "1.0.0", "crates.io", digest="sha256:" + sha(procmacro_crate)
+        )
         rec_pm = cargo.reconcile_crate(macro_dist, pm_p)
         check("proc-macro crate flagged", rec_pm["proc_macro"] and rec_pm["requires_reinspection"])
         wrong_p = td / "wrong.crate"
-        wrong_p.write_bytes(make_crate("other", "2.0.0", '[package]\nname = "other"\nversion = "2.0.0"\n'))
+        wrong_p.write_bytes(
+            make_crate("other", "2.0.0", '[package]\nname = "other"\nversion = "2.0.0"\n')
+        )
         rec_bad = cargo.reconcile_crate(app_dist, wrong_p)
-        check("crate metadata mismatch detected", not rec_bad["ok"] and any(m["field"] == "name" for m in rec_bad["mismatches"]))
+        check(
+            "crate metadata mismatch detected",
+            not rec_bad["ok"] and any(m["field"] == "name" for m in rec_bad["mismatches"]),
+        )
 finally:
     subprocess.run = orig_run
 
@@ -218,11 +328,24 @@ finally:
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)
     store = Store(td / "state")
-    res_no_git = dep.ResolutionResult(distributions=[d for d in res_linux.distributions if d.digest], edges=res_linux.edges, platform=linux)
+    res_no_git = dep.ResolutionResult(
+        distributions=[d for d in res_linux.distributions if d.digest],
+        edges=res_linux.edges,
+        platform=linux,
+    )
     off = cargo.prepare_offline_cargo(res_no_git, store, fake, budget=Budget.create())
-    check("offline Cargo set stages verified crates", off["ok"] and off["scripts_disabled"] and off["builds_run"] is False, off)
+    check(
+        "offline Cargo set stages verified crates",
+        off["ok"] and off["scripts_disabled"] and off["builds_run"] is False,
+        off,
+    )
     vendor = cargo.prepare_cargo_vendor(off, store, td / "vendor-root")
-    check("cargo vendor directory and config created", vendor["ok"] and Path(vendor["config_path"]).is_file() and (Path(vendor["vendor_dir"]) / "app-1.0.0" / ".cargo-checksum.json").is_file())
+    check(
+        "cargo vendor directory and config created",
+        vendor["ok"]
+        and Path(vendor["config_path"]).is_file()
+        and (Path(vendor["vendor_dir"]) / "app-1.0.0" / ".cargo-checksum.json").is_file(),
+    )
     b = cargo.describe_cargo_binding(
         "cargo",
         ["install", "ripgrep", "--locked"],
@@ -232,17 +355,68 @@ with tempfile.TemporaryDirectory() as td:
         resolution=res_linux,
         cargo_available=True,
     )
-    check("cargo install bound only offline+locked with reinspection", b["supported"] and b["argv"] == ["cargo", "install", "--offline", "--locked", "--root", b["argv"][b["argv"].index("--root") + 1], "ripgrep"] and b["requires_reinspection"] and b["env"]["CARGO_NET_OFFLINE"] == "true", b)
+    check(
+        "cargo install bound only offline+locked with reinspection",
+        b["supported"]
+        and b["argv"]
+        == [
+            "cargo",
+            "install",
+            "--offline",
+            "--locked",
+            "--root",
+            b["argv"][b["argv"].index("--root") + 1],
+            "ripgrep",
+        ]
+        and b["requires_reinspection"]
+        and b["env"]["CARGO_NET_OFFLINE"] == "true",
+        b,
+    )
     runner = RecordingRunner()
     runner(b["argv"])
     check("bound cargo argv captured exactly without launching", runner.launches == [b["argv"]])
     refusals = [
-        cargo.describe_cargo_binding("cargo", ["install", "ripgrep"], offline_set=off, vendor=vendor, lockfile_text=lock_text, resolution=res_linux, cargo_available=False),
-        cargo.describe_cargo_binding("cargo", ["install", "ripgrep"], offline_set=off, vendor={}, lockfile_text=lock_text, resolution=res_linux, cargo_available=True),
-        cargo.describe_cargo_binding("cargo", ["install", "ripgrep"], offline_set=off, vendor=vendor, lockfile_text=None, resolution=res_linux, cargo_available=True),
-        cargo.describe_cargo_binding("cargo", ["install", "ripgrep"], offline_set=off, vendor=vendor, lockfile_text=drift_lock, resolution=res_linux, cargo_available=True),
+        cargo.describe_cargo_binding(
+            "cargo",
+            ["install", "ripgrep"],
+            offline_set=off,
+            vendor=vendor,
+            lockfile_text=lock_text,
+            resolution=res_linux,
+            cargo_available=False,
+        ),
+        cargo.describe_cargo_binding(
+            "cargo",
+            ["install", "ripgrep"],
+            offline_set=off,
+            vendor={},
+            lockfile_text=lock_text,
+            resolution=res_linux,
+            cargo_available=True,
+        ),
+        cargo.describe_cargo_binding(
+            "cargo",
+            ["install", "ripgrep"],
+            offline_set=off,
+            vendor=vendor,
+            lockfile_text=None,
+            resolution=res_linux,
+            cargo_available=True,
+        ),
+        cargo.describe_cargo_binding(
+            "cargo",
+            ["install", "ripgrep"],
+            offline_set=off,
+            vendor=vendor,
+            lockfile_text=drift_lock,
+            resolution=res_linux,
+            cargo_available=True,
+        ),
     ]
-    check("unavailable toolchain/vendor/lock/drift refuse binding", all(not x["supported"] for x in refusals))
+    check(
+        "unavailable toolchain/vendor/lock/drift refuse binding",
+        all(not x["supported"] for x in refusals),
+    )
     check("refused bindings expose no argv", all("argv" not in x for x in refusals))
     # tampered crate download refused in offline set
     bad_fake = FakeHttp(crates, deps, {**downloads, "app": b"tampered"})
@@ -257,22 +431,48 @@ with tempfile.TemporaryDirectory() as td:
     cli.Transport = lambda **kw: FakeHttp(crates, deps, downloads)
     try:
         out_json = Path(td) / "out.json"
-        a = cli.build_parser().parse_args(["get", "cargo://app@=1.0.0", "--dry-run", "--platform", "linux/amd64", "--json", str(out_json)])
+        a = cli.build_parser().parse_args(
+            [
+                "get",
+                "cargo://app@=1.0.0",
+                "--dry-run",
+                "--platform",
+                "linux/amd64",
+                "--json",
+                str(out_json),
+            ]
+        )
         import contextlib
 
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
             rc = cli.cmd_get(a)
         doc = json.loads(out_json.read_text())
-        check("get cargo dry-run resolves and allows quarantine download", rc == 0 and doc["state"] == "preflight" and doc["decision"]["outcome"] == "ALLOW", doc.get("decision"))
-        check("get cargo identity is name@version", doc["identity"]["resolved_revision"] == "app@1.0.0")
+        check(
+            "get cargo dry-run resolves and allows quarantine download",
+            rc == 0 and doc["state"] == "preflight" and doc["decision"]["outcome"] == "ALLOW",
+            doc.get("decision"),
+        )
+        check(
+            "get cargo identity is name@version",
+            doc["identity"]["resolved_revision"] == "app@1.0.0",
+        )
         out_json2 = Path(td) / "out2.json"
-        a2 = cli.build_parser().parse_args(["get", "cargo://app@=1.0.0", "--platform", "linux/amd64", "--json", str(out_json2)])
+        a2 = cli.build_parser().parse_args(
+            ["get", "cargo://app@=1.0.0", "--platform", "linux/amd64", "--json", str(out_json2)]
+        )
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             rc2 = cli.cmd_get(a2)
         doc2 = json.loads(out_json2.read_text())
-        check("get cargo stages verified crate in quarantine", rc2 == 0 and doc2["state"] == "verified" and doc2["decision"]["outcome"] == "ALLOW", doc2.get("decision"))
-        check("get cargo install decision held for build", doc2["decisions"]["install"]["outcome"] in ("INSUFFICIENT", "BLOCK", "REVIEW"))
+        check(
+            "get cargo stages verified crate in quarantine",
+            rc2 == 0 and doc2["state"] == "verified" and doc2["decision"]["outcome"] == "ALLOW",
+            doc2.get("decision"),
+        )
+        check(
+            "get cargo install decision held for build",
+            doc2["decisions"]["install"]["outcome"] in ("INSUFFICIENT", "BLOCK", "REVIEW"),
+        )
     finally:
         cli.Transport = orig_transport
 

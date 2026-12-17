@@ -14,12 +14,11 @@ import json
 import os
 import shutil
 import subprocess
-import sys
-import tempfile
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from .budgets import Budget, BudgetExceeded, Cancelled
 from .contracts import ContractError, canonical_json, strict_loads
@@ -54,7 +53,11 @@ class ParserSpec:
 # Fixed allowlist. Adding a parser requires a code change and review, never a target file.
 ALLOWLIST: dict[str, ParserSpec] = {
     "generic-structure": ParserSpec(
-        "generic-structure", "1", "low", "Classify a bounded file head", "repobeagle.workers:_parser_generic"
+        "generic-structure",
+        "1",
+        "low",
+        "Classify a bounded file head",
+        "repobeagle.workers:_parser_generic",
     ),
     "gguf-header": ParserSpec(
         "gguf-header", "1", "low", "Parse bounded GGUF header", "repobeagle.workers:_parser_gguf"
@@ -67,22 +70,47 @@ ALLOWLIST: dict[str, ParserSpec] = {
         "repobeagle.workers:_parser_safetensors",
     ),
     "pickle-static": ParserSpec(
-        "pickle-static", "1", "low", "Statically inspect pickle/PyTorch without loading", "repobeagle.serialization:inspect_path"
+        "pickle-static",
+        "1",
+        "low",
+        "Statically inspect pickle/PyTorch without loading",
+        "repobeagle.serialization:inspect_path",
     ),
     "onnx-graph": ParserSpec(
-        "onnx-graph", "1", "low", "Bounded ONNX graph inspection", "repobeagle.onnx_inspect:inspect_path"
+        "onnx-graph",
+        "1",
+        "low",
+        "Bounded ONNX graph inspection",
+        "repobeagle.onnx_inspect:inspect_path",
     ),
     "archive-list": ParserSpec(
-        "archive-list", "1", "low", "List archive members without extracting", "repobeagle.workers:_parser_archive"
+        "archive-list",
+        "1",
+        "low",
+        "List archive members without extracting",
+        "repobeagle.workers:_parser_archive",
     ),
     "native-headers": ParserSpec(
-        "native-headers", "1", "low", "Static native binary/WASM headers", "repobeagle.artifacts:inspect_native"
+        "native-headers",
+        "1",
+        "low",
+        "Static native binary/WASM headers",
+        "repobeagle.artifacts:inspect_native",
     ),
     "hdf5-meta": ParserSpec(
-        "hdf5-meta", "1", "high", "Bounded HDF5 metadata", "repobeagle.hdf5_inspect:inspect_path", "h5py-restricted"
+        "hdf5-meta",
+        "1",
+        "high",
+        "Bounded HDF5 metadata",
+        "repobeagle.hdf5_inspect:inspect_path",
+        "h5py-restricted",
     ),
     "keras-inspect": ParserSpec(
-        "keras-inspect", "1", "low", "Keras ZIP config/weights inspection", "repobeagle.keras_inspect:inspect_path"
+        "keras-inspect",
+        "1",
+        "low",
+        "Keras ZIP config/weights inspection",
+        "repobeagle.keras_inspect:inspect_path",
     ),
     "savedmodel-inspect": ParserSpec(
         "savedmodel-inspect",
@@ -144,7 +172,6 @@ def _parser_safetensors(path: str, options: Mapping[str, Any]) -> dict[str, Any]
 
 
 def _parser_archive(path: str, options: Mapping[str, Any]) -> dict[str, Any]:
-    from .inventory import classify_path
     from .workers import _list_archive_members
 
     limit = min(int(options.get("max_entries", 5000)), 100_000)
@@ -373,7 +400,9 @@ def _run_hardened(
             check=False,
         )
     except subprocess.TimeoutExpired:
-        return _gap_result(parser_id, "worker_timeout", f"worker exceeded {timeout}s", isolated=True)
+        return _gap_result(
+            parser_id, "worker_timeout", f"worker exceeded {timeout}s", isolated=True
+        )
     except KeyboardInterrupt:
         raise
     except FileNotFoundError as ex:
@@ -391,10 +420,21 @@ def _run_hardened(
     if isinstance(stderr, str):
         stderr = stderr.encode("utf-8", "replace")
     if rc != 0:
-        if rc == 125 or b"unable to find image" in stderr.lower() or b"no such image" in stderr.lower():
-            return _gap_result(parser_id, "worker_image_missing", stderr[-300:].decode("utf-8", "replace"), isolated=True)
+        if (
+            rc == 125
+            or b"unable to find image" in stderr.lower()
+            or b"no such image" in stderr.lower()
+        ):
+            return _gap_result(
+                parser_id,
+                "worker_image_missing",
+                stderr[-300:].decode("utf-8", "replace"),
+                isolated=True,
+            )
         if rc == 137 or rc == 124:
-            return _gap_result(parser_id, "worker_timeout", stderr[-300:].decode("utf-8", "replace"), isolated=True)
+            return _gap_result(
+                parser_id, "worker_timeout", stderr[-300:].decode("utf-8", "replace"), isolated=True
+            )
         return _gap_result(
             parser_id,
             "worker_crash",
@@ -402,7 +442,9 @@ def _run_hardened(
             isolated=True,
         )
     if len(stdout) > WORKER_RESULT_MAX_BYTES:
-        return _gap_result(parser_id, "oversized_result", "worker stdout exceeds result limit", isolated=True)
+        return _gap_result(
+            parser_id, "oversized_result", "worker stdout exceeds result limit", isolated=True
+        )
     res = validate_worker_output(stdout, parser_id)
     res.isolated = True
     res.duration_ms = res.duration_ms or duration
@@ -496,7 +538,9 @@ def run_parser(
 def run_request(request: Mapping[str, Any]) -> dict[str, Any]:
     """Entry point used by the isolated worker process (reads one JSON request)."""
     if request.get("protocol_version") != PROTOCOL_VERSION:
-        return _gap_result(str(request.get("parser_id") or ""), "protocol_mismatch", "bad protocol").to_dict()
+        return _gap_result(
+            str(request.get("parser_id") or ""), "protocol_mismatch", "bad protocol"
+        ).to_dict()
     parser_id = str(request.get("parser_id") or "")
     spec = ALLOWLIST.get(parser_id)
     if spec is None:

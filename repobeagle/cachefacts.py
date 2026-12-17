@@ -15,8 +15,9 @@ import os
 import sqlite3
 import threading
 import time
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any
 
 SCHEMA_VERSION = 1
 
@@ -31,7 +32,9 @@ def digest_json(value: Any) -> str:
 
 
 def default_cache_root() -> Path:
-    base = Path(os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache"))
+    base = Path(
+        os.environ.get("XDG_CACHE_HOME") or (Path(os.environ.get("HOME") or "/tmp") / ".cache")
+    )
     return base / "repobeagle" / "incremental"
 
 
@@ -129,7 +132,9 @@ class FactCache:
                         PRIMARY KEY (workspace, owner, dependency)
                     )"""
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS deps_dependency ON deps(workspace, dependency)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS deps_dependency ON deps(workspace, dependency)"
+                )
                 conn.execute(
                     """CREATE TABLE IF NOT EXISTS invalidations (
                         workspace TEXT NOT NULL,
@@ -195,7 +200,16 @@ class FactCache:
                 conn.execute("BEGIN IMMEDIATE")
                 conn.execute(
                     "INSERT OR REPLACE INTO blob_facts(blob_digest, kind, parser_version, settings_digest, env_digest, fact_json, size, created_at) VALUES(?,?,?,?,?,?,?,?)",
-                    (blob_digest, kind, parser_version, settings_digest, env_digest, text, int(size), time.time()),
+                    (
+                        blob_digest,
+                        kind,
+                        parser_version,
+                        settings_digest,
+                        env_digest,
+                        text,
+                        int(size),
+                        time.time(),
+                    ),
                 )
                 conn.execute("COMMIT")
             except Exception:
@@ -209,7 +223,12 @@ class FactCache:
                     conn.close()
 
     def get_blob_fact(
-        self, blob_digest: str, kind: str, parser_version: str, settings_digest: str, env_digest: str
+        self,
+        blob_digest: str,
+        kind: str,
+        parser_version: str,
+        settings_digest: str,
+        env_digest: str,
     ) -> tuple[Any | None, str]:
         conn = getattr(self, "_scan_conn", None) or self._connect()
         try:
@@ -251,7 +270,21 @@ class FactCache:
                 conn.execute(
                     """INSERT OR REPLACE INTO path_facts(workspace, path, role, config_digest, context_digest, blob_digest, kind, parser_version, settings_digest, env_digest, fact_json, size, updated_at)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                    (workspace, path, role, config_digest, context_digest, blob_digest, kind, parser_version, settings_digest, env_digest, text, int(size), time.time()),
+                    (
+                        workspace,
+                        path,
+                        role,
+                        config_digest,
+                        context_digest,
+                        blob_digest,
+                        kind,
+                        parser_version,
+                        settings_digest,
+                        env_digest,
+                        text,
+                        int(size),
+                        time.time(),
+                    ),
                 )
                 conn.execute("COMMIT")
             except Exception:
@@ -278,7 +311,9 @@ class FactCache:
         conn = self._connect()
         try:
             if role is None:
-                rows = conn.execute("SELECT * FROM path_facts WHERE workspace=?", (workspace,)).fetchall()
+                rows = conn.execute(
+                    "SELECT * FROM path_facts WHERE workspace=?", (workspace,)
+                ).fetchall()
             else:
                 rows = conn.execute(
                     "SELECT * FROM path_facts WHERE workspace=? AND role=?", (workspace, role)
@@ -395,8 +430,14 @@ class FactCache:
     def invalidate_dependency(self, workspace: str, dependency: str) -> dict[str, Any]:
         closure = self.affected(workspace, [dependency])
         kinds = set(closure.get("dependency_kinds") or [])
-        reason = "config_changed" if "config" in kinds else ("context_changed" if kinds else "dependency_changed")
-        path_owners = [owner[len("path:") :] for owner in closure["affected"] if owner.startswith("path:")]
+        reason = (
+            "config_changed"
+            if "config" in kinds
+            else ("context_changed" if kinds else "dependency_changed")
+        )
+        path_owners = [
+            owner[len("path:") :] for owner in closure["affected"] if owner.startswith("path:")
+        ]
         for path in path_owners:
             self.delete_path_fact(workspace, path)
         if path_owners:
@@ -430,7 +471,9 @@ class FactCache:
 
     def _clear_invalidation(self, conn: sqlite3.Connection, workspace: str, path: str) -> None:
         try:
-            conn.execute("DELETE FROM invalidations WHERE workspace=? AND path=?", (workspace, path))
+            conn.execute(
+                "DELETE FROM invalidations WHERE workspace=? AND path=?", (workspace, path)
+            )
         except sqlite3.Error:
             pass
 
@@ -485,7 +528,9 @@ class FactCache:
                     reason = "corrupt_fact"
                 else:
                     self.stats["hits"] += 1
-                    self.stats["hit_reasons"]["path_unchanged"] = self.stats["hit_reasons"].get("path_unchanged", 0) + 1
+                    self.stats["hit_reasons"]["path_unchanged"] = (
+                        self.stats["hit_reasons"].get("path_unchanged", 0) + 1
+                    )
                     self.stats["bytes_avoided"] += len(data)
                     return {
                         "fact": fact,
@@ -499,7 +544,13 @@ class FactCache:
         can_reuse_blob = existing is None or reason in ("new_path", "content_changed")
         if invalidated_reason:
             can_reuse_blob = False
-        if existing is not None and reason in ("config_changed", "context_changed", "parser_upgrade", "settings_changed", "env_changed"):
+        if existing is not None and reason in (
+            "config_changed",
+            "context_changed",
+            "parser_upgrade",
+            "settings_changed",
+            "env_changed",
+        ):
             can_reuse_blob = False
         if can_reuse_blob:
             blob_fact, blob_reason = self.get_blob_fact(
@@ -522,7 +573,9 @@ class FactCache:
                 )
                 reuse_reason = "path_moved_blob_reused" if existing is None else "blob_reused"
                 self.stats["hits"] += 1
-                self.stats["hit_reasons"][reuse_reason] = self.stats["hit_reasons"].get(reuse_reason, 0) + 1
+                self.stats["hit_reasons"][reuse_reason] = (
+                    self.stats["hit_reasons"].get(reuse_reason, 0) + 1
+                )
                 self.stats["bytes_avoided"] += len(data)
                 return {
                     "fact": blob_fact,
@@ -602,7 +655,9 @@ class FactCache:
                 item_role = item.get("role", role)
                 item_parser = item.get("parser", parser)
                 item_pver = str(item.get("parser_version", parser_version))
-                item_settings_digest = digest_json(item["settings"]) if "settings" in item else settings_digest
+                item_settings_digest = (
+                    digest_json(item["settings"]) if "settings" in item else settings_digest
+                )
                 item_env_digest = digest_json(item["env"]) if "env" in item else env_digest
                 item_config = str(item.get("config_digest", ""))
                 item_context = str(item.get("context_digest", ""))
@@ -638,14 +693,31 @@ class FactCache:
                             reason = "corrupt_fact"
                         else:
                             self.stats["hits"] += 1
-                            self.stats["hit_reasons"]["path_unchanged"] = self.stats["hit_reasons"].get("path_unchanged", 0) + 1
+                            self.stats["hit_reasons"]["path_unchanged"] = (
+                                self.stats["hit_reasons"].get("path_unchanged", 0) + 1
+                            )
                             self.stats["bytes_avoided"] += len(data)
-                            results.append({"path": path, "fact": fact, "hit": True, "reason": "path_unchanged", "blob_digest": blob_digest, "bytes_avoided": len(data)})
+                            results.append(
+                                {
+                                    "path": path,
+                                    "fact": fact,
+                                    "hit": True,
+                                    "reason": "path_unchanged",
+                                    "blob_digest": blob_digest,
+                                    "bytes_avoided": len(data),
+                                }
+                            )
                             continue
                 can_reuse_blob = existing is None or reason in ("new_path", "content_changed")
                 if invalidated_reason:
                     can_reuse_blob = False
-                if existing is not None and reason in ("config_changed", "context_changed", "parser_upgrade", "settings_changed", "env_changed"):
+                if existing is not None and reason in (
+                    "config_changed",
+                    "context_changed",
+                    "parser_upgrade",
+                    "settings_changed",
+                    "env_changed",
+                ):
                     can_reuse_blob = False
                 if can_reuse_blob:
                     brow = conn.execute(
@@ -662,29 +734,81 @@ class FactCache:
                             conn.execute(
                                 """INSERT OR REPLACE INTO path_facts(workspace, path, role, config_digest, context_digest, blob_digest, kind, parser_version, settings_digest, env_digest, fact_json, size, updated_at)
                                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                                (workspace, path, item_role, item_config, item_context, blob_digest, kind, item_pver, item_settings_digest, item_env_digest, text, len(data), time.time()),
+                                (
+                                    workspace,
+                                    path,
+                                    item_role,
+                                    item_config,
+                                    item_context,
+                                    blob_digest,
+                                    kind,
+                                    item_pver,
+                                    item_settings_digest,
+                                    item_env_digest,
+                                    text,
+                                    len(data),
+                                    time.time(),
+                                ),
                             )
-                            reuse_reason = "path_moved_blob_reused" if existing is None else "blob_reused"
+                            reuse_reason = (
+                                "path_moved_blob_reused" if existing is None else "blob_reused"
+                            )
                             self.stats["hits"] += 1
-                            self.stats["hit_reasons"][reuse_reason] = self.stats["hit_reasons"].get(reuse_reason, 0) + 1
+                            self.stats["hit_reasons"][reuse_reason] = (
+                                self.stats["hit_reasons"].get(reuse_reason, 0) + 1
+                            )
                             self.stats["bytes_avoided"] += len(data)
-                            results.append({"path": path, "fact": blob_fact, "hit": True, "reason": reuse_reason, "blob_digest": blob_digest, "bytes_avoided": len(data)})
+                            results.append(
+                                {
+                                    "path": path,
+                                    "fact": blob_fact,
+                                    "hit": True,
+                                    "reason": reuse_reason,
+                                    "blob_digest": blob_digest,
+                                    "bytes_avoided": len(data),
+                                }
+                            )
                             continue
                 conn.execute("SAVEPOINT item")
                 try:
                     t0 = time.perf_counter()
                     fact = fn(data)
                     elapsed = time.perf_counter() - t0
-                    self.stats["time_by_stage"][item_parser] = self.stats["time_by_stage"].get(item_parser, 0.0) + elapsed
+                    self.stats["time_by_stage"][item_parser] = (
+                        self.stats["time_by_stage"].get(item_parser, 0.0) + elapsed
+                    )
                     text = json.dumps(fact, sort_keys=True, separators=(",", ":"))
                     conn.execute(
                         "INSERT OR REPLACE INTO blob_facts(blob_digest, kind, parser_version, settings_digest, env_digest, fact_json, size, created_at) VALUES(?,?,?,?,?,?,?,?)",
-                        (blob_digest, kind, item_pver, item_settings_digest, item_env_digest, text, len(data), time.time()),
+                        (
+                            blob_digest,
+                            kind,
+                            item_pver,
+                            item_settings_digest,
+                            item_env_digest,
+                            text,
+                            len(data),
+                            time.time(),
+                        ),
                     )
                     conn.execute(
                         """INSERT OR REPLACE INTO path_facts(workspace, path, role, config_digest, context_digest, blob_digest, kind, parser_version, settings_digest, env_digest, fact_json, size, updated_at)
                         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                        (workspace, path, item_role, item_config, item_context, blob_digest, kind, item_pver, item_settings_digest, item_env_digest, text, len(data), time.time()),
+                        (
+                            workspace,
+                            path,
+                            item_role,
+                            item_config,
+                            item_context,
+                            blob_digest,
+                            kind,
+                            item_pver,
+                            item_settings_digest,
+                            item_env_digest,
+                            text,
+                            len(data),
+                            time.time(),
+                        ),
                     )
                     if invalidated_reason:
                         self._clear_invalidation(conn, workspace, path)
@@ -695,7 +819,16 @@ class FactCache:
                     raise
                 self.stats["misses"] += 1
                 self.stats["miss_reasons"][reason] = self.stats["miss_reasons"].get(reason, 0) + 1
-                results.append({"path": path, "fact": fact, "hit": False, "reason": reason, "blob_digest": blob_digest, "bytes_avoided": 0})
+                results.append(
+                    {
+                        "path": path,
+                        "fact": fact,
+                        "hit": False,
+                        "reason": reason,
+                        "blob_digest": blob_digest,
+                        "bytes_avoided": 0,
+                    }
+                )
             conn.execute("COMMIT")
         except Exception:
             try:
@@ -707,14 +840,20 @@ class FactCache:
             conn.close()
         return results
 
-    def reconcile(self, workspace: str, present_paths: Iterable[str], role: str | None = None) -> dict[str, Any]:
+    def reconcile(
+        self, workspace: str, present_paths: Iterable[str], role: str | None = None
+    ) -> dict[str, Any]:
         present = set(str(p) for p in present_paths)
         stored = self.list_paths(workspace, role=role)
         removed = sorted(set(stored) - present)
         for path in removed:
             self.delete_path_fact(workspace, path, role=role)
         self.stats["paths_removed"] += len(removed)
-        return {"removed": removed, "present": sorted(present & set(stored)), "added": sorted(present - set(stored))}
+        return {
+            "removed": removed,
+            "present": sorted(present & set(stored)),
+            "added": sorted(present - set(stored)),
+        }
 
     def integrity_check(self) -> bool:
         conn = self._connect()

@@ -77,7 +77,10 @@ check(
 check(
     "external tools record an explicit status",
     checks.get("semgrep", {}).get("status") in ("complete", "unavailable")
-    and (checks.get("semgrep", {}).get("status") == "complete" or "unavailable" in checks.get("semgrep", {}).get("status", "")),
+    and (
+        checks.get("semgrep", {}).get("status") == "complete"
+        or "unavailable" in checks.get("semgrep", {}).get("status", "")
+    ),
 )
 check(
     "the registry documents the privacy rules in the ledger",

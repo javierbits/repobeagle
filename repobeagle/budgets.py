@@ -10,8 +10,9 @@ from __future__ import annotations
 import os
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any
 
 # Defaults preserve the existing archive limits and model preflight defaults.
 DEFAULT_LIMITS: dict[str, int] = {
@@ -99,7 +100,7 @@ class Budget:
         *,
         clock: Any = None,
         scope: str = "root",
-    ) -> "Budget":
+    ) -> Budget:
         limits = dict(DEFAULT_LIMITS)
         for key, value in (overrides or {}).items():
             if key not in HARD_CEILINGS:
@@ -118,7 +119,7 @@ class Budget:
         return b
 
     @classmethod
-    def from_env(cls, overrides: Mapping[str, int] | None = None) -> "Budget":
+    def from_env(cls, overrides: Mapping[str, int] | None = None) -> Budget:
         env_over = {}
         for key in HARD_CEILINGS:
             raw = os.environ.get(f"BEAGLE_BUDGET_{key.upper()}")
@@ -132,9 +133,7 @@ class Budget:
 
     def now(self) -> float:
         if self._clock is not None:
-            return float(
-                self._clock.time() if hasattr(self._clock, "time") else self._clock()
-            )
+            return float(self._clock.time() if hasattr(self._clock, "time") else self._clock())
         return time.monotonic()
 
     def elapsed(self) -> float:
@@ -173,7 +172,9 @@ class Budget:
             if field == "wall_seconds":
                 used = int(self.elapsed())
                 if used + amount > self.limits[field]:
-                    raise BudgetExceeded(field, self.limits[field], used + amount, scope or self._scope)
+                    raise BudgetExceeded(
+                        field, self.limits[field], used + amount, scope or self._scope
+                    )
                 return
             used = self.used.get(field, 0) + amount
             if used > self.limits[field]:

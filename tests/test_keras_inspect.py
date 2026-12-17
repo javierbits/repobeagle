@@ -10,8 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import repobeagle.hdf5_inspect as h5  # noqa: E402
-import repobeagle.keras_inspect as keras  # noqa: E402
+import repobeagle.hdf5_inspect as h5
+import repobeagle.keras_inspect as keras
 
 fail = 0
 
@@ -53,7 +53,11 @@ with tempfile.TemporaryDirectory() as td:
     p = td / "model.keras"
     p.write_bytes(keras_zip(benign_config, manifest={"keras_version": "3.1.0"}))
     res = keras.inspect_path(p)
-    check("benign Keras ZIP inspected", res["ok"] and res["keras_version"] == "3.1.0" and res["assets"] == ["assets/vocab.txt"], res)
+    check(
+        "benign Keras ZIP inspected",
+        res["ok"] and res["keras_version"] == "3.1.0" and res["assets"] == ["assets/vocab.txt"],
+        res,
+    )
     check("benign Keras data-only enforceable", res["data_only_enforceable"] is True)
 
     custom_config = {
@@ -74,42 +78,79 @@ with tempfile.TemporaryDirectory() as td:
 
     p3 = td / "old.keras"
     p3.write_bytes(keras_zip({**benign_config, "keras_version": "1.0.0"}))
-    check("unsupported Keras version is a gap", any(g["code"] == "unsupported_keras_version" for g in keras.inspect_path(p3)["gaps"]))
+    check(
+        "unsupported Keras version is a gap",
+        any(g["code"] == "unsupported_keras_version" for g in keras.inspect_path(p3)["gaps"]),
+    )
 
     p4 = td / "noweights.keras"
     p4.write_bytes(keras_zip(benign_config, weights=False))
     res = keras.inspect_path(p4)
-    check("missing Keras weights is a gap", not res["ok"] and any(g["code"] == "weights_missing" for g in res["gaps"]))
+    check(
+        "missing Keras weights is a gap",
+        not res["ok"] and any(g["code"] == "weights_missing" for g in res["gaps"]),
+    )
 
     p5 = td / "noconfig.keras"
     p5.write_bytes(keras_zip(None))
     res = keras.inspect_path(p5)
-    check("missing Keras config is a gap", not res["ok"] and any(g["code"] == "config_missing" for g in res["gaps"]))
+    check(
+        "missing Keras config is a gap",
+        not res["ok"] and any(g["code"] == "config_missing" for g in res["gaps"]),
+    )
 
     p6 = td / "misnamed.keras"
     p6.write_bytes(b"not a zip")
     res = keras.inspect_path(p6)
-    check("misnamed Keras file rejected", not res["ok"] and any(g["code"] == "not_a_keras_zip" for g in res["gaps"]))
+    check(
+        "misnamed Keras file rejected",
+        not res["ok"] and any(g["code"] == "not_a_keras_zip" for g in res["gaps"]),
+    )
 
     # HDF5 fixtures
-    hdata = HDF5 + b"\x00" * 16 + b"keras_version\x003.0.0\x00model_config\x00{\"class_name\":\"Sequential\"}\x00training_config\x00{}\x00" + b"\x00" * 32
+    hdata = (
+        HDF5
+        + b"\x00" * 16
+        + b'keras_version\x003.0.0\x00model_config\x00{"class_name":"Sequential"}\x00training_config\x00{}\x00'
+        + b"\x00" * 32
+    )
     hp = td / "model.h5"
     hp.write_bytes(hdata)
     res = h5.inspect_path(hp)
-    check("benign HDF5 metadata inspected", res["ok"] and "model_config" in res["metadata_keys"], res)
-    check("HDF5 reports actual inspection depth", res["inspection_depth"] == "superblock+metadata-strings")
+    check(
+        "benign HDF5 metadata inspected", res["ok"] and "model_config" in res["metadata_keys"], res
+    )
+    check(
+        "HDF5 reports actual inspection depth",
+        res["inspection_depth"] == "superblock+metadata-strings",
+    )
 
     hcustom = HDF5 + b"model_config\x00" + b"custom_objects\x00lambda\x00"
     res = h5.inspect_bytes(hcustom)
-    check("HDF5 custom objects/callable config detected", not res["ok"] and any(g["code"] == "hdf5_custom_objects" for g in res["gaps"]))
+    check(
+        "HDF5 custom objects/callable config detected",
+        not res["ok"] and any(g["code"] == "hdf5_custom_objects" for g in res["gaps"]),
+    )
     hext = HDF5 + b"model_config\x00ExternalLink\x00"
     res = h5.inspect_bytes(hext)
-    check("HDF5 external links not followed and flagged", not res["ok"] and any(g["code"] == "hdf5_external_links" for g in res["gaps"]))
+    check(
+        "HDF5 external links not followed and flagged",
+        not res["ok"] and any(g["code"] == "hdf5_external_links" for g in res["gaps"]),
+    )
     hver = b"\x89HDF\r\n\x1a\n" + bytes([9]) + b"model_config\x00"
-    check("unsupported HDF5 version flagged", any(g["code"] == "unsupported_hdf5_superblock_version" for g in h5.inspect_bytes(hver)["gaps"]))
+    check(
+        "unsupported HDF5 version flagged",
+        any(
+            g["code"] == "unsupported_hdf5_superblock_version"
+            for g in h5.inspect_bytes(hver)["gaps"]
+        ),
+    )
     hpart = HDF5 + b"keras_version\x003\x00"
     res = h5.inspect_bytes(hpart)
-    check("partial HDF5 without model_config is a gap", not res["ok"] and any(g["code"] == "hdf5_model_config_missing" for g in res["gaps"]))
+    check(
+        "partial HDF5 without model_config is a gap",
+        not res["ok"] and any(g["code"] == "hdf5_model_config_missing" for g in res["gaps"]),
+    )
     mis = td / "misnamed.h5"
     mis.write_bytes(b"not hdf5")
     check("misnamed HDF5 rejected", not h5.inspect_path(mis)["ok"])

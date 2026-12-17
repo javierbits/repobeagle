@@ -10,14 +10,13 @@ explicit instead of guessing. Every known item is counted once per logical locat
 from __future__ import annotations
 
 import hashlib
-import json
 import os
-import shutil
 import stat
 import unicodedata
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from .budgets import Budget, BudgetExceeded, Cancelled
 from .contracts import (
@@ -166,7 +165,9 @@ WEIGHT_FORMATS = frozenset(
         "coreml",
     }
 )
-ARCHIVE_FORMATS = frozenset({"zip", "tar", "gzip", "xz", "bz2", "jar", "wheel", "zstd", "7z", "rar"})
+ARCHIVE_FORMATS = frozenset(
+    {"zip", "tar", "gzip", "xz", "bz2", "jar", "wheel", "zstd", "7z", "rar"}
+)
 NATIVE_FORMATS = frozenset({"elf", "pe", "macho", "macho-fat", "wasm"})
 TEXT_FORMATS = frozenset(
     {
@@ -231,7 +232,8 @@ class Snapshot:
             "schema": self.schema,
             "schema_version": self.schema_version,
             "entries": [
-                {k: v for k, v in e.items() if k != "source"} for e in sorted(self.entries, key=lambda e: e["path"])
+                {k: v for k, v in e.items() if k != "source"}
+                for e in sorted(self.entries, key=lambda e: e["path"])
             ],
         }
         return digest_of(material)
@@ -360,7 +362,12 @@ def take_snapshot(
                         "mode": int(st.st_mode & 0o7777),
                         "status": "link",
                         "target": target,
-                        "gaps": [{"code": "symlink_not_followed", "reason": "links are inventory records only"}],
+                        "gaps": [
+                            {
+                                "code": "symlink_not_followed",
+                                "reason": "links are inventory records only",
+                            }
+                        ],
                     }
                 )
                 continue
@@ -445,7 +452,9 @@ def take_snapshot(
                         "size": st.st_size,
                         "mode": int(st.st_mode & 0o7777),
                         "status": "budget_exhausted",
-                        "gaps": [{"code": "budget_exhausted", "field": ex.field, "limit": ex.limit}],
+                        "gaps": [
+                            {"code": "budget_exhausted", "field": ex.field, "limit": ex.limit}
+                        ],
                     }
                 )
                 return
@@ -494,7 +503,9 @@ def take_snapshot(
                         "size": st.st_size,
                         "mode": int(st.st_mode & 0o7777),
                         "digest": digest,
-                        "materialized_ranges": ranges if huge_sparse else [{"start": 0, "end": st.st_size}],
+                        "materialized_ranges": ranges
+                        if huge_sparse
+                        else [{"start": 0, "end": st.st_size}],
                         "status": "partial" if huge_sparse else "present",
                         "gaps": gaps,
                     }
@@ -571,7 +582,11 @@ def classify_path(
     lower_name = p.name.lower()
     suffix = p.suffix.lower()
     declared = EXT_FORMATS.get(suffix)
-    if lower_name.endswith(".tar.gz") or lower_name.endswith(".tar.xz") or lower_name.endswith(".tar.bz2"):
+    if (
+        lower_name.endswith(".tar.gz")
+        or lower_name.endswith(".tar.xz")
+        or lower_name.endswith(".tar.bz2")
+    ):
         declared = "tar"
     detected = detect_signature(head[:4096])
     formats: list[str] = []
@@ -620,9 +635,13 @@ def classify_path(
         effective_status = "ambiguous"
     elif status == "present" and not declared and not detected:
         effective_status = "unsupported"
-        all_gaps.append({"code": "unknown_format", "reason": "no recognized extension or signature"})
-    primary = declared if declared and (not detected or formats == ["script", declared]) else (
-        formats[0] if formats else (declared or "unknown")
+        all_gaps.append(
+            {"code": "unknown_format", "reason": "no recognized extension or signature"}
+        )
+    primary = (
+        declared
+        if declared and (not detected or formats == ["script", declared])
+        else (formats[0] if formats else (declared or "unknown"))
     )
     rule_applicability = {
         "text": primary in TEXT_FORMATS or bool(interpreters),
@@ -661,12 +680,14 @@ class Inventory:
             "schema": self.schema,
             "schema_version": self.schema_version,
             "items": [i.to_dict() for i in sorted(self.items, key=lambda i: i.path)],
-            "unresolved": sorted((dict(u) for u in self.unresolved), key=lambda u: canonical_json(u)),
+            "unresolved": sorted(
+                (dict(u) for u in self.unresolved), key=lambda u: canonical_json(u)
+            ),
             "totals": dict(self.totals),
         }
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "Inventory":
+    def from_dict(cls, doc: Mapping[str, Any]) -> Inventory:
         check_schema("inventory", doc)
         extra = set(doc) - {"schema", "schema_version", "items", "unresolved", "totals"}
         if extra:
@@ -722,7 +743,9 @@ def enumerate_items(
         applicability: dict[str, Any] = {}
         if etype == "file" and status in ("present", "partial"):
             try:
-                head = bounded_read(path, 4096) if path.exists() and path.stat().st_size > 0 else b""
+                head = (
+                    bounded_read(path, 4096) if path.exists() and path.stat().st_size > 0 else b""
+                )
             except OSError as ex:
                 head = b""
                 gaps.append({"code": "unreadable", "reason": str(ex)})

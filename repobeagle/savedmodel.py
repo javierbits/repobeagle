@@ -6,8 +6,9 @@ executing any graph. Missing assets/variables and custom operations are explicit
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 MAX_BYTES = 32 * 1024 * 1024
 MAX_FIELDS = 500_000
@@ -161,7 +162,13 @@ def _text(buf: bytes, span: tuple[int, int]) -> str:
     return buf[span[0] : span[1]].decode("utf-8", "replace")
 
 
-def _parse_graph_def(buf: bytes, span: tuple[int, int], state: dict[str, int], ops: dict[str, int], nodes: list[dict[str, Any]]) -> None:
+def _parse_graph_def(
+    buf: bytes,
+    span: tuple[int, int],
+    state: dict[str, int],
+    ops: dict[str, int],
+    nodes: list[dict[str, Any]],
+) -> None:
     for fno, wire, val in _fields(buf, span[0], span[1], state):
         if fno == 1 and wire == 2:  # NodeDef
             node = {"name": "", "op": "", "inputs": []}
@@ -176,7 +183,9 @@ def _parse_graph_def(buf: bytes, span: tuple[int, int], state: dict[str, int], o
             nodes.append(node)
 
 
-def _parse_signature_def(buf: bytes, span: tuple[int, int], state: dict[str, int]) -> dict[str, Any]:
+def _parse_signature_def(
+    buf: bytes, span: tuple[int, int], state: dict[str, int]
+) -> dict[str, Any]:
     out = {"inputs": [], "outputs": [], "method_name": ""}
     for fno, wire, val in _fields(buf, span[0], span[1], state):
         if fno == 1 and wire == 2:  # inputs map
@@ -302,7 +311,9 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
             assets_dir = p / "assets"
             assets = sorted(x.name for x in assets_dir.iterdir()) if assets_dir.is_dir() else []
             missing_assets = [
-                a.get("name") for a in res.get("assets", []) if a.get("name") and a["name"] not in assets
+                a.get("name")
+                for a in res.get("assets", [])
+                if a.get("name") and a["name"] not in assets
             ]
             if missing_assets:
                 gaps.append({"code": "savedmodel_assets_missing", "assets": missing_assets})
@@ -321,4 +332,8 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
             "gaps": [{"code": "not_a_savedmodel"}],
         }
     except OSError as ex:
-        return {"ok": False, "format": "savedmodel", "gaps": [{"code": "unreadable", "reason": str(ex)}]}
+        return {
+            "ok": False,
+            "format": "savedmodel",
+            "gaps": [{"code": "unreadable", "reason": str(ex)}],
+        }

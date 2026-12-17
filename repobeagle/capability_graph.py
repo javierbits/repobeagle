@@ -14,9 +14,10 @@ import json
 import os
 import re
 from collections import deque
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 MAX_NODES = 20000
 MAX_EDGES = 50000
@@ -50,28 +51,38 @@ URL_RE = re.compile(r"https?://([A-Za-z0-9._-]+\.[A-Za-z]{2,})")
 SENSITIVE_RE = re.compile(
     r"(?i)(~/\.ssh|\.ssh/|\bid_rsa\b|\bid_ed25519\b|(?<![\w.-])\.env\b(?!\.(?:example|sample|template))|\.aws/credentials|\.npmrc|\.netrc|\.pypirc|\.git-credentials|\.docker/config\.json|\.kube/config|\.gnupg|Login\s+Data|cookies\.sqlite|wallet\.dat|\.config/gh/hosts|\.claude\.json|\.cursor/mcp\.json)"
 )
-DOWNLOAD_RE = re.compile(r"(?i)(\bcurl\b[^\n]*|\bwget\b[^\n]*|\bInvoke-WebRequest\b[^\n]*|\burlretrieve\s*\(|\bfetch\s*\(|\brequests\.get\s*\(|\baxios\.|\bhttp\.Get\s*\()")
+DOWNLOAD_RE = re.compile(
+    r"(?i)(\bcurl\b[^\n]*|\bwget\b[^\n]*|\bInvoke-WebRequest\b[^\n]*|\burlretrieve\s*\(|\bfetch\s*\(|\brequests\.get\s*\(|\baxios\.|\bhttp\.Get\s*\()"
+)
 SPAWN_RE = re.compile(
     r"(?i)(subprocess\.(?:run|Popen|call|check_output|check_call)|os\.(?:system|popen)|\bchild_process\b|\.execFile\(|\bexec\s*\(|\bexecSync\s*\(|Runtime\.getRuntime\(\)\.exec|Command::new\s*\(|os/exec|\bexec\.Command\s*\(|spawn\s*\(|\bos\.execute\s*\()"
 )
 WRITE_RE = re.compile(
     r"(?i)(open\s*\([^)]*['\"](?:w|a|wb|ab)['\"]|writeFile(?:Sync)?\s*\(|fs\.write|std::fs::write|os\.WriteFile|File\.write|>\s*[~/.A-Za-z0-9_-]+|>>\s*[~/.A-Za-z0-9_-]+)"
 )
-PRIV_RE = re.compile(r"(?i)(\bsudo\b|\bsetuid\b|chmod\s+[+]?[2467]|runas\b|requests_privilege|CAP_SYS_ADMIN|privileged\s*:\s*true)")
+PRIV_RE = re.compile(
+    r"(?i)(\bsudo\b|\bsetuid\b|chmod\s+[+]?[2467]|runas\b|requests_privilege|CAP_SYS_ADMIN|privileged\s*:\s*true)"
+)
 STARTUP_RE = re.compile(
     r"(?i)(crontab|systemctl\s+enable|launchctl\s+load|\.bashrc|\.zshrc|\.profile|startup\s+folder|CurrentVersion\\\\Run|autostart|/etc/rc\.local)"
 )
-DYNAMIC_CALL_RE = re.compile(r"(?i)(\beval\s*\(|\bexec\s*\(|getattr\s*\(|importlib\.import_module|Function\s*\(|setTimeout\s*\(\s*[A-Za-z_]|require\s*\(\s*[A-Za-z_])")
+DYNAMIC_CALL_RE = re.compile(
+    r"(?i)(\beval\s*\(|\bexec\s*\(|getattr\s*\(|importlib\.import_module|Function\s*\(|setTimeout\s*\(\s*[A-Za-z_]|require\s*\(\s*[A-Za-z_])"
+)
 IMPORT_PATTERNS = {
     "python": [
         re.compile(r"(?m)^\s*import\s+([A-Za-z_][A-Za-z0-9_.]*)"),
         re.compile(r"(?m)^\s*from\s+([A-Za-z_][A-Za-z0-9_.]*)\s+import\b"),
     ],
     "javascript": [
-        re.compile(r"""(?m)(?:import[^'"\n]*from\s*|require\s*\(\s*|import\s*\(\s*)['"]([^'"]+)['"]"""),
+        re.compile(
+            r"""(?m)(?:import[^'"\n]*from\s*|require\s*\(\s*|import\s*\(\s*)['"]([^'"]+)['"]"""
+        ),
     ],
     "typescript": [
-        re.compile(r"""(?m)(?:import[^'"\n]*from\s*|require\s*\(\s*|import\s*\(\s*)['"]([^'"]+)['"]"""),
+        re.compile(
+            r"""(?m)(?:import[^'"\n]*from\s*|require\s*\(\s*|import\s*\(\s*)['"]([^'"]+)['"]"""
+        ),
     ],
     "rust": [
         re.compile(r"(?m)^\s*use\s+([A-Za-z_][A-Za-z0-9_:]*)"),
@@ -109,7 +120,15 @@ LANG_BY_EXT = {
     ".zsh": "shell",
 }
 DOC_EXT = {".md", ".mdx", ".rst", ".txt", ".adoc"}
-LIFECYCLE = ("preinstall", "install", "postinstall", "prepare", "prepublish", "prepublishOnly", "prepack")
+LIFECYCLE = (
+    "preinstall",
+    "install",
+    "postinstall",
+    "prepare",
+    "prepublish",
+    "prepublishOnly",
+    "prepack",
+)
 CODE_LIKE = set(LANG_BY_EXT) | {".json", ".yaml", ".yml", ".toml"}
 
 
@@ -165,9 +184,7 @@ class CapabilityGraph:
         self.max_nodes = max_nodes
         self.max_edges = max_edges
 
-    def add_node(
-        self, node_id: str, node_type: str, label: str, **attrs: Any
-    ) -> str:
+    def add_node(self, node_id: str, node_type: str, label: str, **attrs: Any) -> str:
         if node_type not in NODE_TYPES:
             raise ValueError(f"unknown node type {node_type!r}")
         if node_id in self.nodes:
@@ -241,7 +258,9 @@ class CapabilityGraph:
             adj[src].sort(key=lambda e: (e.type, e.dst, e.file, e.line, e.evidence))
         return adj
 
-    def shortest_path(self, start: str, goal_predicate, max_depth: int = MAX_DEPTH) -> list[dict[str, Any]] | None:
+    def shortest_path(
+        self, start: str, goal_predicate, max_depth: int = MAX_DEPTH
+    ) -> list[dict[str, Any]] | None:
         if start not in self.nodes:
             return None
         if goal_predicate(start, self.nodes[start]):
@@ -265,11 +284,7 @@ class CapabilityGraph:
                         if i > 0:
                             prev = new_path[i - 1]
                             edge = next(
-                                (
-                                    x.to_dict()
-                                    for x in adj.get(prev, [])
-                                    if x.dst == nid
-                                ),
+                                (x.to_dict() for x in adj.get(prev, []) if x.dst == nid),
                                 None,
                             )
                         out.append({"node": self.nodes[nid].to_dict(), "edge": edge})
@@ -342,7 +357,15 @@ class CapabilityGraph:
         cycles = self.detect_cycles()
         explanations = {
             et: self.explain_capability(et)
-            for et in ("reads", "writes", "contacts", "downloads", "spawns", "requests_privilege", "registers_startup")
+            for et in (
+                "reads",
+                "writes",
+                "contacts",
+                "downloads",
+                "spawns",
+                "requests_privilege",
+                "registers_startup",
+            )
         }
         explanations = {k: v for k, v in explanations.items() if v}
         return {
@@ -363,7 +386,9 @@ def _scope_of(relpath: str) -> str:
     low = relpath.lower()
     if low.endswith(tuple(DOC_EXT)) or low.startswith(("docs/", "doc/")):
         return "doc"
-    if re.search(r"(^|/)(tests?|spec|__tests__|fixtures?)/", low) or re.search(r"(^|/)test_[^/]+$", low):
+    if re.search(r"(^|/)(tests?|spec|__tests__|fixtures?)/", low) or re.search(
+        r"(^|/)test_[^/]+$", low
+    ):
         return "test"
     return "code"
 
@@ -543,16 +568,48 @@ def _add_events(
             if local:
                 target = f"artifact:{local}"
                 graph.add_node(target, "artifact", local, path=local)
-                graph.add_edge(src_id, target, "imports", evidence=evidence, rule_id=ev["rule_id"], file=relpath, line=line, confidence=ev.get("confidence", "high"), scope=scope)
+                graph.add_edge(
+                    src_id,
+                    target,
+                    "imports",
+                    evidence=evidence,
+                    rule_id=ev["rule_id"],
+                    file=relpath,
+                    line=line,
+                    confidence=ev.get("confidence", "high"),
+                    scope=scope,
+                )
             else:
                 target = f"package:external:{spec}"
                 graph.add_node(target, "package", spec, external=True)
-                graph.add_edge(src_id, target, "imports", evidence=evidence, rule_id=ev["rule_id"], file=relpath, line=line, confidence=ev.get("confidence", "medium"), scope=scope, resolution="external")
+                graph.add_edge(
+                    src_id,
+                    target,
+                    "imports",
+                    evidence=evidence,
+                    rule_id=ev["rule_id"],
+                    file=relpath,
+                    line=line,
+                    confidence=ev.get("confidence", "medium"),
+                    scope=scope,
+                    resolution="external",
+                )
             continue
         if kind == "unresolved_call":
             target = f"action:unresolved:{ev['value']}"
             graph.add_node(target, "action", ev["value"], unresolved=True)
-            graph.add_edge(src_id, target, "spawns", evidence=evidence, rule_id=ev["rule_id"], file=relpath, line=line, confidence="low", scope=scope, resolution="unresolved")
+            graph.add_edge(
+                src_id,
+                target,
+                "spawns",
+                evidence=evidence,
+                rule_id=ev["rule_id"],
+                file=relpath,
+                line=line,
+                confidence="low",
+                scope=scope,
+                resolution="unresolved",
+            )
             continue
         node_type = ev["node_type"]
         value = str(ev["value"])
@@ -563,7 +620,17 @@ def _add_events(
         else:
             target = f"action:{kind}:{value}"
         graph.add_node(target, node_type, value, value=value)
-        graph.add_edge(src_id, target, kind, evidence=evidence, rule_id=ev["rule_id"], file=relpath, line=line, confidence=ev.get("confidence", "medium"), scope=scope)
+        graph.add_edge(
+            src_id,
+            target,
+            kind,
+            evidence=evidence,
+            rule_id=ev["rule_id"],
+            file=relpath,
+            line=line,
+            confidence=ev.get("confidence", "medium"),
+            scope=scope,
+        )
 
 
 def _command_events(command: str, line: int = 1) -> list[dict[str, Any]]:
@@ -616,14 +683,18 @@ def build_capability_graph(
     package_by_path = {p["path"]: p for p in packages}
     for pkg in packages:
         pid = f"package:{pkg['path'] or '.'}"
-        graph.add_node(pid, "package", pkg["name"], path=pkg["path"], kind=pkg.get("kind", "package"))
+        graph.add_node(
+            pid, "package", pkg["name"], path=pkg["path"], kind=pkg.get("kind", "package")
+        )
     graph.add_node("package:.", "package", root.name or "root", path="")
 
     files = []
     for p in sorted(root.rglob("*")):
         if not p.is_file() or p.is_symlink():
             continue
-        if any(part in (".git", "node_modules", "__pycache__", ".venv", "venv") for part in p.parts):
+        if any(
+            part in (".git", "node_modules", "__pycache__", ".venv", "venv") for part in p.parts
+        ):
             continue
         files.append(p)
     text_cache: dict[str, str] = {}
@@ -644,19 +715,59 @@ def build_capability_graph(
         aid = f"artifact:{relpath}"
         graph.add_node(aid, "artifact", relpath, path=relpath, scope=scope, lang=lang)
         if lang:
-            interp = {"python": "python", "javascript": "node", "typescript": "node", "rust": "rustc", "go": "go", "shell": "sh", "lua": "lua", "zig": "zig", "c": "cc", "cpp": "c++"}[lang]
+            interp = {
+                "python": "python",
+                "javascript": "node",
+                "typescript": "node",
+                "rust": "rustc",
+                "go": "go",
+                "shell": "sh",
+                "lua": "lua",
+                "zig": "zig",
+                "c": "cc",
+                "cpp": "c++",
+            }[lang]
             iid = f"interpreter:{interp}"
             graph.add_node(iid, "interpreter", interp)
-            graph.add_edge(aid, iid, "invokes", evidence="declared", rule_id="cap-interpreter", file=relpath, line=1, confidence="high", scope=scope)
+            graph.add_edge(
+                aid,
+                iid,
+                "invokes",
+                evidence="declared",
+                rule_id="cap-interpreter",
+                file=relpath,
+                line=1,
+                confidence="high",
+                scope=scope,
+            )
         events = _capability_events(text, lang)
-        _add_events(graph, aid, events, relpath=relpath, scope=scope, evidence="inferred", root=root, lang=lang)
+        _add_events(
+            graph,
+            aid,
+            events,
+            relpath=relpath,
+            scope=scope,
+            evidence="inferred",
+            root=root,
+            lang=lang,
+        )
         # Entry points from executable scripts with shebangs (code only)
         if scope == "code" and text.startswith("#!") and lang:
             eid = f"entry:script:{relpath}"
             graph.add_node(eid, "entry_point", relpath, kind="script")
             if eid not in graph.entry_points:
                 graph.entry_points.append(eid)
-            graph.add_edge(eid, aid, "invokes", evidence="declared", rule_id="cap-script-entry", file=relpath, line=1, confidence="high", scope="code")
+            graph.add_edge(
+                eid,
+                aid,
+                "invokes",
+                evidence="declared",
+                rule_id="cap-script-entry",
+                file=relpath,
+                line=1,
+                confidence="high",
+                scope="code",
+            )
 
     # Package manifests: lifecycle scripts, bins, entry points
     for pkg in packages:
@@ -677,25 +788,68 @@ def build_capability_graph(
                     cmd = str(scripts[name])
                     line = _line_of(text, f'"{name}"')
                     eid = f"entry:lifecycle:{relp}:{name}"
-                    graph.add_node(eid, "entry_point", f"{name} script", kind="lifecycle", command=cmd)
+                    graph.add_node(
+                        eid, "entry_point", f"{name} script", kind="lifecycle", command=cmd
+                    )
                     if eid not in graph.entry_points:
                         graph.entry_points.append(eid)
                     target = _referenced_file(cmd, root, relp)
                     if target:
-                        graph.add_edge(eid, f"artifact:{target}", "invokes", evidence="declared", rule_id="cap-lifecycle-script", file=relp, line=line, confidence="high", scope="code")
+                        graph.add_edge(
+                            eid,
+                            f"artifact:{target}",
+                            "invokes",
+                            evidence="declared",
+                            rule_id="cap-lifecycle-script",
+                            file=relp,
+                            line=line,
+                            confidence="high",
+                            scope="code",
+                        )
                     else:
                         act = f"action:command:{cmd[:80]}"
                         graph.add_node(act, "action", cmd[:160], command=cmd)
-                        graph.add_edge(eid, act, "spawns", evidence="declared", rule_id="cap-lifecycle-command", file=relp, line=line, confidence="medium", scope="code")
-                    _add_events(graph, eid, _command_events(cmd, line), relpath=relp, scope="code", evidence="declared", root=root, lang=None)
-                for bname, bpath in (doc.get("bin") or {}).items() if isinstance(doc.get("bin"), dict) else []:
+                        graph.add_edge(
+                            eid,
+                            act,
+                            "spawns",
+                            evidence="declared",
+                            rule_id="cap-lifecycle-command",
+                            file=relp,
+                            line=line,
+                            confidence="medium",
+                            scope="code",
+                        )
+                    _add_events(
+                        graph,
+                        eid,
+                        _command_events(cmd, line),
+                        relpath=relp,
+                        scope="code",
+                        evidence="declared",
+                        root=root,
+                        lang=None,
+                    )
+                for bname, bpath in (
+                    (doc.get("bin") or {}).items() if isinstance(doc.get("bin"), dict) else []
+                ):
                     target = str(bpath)
                     eid = f"entry:bin:{relp}:{bname}"
                     graph.add_node(eid, "entry_point", f"bin {bname}", kind="bin", command=target)
                     if eid not in graph.entry_points:
                         graph.entry_points.append(eid)
                     if (base / target).is_file():
-                        graph.add_edge(eid, f"artifact:{str((base / target).relative_to(root))}", "invokes", evidence="declared", rule_id="cap-bin", file=relp, line=1, confidence="high", scope="code")
+                        graph.add_edge(
+                            eid,
+                            f"artifact:{(base / target).relative_to(root)!s}",
+                            "invokes",
+                            evidence="declared",
+                            rule_id="cap-bin",
+                            file=relp,
+                            line=1,
+                            confidence="high",
+                            scope="code",
+                        )
                 deps = {}
                 for sec in ("dependencies", "devDependencies", "optionalDependencies"):
                     if isinstance(doc.get(sec), dict):
@@ -703,19 +857,36 @@ def build_capability_graph(
                 pid = f"package:{pkg['path'] or '.'}"
                 for dep in sorted(deps):
                     local_pkg = next(
-                        (
-                            q
-                            for q in packages
-                            if q["name"] == dep and (q["path"] != pkg["path"])
-                        ),
+                        (q for q in packages if q["name"] == dep and (q["path"] != pkg["path"])),
                         None,
                     )
                     if local_pkg:
-                        graph.add_edge(pid, f"package:{local_pkg['path'] or '.'}", "depends_on", evidence="declared", rule_id="cap-workspace-dep", file=relp, line=_line_of(text, f'"{dep}"'), confidence="high", scope="code")
+                        graph.add_edge(
+                            pid,
+                            f"package:{local_pkg['path'] or '.'}",
+                            "depends_on",
+                            evidence="declared",
+                            rule_id="cap-workspace-dep",
+                            file=relp,
+                            line=_line_of(text, f'"{dep}"'),
+                            confidence="high",
+                            scope="code",
+                        )
                     else:
                         tid = f"package:external:{dep}"
                         graph.add_node(tid, "package", dep, external=True)
-                        graph.add_edge(pid, tid, "depends_on", evidence="declared", rule_id="cap-npm-dep", file=relp, line=_line_of(text, f'"{dep}"'), confidence="high", scope="code", resolution="external")
+                        graph.add_edge(
+                            pid,
+                            tid,
+                            "depends_on",
+                            evidence="declared",
+                            rule_id="cap-npm-dep",
+                            file=relp,
+                            line=_line_of(text, f'"{dep}"'),
+                            confidence="high",
+                            scope="code",
+                            resolution="external",
+                        )
 
     # Build systems and language manifests
     for relpath, text in sorted(text_cache.items()):
@@ -726,15 +897,36 @@ def build_capability_graph(
             graph.add_node(eid, "entry_point", f"build {base_name}", kind="build")
             if eid not in graph.entry_points:
                 graph.entry_points.append(eid)
-            graph.add_edge(eid, f"artifact:{relpath}", "invokes", evidence="declared", rule_id="cap-build-entry", file=relpath, line=1, confidence="high", scope="code")
+            graph.add_edge(
+                eid,
+                f"artifact:{relpath}",
+                "invokes",
+                evidence="declared",
+                rule_id="cap-build-entry",
+                file=relpath,
+                line=1,
+                confidence="high",
+                scope="code",
+            )
             for m in re.finditer(r"(?m)^\s*([A-Za-z0-9_.-]+)\s*=\s*([A-Za-z0-9_.:]+)", text):
                 if "console_scripts" in text or "scripts" in low or base_name == "pyproject.toml":
                     pass
             if base_name == "pyproject.toml" and "build-backend" in text:
-                _add_events(graph, eid, _capability_events(text, "python"), relpath=relpath, scope="code", evidence="declared", root=root, lang="python")
+                _add_events(
+                    graph,
+                    eid,
+                    _capability_events(text, "python"),
+                    relpath=relpath,
+                    scope="code",
+                    evidence="declared",
+                    root=root,
+                    lang="python",
+                )
         if base_name == "cargo.toml":
             pid = f"package:{Path(relpath).parent.as_posix() if str(Path(relpath).parent) != '.' else '.'}"
-            graph.add_node(pid, "package", Path(relpath).parent.name or "crate", path=str(Path(relpath).parent))
+            graph.add_node(
+                pid, "package", Path(relpath).parent.name or "crate", path=str(Path(relpath).parent)
+            )
             if "build.rs" in text:
                 build = (root / Path(relpath).parent / "build.rs").as_posix()
                 if build in text_cache:
@@ -742,13 +934,32 @@ def build_capability_graph(
                     graph.add_node(eid, "entry_point", "cargo build.rs", kind="build")
                     if eid not in graph.entry_points:
                         graph.entry_points.append(eid)
-                    graph.add_edge(eid, f"artifact:{build}", "invokes", evidence="declared", rule_id="cap-cargo-build", file=relpath, line=_line_of(text, "build.rs"), confidence="high", scope="code")
+                    graph.add_edge(
+                        eid,
+                        f"artifact:{build}",
+                        "invokes",
+                        evidence="declared",
+                        rule_id="cap-cargo-build",
+                        file=relpath,
+                        line=_line_of(text, "build.rs"),
+                        confidence="high",
+                        scope="code",
+                    )
         if base_name in ("makefile", "justfile"):
             eid = f"entry:build:{relpath}"
             graph.add_node(eid, "entry_point", f"{base_name} build", kind="build")
             if eid not in graph.entry_points:
                 graph.entry_points.append(eid)
-            _add_events(graph, eid, _capability_events(text, "shell"), relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
+            _add_events(
+                graph,
+                eid,
+                _capability_events(text, "shell"),
+                relpath=relpath,
+                scope="code",
+                evidence="declared",
+                root=root,
+                lang=None,
+            )
 
     # IDE tasks, workspace settings, dev containers, notebooks
     for relpath, text in sorted(text_cache.items()):
@@ -766,8 +977,27 @@ def build_capability_graph(
                 graph.add_node(eid, "entry_point", f"notebook cell {ci}", kind="notebook")
                 if eid not in graph.entry_points:
                     graph.entry_points.append(eid)
-                graph.add_edge(eid, f"artifact:{relpath}", "invokes", evidence="declared", rule_id="cap-notebook-cell", file=relpath, line=1, confidence="medium", scope="code")
-                _add_events(graph, eid, _capability_events(src, "python"), relpath=relpath, scope="code", evidence="declared", root=root, lang="python")
+                graph.add_edge(
+                    eid,
+                    f"artifact:{relpath}",
+                    "invokes",
+                    evidence="declared",
+                    rule_id="cap-notebook-cell",
+                    file=relpath,
+                    line=1,
+                    confidence="medium",
+                    scope="code",
+                )
+                _add_events(
+                    graph,
+                    eid,
+                    _capability_events(src, "python"),
+                    relpath=relpath,
+                    scope="code",
+                    evidence="declared",
+                    root=root,
+                    lang="python",
+                )
         if low == ".vscode/tasks.json" or low.endswith("/tasks.json"):
             try:
                 doc = json.loads(text)
@@ -780,10 +1010,25 @@ def build_capability_graph(
                 args = task.get("args") or []
                 cmdline = " ".join([str(cmd)] + [str(a) for a in args if isinstance(a, (str, int))])
                 eid = f"entry:ide-task:{relpath}:{ti}"
-                graph.add_node(eid, "entry_point", task.get("label") or f"task {ti}", kind="ide-task", command=cmdline)
+                graph.add_node(
+                    eid,
+                    "entry_point",
+                    task.get("label") or f"task {ti}",
+                    kind="ide-task",
+                    command=cmdline,
+                )
                 if eid not in graph.entry_points:
                     graph.entry_points.append(eid)
-                _add_events(graph, eid, _command_events(cmdline, _line_of(text, str(cmd) if cmd else "tasks")), relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
+                _add_events(
+                    graph,
+                    eid,
+                    _command_events(cmdline, _line_of(text, str(cmd) if cmd else "tasks")),
+                    relpath=relpath,
+                    scope="code",
+                    evidence="declared",
+                    root=root,
+                    lang=None,
+                )
         if low.endswith("devcontainer.json"):
             try:
                 doc = json.loads(text)
@@ -797,15 +1042,58 @@ def build_capability_graph(
                 for key in ("postCreateCommand", "postStartCommand", "initializeCommand"):
                     val = doc.get(key)
                     if isinstance(val, str):
-                        _add_events(graph, eid, _command_events(val, _line_of(text, key)), relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
+                        _add_events(
+                            graph,
+                            eid,
+                            _command_events(val, _line_of(text, key)),
+                            relpath=relpath,
+                            scope="code",
+                            evidence="declared",
+                            root=root,
+                            lang=None,
+                        )
                 if doc.get("privileged") or doc.get("capAdd"):
-                    ev = {"kind": "requests_privilege", "node_type": "action", "value": "privileged", "line": _line_of(text, "privileged"), "rule_id": "cap-devcontainer-privilege", "confidence": "high"}
-                    _add_events(graph, eid, [ev], relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
+                    ev = {
+                        "kind": "requests_privilege",
+                        "node_type": "action",
+                        "value": "privileged",
+                        "line": _line_of(text, "privileged"),
+                        "rule_id": "cap-devcontainer-privilege",
+                        "confidence": "high",
+                    }
+                    _add_events(
+                        graph,
+                        eid,
+                        [ev],
+                        relpath=relpath,
+                        scope="code",
+                        evidence="declared",
+                        root=root,
+                        lang=None,
+                    )
                 mounts = doc.get("mounts")
                 if mounts:
-                    ev = {"kind": "reads", "node_type": "resource", "value": "host-mount", "line": _line_of(text, "mounts"), "rule_id": "cap-devcontainer-mount", "confidence": "medium"}
-                    _add_events(graph, eid, [ev], relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
-        if low in (".mcp.json", ".cursor/mcp.json", ".claude/settings.json", ".claude.json") or "mcp" in low and low.endswith(".json"):
+                    ev = {
+                        "kind": "reads",
+                        "node_type": "resource",
+                        "value": "host-mount",
+                        "line": _line_of(text, "mounts"),
+                        "rule_id": "cap-devcontainer-mount",
+                        "confidence": "medium",
+                    }
+                    _add_events(
+                        graph,
+                        eid,
+                        [ev],
+                        relpath=relpath,
+                        scope="code",
+                        evidence="declared",
+                        root=root,
+                        lang=None,
+                    )
+        if low in (".mcp.json", ".cursor/mcp.json", ".claude/settings.json", ".claude.json") or (
+            "mcp" in low and low.endswith(".json")
+        ):
             try:
                 doc = json.loads(text)
             except ValueError:
@@ -823,10 +1111,35 @@ def build_capability_graph(
                 graph.add_node(eid, "entry_point", f"MCP {name}", kind="mcp", command=cmdline)
                 if eid not in graph.entry_points:
                     graph.entry_points.append(eid)
-                _add_events(graph, eid, _command_events(cmdline, _line_of(text, name)), relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
+                _add_events(
+                    graph,
+                    eid,
+                    _command_events(cmdline, _line_of(text, name)),
+                    relpath=relpath,
+                    scope="code",
+                    evidence="declared",
+                    root=root,
+                    lang=None,
+                )
                 if isinstance(spec.get("url"), str):
-                    ev = {"kind": "contacts", "node_type": "external_destination", "value": spec["url"].split("://", 1)[-1].split("/", 1)[0].lower(), "line": _line_of(text, "url"), "rule_id": "cap-mcp-url", "confidence": "high"}
-                    _add_events(graph, eid, [ev], relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
+                    ev = {
+                        "kind": "contacts",
+                        "node_type": "external_destination",
+                        "value": spec["url"].split("://", 1)[-1].split("/", 1)[0].lower(),
+                        "line": _line_of(text, "url"),
+                        "rule_id": "cap-mcp-url",
+                        "confidence": "high",
+                    }
+                    _add_events(
+                        graph,
+                        eid,
+                        [ev],
+                        relpath=relpath,
+                        scope="code",
+                        evidence="declared",
+                        root=root,
+                        lang=None,
+                    )
         if low.startswith(".github/workflows/") and low.endswith((".yml", ".yaml")):
             lines = text.splitlines()
             eid = f"entry:workflow:{relpath}"
@@ -836,19 +1149,65 @@ def build_capability_graph(
             for i, line in enumerate(lines, 1):
                 if "run:" in line:
                     cmd = line.split("run:", 1)[1].strip()
-                    _add_events(graph, eid, _command_events(cmd, i), relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
+                    _add_events(
+                        graph,
+                        eid,
+                        _command_events(cmd, i),
+                        relpath=relpath,
+                        scope="code",
+                        evidence="declared",
+                        root=root,
+                        lang=None,
+                    )
                     target = _referenced_file(cmd, root, relpath)
                     if target:
-                        graph.add_edge(eid, f"artifact:{target}", "invokes", evidence="declared", rule_id="cap-workflow-script", file=relpath, line=i, confidence="high", scope="code")
+                        graph.add_edge(
+                            eid,
+                            f"artifact:{target}",
+                            "invokes",
+                            evidence="declared",
+                            rule_id="cap-workflow-script",
+                            file=relpath,
+                            line=i,
+                            confidence="high",
+                            scope="code",
+                        )
                 if "uses:" in line:
                     action = line.split("uses:", 1)[1].strip().split()[0]
                     if action and not action.startswith("./"):
                         tid = f"package:external:action:{action}"
                         graph.add_node(tid, "package", action, external=True)
-                        graph.add_edge(eid, tid, "depends_on", evidence="declared", rule_id="cap-workflow-action", file=relpath, line=i, confidence="high", scope="code", resolution="external")
+                        graph.add_edge(
+                            eid,
+                            tid,
+                            "depends_on",
+                            evidence="declared",
+                            rule_id="cap-workflow-action",
+                            file=relpath,
+                            line=i,
+                            confidence="high",
+                            scope="code",
+                            resolution="external",
+                        )
                 if "write-all" in line or "contents: write" in line:
-                    ev = {"kind": "requests_privilege", "node_type": "action", "value": "workflow-permissions", "line": i, "rule_id": "cap-workflow-permission", "confidence": "high"}
-                    _add_events(graph, eid, [ev], relpath=relpath, scope="code", evidence="declared", root=root, lang=None)
+                    ev = {
+                        "kind": "requests_privilege",
+                        "node_type": "action",
+                        "value": "workflow-permissions",
+                        "line": i,
+                        "rule_id": "cap-workflow-permission",
+                        "confidence": "high",
+                    }
+                    _add_events(
+                        graph,
+                        eid,
+                        [ev],
+                        relpath=relpath,
+                        scope="code",
+                        evidence="declared",
+                        root=root,
+                        lang=None,
+                    )
 
     # Model loaders / templates
     for relpath, text in sorted(text_cache.items()):
@@ -871,15 +1230,45 @@ def build_capability_graph(
                             if isinstance(v, str) and "--" in v:
                                 mod = v.split("--", 1)[1].replace(".", "/") + ".py"
                                 if mod in text_cache:
-                                    graph.add_edge(eid, f"artifact:{mod}", "invokes", evidence="declared", rule_id="cap-auto-map", file=relpath, line=_line_of(text, str(v)), confidence="high", scope="code")
+                                    graph.add_edge(
+                                        eid,
+                                        f"artifact:{mod}",
+                                        "invokes",
+                                        evidence="declared",
+                                        rule_id="cap-auto-map",
+                                        file=relpath,
+                                        line=_line_of(text, str(v)),
+                                        confidence="high",
+                                        scope="code",
+                                    )
                                 else:
-                                    graph.add_edge(eid, f"action:unresolved:model:{mod}", "invokes", evidence="declared", rule_id="cap-auto-map", file=relpath, line=_line_of(text, str(v)), confidence="low", scope="code", resolution="unresolved")
+                                    graph.add_edge(
+                                        eid,
+                                        f"action:unresolved:model:{mod}",
+                                        "invokes",
+                                        evidence="declared",
+                                        rule_id="cap-auto-map",
+                                        file=relpath,
+                                        line=_line_of(text, str(v)),
+                                        confidence="low",
+                                        scope="code",
+                                        resolution="unresolved",
+                                    )
         if low.endswith((".jinja", ".jinja2", ".tmpl")):
             eid = f"entry:template:{relpath}"
             graph.add_node(eid, "entry_point", "chat template", kind="template")
             if eid not in graph.entry_points:
                 graph.entry_points.append(eid)
-            _add_events(graph, eid, _capability_events(text, "shell"), relpath=relpath, scope="code", evidence="inferred", root=root, lang=None)
+            _add_events(
+                graph,
+                eid,
+                _capability_events(text, "shell"),
+                relpath=relpath,
+                scope="code",
+                evidence="inferred",
+                root=root,
+                lang=None,
+            )
 
     # Git submodules / LFS as unresolved or external dependencies
     if ".gitmodules" in text_cache:
@@ -889,7 +1278,18 @@ def build_capability_graph(
             subpath = m.group(1).strip()
             tid = f"package:submodule:{subpath}"
             graph.add_node(tid, "package", subpath, submodule=True)
-            graph.add_edge("package:.", tid, "depends_on", evidence="declared", rule_id="cap-submodule", file=relp, line=_line_of(text, subpath), confidence="high", scope="code", resolution="external" if not (root / subpath).is_dir() else "resolved")
+            graph.add_edge(
+                "package:.",
+                tid,
+                "depends_on",
+                evidence="declared",
+                rule_id="cap-submodule",
+                file=relp,
+                line=_line_of(text, subpath),
+                confidence="high",
+                scope="code",
+                resolution="external" if not (root / subpath).is_dir() else "resolved",
+            )
     # Local cross-package dependency edges from workspace manifests
     for relpath, text in sorted(text_cache.items()):
         if Path(relpath).name == "package.json":
@@ -900,12 +1300,24 @@ def build_capability_graph(
             if not isinstance(doc, dict):
                 continue
             pkg_name = doc.get("name")
-            for dep in (doc.get("dependencies") or {}) if isinstance(doc.get("dependencies"), dict) else {}:
+            for dep in (
+                (doc.get("dependencies") or {}) if isinstance(doc.get("dependencies"), dict) else {}
+            ):
                 local = next((q for q in packages if q["name"] == dep), None)
                 if local:
                     srcp = Path(relpath).parent.as_posix()
                     srcp = "." if srcp == "." else srcp
-                    graph.add_edge(f"package:{srcp}", f"package:{local['path'] or '.'}", "depends_on", evidence="declared", rule_id="cap-workspace-dep", file=relpath, line=_line_of(text, dep), confidence="high", scope="code")
+                    graph.add_edge(
+                        f"package:{srcp}",
+                        f"package:{local['path'] or '.'}",
+                        "depends_on",
+                        evidence="declared",
+                        rule_id="cap-workspace-dep",
+                        file=relpath,
+                        line=_line_of(text, dep),
+                        confidence="high",
+                        scope="code",
+                    )
 
     # Observed trace edges (separate evidence kind)
     if trace:
@@ -932,7 +1344,15 @@ def build_capability_graph(
                 else:
                     tid = f"action:{etype}:{value}"
                 graph.add_node(tid, ntype, value, value=value, observed=True)
-                graph.add_edge(oid, tid, etype, evidence="observed", rule_id="cap-observed-trace", file="(trace)", line=0, confidence="high", scope="code")
+                graph.add_edge(
+                    oid,
+                    tid,
+                    etype,
+                    evidence="observed",
+                    rule_id="cap-observed-trace",
+                    file="(trace)",
+                    line=0,
+                    confidence="high",
+                    scope="code",
+                )
     return graph
-
-

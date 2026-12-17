@@ -543,7 +543,13 @@ def scan_capabilities(root, trace=None):
         result["entry_points"] = graph.get("entry_points") or []
         result["explanations"] = graph.get("explanations") or {}
     except Exception as ex:
-        result["graph"] = {"schema": "capability-graph", "schema_version": 1, "error": f"{type(ex).__name__}: {ex}", "nodes": [], "edges": []}
+        result["graph"] = {
+            "schema": "capability-graph",
+            "schema_version": 1,
+            "error": f"{type(ex).__name__}: {ex}",
+            "nodes": [],
+            "edges": [],
+        }
     return result
 
 
@@ -836,7 +842,8 @@ def analysis_cache_key(
         "scan_mode": scan_mode,
         "settings": settings,
         "limits": limits,
-        "platform": platform or f"{os.name}:{sys.platform}:{os.uname().machine if hasattr(os, 'uname') else ''}",
+        "platform": platform
+        or f"{os.name}:{sys.platform}:{os.uname().machine if hasattr(os, 'uname') else ''}",
         "headers": header_state,
         "parsers": parser_versions,
         "tools": tool_versions,
@@ -909,7 +916,9 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
     for _p in iter_files(src):
         _ext = _p.suffix.lower()
         if _ext in WEIGHT_EXT:
-            _kind = "safetensors" if _ext == ".safetensors" else "gguf" if _ext == ".gguf" else "model"
+            _kind = (
+                "safetensors" if _ext == ".safetensors" else "gguf" if _ext == ".gguf" else "model"
+            )
         elif _ext in ARCHIVE_EXT:
             _kind = "archive"
         elif _ext in BINARY_EXT:
@@ -922,9 +931,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
             _size = _p.stat().st_size
         except OSError:
             _size = None
-        inv_items.append(
-            {"id": rel(src, _p), "path": rel(src, _p), "kind": _kind, "size": _size}
-        )
+        inv_items.append({"id": rel(src, _p), "path": rel(src, _p), "kind": _kind, "size": _size})
     for _rule, _family, _neg in EVIDENCE_RULES:
         for _item in inv_items:
             if check_applicable(_rule, _item):
@@ -945,6 +952,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
         if tool_name == "semgrep":
             return item["kind"] == "text" and ext in COVERAGE_EXTS
         return item["kind"] in ("text", "package", "binary", "archive")
+
     if jobs is None:
         try:
             jobs = int(os.environ.get("BEAGLE_JOBS", "1") or 1)
@@ -1030,7 +1038,16 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
                 incomplete(name, "skipped: --max-seconds deadline reached")
                 skipped_deadline.add(idx)
                 continue
-            tasks.append(Task(fn=run_tool, args=(name, fn, versions), tool=name, item=name, kind="cpu", order=idx))
+            tasks.append(
+                Task(
+                    fn=run_tool,
+                    args=(name, fn, versions),
+                    tool=name,
+                    item=name,
+                    kind="cpu",
+                    order=idx,
+                )
+            )
         done_tasks = sched.run(tasks, deadline=deadline)
         collected: dict[int, tuple[Any, ...]] = {}
         for idx in skipped_deadline:
@@ -1038,7 +1055,14 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
                 tools[idx][0],
                 [],
                 None,
-                {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True, "status": "skipped", "reason": "deadline"},
+                {
+                    "findings": 0,
+                    "seconds": 0.0,
+                    "ok": False,
+                    "skipped": True,
+                    "status": "skipped",
+                    "reason": "deadline",
+                },
             )
         for task in done_tasks:
             idx = task.order
@@ -1046,13 +1070,30 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
             if task.status == "ok" and isinstance(task.result, tuple):
                 collected[idx] = task.result
             else:
-                reason = "deadline" if task.status == "cancelled" else f"{type(task.error).__name__}: {task.error}" if task.error else task.status
-                note = f"{name} cut by --max-seconds (still running)" if task.status == "cancelled" else f"{name} failed: {reason}"
+                reason = (
+                    "deadline"
+                    if task.status == "cancelled"
+                    else f"{type(task.error).__name__}: {task.error}"
+                    if task.error
+                    else task.status
+                )
+                note = (
+                    f"{name} cut by --max-seconds (still running)"
+                    if task.status == "cancelled"
+                    else f"{name} failed: {reason}"
+                )
                 collected[idx] = (
                     name,
                     [],
                     note,
-                    {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True, "status": "timed_out" if task.status == "cancelled" else "failed", "reason": reason},
+                    {
+                        "findings": 0,
+                        "seconds": 0.0,
+                        "ok": False,
+                        "skipped": True,
+                        "status": "timed_out" if task.status == "cancelled" else "failed",
+                        "reason": reason,
+                    },
                 )
                 incomplete(name, "cut by --max-seconds" if task.status == "cancelled" else note)
         ordered = [collected[i] for i in sorted(collected)]
@@ -1062,7 +1103,19 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
             if expired():
                 incomplete(name, "skipped: --max-seconds deadline reached")
                 ordered.append(
-                    (name, [], None, {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True, "status": "skipped", "reason": "deadline"})
+                    (
+                        name,
+                        [],
+                        None,
+                        {
+                            "findings": 0,
+                            "seconds": 0.0,
+                            "ok": False,
+                            "skipped": True,
+                            "status": "skipped",
+                            "reason": "deadline",
+                        },
+                    )
                 )
                 continue
             ordered.append(run_tool(name, fn, versions))
@@ -1085,7 +1138,12 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
                 hits = sum(1 for f in fs if f.get("file") == item["path"])
             events.record(name, item["id"], _status, reason=_reason, hits=hits)
     t = time.time()
-    agent_state: dict[str, Any] = {"complete": True, "skipped": [], "use_facts": bool(fact_workspace), "fact_workspace": fact_workspace}
+    agent_state: dict[str, Any] = {
+        "complete": True,
+        "skipped": [],
+        "use_facts": bool(fact_workspace),
+        "fact_workspace": fact_workspace,
+    }
     if expired():
         fs, n = [], 0
         agent_state["complete"] = False
@@ -1123,8 +1181,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
                     1
                     for f in fs
                     if f.get("file") == item["path"]
-                    and str(f.get("rule") or str(f.get("title") or "").split(":")[0])
-                    == _rule
+                    and str(f.get("rule") or str(f.get("title") or "").split(":")[0]) == _rule
                 )
                 events.record(_rule, item["id"], "completed", hits=hits)
     if agent_state.get("workspace"):
@@ -1941,7 +1998,9 @@ def detect_isolation_runtime(required_image_digest: bool = True):
         out["reason"] = "Docker is unavailable; no isolation boundary"
         return out
     if required_image_digest and not re.fullmatch(r"sha256:[0-9a-f]{64}", digest or ""):
-        out["reason"] = "isolated observation requires a worker image pinned by sha256 digest (BEAGLE_ISOLATION_IMAGE_DIGEST)"
+        out["reason"] = (
+            "isolated observation requires a worker image pinned by sha256 digest (BEAGLE_ISOLATION_IMAGE_DIGEST)"
+        )
         return out
     if digest:
         name, _, pinned = image.partition("@")
@@ -1970,13 +2029,17 @@ def detect_isolation_runtime(required_image_digest: bool = True):
         if runtime_pref in runtimes:
             out.update({"supported": True, "runtime": runtime_pref, "reason": "ok"})
         else:
-            out["reason"] = f"requested isolation runtime {runtime_pref!r} is not registered with Docker"
+            out["reason"] = (
+                f"requested isolation runtime {runtime_pref!r} is not registered with Docker"
+            )
         return out
     for candidate in TRACE_ISOLATION_RUNTIMES:
         if candidate in runtimes:
             out.update({"supported": True, "runtime": candidate, "reason": "ok"})
             return out
-    out["reason"] = "no stronger isolation runtime registered (install gVisor runsc or a VM runtime such as kata-runtime)"
+    out["reason"] = (
+        "no stronger isolation runtime registered (install gVisor runsc or a VM runtime such as kata-runtime)"
+    )
     return out
 
 
@@ -2115,7 +2178,9 @@ def run_trace(src, out, timeout=None, isolation=None, runtime=None, image=None):
     cleanup_verified = False
     cleanup_text = "container failed to start; no target container state was created"
     exit_code = r.returncode if r is not None else None
-    runtime_started = bool(timed_out or (exit_code is not None and exit_code not in (125, 126, 127)))
+    runtime_started = bool(
+        timed_out or (exit_code is not None and exit_code not in (125, 126, 127))
+    )
     try:
         trace_file = out / "trace.txt"
         trace_file.write_text(text, encoding="utf-8")
@@ -2145,7 +2210,11 @@ def run_trace(src, out, timeout=None, isolation=None, runtime=None, image=None):
                 continue
             exe_name = os.path.basename(m.group(1))
             argv_tokens = re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(2))
-            tail = argv_tokens[1:] if argv_tokens and os.path.basename(argv_tokens[0]) == exe_name else argv_tokens
+            tail = (
+                argv_tokens[1:]
+                if argv_tokens and os.path.basename(argv_tokens[0]) == exe_name
+                else argv_tokens
+            )
             if re.search(r"=\s*0\s*$", line):
                 successful_execve.append((exe_name, tail))
             else:
@@ -2170,7 +2239,15 @@ def run_trace(src, out, timeout=None, isolation=None, runtime=None, image=None):
         if runtime_started:
             try:
                 chk = subprocess.run(
-                    ["docker", "ps", "-a", "--filter", f"name=^{container_name}$", "--format", "{{.Names}}"],
+                    [
+                        "docker",
+                        "ps",
+                        "-a",
+                        "--filter",
+                        f"name=^{container_name}$",
+                        "--format",
+                        "{{.Names}}",
+                    ],
                     capture_output=True,
                     text=True,
                     timeout=15,
@@ -2178,11 +2255,24 @@ def run_trace(src, out, timeout=None, isolation=None, runtime=None, image=None):
                 still_present = bool((chk.stdout or "").strip())
                 if still_present:
                     try:
-                        subprocess.run(["docker", "rm", "-f", container_name], capture_output=True, text=True, timeout=15)
+                        subprocess.run(
+                            ["docker", "rm", "-f", container_name],
+                            capture_output=True,
+                            text=True,
+                            timeout=15,
+                        )
                     except Exception:
                         pass
                     post = subprocess.run(
-                        ["docker", "ps", "-a", "--filter", f"name=^{container_name}$", "--format", "{{.Names}}"],
+                        [
+                            "docker",
+                            "ps",
+                            "-a",
+                            "--filter",
+                            f"name=^{container_name}$",
+                            "--format",
+                            "{{.Names}}",
+                        ],
                         capture_output=True,
                         text=True,
                         timeout=15,
@@ -2196,7 +2286,9 @@ def run_trace(src, out, timeout=None, isolation=None, runtime=None, image=None):
                     )
                 elif chk.returncode == 0:
                     cleanup_verified = True
-                    cleanup_text = "container absence verified after --rm; disposable tmpfs discarded"
+                    cleanup_text = (
+                        "container absence verified after --rm; disposable tmpfs discarded"
+                    )
                 else:
                     cleanup_text = "container cleanup could not be independently verified"
             except Exception as ex:
@@ -2239,11 +2331,14 @@ def run_trace(src, out, timeout=None, isolation=None, runtime=None, image=None):
             "observation_complete": observation_complete,
             "cleanup_verified": cleanup_verified,
         },
-        "blocked_attempts": {"network": list((evidence.get("network") or []))},
+        "blocked_attempts": {"network": list(evidence.get("network") or [])},
         "cleanup": cleanup_text,
-        "output_tail": ((r.stderr if r is not None else "") + (r.stdout if r is not None else ""))[-300:],
+        "output_tail": ((r.stderr if r is not None else "") + (r.stdout if r is not None else ""))[
+            -300:
+        ],
     }
     return evidence, info
+
 
 def osv_db_dir():
     """Where osv-scanner caches its offline vulnerability databases."""

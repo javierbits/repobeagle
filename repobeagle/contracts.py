@@ -15,8 +15,9 @@ import fnmatch
 import hashlib
 import json
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 ACTION_PRECEDENCE: dict[str, int] = {
     "UNKNOWN": 0,
@@ -266,7 +267,9 @@ def acquired_content_digest(blobs: Sequence[Mapping[str, Any]]) -> str:
     items = sorted(
         (
             {
-                "path": b.get("path_in_manifest") if b.get("path_in_manifest") is not None else b.get("path"),
+                "path": b.get("path_in_manifest")
+                if b.get("path_in_manifest") is not None
+                else b.get("path"),
                 "digest": b.get("digest"),
             }
             for b in blobs
@@ -422,7 +425,7 @@ class Request:
         }
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "Request":
+    def from_dict(cls, doc: Mapping[str, Any]) -> Request:
         check_schema("request", doc)
         _reject_unknown(
             doc,
@@ -506,7 +509,7 @@ class ManifestEntry:
         }
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "ManifestEntry":
+    def from_dict(cls, doc: Mapping[str, Any]) -> ManifestEntry:
         if not isinstance(doc, Mapping):
             raise ContractError("manifest entry must be an object")
         allowed = {
@@ -559,7 +562,7 @@ class UnresolvedReference:
         }
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "UnresolvedReference":
+    def from_dict(cls, doc: Mapping[str, Any]) -> UnresolvedReference:
         if not isinstance(doc, Mapping):
             raise ContractError("unresolved reference must be an object")
         _reject_unknown(doc, {"reference", "reason", "affected_actions"}, "unresolved reference")
@@ -612,7 +615,7 @@ class Manifest:
         }
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "Manifest":
+    def from_dict(cls, doc: Mapping[str, Any]) -> Manifest:
         check_schema("manifest", doc)
         allowed = {
             "schema",
@@ -697,7 +700,7 @@ class InventoryItem:
         }
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "InventoryItem":
+    def from_dict(cls, doc: Mapping[str, Any]) -> InventoryItem:
         allowed = {
             "id",
             "parent_id",
@@ -750,22 +753,58 @@ class Coverage:
     """Separated coverage dimensions. A missing value is never a successful check."""
 
     manifest: dict[str, Any] = field(
-        default_factory=lambda: {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0}
+        default_factory=lambda: {
+            "eligible": 0,
+            "inspected": 0,
+            "partial": 0,
+            "skipped": 0,
+            "failed": 0,
+        }
     )
     text: dict[str, Any] = field(
-        default_factory=lambda: {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0}
+        default_factory=lambda: {
+            "eligible": 0,
+            "inspected": 0,
+            "partial": 0,
+            "skipped": 0,
+            "failed": 0,
+        }
     )
     archive: dict[str, Any] = field(
-        default_factory=lambda: {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0}
+        default_factory=lambda: {
+            "eligible": 0,
+            "inspected": 0,
+            "partial": 0,
+            "skipped": 0,
+            "failed": 0,
+        }
     )
     model: dict[str, Any] = field(
-        default_factory=lambda: {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0}
+        default_factory=lambda: {
+            "eligible": 0,
+            "inspected": 0,
+            "partial": 0,
+            "skipped": 0,
+            "failed": 0,
+        }
     )
     payload: dict[str, Any] = field(
-        default_factory=lambda: {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0}
+        default_factory=lambda: {
+            "eligible": 0,
+            "inspected": 0,
+            "partial": 0,
+            "skipped": 0,
+            "failed": 0,
+        }
     )
     dependency: dict[str, Any] = field(
-        default_factory=lambda: {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0}
+        default_factory=lambda: {
+            "eligible": 0,
+            "inspected": 0,
+            "partial": 0,
+            "skipped": 0,
+            "failed": 0,
+        }
     )
     bytes_inspected: int = 0
     bytes_eligible: int = 0
@@ -795,7 +834,7 @@ class Coverage:
         return out
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "Coverage":
+    def from_dict(cls, doc: Mapping[str, Any]) -> Coverage:
         check_schema("coverage", doc)
         _reject_unknown(
             doc,
@@ -830,7 +869,10 @@ class Coverage:
                 if not isinstance(v, int) or isinstance(v, bool) or v < 0:
                     raise ContractError(f"coverage.{dim}.{c} must be a non-negative integer")
                 vals[c] = v
-            if vals["inspected"] + vals["partial"] + vals["skipped"] + vals["failed"] > vals["eligible"]:
+            if (
+                vals["inspected"] + vals["partial"] + vals["skipped"] + vals["failed"]
+                > vals["eligible"]
+            ):
                 raise ContractError(f"coverage.{dim} counters exceed eligible")
             setattr(obj, dim, vals)
         return obj
@@ -897,7 +939,7 @@ class Inspection:
         }
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "Inspection":
+    def from_dict(cls, doc: Mapping[str, Any]) -> Inspection:
         check_schema("inspection", doc)
         allowed = {
             "schema",
@@ -986,7 +1028,7 @@ class Decision:
         }
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> "Decision":
+    def from_dict(cls, doc: Mapping[str, Any]) -> Decision:
         check_schema("decision", doc)
         allowed = {
             "schema",
@@ -1159,7 +1201,9 @@ def safety_consistent(report: Mapping[str, Any]) -> bool:
         return False
 
 
-def verify_report_identity(report: Mapping[str, Any], expected_digest: str | None = None) -> dict[str, Any]:
+def verify_report_identity(
+    report: Mapping[str, Any], expected_digest: str | None = None
+) -> dict[str, Any]:
     """Reader-level verification of claimed identity and derived safety consistency.
 
     Returns {ok, problems, fingerprint, display_only}. It never grants authorization
@@ -1180,7 +1224,9 @@ def verify_report_identity(report: Mapping[str, Any], expected_digest: str | Non
             check_schema("report-safety", safety)
         except UnknownSchema:
             display_only = True
-            problems.append("unknown safety schema version: display-only, authorization unavailable")
+            problems.append(
+                "unknown safety schema version: display-only, authorization unavailable"
+            )
         except ContractError as ex:
             problems.append(str(ex))
     if safety is not None and not display_only and not safety_consistent(report):

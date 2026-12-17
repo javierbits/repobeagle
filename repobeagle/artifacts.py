@@ -9,10 +9,7 @@ members are never counted as inspected.
 
 from __future__ import annotations
 
-import fnmatch
 import hashlib
-import io
-import json
 import os
 import re
 import stat
@@ -21,11 +18,12 @@ import tarfile
 import tempfile
 import unicodedata
 import zipfile
-from dataclasses import dataclass, field
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
-from .budgets import Budget, BudgetExceeded, Cancelled
+from .budgets import Budget, BudgetExceeded
 from .contracts import ContractError, strict_loads
 from .inventory import classify_path
 
@@ -107,7 +105,9 @@ def detect_format(path: str | Path, head: bytes = b"") -> str | None:
     if len(head) > 262 and head[257:262] == b"ustar":
         if name.endswith(".crate"):
             return "crate"
-        if name.endswith((".tgz", ".tar.gz")) and ("package/package.json" in name or name.endswith(".tgz")):
+        if name.endswith((".tgz", ".tar.gz")) and (
+            "package/package.json" in name or name.endswith(".tgz")
+        ):
             return "npm-tarball" if name.endswith(".tgz") else "tar"
         return "tar"
     for magic, fmt in NATIVE_MAGIC:
@@ -171,7 +171,9 @@ def _check_conflicts(names: list[str]) -> tuple[dict[str, str], list[dict[str, A
         fold = name.casefold()
         nfc = unicodedata.normalize("NFC", name)
         if fold in seen_fold and seen_fold[fold] != name:
-            gaps.append({"code": "normalized_name_collision", "name": name, "other": seen_fold[fold]})
+            gaps.append(
+                {"code": "normalized_name_collision", "name": name, "other": seen_fold[fold]}
+            )
             bad[name] = "collision"
         if nfc in seen_nfc and seen_nfc[nfc] != name:
             gaps.append({"code": "unicode_name_collision", "name": name, "other": seen_nfc[nfc]})
@@ -203,7 +205,14 @@ def _private_dest(dest: Path) -> Path:
     return dest
 
 
-def _copy_member(reader, out_path: Path, remaining_entry: int, remaining_total: int, budget: Budget | None, logical: str):
+def _copy_member(
+    reader,
+    out_path: Path,
+    remaining_entry: int,
+    remaining_total: int,
+    budget: Budget | None,
+    logical: str,
+):
     out_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     written = 0
     with open(out_path, "xb") as out:
@@ -282,9 +291,22 @@ def extract_archive(
     }
     if fmt in ("zstd", "7z", "rar"):
         result["gaps"].append({"code": "unsupported_compression", "format": fmt})
-        result["unmaterialized"].append({"path": prefix + archive.name, "reason": f"{fmt} unsupported"})
+        result["unmaterialized"].append(
+            {"path": prefix + archive.name, "reason": f"{fmt} unsupported"}
+        )
         return result
-    if fmt not in ("zip", "jar", "wheel", "keras", "tar", "crate", "npm-tarball", "gzip", "xz", "bz2"):
+    if fmt not in (
+        "zip",
+        "jar",
+        "wheel",
+        "keras",
+        "tar",
+        "crate",
+        "npm-tarball",
+        "gzip",
+        "xz",
+        "bz2",
+    ):
         result["gaps"].append({"code": "unsupported_archive", "format": fmt})
         return result
     # Multi-volume detection
@@ -292,10 +314,10 @@ def extract_archive(
     if re.search(r"\.(z\d{2}|part\d+\.rar|r\d{2})$", low):
         result["gaps"].append({"code": "multi_volume_unsupported"})
         return result
-    remaining_total = (
-        budget.remaining("expanded_bytes") if budget is not None else MAX_TOTAL_BYTES
+    remaining_total = budget.remaining("expanded_bytes") if budget is not None else MAX_TOTAL_BYTES
+    entry_limit = (
+        budget.limits.get("archive_entry_bytes", MAX_MEMBER_BYTES) if budget else MAX_MEMBER_BYTES
     )
-    entry_limit = budget.limits.get("archive_entry_bytes", MAX_MEMBER_BYTES) if budget else MAX_MEMBER_BYTES
     if depth > max_depth:
         result["gaps"].append({"code": "nesting_depth_limit", "depth": depth})
         return result
@@ -336,7 +358,9 @@ def extract_archive(
                 relp, reason = _canonical_member_path(name.rstrip("/") if info.is_dir() else name)
                 if relp is None:
                     skip(name, reason)
-                    result["gaps"].append({"code": "unsafe_member_path", "name": logical, "reason": reason})
+                    result["gaps"].append(
+                        {"code": "unsafe_member_path", "name": logical, "reason": reason}
+                    )
                     result["unmaterialized"].append({"path": logical, "reason": reason})
                     continue
                 mode = info.external_attr >> 16
@@ -359,27 +383,40 @@ def extract_archive(
                         continue
                 if info.file_size > entry_limit:
                     skip(name, f"entry larger than {entry_limit} bytes")
-                    result["gaps"].append({"code": "member_too_large", "name": logical, "size": info.file_size})
+                    result["gaps"].append(
+                        {"code": "member_too_large", "name": logical, "size": info.file_size}
+                    )
                     result["unmaterialized"].append({"path": logical, "reason": "entry size limit"})
                     continue
                 remaining_total = (
-                    budget.remaining("expanded_bytes") if budget is not None else MAX_TOTAL_BYTES - result["bytes"]
+                    budget.remaining("expanded_bytes")
+                    if budget is not None
+                    else MAX_TOTAL_BYTES - result["bytes"]
                 )
                 if remaining_total <= 0:
                     result["truncated"] = True
                     skip(name, "expanded byte budget reached")
-                    result["unmaterialized"].append({"path": logical, "reason": "expanded byte budget"})
+                    result["unmaterialized"].append(
+                        {"path": logical, "reason": "expanded byte budget"}
+                    )
                     continue
                 out_path = dest / relp
                 out_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
                 try:
                     with z.open(info) as src:
                         written, complete = _copy_member(
-                            src, out_path, min(entry_limit, info.file_size), remaining_total, budget, logical
+                            src,
+                            out_path,
+                            min(entry_limit, info.file_size),
+                            remaining_total,
+                            budget,
+                            logical,
                         )
                 except Exception as ex:
                     skip(name, f"unreadable: {ex}")
-                    result["gaps"].append({"code": "member_unreadable", "name": logical, "reason": str(ex)})
+                    result["gaps"].append(
+                        {"code": "member_unreadable", "name": logical, "reason": str(ex)}
+                    )
                     continue
                 result["bytes"] += written
                 if budget is not None:
@@ -389,7 +426,13 @@ def extract_archive(
                     result["truncated"] = True
                     skip(name, "entry truncated at the byte budget")
                 result["members"].append(
-                    {"path": logical, "type": "file", "size": written, "complete": complete, "local": str(out_path)}
+                    {
+                        "path": logical,
+                        "type": "file",
+                        "size": written,
+                        "complete": complete,
+                        "local": str(out_path),
+                    }
                 )
                 _maybe_recurse(
                     out_path, logical, result, budget, max_depth, depth, approved_origins
@@ -428,9 +471,22 @@ def extract_archive(
                 if not complete:
                     result["truncated"] = True
                 result["members"].append(
-                    {"path": prefix + out_name, "type": "file", "size": written, "complete": complete}
+                    {
+                        "path": prefix + out_name,
+                        "type": "file",
+                        "size": written,
+                        "complete": complete,
+                    }
                 )
-                _maybe_recurse(dest / out_name, prefix + out_name, result, budget, max_depth, depth, approved_origins)
+                _maybe_recurse(
+                    dest / out_name,
+                    prefix + out_name,
+                    result,
+                    budget,
+                    max_depth,
+                    depth,
+                    approved_origins,
+                )
             except (OSError, EOFError) as ex:
                 result["gaps"].append({"code": "compressed_stream_error", "reason": str(ex)})
             return result
@@ -460,7 +516,9 @@ def extract_archive(
                 relp, reason = _canonical_member_path(name.rstrip("/") if m.isdir() else name)
                 if relp is None:
                     skip(name, reason)
-                    result["gaps"].append({"code": "unsafe_member_path", "name": logical, "reason": reason})
+                    result["gaps"].append(
+                        {"code": "unsafe_member_path", "name": logical, "reason": reason}
+                    )
                     result["unmaterialized"].append({"path": logical, "reason": reason})
                     continue
                 if m.isdir():
@@ -482,16 +540,22 @@ def extract_archive(
                         continue
                 if m.size > entry_limit:
                     skip(name, f"entry larger than {entry_limit} bytes")
-                    result["gaps"].append({"code": "member_too_large", "name": logical, "size": m.size})
+                    result["gaps"].append(
+                        {"code": "member_too_large", "name": logical, "size": m.size}
+                    )
                     result["unmaterialized"].append({"path": logical, "reason": "entry size limit"})
                     continue
                 remaining_total = (
-                    budget.remaining("expanded_bytes") if budget is not None else MAX_TOTAL_BYTES - result["bytes"]
+                    budget.remaining("expanded_bytes")
+                    if budget is not None
+                    else MAX_TOTAL_BYTES - result["bytes"]
                 )
                 if remaining_total <= 0:
                     result["truncated"] = True
                     skip(name, "expanded byte budget reached")
-                    result["unmaterialized"].append({"path": logical, "reason": "expanded byte budget"})
+                    result["unmaterialized"].append(
+                        {"path": logical, "reason": "expanded byte budget"}
+                    )
                     continue
                 src = tf.extractfile(m)
                 if src is None:
@@ -511,13 +575,23 @@ def extract_archive(
                     result["truncated"] = True
                     skip(name, "entry truncated at the byte budget")
                 result["members"].append(
-                    {"path": logical, "type": "file", "size": written, "complete": complete, "local": str(out_path)}
+                    {
+                        "path": logical,
+                        "type": "file",
+                        "size": written,
+                        "complete": complete,
+                        "local": str(out_path),
+                    }
                 )
-                _maybe_recurse(out_path, logical, result, budget, max_depth, depth, approved_origins)
+                _maybe_recurse(
+                    out_path, logical, result, budget, max_depth, depth, approved_origins
+                )
     return result
 
 
-def _maybe_recurse(out_path: Path, logical: str, result: dict, budget, max_depth, depth, approved_origins):
+def _maybe_recurse(
+    out_path: Path, logical: str, result: dict, budget, max_depth, depth, approved_origins
+):
     try:
         with open(out_path, "rb") as fh:
             head = fh.read(4096)
@@ -630,7 +704,9 @@ def _inspect_elf(data: bytes) -> dict[str, Any]:
                 e_shstrndx,
             ) = struct.unpack_from(endian + "HHIIIIIHHHHHH", data, 16)
         out["arch"] = ELF_MACHINES.get(e_machine, f"machine_{e_machine}")
-        out["type"] = {1: "relocatable", 2: "executable", 3: "shared", 4: "core"}.get(e_type, str(e_type))
+        out["type"] = {1: "relocatable", 2: "executable", 3: "shared", 4: "core"}.get(
+            e_type, str(e_type)
+        )
         out["entry"] = e_entry
         # Program headers: PT_INTERP and PT_NOTE signature presence
         for i in range(min(e_phnum, 256)):
@@ -657,15 +733,39 @@ def _inspect_elf(data: bytes) -> dict[str, Any]:
             if off + e_shentsize > len(data):
                 break
             if cls == 2:
-                sh_name, sh_type, _flags, _addr, sh_offset, sh_size, sh_link, _info, _align, sh_entsize = (
-                    struct.unpack_from(endian + "IIQQQQIIQQ", data, off)
-                )
+                (
+                    sh_name,
+                    sh_type,
+                    _flags,
+                    _addr,
+                    sh_offset,
+                    sh_size,
+                    sh_link,
+                    _info,
+                    _align,
+                    sh_entsize,
+                ) = struct.unpack_from(endian + "IIQQQQIIQQ", data, off)
             else:
-                sh_name, sh_type, _flags, _addr, sh_offset, sh_size, sh_link, _info, _align, sh_entsize = (
-                    struct.unpack_from(endian + "IIIIIIIIII", data, off)
-                )
+                (
+                    sh_name,
+                    sh_type,
+                    _flags,
+                    _addr,
+                    sh_offset,
+                    sh_size,
+                    sh_link,
+                    _info,
+                    _align,
+                    sh_entsize,
+                ) = struct.unpack_from(endian + "IIIIIIIIII", data, off)
             sections.append(
-                {"type": sh_type, "offset": sh_offset, "size": sh_size, "link": sh_link, "entsize": sh_entsize}
+                {
+                    "type": sh_type,
+                    "offset": sh_offset,
+                    "size": sh_size,
+                    "link": sh_link,
+                    "entsize": sh_entsize,
+                }
             )
         for sec in sections:
             if sec["type"] == 6 and 0 <= sec["link"] < len(sections):  # SHT_DYNAMIC
@@ -684,9 +784,13 @@ def _inspect_elf(data: bytes) -> dict[str, Any]:
                         lib = _cstr(data, strsec["offset"] + val)
                         if lib:
                             out["libraries"].append(lib)
-            elif sec["type"] == 11 and sec["entsize"] and 0 <= sec["link"] < len(sections):  # SHT_DYNSYM
+            elif (
+                sec["type"] == 11 and sec["entsize"] and 0 <= sec["link"] < len(sections)
+            ):  # SHT_DYNSYM
                 strsec = sections[sec["link"]]
-                for pos in range(sec["offset"], min(len(data), sec["offset"] + sec["size"]), sec["entsize"]):
+                for pos in range(
+                    sec["offset"], min(len(data), sec["offset"] + sec["size"]), sec["entsize"]
+                ):
                     if pos + 24 > len(data):
                         break
                     st_name = struct.unpack_from(endian + "I", data, pos)[0]
@@ -740,7 +844,9 @@ def _inspect_pe(data: bytes) -> dict[str, Any]:
             num_rva_off = opt_off + 92
             dirs_off = opt_off + 96
         out["entry"] = entry
-        num_dirs = struct.unpack_from("<I", data, num_rva_off)[0] if num_rva_off + 4 <= len(data) else 0
+        num_dirs = (
+            struct.unpack_from("<I", data, num_rva_off)[0] if num_rva_off + 4 <= len(data) else 0
+        )
         dirs = []
         for i in range(min(num_dirs, 16)):
             if dirs_off + i * 8 + 8 > len(data):
@@ -748,7 +854,11 @@ def _inspect_pe(data: bytes) -> dict[str, Any]:
             rva, size = struct.unpack_from("<II", data, dirs_off + i * 8)
             dirs.append((rva, size))
         if len(dirs) > 4 and dirs[4][1] > 0:
-            out["signatures"] = {"present": True, "details": ["pe-certificate-table"], "size": dirs[4][1]}
+            out["signatures"] = {
+                "present": True,
+                "details": ["pe-certificate-table"],
+                "size": dirs[4][1],
+            }
         # Sections
         sec_off = opt_off + opt_size
         sections = []
@@ -758,7 +868,9 @@ def _inspect_pe(data: bytes) -> dict[str, Any]:
                 break
             name = data[off : off + 8].rstrip(b"\x00").decode("ascii", "replace")
             vsize, vaddr, raw_size, raw_ptr = struct.unpack_from("<IIII", data, off + 8)
-            sections.append({"name": name, "vaddr": vaddr, "vsize": vsize, "raw": raw_ptr, "raw_size": raw_size})
+            sections.append(
+                {"name": name, "vaddr": vaddr, "vsize": vsize, "raw": raw_ptr, "raw_size": raw_size}
+            )
 
         def rva_to_off(rva: int) -> int | None:
             for s in sections:
@@ -808,7 +920,12 @@ def _inspect_macho(data: bytes) -> dict[str, Any]:
             return {"ok": True, **out}
         endian = "<" if magic in (b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe") else ">"
         is64 = magic in (b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf")
-        if magic not in (b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf"):
+        if magic not in (
+            b"\xce\xfa\xed\xfe",
+            b"\xcf\xfa\xed\xfe",
+            b"\xfe\xed\xfa\xce",
+            b"\xfe\xed\xfa\xcf",
+        ):
             raise ValueError("bad Mach-O magic")
         if is64:
             cputype, _sub, filetype, ncmds, sizeofcmds, _flags, _res = struct.unpack_from(
@@ -823,7 +940,9 @@ def _inspect_macho(data: bytes) -> dict[str, Any]:
         out["bits"] = 64 if is64 else 32
         out["endian"] = "little" if endian == "<" else "big"
         out["arch"] = MACHO_CPUS.get(cputype, f"cpu_{cputype}")
-        out["type"] = {1: "object", 2: "executable", 6: "dylib", 8: "bundle"}.get(filetype, str(filetype))
+        out["type"] = {1: "object", 2: "executable", 6: "dylib", 8: "bundle"}.get(
+            filetype, str(filetype)
+        )
         for _ in range(min(ncmds, 4096)):
             if off + 8 > len(data):
                 break
@@ -1021,7 +1140,9 @@ def inspect_jar(path: str | Path, *, budget: Budget | None = None) -> dict[str, 
                         head = z.open(info).read(8)
                         if head[:4] == b"\xca\xfe\xba\xbe" and len(head) == 8:
                             major = struct.unpack_from(">H", head, 6)[0]
-                            out["class_versions"][str(major)] = out["class_versions"].get(str(major), 0) + 1
+                            out["class_versions"][str(major)] = (
+                                out["class_versions"].get(str(major), 0) + 1
+                            )
                     except Exception:
                         gaps.append({"code": "class_unreadable", "name": name})
             for line in manifest_text.splitlines():
@@ -1034,7 +1155,9 @@ def inspect_jar(path: str | Path, *, budget: Budget | None = None) -> dict[str, 
             cp = out["manifest"].get("Class-Path", "")
             out["dependencies"] = [x.strip() for x in cp.split() if x.strip()]
             if any(int(v) > 65 for v in out["class_versions"]):
-                gaps.append({"code": "unsupported_bytecode", "versions": sorted(out["class_versions"])})
+                gaps.append(
+                    {"code": "unsupported_bytecode", "versions": sorted(out["class_versions"])}
+                )
             if not out["classes"]:
                 gaps.append({"code": "jar_no_classes"})
     except (zipfile.BadZipFile, OSError) as ex:
@@ -1099,9 +1222,11 @@ def inspect_wheel(path: str | Path) -> dict[str, Any]:
                         try:
                             import base64
 
-                            got = base64.urlsafe_b64encode(
-                                hashlib.sha256(z.read(member)).digest()
-                            ).rstrip(b"=").decode()
+                            got = (
+                                base64.urlsafe_b64encode(hashlib.sha256(z.read(member)).digest())
+                                .rstrip(b"=")
+                                .decode()
+                            )
                             if got != want:
                                 out["record_mismatches"].append(member)
                         except Exception:
@@ -1116,7 +1241,11 @@ def inspect_wheel(path: str | Path) -> dict[str, Any]:
             else:
                 gaps.append({"code": "wheel_record_missing"})
     except (zipfile.BadZipFile, OSError) as ex:
-        return {"ok": False, "format": "wheel", "gaps": [{"code": "not_a_wheel", "reason": str(ex)}]}
+        return {
+            "ok": False,
+            "format": "wheel",
+            "gaps": [{"code": "not_a_wheel", "reason": str(ex)}],
+        }
     out["ok"] = not gaps
     return out
 
@@ -1140,7 +1269,14 @@ def inspect_npm_tarball(path: str | Path) -> dict[str, Any]:
             for m in members:
                 if m.name.startswith("/") or ".." in m.name.split("/"):
                     gaps.append({"code": "unsafe_member_path", "name": m.name})
-            pj = next((m for m in members if m.name.endswith("package/package.json") or m.name == "package.json"), None)
+            pj = next(
+                (
+                    m
+                    for m in members
+                    if m.name.endswith("package/package.json") or m.name == "package.json"
+                ),
+                None,
+            )
             if pj is None:
                 gaps.append({"code": "package_json_missing"})
             elif pj.size <= 2_000_000:
@@ -1153,19 +1289,33 @@ def inspect_npm_tarball(path: str | Path) -> dict[str, Any]:
                         "version": doc.get("version"),
                         "dependencies": doc.get("dependencies") or {},
                         "optionalDependencies": doc.get("optionalDependencies") or {},
-                        "bundledDependencies": doc.get("bundledDependencies") or doc.get("bundleDependencies") or [],
+                        "bundledDependencies": doc.get("bundledDependencies")
+                        or doc.get("bundleDependencies")
+                        or [],
                     }
                     scripts = doc.get("scripts") or {}
                     if isinstance(scripts, dict):
                         out["lifecycle_hooks"] = sorted(
                             k
                             for k in scripts
-                            if k in ("preinstall", "install", "postinstall", "prepare", "prepublish", "prepublishOnly")
+                            if k
+                            in (
+                                "preinstall",
+                                "install",
+                                "postinstall",
+                                "prepare",
+                                "prepublish",
+                                "prepublishOnly",
+                            )
                         )
                     if isinstance(doc.get("bin"), dict):
                         out["bins"] = doc["bin"]
     except (tarfile.TarError, OSError, ContractError) as ex:
-        return {"ok": False, "format": "npm-tarball", "gaps": [{"code": "bad_npm_tarball", "reason": str(ex)}]}
+        return {
+            "ok": False,
+            "format": "npm-tarball",
+            "gaps": [{"code": "bad_npm_tarball", "reason": str(ex)}],
+        }
     out["ok"] = not gaps
     return out
 
@@ -1186,7 +1336,14 @@ def inspect_crate(path: str | Path) -> dict[str, Any]:
             names = [m.name for m in tf.getmembers()]
             if any(n.startswith("/") or ".." in n.split("/") for n in names):
                 gaps.append({"code": "unsafe_member_path"})
-            cargo = next((m for m in tf.getmembers() if m.name.endswith("/Cargo.toml") or m.name == "Cargo.toml"), None)
+            cargo = next(
+                (
+                    m
+                    for m in tf.getmembers()
+                    if m.name.endswith("/Cargo.toml") or m.name == "Cargo.toml"
+                ),
+                None,
+            )
             if cargo is None:
                 gaps.append({"code": "cargo_toml_missing"})
             else:
@@ -1195,7 +1352,7 @@ def inspect_crate(path: str | Path) -> dict[str, Any]:
                     m = re.search(rf'(?m)^{key}\s*=\s*"([^"]+)"', text)
                     if m:
                         out["package"][key] = m.group(1)
-                out["build_script"] = "build = " in text and "build.rs" in text or any(
+                out["build_script"] = ("build = " in text and "build.rs" in text) or any(
                     n.endswith("build.rs") for n in names
                 )
                 out["proc_macro"] = bool(re.search(r"(?m)^\s*proc-macro\s*=\s*true", text))
@@ -1268,11 +1425,15 @@ def inspect_gitmodules(
             )
         elif depth >= max_depth:
             record["status"] = "depth_limit"
-            out["unmaterialized"].append({"path": path, "url": url, "reason": "submodule depth limit"})
+            out["unmaterialized"].append(
+                {"path": path, "url": url, "reason": "submodule depth limit"}
+            )
         else:
             record["status"] = "local"
             out["fetched"] += 1
-            nested = inspect_gitmodules(dirpath, approved_origins=approved_origins, max_depth=max_depth, depth=depth + 1)
+            nested = inspect_gitmodules(
+                dirpath, approved_origins=approved_origins, max_depth=max_depth, depth=depth + 1
+            )
             record["nested"] = nested.get("submodules", [])
             out["gaps"].extend(nested.get("gaps", []))
             out["unmaterialized"].extend(nested.get("unmaterialized", []))
@@ -1377,8 +1538,17 @@ def inspect_artifact(path: str | Path, *, budget: Budget | None = None) -> dict[
     }
 
 
-register_adapter(Adapter("archive", ("zip", "tar", "gzip", "xz", "bz2", "jar", "wheel", "keras"), inspect_artifact, extract_archive))
-register_adapter(Adapter("native", ("elf", "pe", "macho", "macho-fat", "wasm", "java-class"), inspect_native))
+register_adapter(
+    Adapter(
+        "archive",
+        ("zip", "tar", "gzip", "xz", "bz2", "jar", "wheel", "keras"),
+        inspect_artifact,
+        extract_archive,
+    )
+)
+register_adapter(
+    Adapter("native", ("elf", "pe", "macho", "macho-fat", "wasm", "java-class"), inspect_native)
+)
 register_adapter(Adapter("npm", ("npm-tarball",), inspect_npm_tarball))
 register_adapter(Adapter("crate", ("crate",), inspect_crate))
 register_adapter(Adapter("wheel", ("wheel",), inspect_wheel))

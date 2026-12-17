@@ -16,10 +16,11 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 SCHEMA = "repobeagle-receipt"
 SCHEMA_VERSION = 1
@@ -147,7 +148,9 @@ _SPKI_PREFIX = bytes.fromhex("302a300506032b6570032100")
 
 
 def _pem_body(text: str) -> bytes:
-    lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip() and not ln.startswith("-----")]
+    lines = [
+        ln.strip() for ln in text.strip().splitlines() if ln.strip() and not ln.startswith("-----")
+    ]
     return base64.b64decode("".join(lines))
 
 
@@ -219,6 +222,7 @@ def _utf16_key(key: str) -> bytes:
 
 def canonical_json_bytes(value: Any) -> bytes:
     """Deterministic canonical JSON (RFC 8785-style): UTF-16 key order, UTF-8, no floats."""
+
     def check(v: Any, depth: int = 0) -> Any:
         if depth > 64:
             raise CanonicalizationError("canonical JSON nesting too deep")
@@ -376,7 +380,9 @@ def build_receipt_payload(
     artifact_digest = validate_digest(artifact_digest, required=True, field="artifact_digest")
     manifest_digest = validate_digest(manifest_digest, field="manifest_digest")
     component_graph_digest = validate_digest(component_graph_digest, field="component_graph_digest")
-    dependency_graph_digest = validate_digest(dependency_graph_digest, field="dependency_graph_digest")
+    dependency_graph_digest = validate_digest(
+        dependency_graph_digest, field="dependency_graph_digest"
+    )
     policy_digest = validate_digest(policy_digest, field="policy_digest")
     report_fingerprint = validate_digest(report_fingerprint, field="report_fingerprint")
     payload: dict[str, Any] = {
@@ -433,19 +439,29 @@ class LocalKeySigner:
         return ed25519_sign(self.seed, message)
 
     @classmethod
-    def from_file(cls, path: str | Path, *, key_id: str | None = None, issuer: str = "local") -> "LocalKeySigner":
-        return cls(load_private_seed(Path(path).read_text(encoding="utf-8")), key_id=key_id, issuer=issuer)
+    def from_file(
+        cls, path: str | Path, *, key_id: str | None = None, issuer: str = "local"
+    ) -> LocalKeySigner:
+        return cls(
+            load_private_seed(Path(path).read_text(encoding="utf-8")), key_id=key_id, issuer=issuer
+        )
 
 
-def load_signer(config_path: str | Path | None = None, *, env: Mapping[str, str] | None = None) -> LocalKeySigner | None:
+def load_signer(
+    config_path: str | Path | None = None, *, env: Mapping[str, str] | None = None
+) -> LocalKeySigner | None:
     env = env if env is not None else os.environ
     if config_path:
         doc = json.loads(Path(config_path).read_text(encoding="utf-8"))
-        key_src = doc.get("private_key_hex") or doc.get("private_key_file") or doc.get("private_key")
+        key_src = (
+            doc.get("private_key_hex") or doc.get("private_key_file") or doc.get("private_key")
+        )
         if not key_src:
             return None
         seed = load_private_seed(key_src)
-        return LocalKeySigner(seed, key_id=doc.get("key_id"), issuer=str(doc.get("issuer") or "local"))
+        return LocalKeySigner(
+            seed, key_id=doc.get("key_id"), issuer=str(doc.get("issuer") or "local")
+        )
     if env.get("BEAGLE_RECEIPT_PRIVATE_KEY_HEX"):
         return LocalKeySigner(
             load_private_seed(env["BEAGLE_RECEIPT_PRIVATE_KEY_HEX"]),
@@ -454,7 +470,9 @@ def load_signer(config_path: str | Path | None = None, *, env: Mapping[str, str]
         )
     if env.get("BEAGLE_RECEIPT_PRIVATE_KEY_FILE"):
         return LocalKeySigner(
-            load_private_seed(Path(env["BEAGLE_RECEIPT_PRIVATE_KEY_FILE"]).read_text(encoding="utf-8")),
+            load_private_seed(
+                Path(env["BEAGLE_RECEIPT_PRIVATE_KEY_FILE"]).read_text(encoding="utf-8")
+            ),
             key_id=env.get("BEAGLE_RECEIPT_KEY_ID"),
             issuer=env.get("BEAGLE_RECEIPT_ISSUER", "local"),
         )
@@ -485,7 +503,7 @@ class TrustStore:
             }
 
     @classmethod
-    def from_file(cls, path: str | Path) -> "TrustStore":
+    def from_file(cls, path: str | Path) -> TrustStore:
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(doc, dict) or not isinstance(doc.get("keys"), list):
             raise ValueError("trust store must be an object with a keys list")
@@ -512,7 +530,9 @@ class TrustStore:
             ],
         }
 
-    def check(self, key_id: str, *, now: float, issued_at: float | None = None) -> tuple[bool, str, str]:
+    def check(
+        self, key_id: str, *, now: float, issued_at: float | None = None
+    ) -> tuple[bool, str, str]:
         rec = self.keys.get(key_id)
         if rec is None:
             return False, "unknown", "unknown_signer"
@@ -653,29 +673,59 @@ def verify_offline(
     expires_at = _parse_iso(payload.get("expires_at"))
     # freshness
     if expires_at is None:
-        result["freshness"] = {"status": "unknown", "valid": None, "reason": "offline freshness cannot be established: receipt has no valid expiry"}
+        result["freshness"] = {
+            "status": "unknown",
+            "valid": None,
+            "reason": "offline freshness cannot be established: receipt has no valid expiry",
+        }
         reasons.append("freshness_unknown")
     elif issued_at is not None and t + 300 < issued_at:
-        result["freshness"] = {"status": "not_yet_valid", "valid": False, "reason": "receipt issued in the future"}
+        result["freshness"] = {
+            "status": "not_yet_valid",
+            "valid": False,
+            "reason": "receipt issued in the future",
+        }
         reasons.append("receipt_not_yet_valid")
     elif t > expires_at:
         result["freshness"] = {"status": "expired", "valid": False, "reason": "receipt expired"}
         reasons.append("receipt_expired")
-    elif max_age_seconds is not None and issued_at is not None and t - issued_at > int(max_age_seconds):
-        result["freshness"] = {"status": "stale", "valid": False, "reason": "receipt older than max_age_seconds"}
+    elif (
+        max_age_seconds is not None
+        and issued_at is not None
+        and t - issued_at > int(max_age_seconds)
+    ):
+        result["freshness"] = {
+            "status": "stale",
+            "valid": False,
+            "reason": "receipt older than max_age_seconds",
+        }
         reasons.append("receipt_too_old")
     else:
-        result["freshness"] = {"status": "fresh", "valid": True, "reason": "within receipt validity window"}
+        result["freshness"] = {
+            "status": "fresh",
+            "valid": True,
+            "reason": "within receipt validity window",
+        }
     # bundle and signature
     if bundle is None:
         reasons.append("missing_bundle")
-        result["trust"] = {"valid": False, "key_id": None, "status": "missing", "reason": "missing_signature_sidecar"}
+        result["trust"] = {
+            "valid": False,
+            "key_id": None,
+            "status": "missing",
+            "reason": "missing_signature_sidecar",
+        }
     elif not isinstance(bundle, Mapping):
         reasons.append("bundle_invalid")
     elif bundle.get("alg") != SIGNATURE_ALG:
         result["verifier_available"] = False
         reasons.append("verifier_unavailable")
-        result["trust"] = {"valid": False, "key_id": bundle.get("key_id"), "status": "unavailable", "reason": f"unsupported signature algorithm {bundle.get('alg')!r}"}
+        result["trust"] = {
+            "valid": False,
+            "key_id": bundle.get("key_id"),
+            "status": "unavailable",
+            "reason": f"unsupported signature algorithm {bundle.get('alg')!r}",
+        }
     else:
         key_id = str(bundle.get("key_id") or "")
         sig_b64 = str(bundle.get("signature") or "")
@@ -687,11 +737,20 @@ def verify_offline(
         if expected_sha and expected_sha != "sha256:" + hashlib.sha256(raw).hexdigest():
             reasons.append("bundle_receipt_digest_mismatch")
             result["bundle_consistent"] = False
-        if bundle.get("signer_reference") and payload.get("signer_reference") and bundle.get("signer_reference") != payload.get("signer_reference"):
+        if (
+            bundle.get("signer_reference")
+            and payload.get("signer_reference")
+            and bundle.get("signer_reference") != payload.get("signer_reference")
+        ):
             reasons.append("signer_reference_mismatch")
             result["bundle_consistent"] = False
         trust_ok, trust_status, trust_reason = trust.check(key_id, now=t, issued_at=issued_at)
-        result["trust"] = {"valid": trust_ok, "key_id": key_id, "status": trust_status, "reason": trust_reason}
+        result["trust"] = {
+            "valid": trust_ok,
+            "key_id": key_id,
+            "status": trust_status,
+            "reason": trust_reason,
+        }
         if not trust_ok:
             reasons.append(trust_reason)
         rec = trust.keys.get(key_id)
@@ -749,9 +808,17 @@ def verify_offline(
         if expected_digest is None and checked == 0:
             file_ok = False
             mismatches.append("no_mutable_files_checked")
-        result["bytes_match"] = file_ok and not [m for m in mismatches if m in ("origin_mismatch", "action_mismatch", "digest_mismatch", "revision_mismatch")]
+        result["bytes_match"] = file_ok and not [
+            m
+            for m in mismatches
+            if m in ("origin_mismatch", "action_mismatch", "digest_mismatch", "revision_mismatch")
+        ]
     else:
-        result["bytes_match"] = not [m for m in mismatches if m in ("origin_mismatch", "action_mismatch", "digest_mismatch", "revision_mismatch")]
+        result["bytes_match"] = not [
+            m
+            for m in mismatches
+            if m in ("origin_mismatch", "action_mismatch", "digest_mismatch", "revision_mismatch")
+        ]
     reasons.extend(mismatches)
     # current policy compatibility
     if current_policy_digest is not None:
@@ -760,7 +827,11 @@ def verify_offline(
             reasons.append("policy_superseded")
     # parser obsolescence
     if parser_versions:
-        rpv = payload.get("parser_versions") if isinstance(payload.get("parser_versions"), dict) else {}
+        rpv = (
+            payload.get("parser_versions")
+            if isinstance(payload.get("parser_versions"), dict)
+            else {}
+        )
         for name, current in parser_versions.items():
             have = rpv.get(name)
             if have is None or _version_tuple(have) < _version_tuple(current):

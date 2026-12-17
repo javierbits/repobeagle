@@ -161,7 +161,9 @@ def _scan_one(repo, a, outdir):
     report = outdir / f"{_safe(full_name)}.json"
     argv = entry_command() + ["scan", target, "--json", str(report), "--no-color"] + _flags(a)
     try:
-        r = subprocess.run(argv, capture_output=True, text=True, timeout=3600, env={**os.environ, **_policy_env(a)})
+        r = subprocess.run(
+            argv, capture_output=True, text=True, timeout=3600, env={**os.environ, **_policy_env(a)}
+        )
     except subprocess.TimeoutExpired:
         return {"report": None, "error": "scan timed out after 3600 s"}
     try:

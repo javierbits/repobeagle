@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
-from safety_fakes import FakeTransport  # noqa: E402
-import repobeagle.cli as cli  # noqa: E402
-import repobeagle.model_sources as ms  # noqa: E402
+from safety_fakes import FakeTransport
+
+import repobeagle.cli as cli
+import repobeagle.model_sources as ms
 
 
 def sha(data: bytes) -> str:
@@ -65,7 +66,10 @@ class FakeProvider:
 
 class RangeFakeTransport(FakeTransport):
     def __init__(self, blobs, commit="c" * 40):
-        super().__init__({f"https://cdn.example.test/{commit}/{p}": {"body": b} for p, b in blobs.items()}, allow={"cdn.example.test"})
+        super().__init__(
+            {f"https://cdn.example.test/{commit}/{p}": {"body": b} for p, b in blobs.items()},
+            allow={"cdn.example.test"},
+        )
         self.payload_requests = []
 
     def request(self, url, headers=None, timeout=30):
@@ -82,7 +86,11 @@ class RangeFakeTransport(FakeTransport):
             return type(
                 "R",
                 (),
-                {"status": 206, "body": chunk, "headers": {"Content-Range": f"bytes {start}-{end}/{len(data)}"}},
+                {
+                    "status": 206,
+                    "body": chunk,
+                    "headers": {"Content-Range": f"bytes {start}-{end}/{len(data)}"},
+                },
             )()
         self.payload_requests.append((url, None))
         return super().request(url, headers, timeout)
@@ -128,7 +136,9 @@ base_files = {
 }
 
 # Dry run: resolves metadata, never transfers payload, download ALLOW
-rc, out, doc, td = run_get(["hf://owner/model", "--revision", "main", "--dry-run", "--json", "@JSON"], base_files)
+rc, out, doc, td = run_get(
+    ["hf://owner/model", "--revision", "main", "--dry-run", "--json", "@JSON"], base_files
+)
 check("dry-run exits ALLOW for download", rc == 0, f"rc={rc}")
 check(
     "dry-run transfers no payload",
@@ -137,33 +147,79 @@ check(
     and not any(r[1] is None for r in FakeProvider.transport.payload_requests),
     doc.get("result", {}).get("state"),
 )
-check("dry-run output has storage ID, identity, follow-up", "Storage ID:" in out and "Identity:" in out and "Follow-up:" in out and "dry run" in out)
-check("dry-run model structure shows declared headers", "Passed for 1 of 1 declared headers" in out, out)
+check(
+    "dry-run output has storage ID, identity, follow-up",
+    "Storage ID:" in out and "Identity:" in out and "Follow-up:" in out and "dry run" in out,
+)
+check(
+    "dry-run model structure shows declared headers",
+    "Passed for 1 of 1 declared headers" in out,
+    out,
+)
 check("dry-run payload integrity pending", "Payload integrity: Pending full digest checks" in out)
-check("dry-run JSON has exact identity and decision", doc["decision"]["outcome"] == "ALLOW" and doc["identity"]["resolved_revision"] == "c" * 40)
-check("dry-run decisions include quarantine only", "QUARANTINE_ONLY" in doc["decision"]["reason_codes"])
+check(
+    "dry-run JSON has exact identity and decision",
+    doc["decision"]["outcome"] == "ALLOW" and doc["identity"]["resolved_revision"] == "c" * 40,
+)
+check(
+    "dry-run decisions include quarantine only",
+    "QUARANTINE_ONLY" in doc["decision"]["reason_codes"],
+)
 
 # Fresh download: verified and stored in quarantine
-rc, out, doc, td = run_get(["hf://owner/model", "--revision", "main", "--json", "@JSON"], base_files)
+rc, out, doc, td = run_get(
+    ["hf://owner/model", "--revision", "main", "--json", "@JSON"], base_files
+)
 check("fresh download exits ALLOW", rc == 0, out)
-check("fresh download verified", doc["state"] == "verified" and doc["decision"]["outcome"] == "ALLOW", doc)
+check(
+    "fresh download verified",
+    doc["state"] == "verified" and doc["decision"]["outcome"] == "ALLOW",
+    doc,
+)
 state_root = Path(os.environ["BEAGLE_STATE_HOME"])
 blob_files = list((state_root / "blobs").rglob("*"))
 blob_files = [p for p in blob_files if p.is_file()]
-check("blobs stored privately", len(blob_files) >= 4 and all(oct(p.stat().st_mode & 0o777) == "0o600" for p in blob_files))
+check(
+    "blobs stored privately",
+    len(blob_files) >= 4 and all(oct(p.stat().st_mode & 0o777) == "0o600" for p in blob_files),
+)
 job_id = doc["storage_id"]
 
 # --from-id offline load + promotion
 dest = Path(tempfile.mkdtemp()) / "promoted"
 rc, out, doc2, _ = run_get(
-    ["--from-id", job_id, "--action", "load", "--loader", "safetensors", "--offline", "--dest", str(dest), "--json", "@JSON"],
+    [
+        "--from-id",
+        job_id,
+        "--action",
+        "load",
+        "--loader",
+        "safetensors",
+        "--offline",
+        "--dest",
+        str(dest),
+        "--json",
+        "@JSON",
+    ],
     state_home=state_root,
 )
-check("from-id offline load ALLOW promotes verified files", rc == 0 and (dest / "model.safetensors").is_file(), out)
-check("promoted file bytes match", (dest / "model.safetensors").read_bytes() == base_files["model.safetensors"])
-check("promoted bytes are read-only", oct((dest / "model.safetensors").stat().st_mode & 0o777) == "0o400")
+check(
+    "from-id offline load ALLOW promotes verified files",
+    rc == 0 and (dest / "model.safetensors").is_file(),
+    out,
+)
+check(
+    "promoted file bytes match",
+    (dest / "model.safetensors").read_bytes() == base_files["model.safetensors"],
+)
+check(
+    "promoted bytes are read-only",
+    oct((dest / "model.safetensors").stat().st_mode & 0o777) == "0o400",
+)
 # Download ALLOW never authorizes promotion
-rc, out, _, _ = run_get(["hf://owner/model", "--dest", str(Path(tempfile.mkdtemp()) / "x")], base_files)
+rc, out, _, _ = run_get(
+    ["hf://owner/model", "--dest", str(Path(tempfile.mkdtemp()) / "x")], base_files
+)
 check("download ALLOW cannot promote via --dest", rc == 4)
 
 # Interrupted transfer / changed shard holds and blocks
@@ -195,27 +251,68 @@ with tempfile.TemporaryDirectory() as td2:
         changed_doc = json.loads(out_json.read_text())
     finally:
         cli.HFProvider = orig
-check("changed shard holds acquisition and blocks", rc_changed == 2 and changed_doc["state"] == "held" and changed_doc["decision"]["outcome"] == "BLOCK", changed_doc.get("decision"))
+check(
+    "changed shard holds acquisition and blocks",
+    rc_changed == 2
+    and changed_doc["state"] == "held"
+    and changed_doc["decision"]["outcome"] == "BLOCK",
+    changed_doc.get("decision"),
+)
 
 # Custom code: execute blocked, data-only load allowed (A10)
 custom_files = dict(base_files)
 custom_files["custom.py"] = b"import os\nos.system('echo hi')\n"
 rc, out, doc4, td = run_get(
-    ["hf://owner/model", "--action", "load", "--loader", "safetensors", "--json", "@JSON"], custom_files
+    ["hf://owner/model", "--action", "load", "--loader", "safetensors", "--json", "@JSON"],
+    custom_files,
 )
-check("data-only load with prohibited custom code passes", rc == 0 and doc4["decision"]["outcome"] == "ALLOW", doc4.get("decision"))
-check("execute with custom code is blocked", doc4["decisions"]["execute"]["outcome"] == "BLOCK" and "PROHIBITED_CAPABILITY" in doc4["decisions"]["execute"]["reason_codes"])
-check("custom loader line present", "Custom Python loader: Present, execution forbidden by policy" in out)
+check(
+    "data-only load with prohibited custom code passes",
+    rc == 0 and doc4["decision"]["outcome"] == "ALLOW",
+    doc4.get("decision"),
+)
+check(
+    "execute with custom code is blocked",
+    doc4["decisions"]["execute"]["outcome"] == "BLOCK"
+    and "PROHIBITED_CAPABILITY" in doc4["decisions"]["execute"]["reason_codes"],
+)
+check(
+    "custom loader line present",
+    "Custom Python loader: Present, execution forbidden by policy" in out,
+)
 # Dry-run load without verified payloads is INSUFFICIENT
 rc, out, doc5, td = run_get(
-    ["hf://owner/model", "--action", "load", "--loader", "safetensors", "--dry-run", "--json", "@JSON"], custom_files
+    [
+        "hf://owner/model",
+        "--action",
+        "load",
+        "--loader",
+        "safetensors",
+        "--dry-run",
+        "--json",
+        "@JSON",
+    ],
+    custom_files,
 )
-check("dry-run load is INSUFFICIENT pending full digest checks", rc == 3 and doc5["decision"]["outcome"] == "INSUFFICIENT" and "Payload integrity: Pending full digest checks" in out, doc5.get("decision"))
-check("dry-run execute with custom code is BLOCK", doc5["decisions"]["execute"]["outcome"] == "BLOCK")
+check(
+    "dry-run load is INSUFFICIENT pending full digest checks",
+    rc == 3
+    and doc5["decision"]["outcome"] == "INSUFFICIENT"
+    and "Payload integrity: Pending full digest checks" in out,
+    doc5.get("decision"),
+)
+check(
+    "dry-run execute with custom code is BLOCK", doc5["decisions"]["execute"]["outcome"] == "BLOCK"
+)
 # UX table lines carry outcome and stable machine codes
 check(
     "decision table carries outcome and machine codes",
-    "Download to quarantine" in out and "ALLOW" in out and "Load with data-only path" in out and "INSUFFICIENT" in out and "Execute repository code" in out and "BLOCK" in out,
+    "Download to quarantine" in out
+    and "ALLOW" in out
+    and "Load with data-only path" in out
+    and "INSUFFICIENT" in out
+    and "Execute repository code" in out
+    and "BLOCK" in out,
     out,
 )
 

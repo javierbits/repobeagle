@@ -9,8 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import repobeagle.model_sources as ms  # noqa: E402
-from repobeagle.contracts import Manifest  # noqa: E402
+import repobeagle.model_sources as ms
+from repobeagle.contracts import Manifest
 
 fail = 0
 
@@ -31,12 +31,19 @@ r = ms.parse_model_uri("modelscope://owner/model")
 check("modelscope URI parsed", r.scheme == "modelscope" and "modelscope" in r.endpoint)
 r = ms.parse_model_uri("openface://owner/model")
 check("openface URI parsed", r.scheme == "hf" and "openface://" in r.uri)
-for bad in ("hf://onlyone", "hf://owner/name/extra", "ftp://owner/name", "hf://../x", "hf://owner/model?x=1"):
+for bad in (
+    "hf://onlyone",
+    "hf://owner/name/extra",
+    "ftp://owner/name",
+    "hf://../x",
+    "hf://owner/model?x=1",
+):
     try:
         ms.parse_model_uri(bad)
         check(f"invalid URI rejected {bad}", False)
     except ms.ModelSourceError:
         check(f"invalid URI rejected {bad}", True)
+
 
 # Fake provider: immutable commit, LFS vs git identities, roles, shards
 class FakeProvider(ms.ModelProvider):
@@ -76,13 +83,34 @@ prov = FakeProvider(snap)
 man = ms.build_model_manifest(snap, provider=prov)
 check("manifest has all 17 selected files", len(man.entries) == 17)
 roles = {e.path: e.role for e in man.entries}
-check("roles preserved (config/tokenizer/template/shard-map/code/weights)", roles["config.json"] == "config" and roles["tokenizer.json"] == "tokenizer" and roles["chat_template.jinja"] == "template" and roles["model.safetensors.index.json"] == "shard-map" and roles["custom.py"] == "code" and roles["model-00000-of-00012.safetensors"] == "weights")
-check("LFS SHA-256 and git object identities stay distinct", any(e.digest.startswith("sha256:") for e in man.entries) and any(e.digest.startswith("git-sha1:") for e in man.entries))
-check("more than eight shards supported", sum(1 for e in man.entries if e.path.endswith(".safetensors")) == 12)
-check("manifest validates against contract", Manifest.from_dict(man.to_dict()).to_dict() == man.to_dict())
+check(
+    "roles preserved (config/tokenizer/template/shard-map/code/weights)",
+    roles["config.json"] == "config"
+    and roles["tokenizer.json"] == "tokenizer"
+    and roles["chat_template.jinja"] == "template"
+    and roles["model.safetensors.index.json"] == "shard-map"
+    and roles["custom.py"] == "code"
+    and roles["model-00000-of-00012.safetensors"] == "weights",
+)
+check(
+    "LFS SHA-256 and git object identities stay distinct",
+    any(e.digest.startswith("sha256:") for e in man.entries)
+    and any(e.digest.startswith("git-sha1:") for e in man.entries),
+)
+check(
+    "more than eight shards supported",
+    sum(1 for e in man.entries if e.path.endswith(".safetensors")) == 12,
+)
+check(
+    "manifest validates against contract",
+    Manifest.from_dict(man.to_dict()).to_dict() == man.to_dict(),
+)
 check("manifest records resolved immutable revision", man.resolved_revision == "1" * 40)
 sel = ms.build_model_manifest(snap, provider=prov, selected_paths=["config.json", "tokenizer.json"])
-check("selected subset preserved exactly", sorted(e.path for e in sel.entries) == ["config.json", "tokenizer.json"])
+check(
+    "selected subset preserved exactly",
+    sorted(e.path for e in sel.entries) == ["config.json", "tokenizer.json"],
+)
 exc = ms.build_model_manifest(snap, provider=prov, exclude=["*.safetensors"])
 check("exclude filter applied", not any(e.path.endswith(".safetensors") for e in exc.entries))
 
@@ -98,8 +126,14 @@ dup_snap = ms.ResolvedSnapshot(
     catalog_identity="2" * 40,
 )
 dman = ms.build_model_manifest(dup_snap, provider=FakeProvider(dup_snap))
-check("duplicate paths recorded unresolved", any(u.reference == "config.json" and "duplicate" in u.reason for u in dman.unresolved))
-check("missing tokenizer recorded unresolved", any(u.reference == "tokenizer" for u in dman.unresolved))
+check(
+    "duplicate paths recorded unresolved",
+    any(u.reference == "config.json" and "duplicate" in u.reason for u in dman.unresolved),
+)
+check(
+    "missing tokenizer recorded unresolved",
+    any(u.reference == "tokenizer" for u in dman.unresolved),
+)
 
 # shard map reconciliation
 idx = {"weight_map": {"a": "s1.safetensors", "b": "s1.safetensors", "c": "s2.safetensors"}}
@@ -107,7 +141,10 @@ rec = ms.reconcile_shard_map(man, idx, ["s1.safetensors"])
 check("missing shard detected", rec["missing_shards"] == ["s2.safetensors"] and not rec["ok"])
 rec2 = ms.reconcile_shard_map(man, idx, ["s1.safetensors", "s2.safetensors", "extra.safetensors"])
 check("unexpected shard detected", rec2["unexpected_shards"] == ["extra.safetensors"])
-check("duplicate shard binding detected", rec2["duplicate_bindings"] == [{"shard": "s1.safetensors", "tensors": 2}])
+check(
+    "duplicate shard binding detected",
+    rec2["duplicate_bindings"] == [{"shard": "s1.safetensors", "tensors": 2}],
+)
 
 # Catalog resolution failure leaves unresolved in enforcing mode
 hf = ms.HFProvider(
@@ -120,7 +157,11 @@ try:
     hf.resolve(ref)
     check("missing catalog identity is unresolved", False)
 except ms.ModelSourceError as ex:
-    check("missing catalog identity is unresolved", ex.code == "CATALOG_IDENTITY_UNRESOLVED" and ex.unresolved)
+    check(
+        "missing catalog identity is unresolved",
+        ex.code == "CATALOG_IDENTITY_UNRESOLVED" and ex.unresolved,
+    )
+
 
 # HF provider parsing with fake transport (model/dataset/space + LFS vs git)
 class Resp:
@@ -142,6 +183,7 @@ class Resp:
 
 api_calls = []
 
+
 def fake_opener(req, timeout=None):
     url = req.full_url
     api_calls.append(url)
@@ -152,7 +194,12 @@ def fake_opener(req, timeout=None):
             json.dumps(
                 [
                     {"type": "file", "path": "config.json", "size": 10, "oid": "4" * 40},
-                    {"type": "file", "path": "model.safetensors", "size": 999, "lfs": {"oid": "5" * 64, "size": 999}},
+                    {
+                        "type": "file",
+                        "path": "model.safetensors",
+                        "size": 999,
+                        "lfs": {"oid": "5" * 64, "size": 999},
+                    },
                 ]
             ).encode()
         )
@@ -161,8 +208,17 @@ def fake_opener(req, timeout=None):
 
 hf2 = ms.HFProvider(transport=ms.Transport(ms.FetchPolicy(deny_private=False), opener=fake_opener))
 snap2 = hf2.resolve(ref)
-check("HF resolve pins commit and distinguishes identities", snap2.commit == "3" * 40 and {f.path: f.identity_kind for f in snap2.files}["model.safetensors"] == "lfs-sha256" and {f.path: f.identity_kind for f in snap2.files}["config.json"] == "git-object")
-check("HF file URL resolves pinned commit", "resolve/" + "3" * 40 in hf2.file_url(snap2, snap2.files[0]))
+check(
+    "HF resolve pins commit and distinguishes identities",
+    snap2.commit == "3" * 40
+    and {f.path: f.identity_kind for f in snap2.files}["model.safetensors"] == "lfs-sha256"
+    and {f.path: f.identity_kind for f in snap2.files}["config.json"] == "git-object",
+)
+check(
+    "HF file URL resolves pinned commit",
+    "resolve/" + "3" * 40 in hf2.file_url(snap2, snap2.files[0]),
+)
+
 
 # --- GGUF structural checks ---
 def gguf_bytes(version=3, kv=(), tensors=(), alignment=1):
@@ -198,15 +254,28 @@ hdr, data_start = gguf_bytes(tensors=[("t", [4], 0, 0)])
 res = ms.inspect_gguf_structure(hdr + b"x" * 4, data_start + 4)
 check("valid GGUF structure passes", res["ok"] and res["tensor_count"] == 1, res)
 res = ms.inspect_gguf_structure(hdr + b"x" * 4, data_start + 1)
-check("GGUF tensor out of bounds fails", not res["ok"] and any(g["code"] == "gguf_tensor_out_of_bounds" for g in res["gaps"]))
+check(
+    "GGUF tensor out of bounds fails",
+    not res["ok"] and any(g["code"] == "gguf_tensor_out_of_bounds" for g in res["gaps"]),
+)
 res = ms.inspect_gguf_structure(hdr[:12], data_start + 4)
-check("GGUF incomplete header is partial", not res["ok"] and any(g["code"] == "gguf_header_incomplete" for g in res["gaps"]))
+check(
+    "GGUF incomplete header is partial",
+    not res["ok"] and any(g["code"] == "gguf_header_incomplete" for g in res["gaps"]),
+)
 bad_ver, _ = gguf_bytes(version=99)
 check("unsupported GGUF version fails", not ms.inspect_gguf_structure(bad_ver, len(bad_ver))["ok"])
 bad_align, _ = gguf_bytes(tensors=[("t", [1], 0, 0)], alignment=3)
-check("non-power-of-two alignment fails", not ms.inspect_gguf_structure(bad_align, len(bad_align))["ok"])
+check(
+    "non-power-of-two alignment fails",
+    not ms.inspect_gguf_structure(bad_align, len(bad_align))["ok"],
+)
 overlap, ds = gguf_bytes(tensors=[("a", [8], 0, 0), ("b", [8], 0, 4)])
-check("overlapping GGUF tensors fail", not ms.inspect_gguf_structure(overlap + b"x" * 16, ds + 16)["ok"])
+check(
+    "overlapping GGUF tensors fail",
+    not ms.inspect_gguf_structure(overlap + b"x" * 16, ds + 16)["ok"],
+)
+
 
 # --- safetensors structural checks ---
 def st_bytes(header_obj, payload=b"\x00" * 8, raw_header=None):
@@ -214,7 +283,10 @@ def st_bytes(header_obj, payload=b"\x00" * 8, raw_header=None):
     return struct.pack("<Q", len(raw)) + raw + payload, 8 + len(raw) + len(payload)
 
 
-good = {"__metadata__": {"format": "pt"}, "a": {"dtype": "F32", "shape": [2], "data_offsets": [0, 8]}}
+good = {
+    "__metadata__": {"format": "pt"},
+    "a": {"dtype": "F32", "shape": [2], "data_offsets": [0, 8]},
+}
 buf, size = st_bytes(good)
 res = ms.inspect_safetensors_structure(buf, size)
 check("valid safetensors passes", res["ok"], res)
@@ -258,8 +330,26 @@ with tempfile.TemporaryDirectory() as td:
         resolver="fake",
         resolver_version="1",
         entries=[
-            ms.ManifestEntry(path="w.safetensors", type="file", role="weights", size=size, digest=None, source="fake", verification_scope="none", origin="https://example.test"),
-            ms.ManifestEntry(path="custom.py", type="file", role="code", size=10, digest=None, source="fake", verification_scope="none", origin="https://example.test"),
+            ms.ManifestEntry(
+                path="w.safetensors",
+                type="file",
+                role="weights",
+                size=size,
+                digest=None,
+                source="fake",
+                verification_scope="none",
+                origin="https://example.test",
+            ),
+            ms.ManifestEntry(
+                path="custom.py",
+                type="file",
+                role="code",
+                size=10,
+                digest=None,
+                source="fake",
+                verification_scope="none",
+                origin="https://example.test",
+            ),
         ],
     )
     assess = ms.assess_model_load(
@@ -267,17 +357,33 @@ with tempfile.TemporaryDirectory() as td:
     )
     check(
         "data-only loader with prohibited custom code can pass load assessment",
-        assess["ok"] and assess["data_only_enforceable"] and assess["custom_code_requires_execute_approval"],
+        assess["ok"]
+        and assess["data_only_enforceable"]
+        and assess["custom_code_requires_execute_approval"],
         assess,
     )
     assess_exec = ms.assess_model_load(
-        m2, loader="safetensors", staged_paths={"w.safetensors": wpath}, custom_code_prohibited=False
+        m2,
+        loader="safetensors",
+        staged_paths={"w.safetensors": wpath},
+        custom_code_prohibited=False,
     )
-    check("custom code allowed but not approved holds load", not assess_exec["ok"] and any(g["code"] == "custom_code_present" for g in assess_exec["gaps"]))
+    check(
+        "custom code allowed but not approved holds load",
+        not assess_exec["ok"]
+        and any(g["code"] == "custom_code_present" for g in assess_exec["gaps"]),
+    )
     assess_meta = ms.assess_model_load(m2, loader="safetensors", metadata_only=True)
-    check("metadata-only load assessment never implies structural inspection", not assess_meta["ok"] and any(g["code"] == "metadata_only" for g in assess_meta["gaps"]))
+    check(
+        "metadata-only load assessment never implies structural inspection",
+        not assess_meta["ok"] and any(g["code"] == "metadata_only" for g in assess_meta["gaps"]),
+    )
     assess_named = ms.assess_model_load(m2, loader=None)
-    check("unnamed loader holds load", not assess_named["ok"] and any(g["code"] == "loader_not_named" for g in assess_named["gaps"]))
+    check(
+        "unnamed loader holds load",
+        not assess_named["ok"]
+        and any(g["code"] == "loader_not_named" for g in assess_named["gaps"]),
+    )
     assess_missing = ms.assess_model_load(
         m2, loader="safetensors", staged_paths={"w.safetensors": td / "missing.safetensors"}
     )

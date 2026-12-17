@@ -369,7 +369,9 @@ def scan_repositories(packages, a, notes):
             if getattr(a, "org_require_policy", False):
                 env["BEAGLE_ORG_POLICY_REQUIRED"] = "1"
             try:
-                r = subprocess.run(argv, capture_output=True, text=True, timeout=3600, env={**os.environ, **env})
+                r = subprocess.run(
+                    argv, capture_output=True, text=True, timeout=3600, env={**os.environ, **env}
+                )
             except subprocess.TimeoutExpired:
                 return repo, {"error": "scan timed out after 3600 s"}
             try:

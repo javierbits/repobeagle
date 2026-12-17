@@ -1,4 +1,5 @@
 """Production agent rule pass. BEAGLE_BENCH_50K=1 enables full-size fixture."""
+
 import os
 import sys
 import tempfile

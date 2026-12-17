@@ -9,14 +9,14 @@ without loading any model or framework.
 
 from __future__ import annotations
 
-import json
 import math
 import re
 import struct
 import urllib.parse
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from .budgets import Budget
 from .contracts import (
@@ -24,15 +24,12 @@ from .contracts import (
     Manifest,
     ManifestEntry,
     UnresolvedReference,
-    canonical_json,
-    digest_of,
     resolve_selected_paths,
     selection_match,
 )
 from .fetch import _lfs_token
 from .modelmeta import (
     GGUF_MAX_BYTES,
-    WEIGHT_EXT,
     parse_header,
     parse_safetensors,
 )
@@ -109,7 +106,9 @@ class ModelRef:
         return f"{self.owner}/{self.name}"
 
 
-def parse_model_uri(uri: str, *, revision: str | None = None, endpoint: str | None = None) -> ModelRef:
+def parse_model_uri(
+    uri: str, *, revision: str | None = None, endpoint: str | None = None
+) -> ModelRef:
     """Parse hf:// / huggingface:// / modelscope:// / openface:// into a typed reference."""
     if not isinstance(uri, str) or "://" not in uri:
         raise ModelSourceError("invalid_uri", f"not a model URI: {uri!r}")
@@ -121,7 +120,13 @@ def parse_model_uri(uri: str, *, revision: str | None = None, endpoint: str | No
     repo_type = "model"
     if parts and parts[0].lower() in ("datasets", "dataset", "spaces", "space", "studios"):
         word = parts[0].lower()
-        repo_type = "dataset" if word in ("datasets", "dataset") else "space" if word in ("spaces", "space") else "studio"
+        repo_type = (
+            "dataset"
+            if word in ("datasets", "dataset")
+            else "space"
+            if word in ("spaces", "space")
+            else "studio"
+        )
         parts = parts[1:]
     if len(parts) != 2:
         raise ModelSourceError("invalid_uri", "model URI must be scheme://owner/name")
@@ -129,13 +134,13 @@ def parse_model_uri(uri: str, *, revision: str | None = None, endpoint: str | No
     if not REPO_ID_RE.fullmatch(f"{owner}/{name}"):
         raise ModelSourceError("invalid_repo_id", f"invalid model repository id {owner}/{name!r}")
     ep = endpoint or (
-        "https://www.modelscope.ai"
-        if scheme == "modelscope"
-        else "https://huggingface.co"
+        "https://www.modelscope.ai" if scheme == "modelscope" else "https://huggingface.co"
     )
     u = urllib.parse.urlsplit(ep)
     if u.scheme != "https" or not u.hostname or u.username or u.password:
-        raise ModelSourceError("invalid_endpoint", f"endpoint must be https without credentials: {ep!r}")
+        raise ModelSourceError(
+            "invalid_endpoint", f"endpoint must be https without credentials: {ep!r}"
+        )
     return ModelRef(
         scheme="hf" if scheme in ("hf", "huggingface", "openface") else scheme,
         repo_type=repo_type,
@@ -240,7 +245,8 @@ class HFProvider(ModelProvider):
         base = self._api_prefix(ref)
         try:
             rev_doc = self.transport.fetch_json(
-                f"{base}/revision/{urllib.parse.quote(revision, safe='')}", max_bytes=2 * 1024 * 1024
+                f"{base}/revision/{urllib.parse.quote(revision, safe='')}",
+                max_bytes=2 * 1024 * 1024,
             )
         except TransportError as ex:
             raise ModelSourceError(
@@ -287,7 +293,11 @@ class HFProvider(ModelProvider):
                 path = _validate_rel_path(str(e.get("path") or e.get("rfilename") or ""))
             except ModelSourceError as ex:
                 unresolved.append(
-                    {"reference": str(e.get("path") or "?"), "reason": ex.code, "affected_actions": ["download"]}
+                    {
+                        "reference": str(e.get("path") or "?"),
+                        "reason": ex.code,
+                        "affected_actions": ["download"],
+                    }
                 )
                 continue
             lfs = e.get("lfs") if isinstance(e.get("lfs"), Mapping) else None
@@ -373,7 +383,10 @@ class ModelScopeProvider(ModelProvider):
             ) from ex
         data = (meta_doc or {}).get("Data") if isinstance(meta_doc, Mapping) else None
         commit = str(
-            (data or {}).get("CommitId") or (data or {}).get("Revision") or (meta_doc or {}).get("CommitId") or ""
+            (data or {}).get("CommitId")
+            or (data or {}).get("Revision")
+            or (meta_doc or {}).get("CommitId")
+            or ""
         ).lower()
         if not COMMIT_RE.fullmatch(commit):
             raise ModelSourceError(
@@ -465,7 +478,9 @@ class OpenFaceProvider(ModelProvider):
         if not isinstance(manifest, Mapping):
             raise ModelSourceError("CATALOG_IDENTITY_UNRESOLVED", "catalog entry has no manifest")
         if manifest.get("repo_id") != ref.repo_id or manifest.get("repo_type") != kind:
-            raise ModelSourceError("CATALOG_IDENTITY_UNRESOLVED", "catalog entry does not match request")
+            raise ModelSourceError(
+                "CATALOG_IDENTITY_UNRESOLVED", "catalog entry does not match request"
+            )
         revision = str(manifest.get("revision") or "").strip().lower()
         if not COMMIT_RE.fullmatch(revision):
             raise ModelSourceError(
@@ -503,7 +518,9 @@ def role_for_path(path: str) -> str:
     for needle, role in ROLE_BY_NAME:
         if needle in base:
             return role
-    if low.endswith((".gguf", ".safetensors", ".onnx", ".pt", ".pth", ".ckpt", ".h5", ".keras", ".pb")):
+    if low.endswith(
+        (".gguf", ".safetensors", ".onnx", ".pt", ".pth", ".ckpt", ".h5", ".keras", ".pb")
+    ):
         return "weights"
     if low.endswith((".py", ".pyc", ".sh", ".so")):
         return "code"
@@ -705,11 +722,26 @@ def inspect_gguf_structure(
         }
     )
     if error:
-        return {"ok": False, "checks": checks, "gaps": [{"code": "gguf_header_error", "reason": error}], "metadata": metadata}
+        return {
+            "ok": False,
+            "checks": checks,
+            "gaps": [{"code": "gguf_header_error", "reason": error}],
+            "metadata": metadata,
+        }
     if not complete:
-        return {"ok": False, "checks": checks, "gaps": [{"code": "gguf_header_incomplete"}], "metadata": metadata}
+        return {
+            "ok": False,
+            "checks": checks,
+            "gaps": [{"code": "gguf_header_incomplete"}],
+            "metadata": metadata,
+        }
     if len(buf) < consumed + 8:
-        return {"ok": False, "checks": checks, "gaps": [{"code": "gguf_tensor_section_truncated"}], "metadata": metadata}
+        return {
+            "ok": False,
+            "checks": checks,
+            "gaps": [{"code": "gguf_tensor_section_truncated"}],
+            "metadata": metadata,
+        }
     off = consumed
     try:
         tensor_count = _u64(buf, off)
@@ -719,13 +751,23 @@ def inspect_gguf_structure(
         tensors = []
         for _ in range(tensor_count):
             if off + 8 > len(buf):
-                return {"ok": False, "checks": checks, "gaps": [{"code": "gguf_tensor_info_truncated"}], "metadata": metadata}
+                return {
+                    "ok": False,
+                    "checks": checks,
+                    "gaps": [{"code": "gguf_tensor_info_truncated"}],
+                    "metadata": metadata,
+                }
             nlen = _u64(buf, off)
             off += 8
             if nlen > (1 << 20):
                 raise ValueError(f"tensor name length {nlen} exceeds bound")
             if off + nlen + 4 > len(buf):
-                return {"ok": False, "checks": checks, "gaps": [{"code": "gguf_tensor_info_truncated"}], "metadata": metadata}
+                return {
+                    "ok": False,
+                    "checks": checks,
+                    "gaps": [{"code": "gguf_tensor_info_truncated"}],
+                    "metadata": metadata,
+                }
             name = buf[off : off + nlen].decode("utf-8", "replace")
             off += nlen
             n_dims = _u32(buf, off)
@@ -733,7 +775,12 @@ def inspect_gguf_structure(
             if n_dims > 8:
                 raise ValueError(f"tensor {name} has {n_dims} dims (max 8)")
             if off + 8 * n_dims + 4 + 8 > len(buf):
-                return {"ok": False, "checks": checks, "gaps": [{"code": "gguf_tensor_info_truncated"}], "metadata": metadata}
+                return {
+                    "ok": False,
+                    "checks": checks,
+                    "gaps": [{"code": "gguf_tensor_info_truncated"}],
+                    "metadata": metadata,
+                }
             dims = [_u64(buf, off + 8 * i) for i in range(n_dims)]
             off += 8 * n_dims
             dtype = _u32(buf, off)
@@ -749,15 +796,29 @@ def inspect_gguf_structure(
         else:
             checks.append({"id": "gguf-alignment", "status": "pass", "alignment": alignment})
             if data_start % alignment:
-                gaps.append({"code": "gguf_data_offset_unaligned", "offset": data_start, "alignment": alignment})
+                gaps.append(
+                    {
+                        "code": "gguf_data_offset_unaligned",
+                        "offset": data_start,
+                        "alignment": alignment,
+                    }
+                )
         spans = []
         for t in tensors:
             size = _tensor_nbytes(t["dtype"], t["dims"])
             if size is None:
-                gaps.append({"code": "gguf_unsupported_tensor_type", "tensor": t["name"], "dtype": t["dtype"]})
+                gaps.append(
+                    {
+                        "code": "gguf_unsupported_tensor_type",
+                        "tensor": t["name"],
+                        "dtype": t["dtype"],
+                    }
+                )
                 continue
             if alignment > 0 and t["offset"] % alignment:
-                gaps.append({"code": "gguf_tensor_unaligned", "tensor": t["name"], "offset": t["offset"]})
+                gaps.append(
+                    {"code": "gguf_tensor_unaligned", "tensor": t["name"], "offset": t["offset"]}
+                )
             start = data_start + t["offset"]
             end = start + size
             if declared_size is not None and end > declared_size:
@@ -777,7 +838,13 @@ def inspect_gguf_structure(
         checks.append(
             {
                 "id": "gguf-tensors",
-                "status": "pass" if not any(g["code"].startswith("gguf_tensor_") or g["code"] == "gguf_unsupported_tensor_type" for g in gaps) else "fail",
+                "status": "pass"
+                if not any(
+                    g["code"].startswith("gguf_tensor_")
+                    or g["code"] == "gguf_unsupported_tensor_type"
+                    for g in gaps
+                )
+                else "fail",
                 "count": tensor_count,
                 "spans_checked": len(spans),
             }
@@ -794,9 +861,21 @@ def inspect_gguf_structure(
                 }
             )
             if not (0 <= split_no < split_count):
-                gaps.append({"code": "gguf_split_index_invalid", "split_no": split_no, "split_count": split_count})
+                gaps.append(
+                    {
+                        "code": "gguf_split_index_invalid",
+                        "split_no": split_no,
+                        "split_count": split_count,
+                    }
+                )
         ok = not gaps
-        return {"ok": ok, "checks": checks, "gaps": gaps, "metadata": metadata, "tensor_count": tensor_count}
+        return {
+            "ok": ok,
+            "checks": checks,
+            "gaps": gaps,
+            "metadata": metadata,
+            "tensor_count": tensor_count,
+        }
     except (ValueError, struct.error) as ex:
         gaps.append({"code": "gguf_structure_error", "reason": str(ex)})
         return {"ok": False, "checks": checks, "gaps": gaps, "metadata": metadata}
@@ -829,7 +908,9 @@ def inspect_safetensors_structure(
     if diagnostics["duplicates"]:
         gaps.append({"code": "safetensors_duplicate_key", "keys": diagnostics["duplicates"][:20]})
     if diagnostics["nonstandard"]:
-        gaps.append({"code": "safetensors_nonstandard_constant", "tokens": diagnostics["nonstandard"]})
+        gaps.append(
+            {"code": "safetensors_nonstandard_constant", "tokens": diagnostics["nonstandard"]}
+        )
     if not diagnostics["starts_with_brace"]:
         gaps.append({"code": "safetensors_header_nonstandard"})
     payload_len = None if declared_size is None else max(0, declared_size - consumed)
@@ -852,8 +933,10 @@ def inspect_safetensors_structure(
         if dtype not in SAFETENSORS_DTYPES:
             gaps.append({"code": "safetensors_unsupported_dtype", "tensor": name, "dtype": dtype})
             continue
-        if not isinstance(shape, list) or len(shape) > 8 or any(
-            not isinstance(d, int) or isinstance(d, bool) or d < 0 for d in shape
+        if (
+            not isinstance(shape, list)
+            or len(shape) > 8
+            or any(not isinstance(d, int) or isinstance(d, bool) or d < 0 for d in shape)
         ):
             gaps.append({"code": "safetensors_invalid_shape", "tensor": name})
             continue
@@ -950,7 +1033,11 @@ def inspect_remote_headers(
         if budget is not None:
             budget.check_deadline()
         try:
-            url = e.object_ref if e.object_ref and e.object_ref.startswith(("https://", "http://")) else (e.origin.rstrip("/") + "/" + e.path.lstrip("/"))
+            url = (
+                e.object_ref
+                if e.object_ref and e.object_ref.startswith(("https://", "http://"))
+                else (e.origin.rstrip("/") + "/" + e.path.lstrip("/"))
+            )
             first = _range_response(transport, url, 0, 7, max_bytes=8)
             body = bytes(getattr(first, "body", b"") or b"")
             if len(body) < 8:
@@ -958,7 +1045,9 @@ def inspect_remote_headers(
                 continue
             n = int.from_bytes(body[:8], "little")
             if n <= 0 or n > max_header_bytes:
-                gaps.append({"code": "safetensors_header_length_invalid", "path": e.path, "length": n})
+                gaps.append(
+                    {"code": "safetensors_header_length_invalid", "path": e.path, "length": n}
+                )
                 continue
             if e.size is not None and 8 + n > e.size:
                 gaps.append({"code": "safetensors_header_out_of_bounds", "path": e.path})

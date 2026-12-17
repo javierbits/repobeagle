@@ -9,10 +9,10 @@ full inspection.
 
 from __future__ import annotations
 
-import json
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 HDF5_MAGIC = b"\x89HDF\r\n\x1a\n"
 MAX_SCAN_BYTES = 4 * 1024 * 1024
@@ -34,9 +34,7 @@ def inspect_bytes(data: bytes, *, max_bytes: int = MAX_SCAN_BYTES) -> dict[str, 
         }
     superblock_version = data[8]
     if superblock_version > 3:
-        gaps.append(
-            {"code": "unsupported_hdf5_superblock_version", "version": superblock_version}
-        )
+        gaps.append({"code": "unsupported_hdf5_superblock_version", "version": superblock_version})
     bounded = data[:max_bytes]
     strings = []
     for m in PRINTABLE_RE.finditer(bounded):

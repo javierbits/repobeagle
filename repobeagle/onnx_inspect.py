@@ -9,10 +9,10 @@ extensions are explicit gaps. No inference session, extension loading or network
 
 from __future__ import annotations
 
-import struct
-from dataclasses import dataclass, field
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 MAX_BYTES = 64 * 1024 * 1024
 MAX_FIELDS = 500_000
@@ -20,7 +20,9 @@ MAX_DEPTH = 32
 MAX_STRING = 1_000_000
 MAX_DIMS = 16
 SUPPORTED_OPSET_MAX = 22
-STANDARD_DOMAINS = frozenset({"", "ai.onnx", "ai.onnx.ml", "ai.onnx.training", "ai.onnx.preview.training"})
+STANDARD_DOMAINS = frozenset(
+    {"", "ai.onnx", "ai.onnx.ml", "ai.onnx.training", "ai.onnx.preview.training"}
+)
 SUPPORTED_EXTERNAL_EXT = frozenset({".bin", ".data", ".weights", ".raw", ".onnx"})
 
 
@@ -203,7 +205,14 @@ def _value_info(buf: bytes, span: tuple[int, int], budget: WireBudget) -> dict[s
 
 
 def _attribute(buf: bytes, span: tuple[int, int], budget: WireBudget, depth: int) -> dict[str, Any]:
-    out: dict[str, Any] = {"name": "", "type": None, "graph": None, "graphs": [], "ints": [], "strings": []}
+    out: dict[str, Any] = {
+        "name": "",
+        "type": None,
+        "graph": None,
+        "graphs": [],
+        "ints": [],
+        "strings": [],
+    }
     for fno, wire, val in _fields(buf, span[0], span[1], budget):
         if fno == 1 and wire == 2:
             out["name"] = _text(buf, val)
@@ -408,11 +417,17 @@ def inspect_bytes(
                 }
             )
         for attr in node.get("attributes") or []:
-            for sub in ([attr["graph"]] if attr.get("graph") else []) + list(attr.get("graphs") or []):
+            for sub in ([attr["graph"]] if attr.get("graph") else []) + list(
+                attr.get("graphs") or []
+            ):
                 if sub:
                     node_count += len(sub.get("nodes") or [])
     for fn in out["functions"]:
-        if fn["domain"] and fn["domain"] not in STANDARD_DOMAINS and fn["domain"] not in out["custom_domains"]:
+        if (
+            fn["domain"]
+            and fn["domain"] not in STANDARD_DOMAINS
+            and fn["domain"] not in out["custom_domains"]
+        ):
             out["custom_domains"].append(fn["domain"])
         node_count += len(fn.get("nodes") or [])
     # Tensor declarations and external data locations.
@@ -422,35 +437,62 @@ def inspect_bytes(
         if tensor.get("data_location") == 1 or ext_entries:
             location = ext_entries.get("location")
             if not location:
-                gaps.append({"code": "onnx_external_data_missing_location", "tensor": tensor.get("name")})
+                gaps.append(
+                    {"code": "onnx_external_data_missing_location", "tensor": tensor.get("name")}
+                )
                 out["external_data"].append({"tensor": tensor.get("name"), "resolved": False})
                 continue
             entry: dict[str, Any] = {
                 "tensor": tensor.get("name"),
                 "location": location,
-                "offset": int(ext_entries.get("offset") or 0) if str(ext_entries.get("offset") or "0").isdigit() else 0,
-                "length": int(ext_entries.get("length") or 0) if str(ext_entries.get("length") or "0").isdigit() else 0,
+                "offset": int(ext_entries.get("offset") or 0)
+                if str(ext_entries.get("offset") or "0").isdigit()
+                else 0,
+                "length": int(ext_entries.get("length") or 0)
+                if str(ext_entries.get("length") or "0").isdigit()
+                else 0,
                 "resolved": False,
             }
-            if location.startswith("/") or ".." in location.split("/") or "://" in location or "\\" in location:
+            if (
+                location.startswith("/")
+                or ".." in location.split("/")
+                or "://" in location
+                or "\\" in location
+            ):
                 entry["gap"] = "external_path_outside_snapshot"
                 gaps.append({"code": "onnx_external_path_outside_snapshot", "location": location})
             else:
                 ext = Path(location).suffix.lower()
                 if ext and ext not in SUPPORTED_EXTERNAL_EXT:
                     entry["gap"] = "external_extension_unsupported"
-                    gaps.append({"code": "onnx_external_extension_unsupported", "location": location})
+                    gaps.append(
+                        {"code": "onnx_external_extension_unsupported", "location": location}
+                    )
                 elif location not in manifest_paths:
                     entry["gap"] = "external_file_missing"
                     gaps.append({"code": "onnx_external_file_missing", "location": location})
                 else:
                     expected = manifest_paths[location]
-                    expected_size = expected.get("size") if isinstance(expected, Mapping) else expected
-                    expected_digest = expected.get("digest") if isinstance(expected, Mapping) else None
-                    if entry["length"] and isinstance(expected_size, int) and entry["offset"] + entry["length"] > expected_size:
+                    expected_size = (
+                        expected.get("size") if isinstance(expected, Mapping) else expected
+                    )
+                    expected_digest = (
+                        expected.get("digest") if isinstance(expected, Mapping) else None
+                    )
+                    if (
+                        entry["length"]
+                        and isinstance(expected_size, int)
+                        and entry["offset"] + entry["length"] > expected_size
+                    ):
                         entry["gap"] = "external_range_out_of_bounds"
-                        gaps.append({"code": "onnx_external_range_out_of_bounds", "location": location})
-                    elif expected_digest and external_bytes is not None and location in external_bytes:
+                        gaps.append(
+                            {"code": "onnx_external_range_out_of_bounds", "location": location}
+                        )
+                    elif (
+                        expected_digest
+                        and external_bytes is not None
+                        and location in external_bytes
+                    ):
                         import hashlib
 
                         observed = "sha256:" + hashlib.sha256(external_bytes[location]).hexdigest()
@@ -484,17 +526,24 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
             return {"ok": False, "gaps": [{"code": "not_a_regular_file"}]}
         limit = int(opts.get("max_bytes", MAX_BYTES))
         if st.st_size > limit:
-            return {"ok": False, "gaps": [{"code": "onnx_too_large", "size": st.st_size, "limit": limit}]}
+            return {
+                "ok": False,
+                "gaps": [{"code": "onnx_too_large", "size": st.st_size, "limit": limit}],
+            }
         with open(p, "rb") as fh:
             data = fh.read(limit)
     except OSError as ex:
         return {"ok": False, "gaps": [{"code": "unreadable", "reason": str(ex)}]}
-    ext_files = opts.get("external_files") if isinstance(opts.get("external_files"), Mapping) else {}
+    ext_files = (
+        opts.get("external_files") if isinstance(opts.get("external_files"), Mapping) else {}
+    )
     external_bytes = {}
     for loc, fp in ext_files.items():
         try:
             with open(fp, "rb") as fh:
-                external_bytes[str(loc)] = fh.read(int(opts.get("max_external_bytes", 64 * 1024 * 1024)))
+                external_bytes[str(loc)] = fh.read(
+                    int(opts.get("max_external_bytes", 64 * 1024 * 1024))
+                )
         except OSError:
             continue
     return inspect_bytes(

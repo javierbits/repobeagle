@@ -17,16 +17,15 @@ import json
 import re
 import struct
 import tarfile
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping
-from urllib.parse import parse_qs, urlparse
+from typing import Any
 
 from .budgets import Budget
 from .contracts import Manifest, ManifestEntry, UnresolvedReference
 from .dependencies import DependencyError, Platform
 from .store import Store
-from .transport import Transport
 
 MEDIA_INDEX = "application/vnd.oci.image.index.v1+json"
 MEDIA_MANIFEST = "application/vnd.oci.image.manifest.v1+json"
@@ -63,7 +62,12 @@ class OCIRef:
         return self.digest or self.tag or "latest"
 
     def to_dict(self) -> dict[str, Any]:
-        return {"registry": self.registry, "repository": self.repository, "tag": self.tag, "digest": self.digest}
+        return {
+            "registry": self.registry,
+            "repository": self.repository,
+            "tag": self.tag,
+            "digest": self.digest,
+        }
 
 
 @dataclass
@@ -139,7 +143,14 @@ class OCIRegistry:
     def base(self, ref: OCIRef) -> str:
         return f"{self.scheme}://{ref.registry}/v2/{ref.repository}"
 
-    def _http(self, url: str, *, headers: Mapping[str, Any] | None = None, timeout: float = 60, max_bytes: int = 64 * 1024 * 1024) -> Any:
+    def _http(
+        self,
+        url: str,
+        *,
+        headers: Mapping[str, Any] | None = None,
+        timeout: float = 60,
+        max_bytes: int = 64 * 1024 * 1024,
+    ) -> Any:
         """Perform one bounded HTTP exchange through the shared transport contract."""
         fetch = getattr(self.transport, "fetch", None)
         if not callable(fetch):
@@ -164,7 +175,9 @@ class OCIRegistry:
             out[m.group(1)] = m.group(2)
         return out
 
-    def _token(self, ref: OCIRef, challenge: dict[str, str], response_headers: Mapping[str, Any]) -> str:
+    def _token(
+        self, ref: OCIRef, challenge: dict[str, str], response_headers: Mapping[str, Any]
+    ) -> str:
         key = (ref.registry, ref.repository)
         if key in self._tokens:
             return self._tokens[key]
@@ -195,7 +208,9 @@ class OCIRegistry:
         self._tokens[key] = tok
         return tok
 
-    def get(self, ref: OCIRef, path: str, accept: str, max_bytes: int = 64 * 1024 * 1024) -> tuple[bytes, dict[str, Any], dict[str, Any]]:
+    def get(
+        self, ref: OCIRef, path: str, accept: str, max_bytes: int = 64 * 1024 * 1024
+    ) -> tuple[bytes, dict[str, Any], dict[str, Any]]:
         url = self.base(ref) + path
         headers = {"Accept": accept}
         key = (ref.registry, ref.repository)
@@ -204,16 +219,22 @@ class OCIRegistry:
         resp = self._http(url, headers=headers, timeout=60, max_bytes=max_bytes)
         status = getattr(resp, "status", 200)
         if status == 401:
-            response_headers = {k.lower(): v for k, v in (getattr(resp, "headers", {}) or {}).items()}
+            response_headers = {
+                k.lower(): v for k, v in (getattr(resp, "headers", {}) or {}).items()
+            }
             challenge = self._auth_challenge(response_headers.get("www-authenticate"))
             if challenge is None:
-                raise DependencyError("registry_auth", "registry requires unsupported authentication")
+                raise DependencyError(
+                    "registry_auth", "registry requires unsupported authentication"
+                )
             tok = self._token(ref, challenge, getattr(resp, "headers", {}) or {})
             headers["Authorization"] = f"Bearer {tok}"
             resp = self._http(url, headers=headers, timeout=60, max_bytes=max_bytes)
             status = getattr(resp, "status", 200)
         if status >= 400:
-            raise DependencyError("registry_error", f"registry GET {path} failed with status {status}")
+            raise DependencyError(
+                "registry_error", f"registry GET {path} failed with status {status}"
+            )
         body = bytes(getattr(resp, "body", b"") or b"")
         if len(body) > max_bytes:
             raise DependencyError("response_too_large", f"response {len(body)} exceeds {max_bytes}")
@@ -235,7 +256,9 @@ class OCIRegistry:
         doc["_mediaType"] = mt
         digest = _sha256(body)
         if reference.startswith("sha256:") and digest != reference:
-            raise DependencyError("digest_mismatch", f"manifest digest {digest} does not match requested {reference}")
+            raise DependencyError(
+                "digest_mismatch", f"manifest digest {digest} does not match requested {reference}"
+            )
         return doc, body, digest
 
 
@@ -255,7 +278,9 @@ def _platform_matches(platform: Mapping[str, Any], want: Mapping[str, Any]) -> b
     return True
 
 
-def _fetch_manifest_bytes(registry: OCIRegistry, ref: OCIRef, digest: str, max_bytes: int = 32 * 1024 * 1024) -> tuple[dict[str, Any], bytes]:
+def _fetch_manifest_bytes(
+    registry: OCIRegistry, ref: OCIRef, digest: str, max_bytes: int = 32 * 1024 * 1024
+) -> tuple[dict[str, Any], bytes]:
     accept = ", ".join([MEDIA_MANIFEST, MEDIA_DOCKER_MANIFEST])
     body, headers, _ = registry.get(ref, f"/manifests/{digest}", accept, max_bytes=max_bytes)
     if _sha256(body) != digest:
@@ -266,19 +291,31 @@ def _fetch_manifest_bytes(registry: OCIRegistry, ref: OCIRef, digest: str, max_b
         raise DependencyError("manifest_invalid", f"manifest is not JSON: {ex}")
     if not isinstance(doc, dict):
         raise DependencyError("manifest_invalid", "manifest is not an object")
-    doc["_mediaType"] = doc.get("mediaType") or (headers.get("Content-Type") or "").split(";")[0].strip()
+    doc["_mediaType"] = (
+        doc.get("mediaType") or (headers.get("Content-Type") or "").split(";")[0].strip()
+    )
     return doc, body
 
 
-def _fetch_blob(registry: OCIRegistry, ref: OCIRef, digest: str, size: int | None, max_bytes: int = MAX_LAYER_BYTES) -> bytes:
+def _fetch_blob(
+    registry: OCIRegistry,
+    ref: OCIRef,
+    digest: str,
+    size: int | None,
+    max_bytes: int = MAX_LAYER_BYTES,
+) -> bytes:
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest or ""):
         raise DependencyError("unsupported_digest", f"unsupported blob digest {digest!r}")
     body, _, _ = registry.get(ref, f"/blobs/{digest}", "*/*", max_bytes=max_bytes)
     observed = _sha256(body)
     if observed != digest:
-        raise DependencyError("digest_mismatch", f"blob {digest} bytes changed (observed {observed})")
+        raise DependencyError(
+            "digest_mismatch", f"blob {digest} bytes changed (observed {observed})"
+        )
     if size is not None and len(body) != size:
-        raise DependencyError("size_mismatch", f"blob {digest} size {len(body)} != descriptor size {size}")
+        raise DependencyError(
+            "size_mismatch", f"blob {digest} size {len(body)} != descriptor size {size}"
+        )
     return body
 
 
@@ -296,7 +333,10 @@ def inspect_image(
 ) -> OCIImage:
     ref = parse_oci_uri(uri_or_ref) if isinstance(uri_or_ref, str) else uri_or_ref
     plat = platform if isinstance(platform, Platform) else Platform.parse(platform)
-    want = {"os": {"darwin": "darwin", "win32": "windows"}.get(plat.os, plat.os), "arch": ARCH_MAP.get(plat.arch, plat.arch)}
+    want = {
+        "os": {"darwin": "darwin", "win32": "windows"}.get(plat.os, plat.os),
+        "arch": ARCH_MAP.get(plat.arch, plat.arch),
+    }
     top_ref = ref.digest or ref.tag or "latest"
     top, top_bytes, top_digest = registry.fetch_manifest(ref, top_ref)
     unresolved: list[UnresolvedReference] = []
@@ -331,7 +371,9 @@ def inspect_image(
             )
         )
     config_digest = str(config_desc.get("digest"))
-    config_bytes = _fetch_blob(registry, ref, config_digest, config_desc.get("size"), max_bytes=16 * 1024 * 1024)
+    config_bytes = _fetch_blob(
+        registry, ref, config_digest, config_desc.get("size"), max_bytes=16 * 1024 * 1024
+    )
     try:
         config = json.loads(config_bytes.decode("utf-8"))
     except Exception as ex:
@@ -367,7 +409,9 @@ def inspect_image(
             )
         layers.append(entry)
     if config.get("os") and config.get("architecture"):
-        if config.get("os") != want.get("os") or ARCH_MAP.get(config.get("architecture"), config.get("architecture")) != want.get("arch"):
+        if config.get("os") != want.get("os") or ARCH_MAP.get(
+            config.get("architecture"), config.get("architecture")
+        ) != want.get("arch"):
             unresolved.append(
                 UnresolvedReference(
                     reference=f"{config.get('os')}/{config.get('architecture')}",
@@ -432,8 +476,12 @@ def _elf_needed(data: bytes) -> list[str]:
             off = e_shoff + i * e_shentsize
             if off + 64 > len(data):
                 break
-            sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size, sh_link = struct.unpack_from("<IIQQQQI", data, off)
-            sections.append({"type": sh_type, "offset": sh_offset, "size": sh_size, "link": sh_link})
+            sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size, sh_link = struct.unpack_from(
+                "<IIQQQQI", data, off
+            )
+            sections.append(
+                {"type": sh_type, "offset": sh_offset, "size": sh_size, "link": sh_link}
+            )
         needed = []
         for sec in sections:
             if sec["type"] != 6:  # SHT_DYNAMIC
@@ -473,7 +521,15 @@ def _parse_dpkg_status(text: str) -> list[dict[str, str]]:
             elif line.startswith("Status: "):
                 status = line.split(": ", 1)[1].strip()
         if name and version:
-            packages.append({"manager": "dpkg", "name": name, "version": version, "arch": arch or "", "status": status or ""})
+            packages.append(
+                {
+                    "manager": "dpkg",
+                    "name": name,
+                    "version": version,
+                    "arch": arch or "",
+                    "status": status or "",
+                }
+            )
     return packages
 
 
@@ -487,7 +543,15 @@ def _parse_apk_installed(text: str) -> list[dict[str, str]]:
         # apk installed db format name-version-rN
         m = re.match(r"^(.+?)-([^-]+-r\d+)$", line)
         if m:
-            packages.append({"manager": "apk", "name": m.group(1), "version": m.group(2), "arch": "", "status": "installed"})
+            packages.append(
+                {
+                    "manager": "apk",
+                    "name": m.group(1),
+                    "version": m.group(2),
+                    "arch": "",
+                    "status": "installed",
+                }
+            )
     return packages
 
 
@@ -528,7 +592,9 @@ def _summarize_layer(layer_digest: str, data: bytes, media: str) -> dict[str, An
         for m in tf.getmembers():
             path = _norm_path(m.name)
             if path is None:
-                raise DependencyError("unsafe_path", f"layer {layer_digest} contains unsafe path {m.name!r}")
+                raise DependencyError(
+                    "unsafe_path", f"layer {layer_digest} contains unsafe path {m.name!r}"
+                )
             base = path.rsplit("/", 1)[-1]
             parent = path.rsplit("/", 1)[0] if "/" in path else ""
             if base == ".wh..wh..opq":
@@ -570,9 +636,18 @@ def _summarize_layer(layer_digest: str, data: bytes, media: str) -> dict[str, An
             entries.append(entry)
             ops.append({"op": "entry", "entry": entry})
             name_match = bool(SENSITIVE_NAME_RE.search(path))
-            content_match = bool(SENSITIVE_CONTENT_RE.search(payload.decode("utf-8", "replace"))) if payload else False
+            content_match = (
+                bool(SENSITIVE_CONTENT_RE.search(payload.decode("utf-8", "replace")))
+                if payload
+                else False
+            )
             if name_match or content_match:
-                sensitive.append({"path": path, "reason": "sensitive-name" if name_match else "sensitive-content"})
+                sensitive.append(
+                    {
+                        "path": path,
+                        "reason": "sensitive-name" if name_match else "sensitive-content",
+                    }
+                )
             if path in ("var/lib/dpkg/status", "usr/lib/opkg/status"):
                 packages_by_path[path] = _parse_dpkg_status(payload.decode("utf-8", "replace"))
             elif path == "lib/apk/db/installed":
@@ -607,10 +682,18 @@ def inspect_layers(
     cache_info = {"hits": 0, "misses": 0, "reasons": []}
     for idx, layer in enumerate(image.layers):
         if layer.get("error") or not layer.get("digest"):
-            layer_stats.append({"layer": idx, "digest": layer.get("digest"), "skipped": layer.get("error")})
+            layer_stats.append(
+                {"layer": idx, "digest": layer.get("digest"), "skipped": layer.get("error")}
+            )
             continue
         if layer.get("foreign"):
-            layer_stats.append({"layer": idx, "digest": layer.get("digest"), "skipped": "foreign/nondistributable layer"})
+            layer_stats.append(
+                {
+                    "layer": idx,
+                    "digest": layer.get("digest"),
+                    "skipped": "foreign/nondistributable layer",
+                }
+            )
             continue
         digest = layer["digest"]
         data = _fetch_blob(registry, image.ref, digest, layer.get("size"))
@@ -635,7 +718,15 @@ def inspect_layers(
             summary = _summarize_layer(digest, data, media)
         summaries.append((idx, digest, summary))
     for idx, digest, summary in summaries:
-        stats = {"layer": idx, "digest": digest, "added": 0, "modified": 0, "removed": 0, "whiteouts": 0, "opaque_dirs": 0}
+        stats = {
+            "layer": idx,
+            "digest": digest,
+            "added": 0,
+            "modified": 0,
+            "removed": 0,
+            "whiteouts": 0,
+            "opaque_dirs": 0,
+        }
         ops = summary.get("ops")
         if ops is None:
             ops = (
@@ -650,7 +741,15 @@ def inspect_layers(
                 for existing in list(fs.keys()):
                     if existing.startswith(prefix):
                         origin = fs.pop(existing)
-                        history.append({"action": "opaque-remove", "path": existing, "layer": digest, "layer_index": idx, "previous_origin": origin})
+                        history.append(
+                            {
+                                "action": "opaque-remove",
+                                "path": existing,
+                                "layer": digest,
+                                "layer_index": idx,
+                                "previous_origin": origin,
+                            }
+                        )
                         stats["removed"] += 1
                 stats["opaque_dirs"] += 1
                 continue
@@ -661,10 +760,25 @@ def inspect_layers(
                 for p in [p for p in list(fs.keys()) if p.startswith(prefix)]:
                     removed = removed or fs.pop(p)
                 if removed is not None:
-                    history.append({"action": "whiteout", "path": target, "layer": digest, "layer_index": idx, "previous_origin": removed})
+                    history.append(
+                        {
+                            "action": "whiteout",
+                            "path": target,
+                            "layer": digest,
+                            "layer_index": idx,
+                            "previous_origin": removed,
+                        }
+                    )
                     stats["removed"] += 1
                 else:
-                    history.append({"action": "whiteout-missing", "path": target, "layer": digest, "layer_index": idx})
+                    history.append(
+                        {
+                            "action": "whiteout-missing",
+                            "path": target,
+                            "layer": digest,
+                            "layer_index": idx,
+                        }
+                    )
                 stats["whiteouts"] += 1
                 continue
             entry = op.get("entry") or {}
@@ -673,7 +787,13 @@ def inspect_layers(
                 continue
             kind = entry.get("type")
             if kind == "dir":
-                fs[path] = {"type": "dir", "origin": digest, "layer_index": idx, "mode": entry.get("mode"), "size": 0}
+                fs[path] = {
+                    "type": "dir",
+                    "origin": digest,
+                    "layer_index": idx,
+                    "mode": entry.get("mode"),
+                    "size": 0,
+                }
                 continue
             if kind in ("symlink", "hardlink"):
                 fs[path] = {
@@ -691,7 +811,16 @@ def inspect_layers(
                 continue
             prev = fs.get(path)
             if prev is not None:
-                history.append({"action": "overwrite", "path": path, "layer": digest, "layer_index": idx, "previous_origin": prev, "previous_size": prev.get("size")})
+                history.append(
+                    {
+                        "action": "overwrite",
+                        "path": path,
+                        "layer": digest,
+                        "layer_index": idx,
+                        "previous_origin": prev,
+                        "previous_size": prev.get("size"),
+                    }
+                )
                 stats["modified"] += 1
             else:
                 history.append({"action": "add", "path": path, "layer": digest, "layer_index": idx})
@@ -736,7 +865,13 @@ def inspect_layers(
     for event in history:
         path = event.get("path")
         if path:
-            historical_paths.setdefault(path, []).append({"action": event["action"], "layer": event.get("layer"), "layer_index": event.get("layer_index")})
+            historical_paths.setdefault(path, []).append(
+                {
+                    "action": event["action"],
+                    "layer": event.get("layer"),
+                    "layer_index": event.get("layer_index"),
+                }
+            )
     runtime = (image.provenance.get("runtime") or {}) if isinstance(image.provenance, dict) else {}
     final_public = {path: dict(entry) for path, entry in sorted(fs.items())}
     return {
@@ -745,7 +880,9 @@ def inspect_layers(
         "runtime_reachable": sorted(final_public.keys()),
         "historical_paths": historical_paths,
         "history": history,
-        "removed_files": sorted({e["path"] for e in history if e["action"] in ("whiteout", "opaque-remove")}),
+        "removed_files": sorted(
+            {e["path"] for e in history if e["action"] in ("whiteout", "opaque-remove")}
+        ),
         "overwritten_files": sorted({e["path"] for e in history if e["action"] == "overwrite"}),
         "sensitive_historical": sensitive_historical,
         "sensitive_in_final": [p for p in final_public if SENSITIVE_NAME_RE.search(p)],
@@ -757,7 +894,9 @@ def inspect_layers(
     }
 
 
-def _blob_map(image: OCIImage, registry: OCIRegistry, *, include_layers: bool = True) -> dict[str, bytes]:
+def _blob_map(
+    image: OCIImage, registry: OCIRegistry, *, include_layers: bool = True
+) -> dict[str, bytes]:
     blobs: dict[str, bytes] = {}
     manifest_bytes = json.dumps(
         {k: v for k, v in image.manifest.items() if not k.startswith("_")},
@@ -770,13 +909,17 @@ def _blob_map(image: OCIImage, registry: OCIRegistry, *, include_layers: bool = 
         if _sha256(body) == image.manifest_digest:
             manifest_bytes = body
     blobs[image.manifest_digest] = manifest_bytes
-    config_bytes = _fetch_blob(registry, image.ref, image.config_digest, None, max_bytes=16 * 1024 * 1024)
+    config_bytes = _fetch_blob(
+        registry, image.ref, image.config_digest, None, max_bytes=16 * 1024 * 1024
+    )
     blobs[image.config_digest] = config_bytes
     if include_layers:
         for layer in image.layers:
             if layer.get("error") or layer.get("foreign"):
                 continue
-            blobs[layer["digest"]] = _fetch_blob(registry, image.ref, layer["digest"], layer.get("size"))
+            blobs[layer["digest"]] = _fetch_blob(
+                registry, image.ref, layer["digest"], layer.get("size")
+            )
     return blobs
 
 
@@ -812,16 +955,31 @@ def fetch_attestations_and_signatures(
         digest = str(desc.get("digest") or "")
         if not digest.startswith("sha256:"):
             continue
-        kind = "signature" if "cosign" in artifact_type or "signature" in artifact_type else "attestation" if "attestation" in artifact_type or "in-toto" in artifact_type else None
+        kind = (
+            "signature"
+            if "cosign" in artifact_type or "signature" in artifact_type
+            else "attestation"
+            if "attestation" in artifact_type or "in-toto" in artifact_type
+            else None
+        )
         if kind is None:
             continue
         try:
-            mbytes, _, _ = registry.get(image.ref, f"/manifests/{digest}", MEDIA_MANIFEST, max_bytes=4 * 1024 * 1024)
+            mbytes, _, _ = registry.get(
+                image.ref, f"/manifests/{digest}", MEDIA_MANIFEST, max_bytes=4 * 1024 * 1024
+            )
             if _sha256(mbytes) != digest:
-                raise DependencyError("digest_mismatch", f"referrer manifest {digest} digest mismatch")
+                raise DependencyError(
+                    "digest_mismatch", f"referrer manifest {digest} digest mismatch"
+                )
             mdoc = json.loads(mbytes.decode("utf-8"))
         except Exception as ex:
-            entry = {"digest": digest, "artifactType": artifact_type, "present": False, "error": str(ex)}
+            entry = {
+                "digest": digest,
+                "artifactType": artifact_type,
+                "present": False,
+                "error": str(ex),
+            }
             (signatures if kind == "signature" else attestations).append(entry)
             continue
         verified = bool(verifier(mdoc)) if verifier is not None else False
@@ -830,7 +988,9 @@ def fetch_attestations_and_signatures(
             "artifactType": artifact_type,
             "present": True,
             "verified": verified,
-            "verification": "trusted" if verified else ("unverified" if verifier is None else "failed"),
+            "verification": "trusted"
+            if verified
+            else ("unverified" if verifier is None else "failed"),
             "subject_digest": image.manifest_digest,
         }
         (signatures if kind == "signature" else attestations).append(entry)
@@ -847,7 +1007,11 @@ def oci_manifest(image: OCIImage) -> Manifest:
     entries: list[ManifestEntry] = []
     unresolved = list(image.unresolved)
     manifest_desc = next(
-        (d for d in (image.manifest.get("manifests") or []) if isinstance(d, Mapping) and d.get("digest") == image.manifest_digest),
+        (
+            d
+            for d in (image.manifest.get("manifests") or [])
+            if isinstance(d, Mapping) and d.get("digest") == image.manifest_digest
+        ),
         None,
     )
     entries.append(
@@ -865,7 +1029,9 @@ def oci_manifest(image: OCIImage) -> Manifest:
             object_ref=f"https://{image.ref.registry}/v2/{image.ref.repository}/manifests/{image.manifest_digest}",
         )
     )
-    config_desc = image.manifest.get("config") if isinstance(image.manifest.get("config"), Mapping) else {}
+    config_desc = (
+        image.manifest.get("config") if isinstance(image.manifest.get("config"), Mapping) else {}
+    )
     entries.append(
         ManifestEntry(
             path=f"config-{image.config_digest.split(':', 1)[1]}.json",
@@ -943,14 +1109,25 @@ def prepare_offline_oci(
             if entry.role == "manifest":
                 data, _, _ = registry.get(image.ref, f"/manifests/{entry.digest}", MEDIA_MANIFEST)
                 if _sha256(data) != entry.digest:
-                    raise DependencyError("digest_mismatch", f"manifest {entry.digest} bytes changed")
+                    raise DependencyError(
+                        "digest_mismatch", f"manifest {entry.digest} bytes changed"
+                    )
             else:
                 data = _fetch_blob(registry, image.ref, entry.digest, entry.size)
             rec = store.put_bytes(data, expected_digest=entry.digest, algorithm="sha256")
-            blobs[entry.digest] = {"digest": rec.digest, "size": len(data), "path": str(store.blob_path(rec.digest)), "role": entry.role}
+            blobs[entry.digest] = {
+                "digest": rec.digest,
+                "size": len(data),
+                "path": str(store.blob_path(rec.digest)),
+                "role": entry.role,
+            }
         except Exception as ex:
             missing.append(f"{entry.digest}: {ex}")
-    ok = not missing and len(blobs) == sum(1 for e in oci_manifest(image).entries if not (e.role == "layer" and e.verification_scope == "none"))
+    ok = not missing and len(blobs) == sum(
+        1
+        for e in oci_manifest(image).entries
+        if not (e.role == "layer" and e.verification_scope == "none")
+    )
     return {
         "ok": ok,
         "ecosystem": "oci",
@@ -965,7 +1142,9 @@ def prepare_offline_oci(
     }
 
 
-def export_oci_layout(offline_set: Mapping[str, Any], image: OCIImage, dest: str | Path) -> dict[str, Any]:
+def export_oci_layout(
+    offline_set: Mapping[str, Any], image: OCIImage, dest: str | Path
+) -> dict[str, Any]:
     dest = Path(dest)
     blobs_dir = dest / "blobs" / "sha256"
     blobs_dir.mkdir(parents=True, exist_ok=True, mode=0o700)

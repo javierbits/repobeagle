@@ -1,4 +1,5 @@
 """Opt-in public reads. No credentials, promotion, installation or execution."""
+
 import json
 import os
 import subprocess
@@ -13,17 +14,35 @@ ROOT = Path(__file__).resolve().parents[1]
 @unittest.skipUnless(os.getenv("BEAGLE_LIVE_PUBLIC") == "1", "public network opt-in")
 class PublicAcquisition(unittest.TestCase):
     def test_public(self):
-        for target in ("git://github.com/octocat/Hello-World", "hf://google-bert/bert-base-uncased", "npm://is-number@7.0.0",
-                       "pypi://idna==3.10", "cargo://itoa@=1.0.15",
-                       "oci://registry-1.docker.io/library/hello-world:latest"):
+        for target in (
+            "git://github.com/octocat/Hello-World",
+            "hf://google-bert/bert-base-uncased",
+            "npm://is-number@7.0.0",
+            "pypi://idna==3.10",
+            "cargo://itoa@=1.0.15",
+            "oci://registry-1.docker.io/library/hello-world:latest",
+        ):
             with self.subTest(target=target), tempfile.TemporaryDirectory() as home:
                 report = Path(home) / "report.json"
-                cmd = [sys.executable, str(ROOT / "repobeagle.py"), "get", target,
-                       "--max-bytes", "8388608", "--json", str(report)]
+                cmd = [
+                    sys.executable,
+                    str(ROOT / "repobeagle.py"),
+                    "get",
+                    target,
+                    "--max-bytes",
+                    "8388608",
+                    "--json",
+                    str(report),
+                ]
                 if target.startswith("hf:"):
                     cmd.extend(["--select", "config.json"])
-                result = subprocess.run(cmd, cwd=home, capture_output=True, timeout=90,
-                                        env={"HOME": home, "PATH": os.defpath})
+                result = subprocess.run(
+                    cmd,
+                    cwd=home,
+                    capture_output=True,
+                    timeout=90,
+                    env={"HOME": home, "PATH": os.defpath},
+                )
                 self.assertTrue(report.exists(), result.stderr[-500:])
                 doc = json.loads(report.read_bytes())
                 evidence = doc["result"]
@@ -37,6 +56,7 @@ class IsolatedWorker(unittest.TestCase):
     def test_worker(self):
         sys.path.insert(0, str(ROOT))
         from repobeagle.scanners import detect_isolation_runtime, run_trace
+
         iso = detect_isolation_runtime()
         if not iso["supported"]:
             self.skipTest(iso["reason"])

@@ -10,7 +10,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import importlib
-from repobeagle import contracts as c
 
 inv = importlib.import_module("repobeagle.inventory")
 
@@ -33,9 +32,7 @@ with tempfile.TemporaryDirectory() as td:
     (src / "data.xyz").write_bytes(b"\x01\x02\x03\x04")
     (src / "fake.txt").write_bytes(b"PK\x03\x04" + b"\x00" * 30)
     (src / "model.gguf").write_bytes(b"GGUF" + b"\x00" * 60)
-    (src / "weights.safetensors").write_bytes(
-        (2).to_bytes(8, "little") + b"{}"
-    )
+    (src / "weights.safetensors").write_bytes((2).to_bytes(8, "little") + b"{}")
     (src / "archive.tar").write_bytes(b"\x00" * 257 + b"ustar" + b"\x00" * 250)
     (src / "link.txt").symlink_to("README.md")
     os.mkfifo(src / "pipe")
@@ -49,10 +46,22 @@ with tempfile.TemporaryDirectory() as td:
     dest = td / "snap"
     budget = inv.Budget.create({"wall_seconds": 60, "entry_count": 1000})
     snap = inv.take_snapshot(src, dest, budget=budget)
-    check("snapshot copies regular files only", (dest / "app.py").is_file() and not (dest / "link.txt").exists())
-    check("snapshot records symlink without following", any(e["path"] == "link.txt" and e["type"] == "symlink" for e in snap.entries))
-    check("snapshot records special file without opening", any(e["path"] == "pipe" and e["type"] == "special" for e in snap.entries))
-    check("snapshot seals a deterministic digest", snap.digest == snap.sealed_digest() and snap.digest.startswith("sha256:"))
+    check(
+        "snapshot copies regular files only",
+        (dest / "app.py").is_file() and not (dest / "link.txt").exists(),
+    )
+    check(
+        "snapshot records symlink without following",
+        any(e["path"] == "link.txt" and e["type"] == "symlink" for e in snap.entries),
+    )
+    check(
+        "snapshot records special file without opening",
+        any(e["path"] == "pipe" and e["type"] == "special" for e in snap.entries),
+    )
+    check(
+        "snapshot seals a deterministic digest",
+        snap.digest == snap.sealed_digest() and snap.digest.startswith("sha256:"),
+    )
     check("snapshot digest changes with bytes", True)
     # Snapshot hash matches source bytes
     entry = next(e for e in snap.entries if e["path"] == "app.py")
@@ -63,16 +72,40 @@ with tempfile.TemporaryDirectory() as td:
     check("snapshot destination is private 0700", oct(dest.stat().st_mode & 0o777) == "0o700")
 
     invd = inv.enumerate_items(snap)
-    check("inventory validates against schema", inv.Inventory.from_dict(invd.to_dict()).to_dict() == invd.to_dict())
+    check(
+        "inventory validates against schema",
+        inv.Inventory.from_dict(invd.to_dict()).to_dict() == invd.to_dict(),
+    )
     by = {i.path: i for i in invd.items}
-    check("python item classified with interpreter", by["app.py"].declared_format == "python" and "python3" in by["app.py"].interpreters)
+    check(
+        "python item classified with interpreter",
+        by["app.py"].declared_format == "python" and "python3" in by["app.py"].interpreters,
+    )
     check("shebang item is executable", by["app.py"].executable)
-    check("unknown extension is unsupported with gap", by["data.xyz"].status == "unsupported" and any(g["code"] == "unknown_format" for g in by["data.xyz"].gaps))
-    check("misnamed zip is ambiguous conflict", by["fake.txt"].status == "ambiguous" and any(g["code"] == "format_conflict" for g in by["fake.txt"].gaps))
-    check("GGUF detected by signature", "gguf" in by["model.gguf"].detected_formats and by["model.gguf"].rule_applicability.get("model"))
-    check("safetensors detected by structure", "safetensors" in by["weights.safetensors"].detected_formats)
+    check(
+        "unknown extension is unsupported with gap",
+        by["data.xyz"].status == "unsupported"
+        and any(g["code"] == "unknown_format" for g in by["data.xyz"].gaps),
+    )
+    check(
+        "misnamed zip is ambiguous conflict",
+        by["fake.txt"].status == "ambiguous"
+        and any(g["code"] == "format_conflict" for g in by["fake.txt"].gaps),
+    )
+    check(
+        "GGUF detected by signature",
+        "gguf" in by["model.gguf"].detected_formats
+        and by["model.gguf"].rule_applicability.get("model"),
+    )
+    check(
+        "safetensors detected by structure",
+        "safetensors" in by["weights.safetensors"].detected_formats,
+    )
     check("tar detected by ustar", "tar" in by["archive.tar"].detected_formats)
-    check("case conflict detected", by["Case.txt"].status == "conflict" and by["case.txt"].status == "conflict")
+    check(
+        "case conflict detected",
+        by["Case.txt"].status == "conflict" and by["case.txt"].status == "conflict",
+    )
     check(
         "unicode normalization conflict detected",
         by["caf\u00e9.txt"].status == "conflict" and by["cafe\u0301.txt"].status == "conflict",
@@ -94,7 +127,10 @@ with tempfile.TemporaryDirectory() as td:
     check("exact entry limit succeeds", len(inv_ok.items) == len(snap_small.entries))
     b_over = inv.Budget.create({"entry_count": max(0, len(snap_small.entries) - 1)})
     inv_over = inv.enumerate_items(snap_small, budget=b_over)
-    check("limit plus one stops with visible unresolved gap", len(inv_over.items) < len(snap_small.entries) and inv_over.unresolved)
+    check(
+        "limit plus one stops with visible unresolved gap",
+        len(inv_over.items) < len(snap_small.entries) and inv_over.unresolved,
+    )
 
     # Changing source is rejected
     src2 = td / "src2"
@@ -114,7 +150,9 @@ with tempfile.TemporaryDirectory() as td:
         fh.write(b"GGUF")  # small header; then sparse hole
         fh.truncate(128 * 1024 * 1024)
     dest3 = td / "snap4"
-    b3 = inv.Budget.create({"transferred_bytes": 2 * 1024**3, "disk_bytes": 2 * 1024**3, "wall_seconds": 60})
+    b3 = inv.Budget.create(
+        {"transferred_bytes": 2 * 1024**3, "disk_bytes": 2 * 1024**3, "wall_seconds": 60}
+    )
     snap3 = inv.take_snapshot(src3, dest3, budget=b3)
     e3 = snap3.entries[0]
     check(

@@ -13,14 +13,14 @@ import json
 import os
 import re
 import shutil
-import sys
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
-from .dependencies import DependencyError, Platform
 from .cargo_adapter import describe_cargo_binding
+from .dependencies import Platform
 from .npm_adapter import describe_npm_binding
 from .pypi_adapter import describe_pypi_binding, normalize_name
 
@@ -45,14 +45,72 @@ MODEL_MANAGERS = {
     "ms-hub": "modelscope",
     "openface": "openface",
 }
-NPM_BOOL = {"-y", "--yes", "-q", "--quiet", "--no-install", "--offline", "--prefer-offline", "--ignore-existing", "--always-spawn"}
-NPM_VALUE = {"-p", "--package", "--node-options", "--registry", "--cache", "--userconfig", "--prefix", "--shell"}
-PIPX_BOOL = {"-q", "--quiet", "--verbose", "-v", "--include-deps", "--no-cache", "--force", "--system-site-packages"}
-PIPX_VALUE = {"--spec", "--python", "--pip-args", "--index-url", "--extra-index-url", "--pip-args"}
+NPM_BOOL = {
+    "-y",
+    "--yes",
+    "-q",
+    "--quiet",
+    "--no-install",
+    "--offline",
+    "--prefer-offline",
+    "--ignore-existing",
+    "--always-spawn",
+}
+NPM_VALUE = {
+    "-p",
+    "--package",
+    "--node-options",
+    "--registry",
+    "--cache",
+    "--userconfig",
+    "--prefix",
+    "--shell",
+}
+PIPX_BOOL = {
+    "-q",
+    "--quiet",
+    "--verbose",
+    "-v",
+    "--include-deps",
+    "--no-cache",
+    "--force",
+    "--system-site-packages",
+}
+PIPX_VALUE = {"--spec", "--python", "--pip-args", "--index-url", "--extra-index-url"}
 UVX_BOOL = {"--offline", "--no-index", "--no-cache", "-q", "--quiet", "--isolated", "--no-project"}
-UVX_VALUE = {"--from", "--with", "--python", "--index", "--index-url", "--extra-index-url", "--cache-dir", "--directory", "--project", "--constraints"}
-CARGO_BOOL = {"--locked", "--offline", "-q", "--quiet", "--bins", "--no-default-features", "--force"}
-CARGO_VALUE = {"--version", "--features", "--target", "--root", "--git", "--branch", "--tag", "--rev", "--path", "--locked"}
+UVX_VALUE = {
+    "--from",
+    "--with",
+    "--python",
+    "--index",
+    "--index-url",
+    "--extra-index-url",
+    "--cache-dir",
+    "--directory",
+    "--project",
+    "--constraints",
+}
+CARGO_BOOL = {
+    "--locked",
+    "--offline",
+    "-q",
+    "--quiet",
+    "--bins",
+    "--no-default-features",
+    "--force",
+}
+CARGO_VALUE = {
+    "--version",
+    "--features",
+    "--target",
+    "--root",
+    "--git",
+    "--branch",
+    "--tag",
+    "--rev",
+    "--path",
+    "--locked",
+}
 CARGO_DYNAMIC = {"--git", "--branch", "--tag", "--rev", "--path"}
 
 
@@ -93,7 +151,13 @@ class RunnerInvocation:
         }
 
 
-def _split_tokens(tokens: list[str], bool_opts: set[str], value_opts: set[str], separator_ends_options: bool = True, stop_at_positional: bool = True):
+def _split_tokens(
+    tokens: list[str],
+    bool_opts: set[str],
+    value_opts: set[str],
+    separator_ends_options: bool = True,
+    stop_at_positional: bool = True,
+):
     positionals: list[str] = []
     opts: list[tuple[str, str | None]] = []
     unknown: list[str] = []
@@ -137,7 +201,12 @@ def _split_tokens(tokens: list[str], bool_opts: set[str], value_opts: set[str], 
             continue
         if t.startswith("-") and t != "-":
             # Short clusters like -yq
-            if t.startswith("-") and not t.startswith("--") and len(t) > 2 and all("-" + c in bool_opts for c in t[1:]):
+            if (
+                t.startswith("-")
+                and not t.startswith("--")
+                and len(t) > 2
+                and all("-" + c in bool_opts for c in t[1:])
+            ):
                 for c in t[1:]:
                     opts.append(("-" + c, None))
             else:
@@ -182,7 +251,9 @@ def parse_runner_invocation(argv: list[str]) -> RunnerInvocation:
     head = Path(raw[0]).name
     rest = raw[1:]
     if head in MODEL_MANAGERS:
-        if head in ("hf", "huggingface-cli", "modelscope", "ms", "ms-hub") and (not rest or rest[0] != "download"):
+        if head in ("hf", "huggingface-cli", "modelscope", "ms", "ms-hub") and (
+            not rest or rest[0] != "download"
+        ):
             inv.manager = head
             inv.ecosystem = MODEL_MANAGERS[head]
             inv.ambiguous = True
@@ -218,7 +289,14 @@ def parse_runner_invocation(argv: list[str]) -> RunnerInvocation:
             inv.reason = "both --package and a positional command are ambiguous"
             return inv
         for k, v in opts:
-            if k in ("--node-options", "--registry", "--cache", "--userconfig", "--prefix", "--shell"):
+            if k in (
+                "--node-options",
+                "--registry",
+                "--cache",
+                "--userconfig",
+                "--prefix",
+                "--shell",
+            ):
                 inv.ambiguous = True
                 inv.reason = f"runner option {k} changes resolution or execution environment"
                 return inv
@@ -322,7 +400,16 @@ def parse_runner_invocation(argv: list[str]) -> RunnerInvocation:
             inv.reason = "multiple or ambiguous uvx package selections"
             return inv
         for k, v in opts:
-            if k in ("--python", "--index", "--index-url", "--extra-index-url", "--cache-dir", "--directory", "--project", "--constraints"):
+            if k in (
+                "--python",
+                "--index",
+                "--index-url",
+                "--extra-index-url",
+                "--cache-dir",
+                "--directory",
+                "--project",
+                "--constraints",
+            ):
                 inv.ambiguous = True
                 inv.reason = f"runner option {k} changes interpreter, resolution or environment"
                 return inv
@@ -340,7 +427,9 @@ def parse_runner_invocation(argv: list[str]) -> RunnerInvocation:
         inv.manager = "cargo"
         inv.subcommand = "install"
         inv.ecosystem = "cargo"
-        pos, opts, unknown, after_sep, sep = _split_tokens(rest[1:], CARGO_BOOL, CARGO_VALUE, stop_at_positional=False)
+        pos, opts, unknown, after_sep, sep = _split_tokens(
+            rest[1:], CARGO_BOOL, CARGO_VALUE, stop_at_positional=False
+        )
         inv.options = opts
         inv.separator_index = (sep + 2) if sep is not None else None
         if unknown:
@@ -400,16 +489,40 @@ def _offered_files(offline_set: Mapping[str, Any] | None) -> list[dict[str, Any]
     out = []
     for d in offline_set.get("distributions") or []:
         if isinstance(d, Mapping):
-            out.append({"name": d.get("name"), "version": d.get("version"), "digest": d.get("digest"), "path": d.get("path"), "ecosystem": d.get("ecosystem")})
+            out.append(
+                {
+                    "name": d.get("name"),
+                    "version": d.get("version"),
+                    "digest": d.get("digest"),
+                    "path": d.get("path"),
+                    "ecosystem": d.get("ecosystem"),
+                }
+            )
     return out
 
 
 def argv_digest(argv: list[str]) -> str:
-    return "sha256:" + hashlib.sha256(json.dumps([str(x) for x in argv], sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return (
+        "sha256:"
+        + hashlib.sha256(
+            json.dumps([str(x) for x in argv], sort_keys=True, separators=(",", ":")).encode(
+                "utf-8"
+            )
+        ).hexdigest()
+    )
 
 
 def environment_digest(env: Mapping[str, Any] | None) -> str:
-    return "sha256:" + hashlib.sha256(json.dumps({str(k): str(v) for k, v in (env or {}).items()}, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return (
+        "sha256:"
+        + hashlib.sha256(
+            json.dumps(
+                {str(k): str(v) for k, v in (env or {}).items()},
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
+    )
 
 
 def resolve_runtime(argv: list[str], env: Mapping[str, Any] | None = None) -> tuple[str, str]:
@@ -458,10 +571,13 @@ def make_lease(
     extra: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     if not argv_digest or not environment_digest or not runtime_identity:
-        raise ValueError("execution lease requires argv_digest, environment_digest and runtime_identity")
+        raise ValueError(
+            "execution lease requires argv_digest, environment_digest and runtime_identity"
+        )
     issued = time.time() if now is None else float(now)
     lease = {
-        "lease_id": "lease:" + hashlib.sha256(f"{digest}|{action}|{policy_digest}|{issued}".encode()).hexdigest()[:24],
+        "lease_id": "lease:"
+        + hashlib.sha256(f"{digest}|{action}|{policy_digest}|{issued}".encode()).hexdigest()[:24],
         "subject_digest": digest,
         "action": action,
         "policy_digest": policy_digest,
@@ -497,7 +613,11 @@ def verify_lease(
         return False, f"lease action {lease.get('action')!r} does not match {action!r}"
     if policy_digest is not None and lease.get("policy_digest") != policy_digest:
         return False, "lease policy digest does not match current policy"
-    if not lease.get("argv_digest") or not lease.get("environment_digest") or not lease.get("runtime_identity"):
+    if (
+        not lease.get("argv_digest")
+        or not lease.get("environment_digest")
+        or not lease.get("runtime_identity")
+    ):
         return False, "lease is missing required argv/environment/runtime bindings"
     t = time.time() if now is None else float(now)
     try:
@@ -547,17 +667,30 @@ def bind_runner(
     if decision is not None:
         outcome = str(decision.get("outcome") or "").upper()
         if outcome != "ALLOW":
-            return {**base, "reason": f"policy decision {outcome or 'UNKNOWN'} does not allow execution", "decision": dict(decision)}
+            return {
+                **base,
+                "reason": f"policy decision {outcome or 'UNKNOWN'} does not allow execution",
+                "decision": dict(decision),
+            }
         if decision.get("action") and decision.get("action") != action:
-            return {**base, "reason": f"policy decision action {decision.get('action')!r} does not match {action!r}"}
-        if decision.get("policy_digest") and policy_digest and decision.get("policy_digest") != policy_digest:
+            return {
+                **base,
+                "reason": f"policy decision action {decision.get('action')!r} does not match {action!r}",
+            }
+        if (
+            decision.get("policy_digest")
+            and policy_digest
+            and decision.get("policy_digest") != policy_digest
+        ):
             return {**base, "reason": "policy decision digest mismatch"}
         if decision.get("subject_digest") and digest and decision.get("subject_digest") != digest:
             return {**base, "reason": "policy decision subject digest mismatch"}
         if policy_digest is None:
             policy_digest = decision.get("policy_digest")
     if lease is not None and digest:
-        ok, why = verify_lease(lease, digest=digest, action=action, policy_digest=policy_digest, now=now)
+        ok, why = verify_lease(
+            lease, digest=digest, action=action, policy_digest=policy_digest, now=now
+        )
         if not ok:
             return {**base, "reason": why}
     if inv.manager is None:
@@ -574,7 +707,10 @@ def bind_runner(
         return {**base, "reason": "cannot bind arbitrary command without --repo"}
     if inv.is_model:
         if not verified_snapshot or not verified_snapshot.get("verified"):
-            return {**base, "reason": "model download requires a verified acquisition snapshot; refusing to run the original downloader"}
+            return {
+                **base,
+                "reason": "model download requires a verified acquisition snapshot; refusing to run the original downloader",
+            }
         get_argv = verified_snapshot.get("get_argv")
         if not get_argv:
             return {**base, "reason": "verified acquisition snapshot has no handoff command"}
@@ -594,19 +730,36 @@ def bind_runner(
     if inv.ecosystem == "npm":
         if inv.manager != "npx":
             res = describe_npm_binding(inv.manager, argv[1:], offline_set or {})
-            return {**base, "advisory": bool(res.get("advisory")), "offered_files": _offered_files(offline_set), "reason": res.get("reason") or "manager can re-resolve dependencies; verified files are offered instead"}
+            return {
+                **base,
+                "advisory": bool(res.get("advisory")),
+                "offered_files": _offered_files(offline_set),
+                "reason": res.get("reason")
+                or "manager can re-resolve dependencies; verified files are offered instead",
+            }
         exact = _exact_version(inv.version)
-        packages = (offline_set or {}).get("distributions") if isinstance(offline_set, Mapping) else None
+        packages = (
+            (offline_set or {}).get("distributions") if isinstance(offline_set, Mapping) else None
+        )
         if not packages:
             return {**base, "reason": "no sealed offline npm artifacts"}
         match = next((p for p in packages if p.get("name") == inv.package), None)
         if match is None:
             return {**base, "reason": f"{inv.package} is not in the sealed offline set"}
         if exact and str(match.get("version")) != exact.lstrip("v"):
-            return {**base, "reason": f"sealed npm distribution version {match.get('version')!r} does not match requested {exact!r}"}
-        res = describe_npm_binding("npx", [inv.package_spec or inv.package or "", *inv.args], offline_set or {})
+            return {
+                **base,
+                "reason": f"sealed npm distribution version {match.get('version')!r} does not match requested {exact!r}",
+            }
+        res = describe_npm_binding(
+            "npx", [inv.package_spec or inv.package or "", *inv.args], offline_set or {}
+        )
         if not res.get("supported"):
-            return {**base, "reason": res.get("reason") or "npx binding unavailable", "advisory": bool(res.get("advisory"))}
+            return {
+                **base,
+                "reason": res.get("reason") or "npx binding unavailable",
+                "advisory": bool(res.get("advisory")),
+            }
         env = dict(res.get("env") or {})
         cache_dir = (offline_set or {}).get("cache_dir") or (offline_set or {}).get("private_dir")
         if cache_dir:
@@ -625,20 +778,34 @@ def bind_runner(
     # pypi family
     if inv.ecosystem == "pypi":
         exact = _exact_version(inv.version)
-        dists = (private_env or {}).get("distributions") if isinstance(private_env, Mapping) else None
+        dists = (
+            (private_env or {}).get("distributions") if isinstance(private_env, Mapping) else None
+        )
         if dists:
-            match = next((d for d in dists if normalize_name(str(d.get("name") or "")) == inv.package), None)
+            match = next(
+                (d for d in dists if normalize_name(str(d.get("name") or "")) == inv.package), None
+            )
             if match is None:
-                return {**base, "reason": f"{inv.package} is not in the prepared private environment"}
+                return {
+                    **base,
+                    "reason": f"{inv.package} is not in the prepared private environment",
+                }
             if exact and str(match.get("version")) != exact:
-                return {**base, "reason": f"sealed PyPI distribution version {match.get('version')!r} does not match requested {exact!r}"}
+                return {
+                    **base,
+                    "reason": f"sealed PyPI distribution version {match.get('version')!r} does not match requested {exact!r}",
+                }
         if inv.manager == "pipx":
             binding_argv = ["run"] + list(argv[2:])
         else:
             binding_argv = list(argv[1:])
         res = describe_pypi_binding(inv.manager, binding_argv, private_env or {})
         if not res.get("supported"):
-            return {**base, "reason": res.get("reason") or "pypi binding unavailable", "advisory": bool(res.get("advisory"))}
+            return {
+                **base,
+                "reason": res.get("reason") or "pypi binding unavailable",
+                "advisory": bool(res.get("advisory")),
+            }
         env = dict(res.get("env") or {})
         if isinstance(private_env, Mapping) and private_env.get("home"):
             env["HOME"] = str(private_env["home"])
@@ -652,7 +819,17 @@ def bind_runner(
             "env": env,
             "requires_private_env": True,
             "distribution": res.get("distribution"),
-            "selected_version": exact or (next((d.get("version") for d in (dists or []) if normalize_name(str(d.get("name") or "")) == inv.package), None)),
+            "selected_version": exact
+            or (
+                next(
+                    (
+                        d.get("version")
+                        for d in (dists or [])
+                        if normalize_name(str(d.get("name") or "")) == inv.package
+                    ),
+                    None,
+                )
+            ),
             "reason": "bound to prepared private PyPI environment",
         }
     # cargo
@@ -667,15 +844,24 @@ def bind_runner(
             cargo_available=cargo_available,
         )
         if not res.get("supported"):
-            return {**base, "reason": res.get("reason") or "cargo binding unavailable", "advisory": bool(res.get("advisory"))}
+            return {
+                **base,
+                "reason": res.get("reason") or "cargo binding unavailable",
+                "advisory": bool(res.get("advisory")),
+            }
         exact = _exact_version(inv.version)
-        dists = (offline_set or {}).get("distributions") if isinstance(offline_set, Mapping) else None
+        dists = (
+            (offline_set or {}).get("distributions") if isinstance(offline_set, Mapping) else None
+        )
         if dists and inv.package:
             match = next((d for d in dists if d.get("name") == inv.package), None)
             if match is None:
                 return {**base, "reason": f"{inv.package} is not in the sealed offline Cargo set"}
             if exact and str(match.get("version")) != exact:
-                return {**base, "reason": f"sealed Cargo distribution version {match.get('version')!r} does not match requested {exact!r}"}
+                return {
+                    **base,
+                    "reason": f"sealed Cargo distribution version {match.get('version')!r} does not match requested {exact!r}",
+                }
         return {
             **base,
             "allowed": True,
@@ -703,14 +889,29 @@ def execute_bound(
 ) -> dict[str, Any]:
     """Run a bound command only when binding, lease and isolation all permit it."""
     if not binding.get("allowed") or not binding.get("supported"):
-        return {"ran": False, "reason": binding.get("reason") or "runner not bound", "advisory": bool(binding.get("advisory")), "offered_files": binding.get("offered_files") or []}
+        return {
+            "ran": False,
+            "reason": binding.get("reason") or "runner not bound",
+            "advisory": bool(binding.get("advisory")),
+            "offered_files": binding.get("offered_files") or [],
+        }
     if binding.get("advisory"):
-        return {"ran": False, "reason": "advisory bindings never execute", "advisory": True, "offered_files": binding.get("offered_files") or []}
+        return {
+            "ran": False,
+            "reason": "advisory bindings never execute",
+            "advisory": True,
+            "offered_files": binding.get("offered_files") or [],
+        }
     if binding.get("action") and binding.get("action") != action:
-        return {"ran": False, "reason": f"binding action {binding.get('action')!r} does not match {action!r}"}
+        return {
+            "ran": False,
+            "reason": f"binding action {binding.get('action')!r} does not match {action!r}",
+        }
     if binding.get("requires_isolation") and (not isolation or not isolation.get("supported")):
         return {"ran": False, "reason": "missing supported isolation boundary"}
-    ok, why = verify_lease(lease, digest=digest, action=action, policy_digest=policy_digest, now=now)
+    ok, why = verify_lease(
+        lease, digest=digest, action=action, policy_digest=policy_digest, now=now
+    )
     if not ok:
         return {"ran": False, "reason": why}
     argv = list(binding.get("argv") or [])
@@ -723,17 +924,29 @@ def execute_bound(
         if lease.get("argv_digest") != argv_digest(argv):
             return {"ran": False, "reason": "lease argv digest does not match the bound command"}
         if lease.get("environment_digest") != environment_digest(env):
-            return {"ran": False, "reason": "lease environment digest does not match the final environment"}
+            return {
+                "ran": False,
+                "reason": "lease environment digest does not match the final environment",
+            }
     resolved_executable, computed_runtime = resolve_runtime(argv, env)
     if not resolved_executable or not computed_runtime:
-        return {"ran": False, "reason": "runtime identity could not be resolved in the final environment"}
+        return {
+            "ran": False,
+            "reason": "runtime identity could not be resolved in the final environment",
+        }
     launch_argv = [resolved_executable] + argv[1:]
     if lease and lease.get("runtime_identity") != computed_runtime:
-        return {"ran": False, "reason": "lease runtime identity does not match the resolved runtime"}
+        return {
+            "ran": False,
+            "reason": "lease runtime identity does not match the resolved runtime",
+        }
     try:
         result = launcher(launch_argv, env=env)
     except TypeError as ex:
-        return {"ran": False, "reason": f"launcher contract rejected the prepared environment: {ex}"}
+        return {
+            "ran": False,
+            "reason": f"launcher contract rejected the prepared environment: {ex}",
+        }
     if isinstance(result, Mapping):
         code = result.get("returncode", result.get("exit_code"))
     else:

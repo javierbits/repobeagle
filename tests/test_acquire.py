@@ -3,25 +3,24 @@
 
 import hashlib
 import io
-import json
 import os
 import sys
 import tempfile
 from pathlib import Path
-from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
-from safety_fakes import FakeRangeServer, FakeTransport  # noqa: E402
-import repobeagle.acquire as acq  # noqa: E402
-import repobeagle.fetch as fetch_mod  # noqa: E402
-import repobeagle.store as store_mod  # noqa: E402
-import repobeagle.transport as transport_mod  # noqa: E402
-from repobeagle.budgets import Budget  # noqa: E402
-from repobeagle.contracts import Manifest, ManifestEntry, UnresolvedReference  # noqa: E402
-from repobeagle.decisions import decide  # noqa: E402
-from repobeagle.policy_context import PolicyContext  # noqa: E402
+from safety_fakes import FakeRangeServer, FakeTransport
+
+import repobeagle.acquire as acq
+import repobeagle.fetch as fetch_mod
+import repobeagle.store as store_mod
+import repobeagle.transport as transport_mod
+from repobeagle.budgets import Budget
+from repobeagle.contracts import Manifest, ManifestEntry
+from repobeagle.decisions import decide
+from repobeagle.policy_context import PolicyContext
 
 fail = 0
 
@@ -37,7 +36,9 @@ def sha(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
-def manifest_for(files: dict[str, bytes], origin: str = "https://cdn.example.test/model") -> Manifest:
+def manifest_for(
+    files: dict[str, bytes], origin: str = "https://cdn.example.test/model"
+) -> Manifest:
     entries = []
     for path, data in sorted(files.items()):
         entries.append(
@@ -87,17 +88,32 @@ with tempfile.TemporaryDirectory() as td:
         paths=[],
         job_id="job1",
     )
-    res = acq.stage_manifest(man, transport, store, req, budget=Budget.create({"transferred_bytes": 100000}))
+    res = acq.stage_manifest(
+        man, transport, store, req, budget=Budget.create({"transferred_bytes": 100000})
+    )
     check("fresh acquisition verified", res.state == "verified" and len(res.blobs) == 2, res.gaps)
-    check("blobs are immutable content addressed", all(store.blob_exists(b["digest"]) for b in res.blobs))
+    check(
+        "blobs are immutable content addressed",
+        all(store.blob_exists(b["digest"]) for b in res.blobs),
+    )
     check("manifest digest is stable", res.manifest_digest == man.digest())
-    check("provisional receipt published", res.provisional_receipt.get("manifest_digest") == man.digest())
+    check(
+        "provisional receipt published",
+        res.provisional_receipt.get("manifest_digest") == man.digest(),
+    )
     check(
         "stored blob is private 0600",
         all(oct(Path(b["path"]).stat().st_mode & 0o777) == "0o600" for b in res.blobs),
     )
-    check("re-verifying blob succeeds", all(store.verify_blob(b["digest"]).verified for b in res.blobs))
-    check("job journal recorded transitions", [e["state"] for e in res.events][:5] == ["requested", "resolved", "preflight", "staged", "verified"])
+    check(
+        "re-verifying blob succeeds",
+        all(store.verify_blob(b["digest"]).verified for b in res.blobs),
+    )
+    check(
+        "job journal recorded transitions",
+        [e["state"] for e in res.events][:5]
+        == ["requested", "resolved", "preflight", "staged", "verified"],
+    )
 
     # Dry run: resolves bounded metadata, never transfers payload
     dry_transport = FakeTransport(
@@ -112,20 +128,32 @@ with tempfile.TemporaryDirectory() as td:
             scheme="fake", origin=man.origin, target_id=man.target_id, dry_run=True, job_id="dry"
         ),
     )
-    check("dry run does not transfer payload", dry.state == "preflight" and not dry_transport.requests and len(dry.would_transfer) == 2)
-    check("dry run exposes estimate", dry.estimate.get("selected_count") == 2 and dry.estimate.get("known_bytes") == sum(map(len, files.values())))
+    check(
+        "dry run does not transfer payload",
+        dry.state == "preflight" and not dry_transport.requests and len(dry.would_transfer) == 2,
+    )
+    check(
+        "dry run exposes estimate",
+        dry.estimate.get("selected_count") == 2
+        and dry.estimate.get("known_bytes") == sum(map(len, files.values())),
+    )
 
     # Wrong digest refuses promotion and holds
     bad_files = {"config.json": b'{"a":1}'}
     bad_man = manifest_for(bad_files)
-    bad_transport = FakeTransport({f"{bad_man.origin}/config.json": {"body": b"tampered"}}, allow={"cdn.example.test"})
+    bad_transport = FakeTransport(
+        {f"{bad_man.origin}/config.json": {"body": b"tampered"}}, allow={"cdn.example.test"}
+    )
     bad = acq.stage_manifest(
         bad_man,
         bad_transport,
         store,
         acq.AcquireRequest(scheme="fake", origin=bad_man.origin, target_id="x", job_id="bad"),
     )
-    check("wrong digest holds acquisition", bad.state == "held" and any(g["code"] == "INTEGRITY_MISMATCH" for g in bad.gaps))
+    check(
+        "wrong digest holds acquisition",
+        bad.state == "held" and any(g["code"] == "INTEGRITY_MISMATCH" for g in bad.gaps),
+    )
 
     # Destination already exists: promotion refuses and original unchanged
     dest = td / "dest"
@@ -141,7 +169,10 @@ with tempfile.TemporaryDirectory() as td:
         "findings": [],
         "identity": {"verified": True},
         "integrity": {"status": "complete"},
-        "coverage": {d: {"eligible": 1, "inspected": 1, "partial": 0, "skipped": 0, "failed": 0} for d in ("manifest", "text", "archive", "model", "payload", "dependency")},
+        "coverage": {
+            d: {"eligible": 1, "inspected": 1, "partial": 0, "skipped": 0, "failed": 0}
+            for d in ("manifest", "text", "archive", "model", "payload", "dependency")
+        },
     }
     open_dec = decide("open", {"digest": res.manifest_digest}, facts, policy, 1_700_000_000.0)
     try:
@@ -156,7 +187,9 @@ with tempfile.TemporaryDirectory() as td:
         c: {"status": "complete"}
         for c in ("origin-transfer-policy", "safe-staging", "resource-budget", "bounded-selection")
     }
-    download_dec = decide("download", {"digest": res.manifest_digest}, download_facts, policy, 1_700_000_000.0)
+    download_dec = decide(
+        "download", {"digest": res.manifest_digest}, download_facts, policy, 1_700_000_000.0
+    )
     check("download decision allows quarantine", download_dec.outcome == "ALLOW")
     try:
         acq.promote(res, download_dec, td / "dest2", store)
@@ -165,7 +198,11 @@ with tempfile.TemporaryDirectory() as td:
         check("quarantine ALLOW never authorizes promotion", ex.code == "held")
     # Valid promotion to fresh destination
     promoted = acq.promote(res, open_dec, td / "dest-ok", store)
-    check("promotion writes verified bytes without overwrite", len(promoted) == 2 and (td / "dest-ok" / "config.json").read_bytes() == files["config.json"])
+    check(
+        "promotion writes verified bytes without overwrite",
+        len(promoted) == 2
+        and (td / "dest-ok" / "config.json").read_bytes() == files["config.json"],
+    )
 
     # Interrupted transfer then resume with validated range
     resume_files = {"big.bin": b"0123456789" * 100}
@@ -211,7 +248,10 @@ with tempfile.TemporaryDirectory() as td:
         resume=True,
     )
     check("resume completes verified acquisition", rres.state == "verified", rres.gaps)
-    check("resume requested only the missing range", rt.requests and rt.requests[0][1] == (500, len(data) - 1))
+    check(
+        "resume requested only the missing range",
+        rt.requests and rt.requests[0][1] == (500, len(data) - 1),
+    )
     # Server ignoring range restarts digest over persisted bytes
     part2 = acq._partial_path(store, "resume2", "big.bin")
     part2.parent.mkdir(parents=True, exist_ok=True)
@@ -224,7 +264,10 @@ with tempfile.TemporaryDirectory() as td:
         acq.AcquireRequest(scheme="fake", origin=rman.origin, target_id="x", job_id="resume2"),
         resume=True,
     )
-    check("ignored range restarts instead of appending suffix", rres2.state == "verified", rres2.gaps)
+    check(
+        "ignored range restarts instead of appending suffix", rres2.state == "verified", rres2.gaps
+    )
+
     # Changed object (wrong total/digest) holds
     class ChangedTransport:
         def fetch(self, u, **kw):
@@ -237,23 +280,34 @@ with tempfile.TemporaryDirectory() as td:
         store,
         acq.AcquireRequest(scheme="fake", origin=cman.origin, target_id="x", job_id="changed"),
     )
-    check("changed bytes hold acquisition", cres.state == "held" and any(g["code"] == "INTEGRITY_MISMATCH" for g in cres.gaps))
+    check(
+        "changed bytes hold acquisition",
+        cres.state == "held" and any(g["code"] == "INTEGRITY_MISMATCH" for g in cres.gaps),
+    )
 
     # Budget exceeded (exact limit +1)
     b_lim = Budget.create({"transferred_bytes": 10})
     lim_res = acq.stage_manifest(
         man,
-        FakeTransport({f"{man.origin}/{p}": {"body": d} for p, d in files.items()}, allow={"cdn.example.test"}),
+        FakeTransport(
+            {f"{man.origin}/{p}": {"body": d} for p, d in files.items()}, allow={"cdn.example.test"}
+        ),
         store,
         acq.AcquireRequest(scheme="fake", origin=man.origin, target_id="x", job_id="lim"),
         budget=b_lim,
     )
-    check("over-budget acquisition refuses before transfer", lim_res.state == "refused" and any(g["code"] == "BUDGET_EXHAUSTED" for g in lim_res.gaps))
+    check(
+        "over-budget acquisition refuses before transfer",
+        lim_res.state == "refused" and any(g["code"] == "BUDGET_EXHAUSTED" for g in lim_res.gaps),
+    )
 
     # Duplicate destination / concurrent publish is safe
     rec1 = store.put_bytes(b"same")
     rec2 = store.put_bytes(b"same")
-    check("duplicate publish keeps one immutable blob", rec1.digest == rec2.digest and store.verify_blob(rec1.digest).verified)
+    check(
+        "duplicate publish keeps one immutable blob",
+        rec1.digest == rec2.digest and store.verify_blob(rec1.digest).verified,
+    )
 
     # Cleanup abandoned staging
     stale = store.staging / "old"
@@ -261,11 +315,16 @@ with tempfile.TemporaryDirectory() as td:
     old_t = store.clock() - 7200
     os.utime(stale, (old_t, old_t))
     cleaned = store.cleanup_abandoned(3600)
-    check("abandoned staging is cleaned without touching blobs", cleaned["removed_staging"] >= 1 and store.blob_exists(rec1.digest))
+    check(
+        "abandoned staging is cleaned without touching blobs",
+        cleaned["removed_staging"] >= 1 and store.blob_exists(rec1.digest),
+    )
 
     # Transport origin/redirect/range validation
     pol = transport_mod.FetchPolicy(allowed_hosts={"public.example"}, deny_private=False)
-    tr = transport_mod.Transport(policy=pol, credential_for=lambda h, s: "tok" if h == "public.example" else None)
+    tr = transport_mod.Transport(
+        policy=pol, credential_for=lambda h, s: "tok" if h == "public.example" else None
+    )
     try:
         transport_mod.validate_url("https://evil.example/x", pol)
         check("transport rejects host outside allowlist", False)
@@ -277,7 +336,11 @@ with tempfile.TemporaryDirectory() as td:
     except transport_mod.TransportError as ex:
         check("transport rejects plain http by default", ex.code == "tls_required")
     try:
-        transport_mod.validate_url("https://127.0.0.1/x", transport_mod.FetchPolicy(deny_private=True), resolver=lambda h, p: ["127.0.0.1"])
+        transport_mod.validate_url(
+            "https://127.0.0.1/x",
+            transport_mod.FetchPolicy(deny_private=True),
+            resolver=lambda h, p: ["127.0.0.1"],
+        )
         check("transport denies private network destinations", False)
     except transport_mod.TransportError as ex:
         check("transport denies private network destinations", ex.code == "private_network_denied")
@@ -286,11 +349,13 @@ with tempfile.TemporaryDirectory() as td:
         check("transport rejects credential-bearing URLs", False)
     except transport_mod.TransportError as ex:
         check("transport rejects credential-bearing URLs", ex.code == "credential_url")
+
     # Redirect hop validation: redirect to disallowed host is rejected
     def redirect_opener(req, timeout=None):
         raise transport_mod.urllib.error.HTTPError(
             req.full_url, 302, "found", {"Location": "https://evil.example/x"}, io.BytesIO(b"")
         )
+
     tr_red = transport_mod.Transport(policy=pol, opener=redirect_opener)
     try:
         tr_red.fetch("https://public.example/x")
@@ -342,7 +407,9 @@ with tempfile.TemporaryDirectory() as td:
         )
         model_dir = td / "model"
         model_dir.mkdir()
-        pointer = f"version https://git-lfs.github.com/spec/v1\noid sha256:{'a'*64}\nsize {total}\n"
+        pointer = (
+            f"version https://git-lfs.github.com/spec/v1\noid sha256:{'a' * 64}\nsize {total}\n"
+        )
         (model_dir / "big.gguf").write_text(pointer)
         orig_download = fetch_mod._lfs_download
         fetch_mod._lfs_download = lambda base, oid, size, timeout=30: (
@@ -350,7 +417,9 @@ with tempfile.TemporaryDirectory() as td:
             {},
         )
         try:
-            done = fetch_mod.materialize_model_headers(model_dir, "https://huggingface.co/owner/model")
+            done = fetch_mod.materialize_model_headers(
+                model_dir, "https://huggingface.co/owner/model"
+            )
         finally:
             fetch_mod._lfs_download = orig_download
         check("GGUF header materialized", done == 1)
@@ -363,10 +432,10 @@ with tempfile.TemporaryDirectory() as td:
             "ranges are disjoint and increasing",
             [r[1] for r in server.requests]
             == [
-                f"bytes=0-{1*1024*1024-1}",
-                f"bytes={1*1024*1024}-{4*1024*1024-1}",
-                f"bytes={4*1024*1024}-{16*1024*1024-1}",
-                f"bytes={16*1024*1024}-{32*1024*1024-1}",
+                f"bytes=0-{1 * 1024 * 1024 - 1}",
+                f"bytes={1 * 1024 * 1024}-{4 * 1024 * 1024 - 1}",
+                f"bytes={4 * 1024 * 1024}-{16 * 1024 * 1024 - 1}",
+                f"bytes={16 * 1024 * 1024}-{32 * 1024 * 1024 - 1}",
             ],
             str([r[1] for r in server.requests]),
         )
@@ -390,7 +459,11 @@ with tempfile.TemporaryDirectory() as td:
             fetch_mod.materialize_model_headers(model_dir2, "https://huggingface.co/owner/model")
         finally:
             fetch_mod._lfs_download = orig_download
-        check("GGUF stops early when header completes", server2.body_bytes == 4 * 1024 * 1024, f"bytes={server2.body_bytes}")
+        check(
+            "GGUF stops early when header completes",
+            server2.body_bytes == 4 * 1024 * 1024,
+            f"bytes={server2.body_bytes}",
+        )
     finally:
         fetch_mod.urllib.request.urlopen = orig_urlopen
         fetch_mod.parse_header = orig_parse

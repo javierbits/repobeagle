@@ -12,8 +12,9 @@ import os
 import threading
 import time
 from collections import deque
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable, Iterator
+from typing import Any
 
 
 @dataclass
@@ -263,7 +264,7 @@ class Scheduler:
                 try:
                     result = task.run()
                     error = None
-                except BaseException as ex:  # noqa: BLE001 - retries and error reporting are deliberate
+                except BaseException as ex:
                     result = None
                     error = ex
                 with self._cond:
@@ -271,9 +272,16 @@ class Scheduler:
                     mark_active(task, -1)
                     elapsed = task.finished_at - (task.started_at or task.finished_at)
                     stage = task.tool or task.kind
-                    self.stats["time_by_stage"][stage] = self.stats["time_by_stage"].get(stage, 0.0) + elapsed
+                    self.stats["time_by_stage"][stage] = (
+                        self.stats["time_by_stage"].get(stage, 0.0) + elapsed
+                    )
                     expired = deadline is not None and time.monotonic() >= deadline
-                    if error is not None and task.attempts <= task.retries and not expired and not task.cancel_event.is_set():
+                    if (
+                        error is not None
+                        and task.attempts <= task.retries
+                        and not expired
+                        and not task.cancel_event.is_set()
+                    ):
                         self.stats["retries"] += 1
                         task.status = "pending"
                         pending.append(task)
@@ -287,7 +295,9 @@ class Scheduler:
                         self._cond.notify_all()
                         continue
                     if error is not None:
-                        task.status = "cancelled" if (expired or task.cancel_event.is_set()) else "error"
+                        task.status = (
+                            "cancelled" if (expired or task.cancel_event.is_set()) else "error"
+                        )
                         task.error = error
                         if task.status == "cancelled":
                             self.stats["cancelled"] += 1
@@ -307,10 +317,14 @@ class Scheduler:
                             self.stats["bytes_avoided"] += int(result.get("bytes_avoided") or 0)
                             if result.get("hit_reason"):
                                 key = str(result["hit_reason"])
-                                self.stats["hit_reasons"][key] = self.stats["hit_reasons"].get(key, 0) + 1
+                                self.stats["hit_reasons"][key] = (
+                                    self.stats["hit_reasons"].get(key, 0) + 1
+                                )
                             if result.get("miss_reason"):
                                 key = str(result["miss_reason"])
-                                self.stats["miss_reasons"][key] = self.stats["miss_reasons"].get(key, 0) + 1
+                                self.stats["miss_reasons"][key] = (
+                                    self.stats["miss_reasons"].get(key, 0) + 1
+                                )
                         self._adjust_limit(True)
                     finish_group(task, task.status, task.result, task.error)
                     if on_result:
@@ -378,7 +392,10 @@ class Scheduler:
         fill()
         while pending_items:
             batch = [pending_items.popleft() for _ in range(len(pending_items))]
-            tasks = [Task(fn=fn, args=(item,), item=str(idx), order=idx) for idx, item in enumerate(batch)]
+            tasks = [
+                Task(fn=fn, args=(item,), item=str(idx), order=idx)
+                for idx, item in enumerate(batch)
+            ]
             results = self.run(tasks, deadline=deadline)
             for task in results:
                 if task.status == "ok":

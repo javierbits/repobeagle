@@ -12,7 +12,8 @@ capped and the omitted count is recorded separately.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
+from typing import Any
 
 from .rules.registry import RULES
 
@@ -58,11 +59,12 @@ EVENT_DETAIL_LIMIT = 256  # per-check per-item details retained; the rest are co
 # Applicability predicates: (check, item_meta) -> bool. An item is a mapping with at
 # least {"path", "kind"} where kind is text/gguf/safetensors/package/model/binary/other.
 CHECK_APPLICABILITY: dict[str, Callable[[Mapping[str, Any]], bool]] = {
-    "gguf-chat-template-command": lambda it: it.get("kind") == "gguf"
-    or str(it.get("path", "")).lower().endswith(".gguf"),
-    "npm lifecycle script 'postinstall' runs automatically on install": lambda it: str(
-        it.get("path", "")
-    ).lower().endswith("package.json"),
+    "gguf-chat-template-command": lambda it: (
+        it.get("kind") == "gguf" or str(it.get("path", "")).lower().endswith(".gguf")
+    ),
+    "npm lifecycle script 'postinstall' runs automatically on install": lambda it: (
+        str(it.get("path", "")).lower().endswith("package.json")
+    ),
 }
 
 
@@ -167,9 +169,7 @@ class InspectionEvents:
                 }
             )
         else:
-            self.omitted_detail_counts[check] = (
-                self.omitted_detail_counts.get(check, 0) + 1
-            )
+            self.omitted_detail_counts[check] = self.omitted_detail_counts.get(check, 0) + 1
 
     def eligible_items(self, check: str) -> list[str]:
         return sorted(self._items.get(check, {}))
@@ -322,7 +322,9 @@ def build_ledger_from_events(
             bool(complete)
             and applicable > 0
             and s["completed"] == applicable
-            and not (s["partial"] or s["skipped"] or s["unavailable"] or s["failed"] or s["timed_out"])
+            and not (
+                s["partial"] or s["skipped"] or s["unavailable"] or s["failed"] or s["timed_out"]
+            )
         )
         ledger[rule] = {
             "evaluated": evaluated,

@@ -9,36 +9,30 @@ validated ranges and a final full-file hash. Authorization is re-verified at han
 from __future__ import annotations
 
 import hashlib
-import io
 import os
 import secrets
-import shutil
 import tarfile
-import time
-import zlib
 import urllib.parse
+import zlib
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from .budgets import Budget, BudgetExceeded, Cancelled
 from .contracts import (
     ACTION_SET,
-    ContractError,
     Manifest,
     ManifestEntry,
     UnresolvedReference,
     acquired_content_digest,
-    canonical_json,
-    digest_of,
     resolve_selected_paths,
     selection_issues,
-    selection_match,
 )
 from .git_content import blob_hashes, reconciled_archive, verify_archive
 from .inventory import Snapshot, take_snapshot
-from .store import BlobRecord, IntegrityError, Store, StoreError
-from .transport import FetchPolicy, Response, Transport, TransportError
+from .store import IntegrityError, Store, StoreError
+from .transport import Response, TransportError
 
 STATES = (
     "requested",
@@ -148,7 +142,9 @@ class AcquireResult:
 
 
 class Job:
-    def __init__(self, store: Store, job_id: str | None = None, *, clock: Callable[[], float] | None = None):
+    def __init__(
+        self, store: Store, job_id: str | None = None, *, clock: Callable[[], float] | None = None
+    ):
         self.store = store
         self.job_id = job_id or secrets.token_hex(8)
         self.clock = clock or store.clock
@@ -160,9 +156,7 @@ class Job:
         if state not in STATES:
             raise AcquireError("invalid_state", f"unknown acquisition state {state!r}")
         if state != self.state and state not in TRANSITIONS.get(self.state, set()):
-            raise AcquireError(
-                "invalid_transition", f"cannot transition {self.state} -> {state}"
-            )
+            raise AcquireError("invalid_transition", f"cannot transition {self.state} -> {state}")
         self.state = state
         event = {"state": state, "job_id": self.job_id, "at": self.clock(), **data}
         self.events.append(event)
@@ -176,7 +170,9 @@ class Job:
         return self.state in TERMINAL_STATES
 
 
-def _selected(manifest: Manifest, paths: list[str], selection: Mapping[str, Any] | None = None) -> list[ManifestEntry]:
+def _selected(
+    manifest: Manifest, paths: list[str], selection: Mapping[str, Any] | None = None
+) -> list[ManifestEntry]:
     entries = sorted(manifest.entries, key=lambda e: e.path)
     sel = selection or {}
     include = [str(p) for p in paths] + [str(p) for p in (sel.get("include") or [])]
@@ -237,7 +233,11 @@ def manifest_from_snapshot(
             entries.append(
                 ManifestEntry(
                     path=e["path"],
-                    type="symlink" if etype == "symlink" else "dir" if etype == "dir" else "special",
+                    type="symlink"
+                    if etype == "symlink"
+                    else "dir"
+                    if etype == "dir"
+                    else "special",
                     role="link" if etype == "symlink" else etype,
                     size=e.get("size"),
                     mode=e.get("mode"),
@@ -453,8 +453,14 @@ def stage_manifest(
                 budget.check_deadline()
             url = _entry_url(entry, manifest)
             expected_digest = entry.digest if entry.verification_scope == "full" else None
-            algo = entry.digest_algorithm if entry.digest_algorithm in ("sha256", "sha512") else (
-                entry.digest.split(":", 1)[0] if entry.digest and ":" in entry.digest else "sha256"
+            algo = (
+                entry.digest_algorithm
+                if entry.digest_algorithm in ("sha256", "sha512")
+                else (
+                    entry.digest.split(":", 1)[0]
+                    if entry.digest and ":" in entry.digest
+                    else "sha256"
+                )
             )
             if algo not in ("sha256", "sha512"):
                 algo = "sha256"
@@ -472,10 +478,21 @@ def stage_manifest(
                         oid, raw = blob_hashes(stream, start)
                     if oid != expected_digest:
                         raise AcquireError("INTEGRITY_MISMATCH", "resumed Git blob mismatch")
-                    rec = store.publish_staged_file(part, expected_digest=raw, expected_size=start,
-                                                    algorithm="sha256", staging_dir=part.parent)
-                    blobs.append({**rec.to_dict(), "path_in_manifest": entry.path,
-                                  "expected_digest": oid, "observed_digest": oid})
+                    rec = store.publish_staged_file(
+                        part,
+                        expected_digest=raw,
+                        expected_size=start,
+                        algorithm="sha256",
+                        staging_dir=part.parent,
+                    )
+                    blobs.append(
+                        {
+                            **rec.to_dict(),
+                            "path_in_manifest": entry.path,
+                            "expected_digest": oid,
+                            "observed_digest": oid,
+                        }
+                    )
                     staged_files.append((entry, store.blob_path(rec.blob_id)))
                     continue
                 if expected_size is not None and start == expected_size:
@@ -515,7 +532,9 @@ def stage_manifest(
                 resp = _response_from(
                     transport,
                     url,
-                    byte_range=(0, (expected_size - 1)) if expected_size is not None and expected_size > 0 else None,
+                    byte_range=(0, (expected_size - 1))
+                    if expected_size is not None and expected_size > 0
+                    else None,
                     max_bytes=(
                         expected_size
                         if expected_size is not None
@@ -553,11 +572,28 @@ def stage_manifest(
                 observed, size = _hash_existing(part, algo)
             if manifest.resolver == "git" and manifest.selection.get("provider_archive_supported"):
                 try:
-                    tree = verify_archive(part, manifest.target_id, manifest.resolved_revision, transport,
-                                          min(request.max_bytes or 256 << 20, 256 << 20))
-                except (ValueError, KeyError, TypeError, AttributeError, OSError, EOFError,
-                        TransportError, tarfile.TarError, zlib.error, OverflowError) as ex:
-                    raise AcquireError("INTEGRITY_MISMATCH", "Git archive could not be reconciled") from ex
+                    tree = verify_archive(
+                        part,
+                        manifest.target_id,
+                        manifest.resolved_revision,
+                        transport,
+                        min(request.max_bytes or 256 << 20, 256 << 20),
+                    )
+                except (
+                    ValueError,
+                    KeyError,
+                    TypeError,
+                    AttributeError,
+                    OSError,
+                    EOFError,
+                    TransportError,
+                    tarfile.TarError,
+                    zlib.error,
+                    OverflowError,
+                ) as ex:
+                    raise AcquireError(
+                        "INTEGRITY_MISMATCH", "Git archive could not be reconciled"
+                    ) from ex
                 if _hash_existing(part, algo)[0] != observed:
                     raise AcquireError("INTEGRITY_MISMATCH", "archive changed during verification")
                 entry.digest = expected_digest = observed
@@ -606,7 +642,11 @@ def stage_manifest(
                 f"missing={missing[:3]} extras={extras[:3]}",
             )
     except AcquireError as ex:
-        terminal = "held" if ex.code in ("INTEGRITY_MISMATCH", "STALE_EVIDENCE", "BUDGET_EXHAUSTED", "OFFLINE") else "failed"
+        terminal = (
+            "held"
+            if ex.code in ("INTEGRITY_MISMATCH", "STALE_EVIDENCE", "BUDGET_EXHAUSTED", "OFFLINE")
+            else "failed"
+        )
         job.transition(terminal, code=ex.code, reason=str(ex))
         return AcquireResult(
             state=terminal,
@@ -620,7 +660,13 @@ def stage_manifest(
         )
     except (IntegrityError, TransportError, StoreError) as ex:
         code = getattr(ex, "code", "integrity_mismatch")
-        job.transition("held" if code in ("integrity_mismatch", "object_changed", "range_ignored") else "failed", code=code, reason=str(ex))
+        job.transition(
+            "held"
+            if code in ("integrity_mismatch", "object_changed", "range_ignored")
+            else "failed",
+            code=code,
+            reason=str(ex),
+        )
         return AcquireResult(
             state=job.state,
             job_id=job.job_id,
@@ -646,7 +692,11 @@ def stage_manifest(
     observed_only = any(g.get("code") == "observed_only" for g in gaps)
     job.transition("staged", blobs=len(blobs), gaps=len(gaps))
     if observed_only:
-        job.transition("held", code="observed_only", reason="no independent expected digest; content not verified against a trusted identity")
+        job.transition(
+            "held",
+            code="observed_only",
+            reason="no independent expected digest; content not verified against a trusted identity",
+        )
         artifact_digest = acquired_content_digest(blobs)
         return AcquireResult(
             state="staged",
@@ -669,7 +719,10 @@ def stage_manifest(
         "artifact_digest": artifact_digest,
         "action": request.action,
         "state": "verified",
-        "blobs": [{"path": b["path_in_manifest"], "digest": b["digest"], "verified": b["verified"]} for b in blobs],
+        "blobs": [
+            {"path": b["path_in_manifest"], "digest": b["digest"], "verified": b["verified"]}
+            for b in blobs
+        ],
     }
     return AcquireResult(
         state="verified",
@@ -728,7 +781,12 @@ def acquire_local(
         selection=request.selection,
     )
     manifest_digest = manifest.digest()
-    job.transition("resolved", origin=manifest.origin, resolved_revision=manifest.resolved_revision, manifest_digest=manifest_digest)
+    job.transition(
+        "resolved",
+        origin=manifest.origin,
+        resolved_revision=manifest.resolved_revision,
+        manifest_digest=manifest_digest,
+    )
     estimate = preflight(manifest, request, budget)
     job.transition("preflight", estimate=estimate)
     sel = request.selection if isinstance(request.selection, Mapping) else {}
@@ -761,7 +819,10 @@ def acquire_local(
             manifest_digest=manifest_digest,
             estimate=estimate,
             snapshot_dir=str(staging),
-            would_transfer=[{"path": e.path, "size": e.size, "digest": e.digest} for e in _selected(manifest, request.paths, request.selection)],
+            would_transfer=[
+                {"path": e.path, "size": e.size, "digest": e.digest}
+                for e in _selected(manifest, request.paths, request.selection)
+            ],
             events=job.events,
         )
     blobs = []
@@ -811,14 +872,25 @@ def acquire_local(
             "artifact_digest": artifact_digest,
             "action": request.action,
             "state": "verified",
-            "blobs": [{"path": b["path_in_manifest"], "digest": b["digest"], "verified": b["verified"]} for b in blobs],
+            "blobs": [
+                {"path": b["path_in_manifest"], "digest": b["digest"], "verified": b["verified"]}
+                for b in blobs
+            ],
         },
         events=job.events,
     )
 
 
 _HISTORICAL_RESOLVERS = {
-    "hf", "huggingface", "modelscope", "openface", "npm", "pypi", "cargo", "oci", "git",
+    "hf",
+    "huggingface",
+    "modelscope",
+    "openface",
+    "npm",
+    "pypi",
+    "cargo",
+    "oci",
+    "git",
 }
 
 
@@ -844,7 +916,9 @@ def _validate_historical_staged_evidence(
     entries = sorted(manifest.entries, key=lambda e: e.path)
     entry_paths = [e.path for e in entries]
     if not entries or len(set(entry_paths)) != len(entry_paths):
-        raise AcquireError("PROVENANCE_MISMATCH", "stored manifest has missing or duplicate entry paths")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored manifest has missing or duplicate entry paths"
+        )
     stored_manifest_digest = result.manifest_digest
     if not isinstance(stored_manifest_digest, str) or not stored_manifest_digest:
         raise AcquireError("PROVENANCE_MISMATCH", "stored result is missing manifest_digest")
@@ -858,20 +932,33 @@ def _validate_historical_staged_evidence(
     if resolver == "git" and not reconciled_archive(manifest):
         raise AcquireError("PROVENANCE_MISMATCH", "missing pinned GitHub archive evidence")
     if resolver not in _HISTORICAL_RESOLVERS:
-        raise AcquireError("PROVENANCE_MISMATCH", f"stored manifest resolver {resolver!r} is unsupported")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", f"stored manifest resolver {resolver!r} is unsupported"
+        )
     origin_value = str(manifest.origin or "")
     try:
         origin_host = (urllib.parse.urlsplit(origin_value).hostname or "").lower()
     except ValueError as ex:
         raise AcquireError("PROVENANCE_MISMATCH", "stored manifest origin URL is malformed") from ex
     if not origin_host or not str(manifest.target_id or ""):
-        raise AcquireError("PROVENANCE_MISMATCH", "stored manifest origin or target identity is missing")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored manifest origin or target identity is missing"
+        )
     if resolver in ("hf", "huggingface", "openface"):
         if origin_host != "huggingface.co":
-            raise AcquireError("PROVENANCE_MISMATCH", "stored manifest resolver does not match origin provider")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", "stored manifest resolver does not match origin provider"
+            )
     elif resolver == "modelscope":
-        if origin_host not in ("modelscope.ai", "www.modelscope.ai", "modelscope.cn", "www.modelscope.cn"):
-            raise AcquireError("PROVENANCE_MISMATCH", "stored manifest resolver does not match origin provider")
+        if origin_host not in (
+            "modelscope.ai",
+            "www.modelscope.ai",
+            "modelscope.cn",
+            "www.modelscope.cn",
+        ):
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", "stored manifest resolver does not match origin provider"
+            )
     if resolver in ("hf", "huggingface", "modelscope", "openface"):
         platform = manifest.platform if isinstance(manifest.platform, Mapping) else {}
         repo_type = str(platform.get("repo_type") or "")
@@ -899,7 +986,10 @@ def _validate_historical_staged_evidence(
                     f"stored acquisition has unresolved selection gap: {gap_code}",
                     gap=dict(first_gap),
                 )
-        if any(code in ("observed_only", "INTEGRITY_MISMATCH", "STALE_EVIDENCE", "integrity_mismatch") for code in gap_codes):
+        if any(
+            code in ("observed_only", "INTEGRITY_MISMATCH", "STALE_EVIDENCE", "integrity_mismatch")
+            for code in gap_codes
+        ):
             raise AcquireError(
                 "INTEGRITY_MISMATCH",
                 f"stored acquisition has unresolved historical integrity gap: {', '.join(gap_codes[:3])}",
@@ -908,9 +998,13 @@ def _validate_historical_staged_evidence(
             "PROVENANCE_MISMATCH",
             f"stored acquisition has unresolved historical gaps: {', '.join(gap_codes[:3])}",
         )
-    if not isinstance(result.events, list) or not all(isinstance(e, Mapping) for e in result.events):
+    if not isinstance(result.events, list) or not all(
+        isinstance(e, Mapping) for e in result.events
+    ):
         raise AcquireError("PROVENANCE_MISMATCH", "stored acquisition events are malformed")
-    if not isinstance(result.would_transfer, list) or not all(isinstance(w, Mapping) for w in result.would_transfer):
+    if not isinstance(result.would_transfer, list) or not all(
+        isinstance(w, Mapping) for w in result.would_transfer
+    ):
         raise AcquireError("PROVENANCE_MISMATCH", "stored would-transfer evidence is malformed")
     if not isinstance(result.estimate, Mapping):
         raise AcquireError("PROVENANCE_MISMATCH", "stored preflight estimate evidence is malformed")
@@ -937,7 +1031,9 @@ def _validate_historical_staged_evidence(
         )
     allowed = set(resolve_selected_paths(entry_paths, raw_include, raw_exclude))
     if set(entry_paths) != allowed:
-        raise AcquireError("SELECTION_CONFLICT", "stored manifest entries conflict with stored selection")
+        raise AcquireError(
+            "SELECTION_CONFLICT", "stored manifest entries conflict with stored selection"
+        )
     raw_blobs = result.blobs
     if not isinstance(raw_blobs, list) or not raw_blobs:
         raise AcquireError("PROVENANCE_MISMATCH", "stored result has no historical blob inventory")
@@ -947,63 +1043,105 @@ def _validate_historical_staged_evidence(
             raise AcquireError("PROVENANCE_MISMATCH", "stored blob record is malformed")
         path = blob.get("path_in_manifest")
         if not isinstance(path, str) or not path or path in recorded:
-            raise AcquireError("PROVENANCE_MISMATCH", f"ambiguous or missing stored blob path {path!r}")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", f"ambiguous or missing stored blob path {path!r}"
+            )
         recorded[path] = blob
     if set(recorded) != set(entry_paths):
-        raise AcquireError("PROVENANCE_MISMATCH", "stored blob inventory does not match manifest entries")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored blob inventory does not match manifest entries"
+        )
     for entry in entries:
         blob = recorded[entry.path]
         expected = entry.digest or ""
         algo = entry.digest_algorithm or ""
         if not expected or entry.verification_scope != "full":
-            raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: missing independent expected digest")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", f"{entry.path}: missing independent expected digest"
+            )
         if ":" not in expected:
             expected = f"{algo}:{expected}"
         git = algo == "git-sha1"
-        canonical = _canonical_content_digest(blob.get("digest"), "sha256") if git else _canonical_content_digest(expected, algo)
-        if git and (not expected.startswith("git-sha1:") or len(expected) != 49
-                    or any(c not in "0123456789abcdef" for c in expected[9:])):
+        canonical = (
+            _canonical_content_digest(blob.get("digest"), "sha256")
+            if git
+            else _canonical_content_digest(expected, algo)
+        )
+        if git and (
+            not expected.startswith("git-sha1:")
+            or len(expected) != 49
+            or any(c not in "0123456789abcdef" for c in expected[9:])
+        ):
             raise AcquireError("PROVENANCE_MISMATCH", "invalid Git blob id")
         if not canonical:
             raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: unsupported expected digest")
         if blob.get("verified") is not True:
-            raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored blob is not marked verified")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", f"{entry.path}: stored blob is not marked verified"
+            )
         if blob.get("digest") != canonical:
-            raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored blob digest differs from manifest")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", f"{entry.path}: stored blob digest differs from manifest"
+            )
         if blob.get("expected_digest") != expected:
-            raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored expected digest differs from manifest")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", f"{entry.path}: stored expected digest differs from manifest"
+            )
         if blob.get("observed_digest") != expected:
-            raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored observed digest differs from manifest")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", f"{entry.path}: stored observed digest differs from manifest"
+            )
         blob_id = blob.get("blob_id")
         if not isinstance(blob_id, str) or not _canonical_content_digest(blob_id):
-            raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored blob identifier is missing or invalid")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", f"{entry.path}: stored blob identifier is missing or invalid"
+            )
         if blob_id != canonical:
-            raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored blob identifier differs from digest")
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", f"{entry.path}: stored blob identifier differs from digest"
+            )
         size = blob.get("size")
         if entry.size is not None:
             if not isinstance(size, int) or isinstance(size, bool) or size != entry.size:
-                raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored blob size differs from manifest")
+                raise AcquireError(
+                    "PROVENANCE_MISMATCH", f"{entry.path}: stored blob size differs from manifest"
+                )
         elif not isinstance(size, int) or isinstance(size, bool) or size < 0:
             raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored blob size is invalid")
     provisional = result.provisional_receipt
     if not isinstance(provisional, Mapping) or not provisional:
-        raise AcquireError("PROVENANCE_MISMATCH", "stored result is missing provisional receipt evidence")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored result is missing provisional receipt evidence"
+        )
     if provisional.get("schema") != "receipt-provisional" or provisional.get("schema_version") != 1:
         raise AcquireError("PROVENANCE_MISMATCH", "stored provisional receipt schema is invalid")
     if provisional.get("state") != "verified":
-        raise AcquireError("PROVENANCE_MISMATCH", "stored provisional receipt state is not verified")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored provisional receipt state is not verified"
+        )
     if provisional.get("origin") != manifest.origin:
-        raise AcquireError("PROVENANCE_MISMATCH", "stored provisional receipt origin differs from manifest")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored provisional receipt origin differs from manifest"
+        )
     if provisional.get("resolved_revision") != manifest.resolved_revision:
-        raise AcquireError("PROVENANCE_MISMATCH", "stored provisional receipt revision differs from manifest")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored provisional receipt revision differs from manifest"
+        )
     if provisional.get("manifest_digest") != recomputed_manifest_digest:
-        raise AcquireError("PROVENANCE_MISMATCH", "stored provisional receipt manifest digest differs from manifest")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH",
+            "stored provisional receipt manifest digest differs from manifest",
+        )
     action = provisional.get("action")
     if not isinstance(action, str) or action not in ACTION_SET:
-        raise AcquireError("PROVENANCE_MISMATCH", "stored provisional acquisition action is invalid")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored provisional acquisition action is invalid"
+        )
     expected_artifact_digest = acquired_content_digest([recorded[p] for p in sorted(recorded)])
     if provisional.get("artifact_digest") != expected_artifact_digest:
-        raise AcquireError("PROVENANCE_MISMATCH", "stored provisional artifact digest contradicts blob inventory")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored provisional artifact digest contradicts blob inventory"
+        )
     pblobs = provisional.get("blobs")
     if not isinstance(pblobs, list):
         raise AcquireError("PROVENANCE_MISMATCH", "stored provisional blob inventory is missing")
@@ -1011,19 +1149,29 @@ def _validate_historical_staged_evidence(
     for pb in pblobs:
         if not isinstance(pb, Mapping):
             raise AcquireError("PROVENANCE_MISMATCH", "stored provisional blob record is malformed")
-        if not isinstance(pb.get("path"), str) or not isinstance(pb.get("digest"), str) or not isinstance(pb.get("verified"), bool):
-            raise AcquireError("PROVENANCE_MISMATCH", "stored provisional blob record is incomplete")
+        if (
+            not isinstance(pb.get("path"), str)
+            or not isinstance(pb.get("digest"), str)
+            or not isinstance(pb.get("verified"), bool)
+        ):
+            raise AcquireError(
+                "PROVENANCE_MISMATCH", "stored provisional blob record is incomplete"
+            )
         got_pblobs.append((pb.get("path"), pb.get("digest"), pb.get("verified")))
     want_pblobs = [
         (blob.get("path_in_manifest"), blob.get("digest"), blob.get("verified"))
         for blob in recorded.values()
     ]
     if sorted(got_pblobs, key=lambda x: str(x[0])) != sorted(want_pblobs, key=lambda x: str(x[0])):
-        raise AcquireError("PROVENANCE_MISMATCH", "stored provisional blobs contradict stored blob inventory")
+        raise AcquireError(
+            "PROVENANCE_MISMATCH", "stored provisional blobs contradict stored blob inventory"
+        )
     return recorded, action
 
 
-def reverify_staged_result(manifest: Manifest, result: AcquireResult, store: Store) -> AcquireResult:
+def reverify_staged_result(
+    manifest: Manifest, result: AcquireResult, store: Store
+) -> AcquireResult:
     """Validate historical provenance and rehash every required stored blob.
 
     Historical verification metadata never establishes present integrity. Contradictory
@@ -1109,17 +1257,19 @@ def promote(
     if outcome != "ALLOW":
         raise AcquireError("held", f"promotion refused: decision outcome is {outcome!r}")
     if action == "download":
-        raise AcquireError(
-            "held", "ALLOW for download only authorizes quarantine, never promotion"
-        )
+        raise AcquireError("held", "ALLOW for download only authorizes quarantine, never promotion")
     if action not in ACTION_SET:
         raise AcquireError("held", f"decision action {action!r} cannot authorize promotion")
     if result.state != "verified":
         raise AcquireError("held", f"acquisition state {result.state!r} is not verified")
-    if subject_digest and subject_digest != result.manifest_digest and subject_digest != (
-        result.provisional_receipt or {}
-    ).get("artifact_digest"):
-        raise AcquireError("IDENTITY_MISMATCH", "decision subject digest does not match acquisition")
+    if (
+        subject_digest
+        and subject_digest != result.manifest_digest
+        and subject_digest != (result.provisional_receipt or {}).get("artifact_digest")
+    ):
+        raise AcquireError(
+            "IDENTITY_MISMATCH", "decision subject digest does not match acquisition"
+        )
     dest = Path(destination)
     targets = []
     for b in result.blobs:

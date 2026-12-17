@@ -512,7 +512,8 @@ def source_distribution_binding(
 
 def compare_source_to_distribution(source, distribution):
     """Report disagreements between a claimed source identity and a distribution identity."""
-    from .sources import ArtifactIdentity, compare_source_to_distribution as _cmp
+    from .sources import ArtifactIdentity
+    from .sources import compare_source_to_distribution as _cmp
 
     def _coerce(v):
         if isinstance(v, ArtifactIdentity):

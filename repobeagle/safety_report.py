@@ -7,11 +7,10 @@ into the typed `facts` mapping consumed by the pure decision engine and into the
 
 from __future__ import annotations
 
-import hashlib
 import os
-import time
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from .contracts import (
     ACTION_SET,
@@ -23,7 +22,7 @@ from .contracts import (
     digest_of,
 )
 from .decisions import decide_all_actions
-from .policy_context import BUILTIN_ACTION_CHECKS, PolicyContext
+from .policy_context import PolicyContext
 
 DEPENDENCY_FILES = frozenset(
     {
@@ -98,11 +97,11 @@ def coverage_contract(cov: Mapping[str, Any] | None) -> dict[str, Any]:
     for dim in Coverage.DIMENSIONS:
         raw = dims.get(dim)
         if isinstance(raw, Mapping):
-            vals = {
-                k: max(0, int(raw.get(k, 0) or 0))
-                for k in Coverage.COUNTERS
-            }
-            if sum(vals[k] for k in ("inspected", "partial", "skipped", "failed")) > vals["eligible"]:
+            vals = {k: max(0, int(raw.get(k, 0) or 0)) for k in Coverage.COUNTERS}
+            if (
+                sum(vals[k] for k in ("inspected", "partial", "skipped", "failed"))
+                > vals["eligible"]
+            ):
                 vals["eligible"] = sum(
                     vals[k] for k in ("inspected", "partial", "skipped", "failed")
                 )
@@ -178,7 +177,11 @@ def _inspect_model_headers(files: list[Path]) -> tuple[str, str, list[str]]:
                 if not complete and info is None:
                     return "partial", f"{p.name}: gguf header incomplete", formats
             else:
-                return "partial", f"{p.name}: {MODEL_PARSERS.get(ext, 'unknown')} parser unavailable", formats
+                return (
+                    "partial",
+                    f"{p.name}: {MODEL_PARSERS.get(ext, 'unknown')} parser unavailable",
+                    formats,
+                )
         except Exception as ex:
             return "failed", f"{p.name}: {type(ex).__name__}", formats
     return "complete", "", formats
@@ -208,9 +211,16 @@ def _entry_point_present(src: Path | None, cov: Mapping[str, Any]) -> tuple[bool
 def _runtime_declared(src: Path | None) -> tuple[bool, str]:
     if src is None or not Path(src).is_dir():
         return False, "snapshot not available"
-    from .core import CODE_EXT, iter_files
+    from .core import iter_files
 
-    langs = {".py": "python", ".js": "node", ".ts": "node", ".sh": "shell", ".rs": "rust", ".go": "go"}
+    langs = {
+        ".py": "python",
+        ".js": "node",
+        ".ts": "node",
+        ".sh": "shell",
+        ".rs": "rust",
+        ".go": "go",
+    }
     for p in iter_files(src):
         if p.suffix.lower() in langs:
             return True, langs[p.suffix.lower()]
@@ -275,7 +285,9 @@ def build_scan_facts(
     osv_tool = tools.get("osv-scanner") if isinstance(tools, Mapping) else None
     osv_status = "missing"
     if isinstance(osv_tool, Mapping):
-        osv_status = str(osv_tool.get("status") or ("completed" if osv_tool.get("ok") else "failed"))
+        osv_status = str(
+            osv_tool.get("status") or ("completed" if osv_tool.get("ok") else "failed")
+        )
     elif meta.get("offline_vulnerabilities"):
         db = meta.get("osv_db") or {}
         if isinstance(db, Mapping) and db.get("ecosystems") and not db.get("stale"):
@@ -331,7 +343,9 @@ def build_scan_facts(
             }
         )
     )
-    snapshot_verified = complete and files_total > 0 and int(cov.get("skipped", {}).get("unreadable", 0) or 0) == 0
+    snapshot_verified = (
+        complete and files_total > 0 and int(cov.get("skipped", {}).get("unreadable", 0) or 0) == 0
+    )
     if metadata_only:
         snapshot_verified = False
 
@@ -362,7 +376,9 @@ def build_scan_facts(
 
     checks: dict[str, dict[str, Any]] = {
         "inventory": _check(
-            "complete" if files_total > 0 and int(cov.get("skipped", {}).get("unreadable", 0) or 0) == 0 else "missing",
+            "complete"
+            if files_total > 0 and int(cov.get("skipped", {}).get("unreadable", 0) or 0) == 0
+            else "missing",
             "" if files_total > 0 else "empty inventory",
         ),
         "identity": _check(
@@ -373,19 +389,27 @@ def build_scan_facts(
             "complete" if host_ok else "missing",
             "" if host_ok else "host denied by trusted policy",
         ),
-        "safe-staging": _check("complete" if not metadata_only else "missing", "metadata-only triage"),
-        "resource-budget": _check("complete" if complete else "partial", "" if complete else "budget/deadline exhausted"),
+        "safe-staging": _check(
+            "complete" if not metadata_only else "missing", "metadata-only triage"
+        ),
+        "resource-budget": _check(
+            "complete" if complete else "partial", "" if complete else "budget/deadline exhausted"
+        ),
         "bounded-selection": _check(
             "complete" if not arch_truncated else "partial",
             "" if not arch_truncated else "selection truncated at a limit",
         ),
         "container-supported": _check(
             "complete" if arch_ok else "missing",
-            "" if arch_ok else ("encrypted container" if arch.get("encrypted") else "no supported container"),
+            ""
+            if arch_ok
+            else ("encrypted container" if arch.get("encrypted") else "no supported container"),
         ),
         "member-inventory": _check(
             "complete" if arch_ok and not arch_truncated else ("partial" if arch_ok else "missing"),
-            "" if arch_ok and not arch_truncated else ("member budget reached" if arch_ok else "no container inventory"),
+            ""
+            if arch_ok and not arch_truncated
+            else ("member budget reached" if arch_ok else "no container inventory"),
         ),
         "extract-plan": _check(
             "complete" if arch_ok and not arch_truncated else "missing",
@@ -396,15 +420,23 @@ def build_scan_facts(
             "" if snapshot_verified else "snapshot not fully verified",
         ),
         "editor-surface": _check(
-            "complete" if agent_ok and not metadata_only else ("partial" if agent_ok else "missing"),
-            "" if agent_ok and not metadata_only else "editor/workspace surface not fully inspected",
+            "complete"
+            if agent_ok and not metadata_only
+            else ("partial" if agent_ok else "missing"),
+            ""
+            if agent_ok and not metadata_only
+            else "editor/workspace surface not fully inspected",
         ),
-        "dependency-closure": _check(dep_status, "" if dep_status == "complete" else "dependency advisory evidence missing"),
+        "dependency-closure": _check(
+            dep_status, "" if dep_status == "complete" else "dependency advisory evidence missing"
+        ),
         "bytes-verified": _check(
             "complete" if snapshot_verified and integrity_status != "mismatch" else "missing",
             "integrity mismatch" if integrity_status == "mismatch" else "bytes not fully verified",
         ),
-        "hooks-resolved": _check("complete" if agent_ok else "partial", "" if agent_ok else "hook checks incomplete"),
+        "hooks-resolved": _check(
+            "complete" if agent_ok else "partial", "" if agent_ok else "hook checks incomplete"
+        ),
         "static-scanners": _check(
             "complete" if static_ok else "missing",
             "" if static_ok else static_reason,
@@ -422,12 +454,18 @@ def build_scan_facts(
             "" if loader else "loader not named",
         ),
         "model-assets": _check(
-            "complete" if model_files and payload_complete else ("missing" if not model_files else "partial"),
-            "" if model_files and payload_complete else ("no model assets selected" if not model_files else "payload not fully verified"),
+            "complete"
+            if model_files and payload_complete
+            else ("missing" if not model_files else "partial"),
+            ""
+            if model_files and payload_complete
+            else ("no model assets selected" if not model_files else "payload not fully verified"),
         ),
         "digest-reconciliation": _check(
             "complete" if model_files and payload_complete and not identity_mismatch else "missing",
-            "" if model_files and payload_complete and not identity_mismatch else "expected digest reconciliation incomplete",
+            ""
+            if model_files and payload_complete and not identity_mismatch
+            else "expected digest reconciliation incomplete",
         ),
         "structural-inspection": _check(
             model_status if model_files else "missing",
@@ -438,14 +476,22 @@ def build_scan_facts(
             "" if not unresolved else "unresolved external reference",
         ),
         "entry-point": _check("complete" if entry_ok else "missing", entry_reason),
-        "runtime-identity": _check("complete" if runtime_ok else "missing", "" if runtime_ok else runtime_info),
+        "runtime-identity": _check(
+            "complete" if runtime_ok else "missing", "" if runtime_ok else runtime_info
+        ),
         "constrained-handoff": _check(
             "complete" if complete and snapshot_verified else "missing",
             "" if complete and snapshot_verified else "constrained handoff unavailable",
         ),
         "capabilities": _check(
-            "complete" if isinstance(res.get("capabilities"), Mapping) or isinstance(meta.get("capabilities"), Mapping) else "missing",
-            "" if isinstance(res.get("capabilities"), Mapping) or isinstance(meta.get("capabilities"), Mapping) else "capability map unavailable",
+            "complete"
+            if isinstance(res.get("capabilities"), Mapping)
+            or isinstance(meta.get("capabilities"), Mapping)
+            else "missing",
+            ""
+            if isinstance(res.get("capabilities"), Mapping)
+            or isinstance(meta.get("capabilities"), Mapping)
+            else "capability map unavailable",
         ),
         "isolation-opt-in": _check("missing", "isolated observation was not requested"),
         "sandbox-available": _check("missing", "no approved sandbox selected"),
@@ -463,7 +509,11 @@ def build_scan_facts(
         "identity": {"verified": not identity_mismatch, "mismatch": identity_mismatch},
         "integrity": {
             "status": integrity_status
-            or ("mismatch" if identity_mismatch else ("complete" if snapshot_verified else "pending"))
+            or (
+                "mismatch"
+                if identity_mismatch
+                else ("complete" if snapshot_verified else "pending")
+            )
         },
         "profile": meta.get("profile") or "balanced",
         "coverage": coverage_contract(cov),
@@ -586,9 +636,7 @@ def build_safety_block(
         identity_mismatch=identity_mismatch,
         integrity_status=integrity_status,
     )
-    decisions = decide_all_actions(
-        {"digest": facts["subject_digest"]}, facts, policy_ctx, clock
-    )
+    decisions = decide_all_actions({"digest": facts["subject_digest"]}, facts, policy_ctx, clock)
     requested = decisions.get(action) or decisions["execute"]
     exceptions = []
     for f in list(suppressed):

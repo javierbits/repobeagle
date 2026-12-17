@@ -651,7 +651,9 @@ def _rule_literal_triggers(rx):
 _RULE_TRIGGERS = [_rule_literal_triggers(rx) for _, _, _, rx in TELEMETRY_RULES]
 _ALL_TRIGGERS = sorted({t for trig in _RULE_TRIGGERS if trig for t in trig})
 _MASTER_TRIGGER_RE = (
-    re.compile("|".join(re.escape(t) for t in sorted(_ALL_TRIGGERS, key=len, reverse=True)), re.IGNORECASE)
+    re.compile(
+        "|".join(re.escape(t) for t in sorted(_ALL_TRIGGERS, key=len, reverse=True)), re.IGNORECASE
+    )
     if _ALL_TRIGGERS
     else None
 )

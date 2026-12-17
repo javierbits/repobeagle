@@ -17,8 +17,9 @@ import os
 import re
 import tempfile
 import time
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from .receipts import (
     CanonicalizationError,
@@ -198,7 +199,11 @@ def verify_bundle(
     else:
         reasons.append("bundle_invalid")
         return result
-    if not isinstance(bundle, dict) or bundle.get("schema") != BUNDLE_SCHEMA or bundle.get("schema_version") != BUNDLE_VERSION:
+    if (
+        not isinstance(bundle, dict)
+        or bundle.get("schema") != BUNDLE_SCHEMA
+        or bundle.get("schema_version") != BUNDLE_VERSION
+    ):
         reasons.append("unsupported_bundle_schema")
         return result
     result["payload"] = bundle
@@ -232,10 +237,14 @@ def verify_bundle(
     if rec is None:
         reasons.append("unknown_signer")
     else:
-        result["authentic"] = len(sig) == 64 and ed25519_verify(rec["public_key"], payload_bytes, sig)
+        result["authentic"] = len(sig) == 64 and ed25519_verify(
+            rec["public_key"], payload_bytes, sig
+        )
         if not result["authentic"]:
             reasons.append("signature_invalid")
-        trust_ok, status, why = trust.check(key_id, now=t, issued_at=_parse_iso(bundle.get("issued_at")))
+        trust_ok, status, why = trust.check(
+            key_id, now=t, issued_at=_parse_iso(bundle.get("issued_at"))
+        )
         result["trust"] = trust_ok
         if not trust_ok:
             reasons.append(why)
@@ -244,7 +253,11 @@ def verify_bundle(
             result["trust"] = False
             reasons.append("issuer_mismatch")
         identities = bundle.get("signer_identities") or []
-        if identities and key_id not in identities and str(signature.get("issuer") or bundle.get("issuer")) not in identities:
+        if (
+            identities
+            and key_id not in identities
+            and str(signature.get("issuer") or bundle.get("issuer")) not in identities
+        ):
             result["trust"] = False
             reasons.append("signer_identity_not_permitted")
     if bundle.get("revoked") is True:
@@ -271,12 +284,20 @@ def verify_bundle(
     if min_scanner and not _compare_versions(client_version, min_scanner):
         reasons.append("unsupported_old_client")
     min_ruleset = bundle.get("min_ruleset_version")
-    if min_ruleset and ruleset_version is not None and not _compare_versions(ruleset_version, min_ruleset):
+    if (
+        min_ruleset
+        and ruleset_version is not None
+        and not _compare_versions(ruleset_version, min_ruleset)
+    ):
         reasons.append("ruleset_too_old")
     # validity and offline grace
     issued_at = _parse_iso(bundle.get("issued_at"))
     expires_at = _parse_iso(bundle.get("expires_at"))
-    grace = int(offline_grace_seconds if offline_grace_seconds is not None else (bundle.get("offline_grace_seconds") or 0))
+    grace = int(
+        offline_grace_seconds
+        if offline_grace_seconds is not None
+        else (bundle.get("offline_grace_seconds") or 0)
+    )
     if issued_at is None or expires_at is None:
         result["freshness"] = "unknown"
         reasons.append("policy_freshness_unknown")
@@ -318,7 +339,9 @@ def verify_bundle(
     return result
 
 
-def validate_exception(exception: Mapping[str, Any], bundle: Mapping[str, Any], *, now: float | None = None) -> dict[str, Any]:
+def validate_exception(
+    exception: Mapping[str, Any], bundle: Mapping[str, Any], *, now: float | None = None
+) -> dict[str, Any]:
     t = float(now) if now is not None else time.time()
     reasons: list[str] = []
     issuer = str(exception.get("issuer") or "")
@@ -334,7 +357,12 @@ def validate_exception(exception: Mapping[str, Any], bundle: Mapping[str, Any], 
     elif t > expires:
         reasons.append("exception_expired")
     max_life = int(bundle.get("max_exception_lifetime_seconds") or 0)
-    if issued is not None and expires is not None and max_life > 0 and (expires - issued) > max_life:
+    if (
+        issued is not None
+        and expires is not None
+        and max_life > 0
+        and (expires - issued) > max_life
+    ):
         reasons.append("exception_lifetime_exceeds_policy")
     for field in ("digest", "action", "tenant"):
         if bundle.get(f"require_exception_{field}") and not exception.get(field):
@@ -389,17 +417,33 @@ class OrgPolicyCache:
         except (OSError, ValueError):
             return {}
 
-    def load(self, *, now: float | None = None, offline_grace_seconds: int | None = None) -> dict[str, Any]:
+    def load(
+        self, *, now: float | None = None, offline_grace_seconds: int | None = None
+    ) -> dict[str, Any]:
         t = float(now) if now is not None else time.time()
         meta = self.meta()
         try:
-            bundle = json.loads(self.path.read_text(encoding="utf-8")) if self.path.is_file() else None
+            bundle = (
+                json.loads(self.path.read_text(encoding="utf-8")) if self.path.is_file() else None
+            )
         except (OSError, ValueError):
             bundle = None
         if not isinstance(bundle, dict):
-            return {"available": False, "fresh": False, "stale": True, "hold": True, "reason": "mandatory_policy_missing", "bundle": None, "meta": meta}
+            return {
+                "available": False,
+                "fresh": False,
+                "stale": True,
+                "hold": True,
+                "reason": "mandatory_policy_missing",
+                "bundle": None,
+                "meta": meta,
+            }
         expires = _parse_iso(bundle.get("expires_at"))
-        grace = int(offline_grace_seconds if offline_grace_seconds is not None else (bundle.get("offline_grace_seconds") or 0))
+        grace = int(
+            offline_grace_seconds
+            if offline_grace_seconds is not None
+            else (bundle.get("offline_grace_seconds") or 0)
+        )
         if expires is None:
             freshness = "unknown"
             fresh = False
@@ -420,7 +464,9 @@ class OrgPolicyCache:
             "freshness": freshness,
             "age_seconds": (t - expires) if expires is not None else None,
             "hold": not fresh,
-            "reason": "" if fresh else ("policy_expired" if freshness == "expired" else "policy_freshness_unknown"),
+            "reason": ""
+            if fresh
+            else ("policy_expired" if freshness == "expired" else "policy_freshness_unknown"),
             "bundle": bundle,
             "meta": meta,
         }
@@ -458,9 +504,19 @@ class OrgPolicyCache:
             offline_grace_seconds=offline_grace_seconds,
         )
         if not verify["valid"]:
-            return {"accepted": False, "reason": verify["reasons"][0] if verify["reasons"] else "invalid_policy", "verification": {k: v for k, v in verify.items() if k != "payload"}}
+            return {
+                "accepted": False,
+                "reason": verify["reasons"][0] if verify["reasons"] else "invalid_policy",
+                "verification": {k: v for k, v in verify.items() if k != "payload"},
+            }
         if verify.get("replay"):
-            return {"accepted": True, "replay": True, "sequence": verify["sequence"], "bundle_sha256": verify["bundle_sha256"], "freshness": verify["freshness"]}
+            return {
+                "accepted": True,
+                "replay": True,
+                "sequence": verify["sequence"],
+                "bundle_sha256": verify["bundle_sha256"],
+                "freshness": verify["freshness"],
+            }
         bundle = verify["payload"]
         # ensure cached payload remains canonical/signed bytes
         stored = json.dumps(bundle, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -474,8 +530,17 @@ class OrgPolicyCache:
             "expires_at": bundle.get("expires_at"),
             "bundle_id": bundle.get("bundle_id"),
         }
-        self._atomic_write(self.meta_path, json.dumps(new_meta, sort_keys=True, indent=2).encode("utf-8"))
-        return {"accepted": True, "replay": False, "sequence": verify["sequence"], "bundle_sha256": verify["bundle_sha256"], "freshness": verify["freshness"], "grace": verify["grace"]}
+        self._atomic_write(
+            self.meta_path, json.dumps(new_meta, sort_keys=True, indent=2).encode("utf-8")
+        )
+        return {
+            "accepted": True,
+            "replay": False,
+            "sequence": verify["sequence"],
+            "bundle_sha256": verify["bundle_sha256"],
+            "freshness": verify["freshness"],
+            "grace": verify["grace"],
+        }
 
 
 def _path_inside_target(path: Path, target_roots: list[str | Path] | None) -> bool:
@@ -515,29 +580,77 @@ def load_org_policy(
     bundle_path = bundle_path or env.get("BEAGLE_ORG_POLICY_BUNDLE")
     trust_path = trust_path or env.get("BEAGLE_ORG_POLICY_TRUST")
     cache_root = cache_root or env.get("BEAGLE_ORG_POLICY_CACHE")
-    tenant = tenant or env.get("BEAGLE_ORG_TENANT") or env.get("BEAGLE_ORG_POLICY_TENANT") or "default"
+    tenant = (
+        tenant or env.get("BEAGLE_ORG_TENANT") or env.get("BEAGLE_ORG_POLICY_TENANT") or "default"
+    )
     audience = audience or env.get("BEAGLE_ORG_AUDIENCE")
     platform = platform or env.get("BEAGLE_ORG_PLATFORM")
     project = project or env.get("BEAGLE_ORG_PROJECT")
     if required is None:
-        required = str(env.get("BEAGLE_ORG_POLICY_REQUIRED", "")).lower() in ("1", "true", "yes", "on")
+        required = str(env.get("BEAGLE_ORG_POLICY_REQUIRED", "")).lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        )
     if offline_grace_seconds is None and env.get("BEAGLE_ORG_OFFLINE_GRACE"):
         try:
             offline_grace_seconds = int(env["BEAGLE_ORG_OFFLINE_GRACE"])
         except ValueError:
             offline_grace_seconds = None
-    if not bundle_path and not trust_path and not cache_root and not required and not env.get("BEAGLE_ORG_POLICY_BUNDLE"):
-        return {"configured": False, "hold": False, "available": False, "context_doc": None, "freshness": None, "bundle": None, "reasons": []}
+    if (
+        not bundle_path
+        and not trust_path
+        and not cache_root
+        and not required
+        and not env.get("BEAGLE_ORG_POLICY_BUNDLE")
+    ):
+        return {
+            "configured": False,
+            "hold": False,
+            "available": False,
+            "context_doc": None,
+            "freshness": None,
+            "bundle": None,
+            "reasons": [],
+        }
     if bundle_path and target_roots and _path_inside_target(Path(bundle_path), target_roots):
-        return {"configured": True, "hold": True, "available": False, "context_doc": None, "freshness": None, "bundle": None, "reasons": ["policy_bundle_inside_target"], "reason": "policy_bundle_inside_target"}
+        return {
+            "configured": True,
+            "hold": True,
+            "available": False,
+            "context_doc": None,
+            "freshness": None,
+            "bundle": None,
+            "reasons": ["policy_bundle_inside_target"],
+            "reason": "policy_bundle_inside_target",
+        }
     if trust_path and target_roots and _path_inside_target(Path(trust_path), target_roots):
-        return {"configured": True, "hold": True, "available": False, "context_doc": None, "freshness": None, "bundle": None, "reasons": ["trust_roots_inside_target"], "reason": "trust_roots_inside_target"}
+        return {
+            "configured": True,
+            "hold": True,
+            "available": False,
+            "context_doc": None,
+            "freshness": None,
+            "bundle": None,
+            "reasons": ["trust_roots_inside_target"],
+            "reason": "trust_roots_inside_target",
+        }
     trust = None
     if trust_path:
         try:
             trust = TrustStore.from_file(trust_path)
         except Exception as ex:
-            return {"configured": True, "hold": True, "available": False, "context_doc": None, "freshness": None, "bundle": None, "reasons": [f"trust_store_error:{ex}"], "reason": "trust_store_error"}
+            return {
+                "configured": True,
+                "hold": True,
+                "available": False,
+                "context_doc": None,
+                "freshness": None,
+                "bundle": None,
+                "reasons": [f"trust_store_error:{ex}"],
+                "reason": "trust_store_error",
+            }
     cache = OrgPolicyCache(cache_root, tenant=tenant)
     accepted = None
     if bundle_path and trust is not None:
@@ -644,7 +757,9 @@ def load_org_policy(
     }
 
 
-def bundle_to_policy_doc(bundle: Mapping[str, Any], *, organization: str | None = None, digest: str | None = None) -> dict[str, Any]:
+def bundle_to_policy_doc(
+    bundle: Mapping[str, Any], *, organization: str | None = None, digest: str | None = None
+) -> dict[str, Any]:
     """Convert a verified bundle into the PolicyContext document shape."""
     actions: dict[str, Any] = {}
     for action, spec in (bundle.get("action_requirements") or {}).items():
@@ -660,7 +775,9 @@ def bundle_to_policy_doc(bundle: Mapping[str, Any], *, organization: str | None 
         if spec.get("reason"):
             entry["reason"] = spec["reason"]
         actions[str(action)] = entry
-    payload_digest = digest or ("sha256:" + hashlib.sha256(bundle_payload_bytes(bundle)).hexdigest())
+    payload_digest = digest or (
+        "sha256:" + hashlib.sha256(bundle_payload_bytes(bundle)).hexdigest()
+    )
     return {
         "policy_id": bundle.get("bundle_id") or "org-policy",
         "organization": organization or bundle.get("organization") or bundle.get("tenant") or "",
@@ -681,5 +798,9 @@ def bundle_to_policy_doc(bundle: Mapping[str, Any], *, organization: str | None 
         "offline_grace_seconds": bundle.get("offline_grace_seconds", 0),
         "permitted_exception_issuers": list(bundle.get("permitted_exception_issuers") or []),
         "max_exception_lifetime_seconds": int(bundle.get("max_exception_lifetime_seconds") or 0),
-        "annotations": {"org_bundle": True, "bundle_id": bundle.get("bundle_id"), "tenant": bundle.get("tenant")},
+        "annotations": {
+            "org_bundle": True,
+            "bundle_id": bundle.get("bundle_id"),
+            "tenant": bundle.get("tenant"),
+        },
     }

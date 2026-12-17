@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import repobeagle.onnx_inspect as onnx  # noqa: E402
-from repobeagle.modelmeta import onnx_prefix_info  # noqa: E402
+import repobeagle.onnx_inspect as onnx
+from repobeagle.modelmeta import onnx_prefix_info
 
 fail = 0
 
@@ -103,7 +103,9 @@ def graph(name="g", nodes=None, initializers=None, inputs=None, outputs=None):
     return b
 
 
-def model(ir=7, opsets=(( "", 17),), g=None, producer="test-producer", metadata=None, functions=None):
+def model(
+    ir=7, opsets=(("", 17),), g=None, producer="test-producer", metadata=None, functions=None
+):
     b = f_varint(1, ir)
     b += f_bytes(2, producer)
     b += f_bytes(4, "test.domain")
@@ -128,9 +130,18 @@ data = model(
     metadata={"author": "test"},
 )
 res = onnx.inspect_bytes(data)
-check("standard ONNX graph parses", res["ok"] and res["ir_version"] == 7 and res["producer_name"] == "test-producer", res)
+check(
+    "standard ONNX graph parses",
+    res["ok"] and res["ir_version"] == 7 and res["producer_name"] == "test-producer",
+    res,
+)
 check("opsets recorded", res["opsets"] == [{"domain": "", "version": 17}])
-check("graph nodes and initializers inspected", res["node_count"] == 1 and res["graph"]["nodes"][0]["op_type"] == "MatMul" and res["graph"]["initializers"][0]["name"] == "W")
+check(
+    "graph nodes and initializers inspected",
+    res["node_count"] == 1
+    and res["graph"]["nodes"][0]["op_type"] == "MatMul"
+    and res["graph"]["initializers"][0]["name"] == "W",
+)
 check("dynamic and static shapes parsed", res["graph"]["inputs"][0]["shape"] == [1, 4])
 check("metadata preserved", res["metadata"].get("author") == "test")
 
@@ -139,18 +150,37 @@ pref = onnx_prefix_info(data)
 check("prefix triage does not inspect the graph", "graph" not in pref and "node_count" not in pref)
 
 # External data: resolved via pinned manifest, missing, traversal, unsupported extension, digest mismatch
-ext_tensor = tensor("E", raw=None, external={"location": "weights.bin", "offset": "0", "length": "4"})
+ext_tensor = tensor(
+    "E", raw=None, external={"location": "weights.bin", "offset": "0", "length": "4"}
+)
 ext_model = model(g=graph(initializers=[ext_tensor]))
 res = onnx.inspect_bytes(ext_model, manifest_paths={"weights.bin": {"size": 8}})
-check("external data resolves through manifest", res["ok"] and res["external_data"][0]["resolved"] is True, res)
+check(
+    "external data resolves through manifest",
+    res["ok"] and res["external_data"][0]["resolved"] is True,
+    res,
+)
 res = onnx.inspect_bytes(ext_model, manifest_paths={})
-check("missing external file is a gap", not res["ok"] and any(g["code"] == "onnx_external_file_missing" for g in res["gaps"]))
+check(
+    "missing external file is a gap",
+    not res["ok"] and any(g["code"] == "onnx_external_file_missing" for g in res["gaps"]),
+)
 bad_path = tensor("E", raw=None, external={"location": "../weights.bin"})
-res = onnx.inspect_bytes(model(g=graph(initializers=[bad_path])), manifest_paths={"../weights.bin": {"size": 8}})
-check("external path outside snapshot rejected", not res["ok"] and any(g["code"] == "onnx_external_path_outside_snapshot" for g in res["gaps"]))
+res = onnx.inspect_bytes(
+    model(g=graph(initializers=[bad_path])), manifest_paths={"../weights.bin": {"size": 8}}
+)
+check(
+    "external path outside snapshot rejected",
+    not res["ok"] and any(g["code"] == "onnx_external_path_outside_snapshot" for g in res["gaps"]),
+)
 bad_ext = tensor("E", raw=None, external={"location": "weights.zip"})
-res = onnx.inspect_bytes(model(g=graph(initializers=[bad_ext])), manifest_paths={"weights.zip": {"size": 8}})
-check("unsupported external extension is a gap", not res["ok"] and any(g["code"] == "onnx_external_extension_unsupported" for g in res["gaps"]))
+res = onnx.inspect_bytes(
+    model(g=graph(initializers=[bad_ext])), manifest_paths={"weights.zip": {"size": 8}}
+)
+check(
+    "unsupported external extension is a gap",
+    not res["ok"] and any(g["code"] == "onnx_external_extension_unsupported" for g in res["gaps"]),
+)
 digest = "sha256:" + hashlib.sha256(b"abcd").hexdigest()
 res = onnx.inspect_bytes(
     ext_model,
@@ -163,13 +193,22 @@ res = onnx.inspect_bytes(
     manifest_paths={"weights.bin": {"size": 8, "digest": digest}},
     external_bytes={"weights.bin": b"tampered"},
 )
-check("external digest mismatch is a gap", not res["ok"] and any(g["code"] == "onnx_external_digest_mismatch" for g in res["gaps"]))
+check(
+    "external digest mismatch is a gap",
+    not res["ok"] and any(g["code"] == "onnx_external_digest_mismatch" for g in res["gaps"]),
+)
 with tempfile.TemporaryDirectory() as td:
     p = Path(td) / "weights.bin"
     p.write_bytes(b"abcd")
     mp = Path(td) / "m.onnx"
     mp.write_bytes(ext_model)
-    res = onnx.inspect_path(mp, {"manifest_paths": {"weights.bin": {"size": 8, "digest": digest}}, "external_files": {"weights.bin": p}})
+    res = onnx.inspect_path(
+        mp,
+        {
+            "manifest_paths": {"weights.bin": {"size": 8, "digest": digest}},
+            "external_files": {"weights.bin": p},
+        },
+    )
     check("inspect_path binds external file digest", res["ok"], res)
 
 # Custom domain and unknown opset versions
@@ -183,15 +222,30 @@ check(
     and res["custom_operators"][0]["op_type"] == "CustomOp",
 )
 res = onnx.inspect_bytes(model(opsets=(("", 99),), g=graph()))
-check("unknown opset version is a gap", not res["ok"] and any(g["code"] == "onnx_opset_version_unsupported" for g in res["gaps"]))
+check(
+    "unknown opset version is a gap",
+    not res["ok"] and any(g["code"] == "onnx_opset_version_unsupported" for g in res["gaps"]),
+)
 res = onnx.inspect_bytes(model(ir=99, g=graph()))
-check("unsupported ir version is a gap", not res["ok"] and any(g["code"] == "onnx_ir_version_unsupported" for g in res["gaps"]))
+check(
+    "unsupported ir version is a gap",
+    not res["ok"] and any(g["code"] == "onnx_ir_version_unsupported" for g in res["gaps"]),
+)
 res = onnx.inspect_bytes(model(g=None))
-check("missing graph is a gap", not res["ok"] and any(g["code"] == "onnx_graph_missing" for g in res["gaps"]))
+check(
+    "missing graph is a gap",
+    not res["ok"] and any(g["code"] == "onnx_graph_missing" for g in res["gaps"]),
+)
 res = onnx.inspect_bytes(data[: len(data) // 2])
-check("truncated model fails closed", not res["ok"] and any(g["code"] == "onnx_parse_error" for g in res["gaps"]))
+check(
+    "truncated model fails closed",
+    not res["ok"] and any(g["code"] == "onnx_parse_error" for g in res["gaps"]),
+)
 res = onnx.inspect_bytes(data, max_bytes=10)
-check("oversize model rejected", not res["ok"] and any(g["code"] == "onnx_too_large" for g in res["gaps"]))
+check(
+    "oversize model rejected",
+    not res["ok"] and any(g["code"] == "onnx_too_large" for g in res["gaps"]),
+)
 
 # Nested graph attribute is inspected
 subgraph = graph(name="sub", nodes=[node(domain="", op_type="Add")])

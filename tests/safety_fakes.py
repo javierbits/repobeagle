@@ -7,8 +7,6 @@ runs a subprocess without an explicit opt-in, or depends on wall-clock time.
 from __future__ import annotations
 
 import hashlib
-import io
-import json
 import time
 from dataclasses import dataclass, field
 from typing import Any

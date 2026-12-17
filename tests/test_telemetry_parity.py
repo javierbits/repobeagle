@@ -9,8 +9,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from repobeagle.core import AUTHORS_FILE_RE, GENERATED_DIR_RE, I18N_FILE_RE, LICENSE_FILE_RE
-from repobeagle.core import PROSE_EXT, TEST_FILE_RE, TEST_SRC_RE, _is_comment, rel
+from repobeagle.core import (
+    AUTHORS_FILE_RE,
+    GENERATED_DIR_RE,
+    I18N_FILE_RE,
+    LICENSE_FILE_RE,
+    PROSE_EXT,
+    TEST_FILE_RE,
+    TEST_SRC_RE,
+    _is_comment,
+    rel,
+)
 from repobeagle.rules import privacy as pr
 
 fail = 0
@@ -147,7 +156,8 @@ with tempfile.TemporaryDirectory() as td:
         "docs/guide.md": "Sentry is mentioned here.\n",
         "package-lock.json": '{"dependencies":{"@sentry/browser":{"version":"1.0.0"},"left-pad":{"version":"1.0.0"}}}',
         "minified.js": ("var a=1;" * 400) + "sentry.init();",
-        "unicode.js": "const s = 'İstanbul'; // İİİ sentry İİİ\n" + "Sentry.init(); // \u212a\u212a\n",
+        "unicode.js": "const s = 'İstanbul'; // İİİ sentry İİİ\n"
+        + "Sentry.init(); // \u212a\u212a\n",
         "multilingual.txt": "Привет Sentry 日本語 PostHog \u0130\n",
         "table.js": '  ("ads", "high", "Meta (Facebook) Pixel", r"connect\\.facebook\\.net"),\n',
         "pixel.html": '<img src="https://www.facebook.com/tr?id=1">\n',
@@ -185,8 +195,7 @@ with tempfile.TemporaryDirectory() as td:
                 break
     check(
         "parity covers positive and negative controls",
-        any(k[2] == "direct" for k in new_t[0])
-        and any(k[2] == "lockfile" for k in new_t[0]),
+        any(k[2] == "direct" for k in new_t[0]) and any(k[2] == "lockfile" for k in new_t[0]),
     )
 
     # A conservative trigger must be present in every string the rule matches.
@@ -218,6 +227,10 @@ with tempfile.TemporaryDirectory() as td:
         run(pr.check_telemetry, files)
     new_s = time.perf_counter() - t0
     print(f"  dispatch timing: old {old_s:.3f}s new {new_s:.3f}s")
-    check("optimized dispatch is not slower", new_s <= old_s * 1.05, f"old={old_s:.3f} new={new_s:.3f}")
+    check(
+        "optimized dispatch is not slower",
+        new_s <= old_s * 1.05,
+        f"old={old_s:.3f} new={new_s:.3f}",
+    )
 
 sys.exit(fail)

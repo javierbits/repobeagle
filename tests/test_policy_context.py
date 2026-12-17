@@ -2,7 +2,6 @@
 """T02: consumer policy isolation, trusted precedence, signatures, waivers and expiry."""
 
 import json
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -46,7 +45,9 @@ with tempfile.TemporaryDirectory() as td:
         "profile: relaxed\nrules:\n  gha-unpinned-action: info\nhosts:\n  - evil.example\ncustom_checks: []\n",
         encoding="utf-8",
     )
-    (target / ".repobeagleignore").write_text("telemetry-analytics: Sentry # because\n", encoding="utf-8")
+    (target / ".repobeagleignore").write_text(
+        "telemetry-analytics: Sentry # because\n", encoding="utf-8"
+    )
     (target / ".repobeagle-policy.json").write_text(
         json.dumps({"version": 1, "waivers": [{"rule": "*", "reason": "repo trusts itself"}]}),
         encoding="utf-8",
@@ -59,7 +60,9 @@ with tempfile.TemporaryDirectory() as td:
     # Invalid target settings generate a diagnostic without suppressing analysis
     (target / ".repobeagle.yml").write_text("profile: nope\n", encoding="utf-8")
     ann = pc.target_annotations(target)
-    check("invalid target config becomes diagnostic", any("invalid" in d for d in ann["diagnostics"]))
+    check(
+        "invalid target config becomes diagnostic", any("invalid" in d for d in ann["diagnostics"])
+    )
     (target / ".repobeagle.yml").write_text("profile: relaxed\n", encoding="utf-8")
 
     # Builtin policy context
@@ -99,7 +102,10 @@ with tempfile.TemporaryDirectory() as td:
     check("org required checks unioned", "org-extra-check" in ctx.required_checks("execute"))
     check("min_required_checks unioned", "inventory" in ctx.required_checks("download"))
     check("org denial recorded", ctx.action_denied("install"))
-    check("allowed hosts intersection", ctx.host_allowed("cdn.example.com") and not ctx.host_allowed("evil.example"))
+    check(
+        "allowed hosts intersection",
+        ctx.host_allowed("cdn.example.com") and not ctx.host_allowed("evil.example"),
+    )
     check("limits applied", ctx.limits["max_bytes"] == 1000)
     check("signed policy records signer", ctx.signer == "org-signer")
 
@@ -107,7 +113,9 @@ with tempfile.TemporaryDirectory() as td:
     check(
         "wrong key rejected",
         raises(
-            lambda: pc.resolve_policy_context(consumer=True, policy_file=pfile, key=b"wrong", clock=1_700_000_000.0)
+            lambda: pc.resolve_policy_context(
+                consumer=True, policy_file=pfile, key=b"wrong", clock=1_700_000_000.0
+            )
         ),
     )
     # Tampered policy fails
@@ -150,7 +158,9 @@ with tempfile.TemporaryDirectory() as td:
     )
     check("local refinement cannot lower severity", ctx.rule_overrides.get("some-rule") == "high")
     check("local refinement can add stricter rule", ctx.rule_overrides.get("new-rule") == "high")
-    check("local limit takes minimum", ctx.limits["max_bytes"] == 500 and ctx.limits["max_depth"] == 2)
+    check(
+        "local limit takes minimum", ctx.limits["max_bytes"] == 500 and ctx.limits["max_depth"] == 2
+    )
     check("local hosts cannot widen", not ctx.host_allowed("other.example.com"))
 
     # Caller options are stricter-only
@@ -174,7 +184,12 @@ with tempfile.TemporaryDirectory() as td:
         consumer=True,
         enforcement="enforced",
         suppressions=[
-            {"rule": "w", "reason": "ok", "expires_at": "2030-01-01T00:00:00Z", "actions": ["load"]},
+            {
+                "rule": "w",
+                "reason": "ok",
+                "expires_at": "2030-01-01T00:00:00Z",
+                "actions": ["load"],
+            },
             {"rule": "old", "reason": "ok", "expires_at": "2020-01-01T00:00:00Z"},
             {"rule": "dig", "reason": "ok", "digest": "sha256:" + "b" * 64},
         ],
@@ -187,8 +202,13 @@ with tempfile.TemporaryDirectory() as td:
     active, suppressed, expired, notes = pc.apply_trusted_exceptions(
         findings, pctx, clock=1_700_000_000.0, subject_digest="sha256:" + "a" * 64, action="load"
     )
-    check("valid scoped exception suppresses", len(suppressed) == 1 and suppressed[0]["rule"] == "w")
-    check("expired exception reactivates", any(f["rule"] == "old" for f in active) and len(expired) == 1)
+    check(
+        "valid scoped exception suppresses", len(suppressed) == 1 and suppressed[0]["rule"] == "w"
+    )
+    check(
+        "expired exception reactivates",
+        any(f["rule"] == "old" for f in active) and len(expired) == 1,
+    )
     check("digest mismatch exception not applied", any(f["rule"] == "dig" for f in active))
     active_exec, _, _, _ = pc.apply_trusted_exceptions(
         findings, pctx, clock=1_700_000_000.0, subject_digest="sha256:" + "a" * 64, action="execute"

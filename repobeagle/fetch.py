@@ -9,7 +9,6 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-import zipfile
 from pathlib import Path
 
 # --- cross-module imports ---
@@ -20,7 +19,6 @@ from .core import (
     VERSION,
     _atomic_write,
     iter_files,
-    zip_encrypted,
 )
 from .modelmeta import (
     GGUF_MAX_BYTES,
@@ -154,8 +152,6 @@ def safe_extract(archive, dest):
         "truncated": bool(res.get("truncated")),
         "skipped": list(res.get("skipped") or []),
     }
-
-
 
 
 # ----------------------------------------------------------------------------
@@ -317,7 +313,11 @@ def _lfs_range(href, headers, start, end, timeout=30, expected_total=None, valid
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         status = int(getattr(resp, "status", None) or getattr(resp, "code", 200) or 200)
         rh = getattr(resp, "headers", None)
-        hdrs = {str(k): str(v) for k, v in rh.items()} if rh is not None and hasattr(rh, "items") else {}
+        hdrs = (
+            {str(k): str(v) for k, v in rh.items()}
+            if rh is not None and hasattr(rh, "items")
+            else {}
+        )
         # Read at most the bounded requested span (+1 to detect an over-long response).
         body = resp.read(want + 1) if status == 206 or start == 0 else resp.read(0)
     if status == 206:
@@ -337,7 +337,9 @@ def _lfs_range(href, headers, start, end, timeout=30, expected_total=None, valid
             "end": cr_end,
             "total": cr_total,
             "etag": next((v for k, v in hdrs.items() if k.lower() == "etag"), None),
-            "last_modified": next((v for k, v in hdrs.items() if k.lower() == "last-modified"), None),
+            "last_modified": next(
+                (v for k, v in hdrs.items() if k.lower() == "last-modified"), None
+            ),
             "range_ignored": False,
         }
     elif status == 200:
@@ -351,7 +353,9 @@ def _lfs_range(href, headers, start, end, timeout=30, expected_total=None, valid
             "end": max(0, len(body) - 1),
             "total": len(body) if len(body) >= want else None,
             "etag": next((v for k, v in hdrs.items() if k.lower() == "etag"), None),
-            "last_modified": next((v for k, v in hdrs.items() if k.lower() == "last-modified"), None),
+            "last_modified": next(
+                (v for k, v in hdrs.items() if k.lower() == "last-modified"), None
+            ),
             "range_ignored": True,
         }
     else:
@@ -425,14 +429,8 @@ def materialize_model_headers(root, target):
         try:
             if suffix == ".safetensors":
                 # Read the 8-byte length first, then only the missing header bytes.
-                first, meta = _lfs_range(
-                    href, headers, 0, min(7, limit - 1), expected_total=size
-                )
-                validators = {
-                    k: meta.get(k)
-                    for k in ("etag", "last_modified")
-                    if meta.get(k)
-                }
+                first, meta = _lfs_range(href, headers, 0, min(7, limit - 1), expected_total=size)
+                validators = {k: meta.get(k) for k in ("etag", "last_modified") if meta.get(k)}
                 buf = bytearray(first)
                 n = int.from_bytes(bytes(buf[:8]), "little") if len(buf) >= 8 else 0
                 want = min(8 + n, limit) if n else min(16, limit)
@@ -473,13 +471,9 @@ def materialize_model_headers(root, target):
                 if len(buf) >= target:
                     break
                 if len(buf) == 0:
-                    body, meta = _lfs_range(
-                        href, headers, 0, target - 1, expected_total=size
-                    )
+                    body, meta = _lfs_range(href, headers, 0, target - 1, expected_total=size)
                     buf.extend(body)
-                    validators = {
-                        k: meta.get(k) for k in ("etag", "last_modified") if meta.get(k)
-                    }
+                    validators = {k: meta.get(k) for k in ("etag", "last_modified") if meta.get(k)}
                     if meta.get("range_ignored"):
                         # One bounded prefix from zero; stop if it did not complete.
                         _, consumed, complete, error = parse_header(bytes(buf), GGUF_MAX_BYTES)

@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 OPAQUE_FORMATS = {
     ".tflite": "tflite",
@@ -25,7 +26,9 @@ OPAQUE_FORMATS = {
     ".ot": "safetensors-other",
     ".npz": "numpy-zip",
 }
-TRT_STRINGS = re.compile(rb"TensorRT[ -]?[0-9][0-9A-Za-z._ -]{0,40}|[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,3}\.[0-9]{1,3}")
+TRT_STRINGS = re.compile(
+    rb"TensorRT[ -]?[0-9][0-9A-Za-z._ -]{0,40}|[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,3}\.[0-9]{1,3}"
+)
 
 
 def detect_opaque_format(path: str | Path, head: bytes = b"") -> str | None:
@@ -51,7 +54,9 @@ def inspect_tensorrt(
     """TensorRT provenance and target compatibility from trusted metadata only."""
     gaps: list[dict[str, Any]] = []
     p = Path(path)
-    strings = sorted({m.group(0).decode("ascii", "replace") for m in TRT_STRINGS.finditer(head[:65536])})
+    strings = sorted(
+        {m.group(0).decode("ascii", "replace") for m in TRT_STRINGS.finditer(head[:65536])}
+    )
     meta: dict[str, Any] = dict(trusted_metadata or {})
     sidecar = p.with_suffix(p.suffix + ".metadata.json")
     if sidecar.is_file() and not sidecar.is_symlink():
@@ -59,7 +64,13 @@ def inspect_tensorrt(
             if sidecar.stat().st_size <= 64 * 1024:
                 doc = json.loads(sidecar.read_text(encoding="utf-8"))
                 if isinstance(doc, dict):
-                    for k in ("tensorrt_version", "cuda_version", "compute_capability", "target_os", "arch"):
+                    for k in (
+                        "tensorrt_version",
+                        "cuda_version",
+                        "compute_capability",
+                        "target_os",
+                        "arch",
+                    ):
                         if k in doc and k not in meta:
                             meta[k] = doc[k]
         except Exception:
@@ -137,4 +148,8 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
             ],
         }
     except OSError as ex:
-        return {"ok": False, "format": "opaque", "gaps": [{"code": "unreadable", "reason": str(ex)}]}
+        return {
+            "ok": False,
+            "format": "opaque",
+            "gaps": [{"code": "unreadable", "reason": str(ex)}],
+        }

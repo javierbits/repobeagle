@@ -210,9 +210,7 @@ def markdown_report(d):
             outcome = _outcome_label(dec.get("outcome"))
             reasons = ", ".join(str(x) for x in dec.get("reason_codes") or []) or "-"
             step = str(dec.get("next_step") or "").replace("|", "\\|")
-            out.append(
-                f"| {mark}{action}{mark} | {outcome} | `{reasons}` | {step} |"
-            )
+            out.append(f"| {mark}{action}{mark} | {outcome} | `{reasons}` | {step} |")
         out.append("")
     fs = [
         f
@@ -335,7 +333,11 @@ def html_report(d):
         f"<h1>RepoBeagle: <span class='verdict'>{escape(verdict)}</span></h1>"
         f"<div class='facts'>{escape(' · '.join(facts))}</div>"
         f"<div class='facts'>{counts}</div>"
-        + (f"<div class='facts'>{escape(safety_schema_problem(d))}</div>" if safety_schema_problem(d) else "")
+        + (
+            f"<div class='facts'>{escape(safety_schema_problem(d))}</div>"
+            if safety_schema_problem(d)
+            else ""
+        )
         + safety_html
         + (f"<h2>Notes</h2><ul>{notes}</ul>" if notes else "")
         + (

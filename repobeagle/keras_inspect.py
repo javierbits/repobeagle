@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 MAX_MEMBERS = 5000
 MAX_MEMBER_BYTES = 16 * 1024 * 1024
@@ -63,7 +64,9 @@ KNOWN_KERAS_CLASSES = frozenset(
 )
 
 
-def _walk_config(obj: Any, custom: list[dict[str, Any]], unknown_modules: list[str], depth: int = 0) -> None:
+def _walk_config(
+    obj: Any, custom: list[dict[str, Any]], unknown_modules: list[str], depth: int = 0
+) -> None:
     if depth > 64:
         return
     if isinstance(obj, dict):
@@ -72,7 +75,11 @@ def _walk_config(obj: Any, custom: list[dict[str, Any]], unknown_modules: list[s
         registered = obj.get("registered_name")
         if isinstance(cls, str) and cls not in KNOWN_KERAS_CLASSES:
             custom.append({"class_name": cls, "module": module, "registered_name": registered})
-        if isinstance(module, str) and module and not module.startswith(("keras", "tensorflow.keras")):
+        if (
+            isinstance(module, str)
+            and module
+            and not module.startswith(("keras", "tensorflow.keras"))
+        ):
             if module not in unknown_modules:
                 unknown_modules.append(module)
         for v in obj.values():
@@ -108,7 +115,9 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
             if any(i.flag_bits & 1 for i in infos):
                 gaps.append({"code": "encrypted_member"})
             assets = [n for n in names if n.startswith("assets/")]
-            config_name = next((n for n in names if n.endswith("config.json") or n == "config.json"), None)
+            config_name = next(
+                (n for n in names if n.endswith("config.json") or n == "config.json"), None
+            )
             manifest_name = next((n for n in names if n.endswith("model_manifest.json")), None)
             weights_name = next(
                 (n for n in names if n.endswith(".weights.h5") or n.endswith(".h5")), None
@@ -174,6 +183,10 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
                 "gaps": gaps,
             }
     except zipfile.BadZipFile as ex:
-        return {"ok": False, "format": "keras", "gaps": [{"code": "not_a_keras_zip", "reason": str(ex)}]}
+        return {
+            "ok": False,
+            "format": "keras",
+            "gaps": [{"code": "not_a_keras_zip", "reason": str(ex)}],
+        }
     except OSError as ex:
         return {"ok": False, "format": "keras", "gaps": [{"code": "unreadable", "reason": str(ex)}]}

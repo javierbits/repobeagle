@@ -18,16 +18,16 @@ numeric ordering is used. The strongest evidence tier stays descriptive metadata
 from __future__ import annotations
 
 import time
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from .contracts import (
     ACTION_SET,
     ACTIONS,
-    OUTCOMES,
     Decision,
     digest_of,
 )
-from .policy_context import BUILTIN_ACTION_CHECKS, PolicyContext, PolicyError
+from .policy_context import BUILTIN_ACTION_CHECKS, PolicyContext
 
 DECISION_VERSION = 1
 
@@ -253,9 +253,7 @@ def decide(
     view, policy_digest, enforcement = _as_policy_dict(policy)
     now = _now(clock)
     now_iso = _iso(now)
-    subject_digest = str(
-        subject.get("digest") or facts.get("subject_digest") or digest_of(subject)
-    )
+    subject_digest = str(subject.get("digest") or facts.get("subject_digest") or digest_of(subject))
     risk = "RED"
     if not isinstance(action, str) or action not in ACTION_SET:
         return Decision(
@@ -268,7 +266,9 @@ def decide(
             subject_digest=subject_digest,
             required_environment={},
             validity={"evaluated_at": now_iso, "not_after": None},
-            enforcement=enforcement if enforcement in ("enforced", "advisory", "unavailable") else "unavailable",
+            enforcement=enforcement
+            if enforcement in ("enforced", "advisory", "unavailable")
+            else "unavailable",
             risk="RED",
             details=[{"code": "ACTION_UNSUPPORTED", "action": str(action)}],
         )
@@ -324,7 +324,10 @@ def decide(
         if integrity.get("status") in ("mismatch", "failed", "invalid"):
             block_codes.add("INTEGRITY_MISMATCH")
             decisive.add("integrity")
-        elif integrity.get("status") in ("pending", "partial", "unverified") and "bytes-verified" in required:
+        elif (
+            integrity.get("status") in ("pending", "partial", "unverified")
+            and "bytes-verified" in required
+        ):
             insufficient_codes.add("CHECK_MISSING")
             missing_checks.add("bytes-verified")
     if facts.get("identity_mismatch") is True:
@@ -367,9 +370,14 @@ def decide(
             decisive.add(_finding_id(f, idx))
     # --- RED findings block -------------------------------------------------------
     if risk == "RED":
-        block_codes.add("PROHIBITED_CAPABILITY" if any(
-            _finding_rule(f) in ("model-custom-code", "prohibited-capability") for f in active_for_risk
-        ) else "REQUIRED_CHECK_FAILED")
+        block_codes.add(
+            "PROHIBITED_CAPABILITY"
+            if any(
+                _finding_rule(f) in ("model-custom-code", "prohibited-capability")
+                for f in active_for_risk
+            )
+            else "REQUIRED_CHECK_FAILED"
+        )
         for idx, f in enumerate(active_for_risk):
             sev = str(f.get("severity") or "")
             if sev in ("critical", "high"):
@@ -389,7 +397,9 @@ def decide(
             else:
                 insufficient_codes.add("REQUIRED_CHECK_FAILED")
             missing_checks.add(check)
-            details.append({"code": "REQUIRED_CHECK_FAILED", "check": check, "reason": info["reason"]})
+            details.append(
+                {"code": "REQUIRED_CHECK_FAILED", "check": check, "reason": info["reason"]}
+            )
             continue
         if status in ("not_applicable", "skipped") and check not in required:
             continue
@@ -452,17 +462,37 @@ def decide(
     if facts.get("provenance_mismatch") is True:
         block_codes.add("PROVENANCE_MISMATCH")
         decisive.add("provenance")
-        details.append({"code": "PROVENANCE_MISMATCH", "reason": "stored historical acquisition evidence is contradictory"})
+        details.append(
+            {
+                "code": "PROVENANCE_MISMATCH",
+                "reason": "stored historical acquisition evidence is contradictory",
+            }
+        )
     if facts.get("storage_unavailable") is True:
         insufficient_codes.add("STORAGE_UNAVAILABLE")
-        details.append({"code": "STORAGE_UNAVAILABLE", "reason": "stored content integrity could not be verified"})
+        details.append(
+            {
+                "code": "STORAGE_UNAVAILABLE",
+                "reason": "stored content integrity could not be verified",
+            }
+        )
     if facts.get("preflight_only") is True:
         insufficient_codes.add("PREFLIGHT_ONLY")
-        details.append({"code": "PREFLIGHT_ONLY", "reason": "stored record is a preflight assessment, not verified content"})
+        details.append(
+            {
+                "code": "PREFLIGHT_ONLY",
+                "reason": "stored record is a preflight assessment, not verified content",
+            }
+        )
     if facts.get("staged_identity_mismatch") is True:
         block_codes.add("STAGED_IDENTITY_MISMATCH")
         decisive.add("staged-identity")
-        details.append({"code": "STAGED_IDENTITY_MISMATCH", "reason": "stored acquisition identifier differs from requested storage identifier"})
+        details.append(
+            {
+                "code": "STAGED_IDENTITY_MISMATCH",
+                "reason": "stored acquisition identifier differs from requested storage identifier",
+            }
+        )
     if facts.get("unsupported_format") is True or facts.get("format_supported") is False:
         insufficient_codes.add("FORMAT_UNSUPPORTED")
     if facts.get("budget_exhausted") is True:
@@ -470,7 +500,9 @@ def decide(
     binding = facts.get("binding")
     if isinstance(binding, Mapping) and binding.get("available") is False:
         insufficient_codes.add("BINDING_UNAVAILABLE")
-        details.append({"code": "BINDING_UNAVAILABLE", "reason": str(binding.get("reason") or "")[:200]})
+        details.append(
+            {"code": "BINDING_UNAVAILABLE", "reason": str(binding.get("reason") or "")[:200]}
+        )
     if facts.get("stale") is True or facts.get("stale_evidence") is True:
         insufficient_codes.add("STALE_EVIDENCE")
     if facts.get("sandbox_available") is False or facts.get("sandbox_unavailable") is True:
@@ -522,7 +554,7 @@ def decide(
             "Resolve the blocking finding(s) or change the requested action; "
             "mandatory integrity and policy failures cannot be waived."
         )
-    elif insufficient_codes or review_codes and insufficient_codes:
+    elif insufficient_codes or (review_codes and insufficient_codes):
         outcome = "INSUFFICIENT"
         reason_codes |= insufficient_codes
         if review_codes:
@@ -541,7 +573,9 @@ def decide(
         elif "SANDBOX_UNAVAILABLE" in reason_codes:
             next_step = "Enable an approved isolated sandbox; no host fallback is permitted."
         elif "FORMAT_UNSUPPORTED" in reason_codes:
-            next_step = "Use an action supported for this format or add an approved isolated parser."
+            next_step = (
+                "Use an action supported for this format or add an approved isolated parser."
+            )
         else:
             next_step = "Complete the required inspection and freshness checks for this action."
     elif review_codes:

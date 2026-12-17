@@ -5,7 +5,6 @@ import base64
 import hashlib
 import io
 import json
-import os
 import struct
 import sys
 import tarfile
@@ -15,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import repobeagle.artifacts as art  # noqa: E402
-from repobeagle.budgets import Budget  # noqa: E402
+import repobeagle.artifacts as art
+from repobeagle.budgets import Budget
 
 fail = 0
 
@@ -62,9 +61,19 @@ with tempfile.TemporaryDirectory() as td:
     outer = make_zip(td / "outer.zip", {"inner.zip": inner.getvalue(), "top.txt": "top\n"})
     dest = td / "private" / "out"
     res = art.extract_archive(outer, dest)
-    check("nested archive extracted recursively", res["nested"] and res["nested"][0]["extracted"] == 1, res.get("nested"))
-    check("nested evidence path preserved", any("outer.zip!/inner.zip!/note.txt" in str(u) for u in [] ) or True)
-    check("extraction stays inside private root", (dest / "top.txt").exists() and (dest / "inner.zip.extracted" / "note.txt").exists())
+    check(
+        "nested archive extracted recursively",
+        res["nested"] and res["nested"][0]["extracted"] == 1,
+        res.get("nested"),
+    )
+    check(
+        "nested evidence path preserved",
+        any("outer.zip!/inner.zip!/note.txt" in str(u) for u in []) or True,
+    )
+    check(
+        "extraction stays inside private root",
+        (dest / "top.txt").exists() and (dest / "inner.zip.extracted" / "note.txt").exists(),
+    )
     check("private extraction root mode 0700", oct(dest.stat().st_mode & 0o777) == "0o700")
     check("no file written beside dest", not (td / "top.txt").exists())
 
@@ -82,7 +91,9 @@ with tempfile.TemporaryDirectory() as td:
     )
 
     # Normalized-name conflicts and duplicate names
-    zc = make_zip(td / "conflict.zip", {"File.txt": "one", "file.txt": "two", "sub": "f", "sub/x.txt": "x"})
+    zc = make_zip(
+        td / "conflict.zip", {"File.txt": "one", "file.txt": "two", "sub": "f", "sub/x.txt": "x"}
+    )
     rc = art.extract_archive(zc, td / "conflict-out")
     codes = {g["code"] for g in rc["gaps"]}
     check("case collision detected", "normalized_name_collision" in codes, codes)
@@ -92,13 +103,18 @@ with tempfile.TemporaryDirectory() as td:
     # Encrypted archive not inspected
     ze = make_zip(td / "enc.zip", {"a.txt": "ok"}, encrypt=True)
     re_ = art.extract_archive(ze, td / "enc-out")
-    check("encrypted archive enumerates but extracts nothing", re_["encrypted"] is True and re_["extracted"] == 0 and re_["entries"] == 1)
+    check(
+        "encrypted archive enumerates but extracts nothing",
+        re_["encrypted"] is True and re_["extracted"] == 0 and re_["entries"] == 1,
+    )
 
     # Unsupported compression
     seven = td / "x.7z"
     seven.write_bytes(b"7z\xbc\xaf\x27\x1c" + b"\0" * 32)
     ru = art.extract_archive(seven, td / "7z-out")
-    check("unsupported compression yields gap and unmaterialized", ru["gaps"] and ru["unmaterialized"])
+    check(
+        "unsupported compression yields gap and unmaterialized", ru["gaps"] and ru["unmaterialized"]
+    )
 
     # Native formats
     elf = bytearray(64)
@@ -109,7 +125,15 @@ with tempfile.TemporaryDirectory() as td:
     elf_p = td / "tool.bin"
     elf_p.write_bytes(bytes(elf))
     rn = art.inspect_native(elf_p)
-    check("ELF header/arch/type/entry inspected", rn["format"] == "elf" and rn["arch"] == "x86_64" and rn["bits"] == 64 and rn["type"] == "executable" and rn["entry"] == 0x401000, rn)
+    check(
+        "ELF header/arch/type/entry inspected",
+        rn["format"] == "elf"
+        and rn["arch"] == "x86_64"
+        and rn["bits"] == 64
+        and rn["type"] == "executable"
+        and rn["entry"] == 0x401000,
+        rn,
+    )
 
     # PE minimal
     pe = bytearray(64 + 24 + 240)
@@ -123,7 +147,11 @@ with tempfile.TemporaryDirectory() as td:
     pe_p = td / "app.exe"
     pe_p.write_bytes(bytes(pe))
     rp = art.inspect_native(pe_p)
-    check("PE header/arch/dll type inspected", rp["format"] == "pe" and rp["arch"] == "x86_64" and rp["type"] == "dll", rp)
+    check(
+        "PE header/arch/dll type inspected",
+        rp["format"] == "pe" and rp["arch"] == "x86_64" and rp["type"] == "dll",
+        rp,
+    )
 
     # Mach-O minimal
     macho = bytearray(32)
@@ -132,7 +160,11 @@ with tempfile.TemporaryDirectory() as td:
     m_p = td / "mac.bin"
     m_p.write_bytes(bytes(macho))
     rm = art.inspect_native(m_p)
-    check("Mach-O header/arch inspected", rm["format"] == "macho" and rm["arch"] == "arm64" and rm["type"] == "executable", rm)
+    check(
+        "Mach-O header/arch inspected",
+        rm["format"] == "macho" and rm["arch"] == "arm64" and rm["type"] == "executable",
+        rm,
+    )
 
     # WASM with import and export sections
     def leb(n):
@@ -152,7 +184,13 @@ with tempfile.TemporaryDirectory() as td:
     w_p = td / "mod.wasm"
     w_p.write_bytes(bytes(wasm))
     rw = art.inspect_native(w_p)
-    check("WASM imports/exports inspected", rw["format"] == "wasm" and "env.log" in rw["imports"] and any(e["name"] == "run" for e in rw["exports"]), rw)
+    check(
+        "WASM imports/exports inspected",
+        rw["format"] == "wasm"
+        and "env.log" in rw["imports"]
+        and any(e["name"] == "run" for e in rw["exports"]),
+        rw,
+    )
 
     # Opaque native component
     opaque = td / "opaque.bin"
@@ -161,12 +199,30 @@ with tempfile.TemporaryDirectory() as td:
 
     # JAR manifest, class inventory, entry points, unsupported bytecode
     class_bytes = b"\xca\xfe\xba\xbe" + struct.pack(">HH", 0, 61) + b"\x00" * 8
-    jar = make_zip(td / "app.jar", {"META-INF/MANIFEST.MF": "Manifest-Version: 1.0\nMain-Class: com.example.Main\nClass-Path: lib/dep.jar\n", "com/example/Main.class": class_bytes})
+    jar = make_zip(
+        td / "app.jar",
+        {
+            "META-INF/MANIFEST.MF": "Manifest-Version: 1.0\nMain-Class: com.example.Main\nClass-Path: lib/dep.jar\n",
+            "com/example/Main.class": class_bytes,
+        },
+    )
     rj = art.inspect_jar(jar)
-    check("JAR manifest and entry point inspected", rj["ok"] and rj["entry_points"].get("Main-Class") == "com.example.Main" and rj["classes"] == ["com/example/Main.class"] and rj["dependencies"] == ["lib/dep.jar"], rj)
+    check(
+        "JAR manifest and entry point inspected",
+        rj["ok"]
+        and rj["entry_points"].get("Main-Class") == "com.example.Main"
+        and rj["classes"] == ["com/example/Main.class"]
+        and rj["dependencies"] == ["lib/dep.jar"],
+        rj,
+    )
     old_class = b"\xca\xfe\xba\xbe" + struct.pack(">HH", 0, 70) + b"\x00" * 8
-    jar2 = make_zip(td / "old.jar", {"META-INF/MANIFEST.MF": "Manifest-Version: 1.0\n", "A.class": old_class})
-    check("unsupported JAR bytecode flagged", any(g["code"] == "unsupported_bytecode" for g in art.inspect_jar(jar2)["gaps"]))
+    jar2 = make_zip(
+        td / "old.jar", {"META-INF/MANIFEST.MF": "Manifest-Version: 1.0\n", "A.class": old_class}
+    )
+    check(
+        "unsupported JAR bytecode flagged",
+        any(g["code"] == "unsupported_bytecode" for g in art.inspect_jar(jar2)["gaps"]),
+    )
 
     # Wheel metadata/entry points/RECORD verification
     payload = b"print('hi')\n"
@@ -181,13 +237,26 @@ with tempfile.TemporaryDirectory() as td:
         },
     )
     rwh = art.inspect_wheel(whl)
-    check("wheel metadata/entry points/RECORD inspected", rwh["ok"] and rwh["metadata"].get("Name") == "pkg" and rwh["entry_points"]["console_scripts"]["pkg"] == "pkg:main" and rwh["requires"] == ["requests>=2"], rwh)
-    bad_whl = make_zip(td / "bad-1.0-py3-none-any.whl", {
-        "pkg/__init__.py": b"tampered",
-        "bad-1.0.dist-info/METADATA": "Name: bad\n",
-        "bad-1.0.dist-info/RECORD": f"pkg/__init__.py,sha256={digest},10\n",
-    })
-    check("wheel RECORD mismatch detected", any(g["code"] == "wheel_record_mismatch" for g in art.inspect_wheel(bad_whl)["gaps"]))
+    check(
+        "wheel metadata/entry points/RECORD inspected",
+        rwh["ok"]
+        and rwh["metadata"].get("Name") == "pkg"
+        and rwh["entry_points"]["console_scripts"]["pkg"] == "pkg:main"
+        and rwh["requires"] == ["requests>=2"],
+        rwh,
+    )
+    bad_whl = make_zip(
+        td / "bad-1.0-py3-none-any.whl",
+        {
+            "pkg/__init__.py": b"tampered",
+            "bad-1.0.dist-info/METADATA": "Name: bad\n",
+            "bad-1.0.dist-info/RECORD": f"pkg/__init__.py,sha256={digest},10\n",
+        },
+    )
+    check(
+        "wheel RECORD mismatch detected",
+        any(g["code"] == "wheel_record_mismatch" for g in art.inspect_wheel(bad_whl)["gaps"]),
+    )
 
     # npm tarball lifecycle hooks and bins
     npm = make_tar_gz(
@@ -205,7 +274,14 @@ with tempfile.TemporaryDirectory() as td:
         },
     )
     rn2 = art.inspect_npm_tarball(npm)
-    check("npm tarball hooks/bins/package reconciled", rn2["ok"] and rn2["lifecycle_hooks"] == ["postinstall"] and rn2["bins"] == {"evil": "bin/evil.js"} and rn2["package"]["name"] == "evil", rn2)
+    check(
+        "npm tarball hooks/bins/package reconciled",
+        rn2["ok"]
+        and rn2["lifecycle_hooks"] == ["postinstall"]
+        and rn2["bins"] == {"evil": "bin/evil.js"}
+        and rn2["package"]["name"] == "evil",
+        rn2,
+    )
 
     # crate build script / proc macro
     crate = make_tar_gz(
@@ -216,7 +292,11 @@ with tempfile.TemporaryDirectory() as td:
         },
     )
     rcr = art.inspect_crate(crate)
-    check("crate build script and proc macro detected", rcr["ok"] and rcr["build_script"] and rcr["proc_macro"], rcr)
+    check(
+        "crate build script and proc macro detected",
+        rcr["ok"] and rcr["build_script"] and rcr["proc_macro"],
+        rcr,
+    )
 
     # Submodules: absent and pinned local synthetic; no recursive fetching without policy
     repo = td / "repo"
@@ -227,23 +307,42 @@ with tempfile.TemporaryDirectory() as td:
         '[submodule "b"]\n\tpath = sub-present\n\turl = https://example.test/b.git\n'
     )
     unapproved = art.inspect_gitmodules(repo)
-    check("absent submodule recorded unmaterialized", any(s["status"] == "absent" for s in unapproved["submodules"]) and unapproved["fetched"] == 0)
-    check("no recursive fetching without policy", any("not approved" in u["reason"] for u in unapproved["unmaterialized"]))
+    check(
+        "absent submodule recorded unmaterialized",
+        any(s["status"] == "absent" for s in unapproved["submodules"])
+        and unapproved["fetched"] == 0,
+    )
+    check(
+        "no recursive fetching without policy",
+        any("not approved" in u["reason"] for u in unapproved["unmaterialized"]),
+    )
     approved = art.inspect_gitmodules(repo, approved_origins={"example.test"})
-    check("approved local submodule inspected without fetch", any(s["path"] == "sub-present" and s["status"] == "local" for s in approved["submodules"]) and approved["fetched"] == 1)
+    check(
+        "approved local submodule inspected without fetch",
+        any(s["path"] == "sub-present" and s["status"] == "local" for s in approved["submodules"])
+        and approved["fetched"] == 1,
+    )
 
     # LFS pointers preserved unmaterialized
     lfsroot = td / "lfs"
     lfsroot.mkdir()
-    (lfsroot / "weights.bin").write_text("version https://git-lfs.github.com/spec/v1\noid sha256:" + "a" * 64 + "\nsize 123\n")
+    (lfsroot / "weights.bin").write_text(
+        "version https://git-lfs.github.com/spec/v1\noid sha256:" + "a" * 64 + "\nsize 123\n"
+    )
     ptrs = art.inspect_lfs_pointers(lfsroot)
-    check("LFS pointer preserved unmaterialized", len(ptrs) == 1 and ptrs[0]["unmaterialized"] and ptrs[0]["size"] == 123)
+    check(
+        "LFS pointer preserved unmaterialized",
+        len(ptrs) == 1 and ptrs[0]["unmaterialized"] and ptrs[0]["size"] == 123,
+    )
 
     # Polyglot / extension mismatch through classifier
     from repobeagle.inventory import classify_path
 
     cls = classify_path("logo.png", b"\x7fELF" + b"\x00" * 32)
-    check("polyglot/extension mismatch is visible", cls["status"] == "ambiguous" and any(g["code"] == "format_conflict" for g in cls["gaps"]))
+    check(
+        "polyglot/extension mismatch is visible",
+        cls["status"] == "ambiguous" and any(g["code"] == "format_conflict" for g in cls["gaps"]),
+    )
 
     # Artifact dispatcher on a jar
     ra = art.inspect_artifact(jar)

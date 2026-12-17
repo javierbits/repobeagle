@@ -16,9 +16,10 @@ import hmac
 import json
 import os
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from .contracts import (
     ACTION_SET,
@@ -529,9 +530,7 @@ def resolve_policy_context(
     if trusted_doc is not None:
         _apply_policy_doc(ctx, trusted_doc, stricter_only=False)
     if local_policy_file is None:
-        xdg = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
-            os.path.expanduser("~"), ".config"
-        )
+        xdg = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
         candidate = Path(xdg) / "repobeagle" / "policy.json"
         if candidate.exists():
             local_policy_file = candidate
@@ -588,29 +587,47 @@ def resolve_policy_context(
                 "cache_path": org.get("cache_path"),
             }
             if org.get("hold"):
-                ctx.hold_reason = str(org.get("reason") or (org.get("reasons") or ["policy_hold"])[0])
+                ctx.hold_reason = str(
+                    org.get("reason") or (org.get("reasons") or ["policy_hold"])[0]
+                )
                 ctx.trusted = False
                 ctx.diagnostics.append(f"organization policy hold: {ctx.hold_reason}")
             elif org.get("bundle"):
                 bundle = org["bundle"]
-                odoc = bundle_to_policy_doc(bundle, organization=org.get("tenant") or bundle.get("organization"))
+                odoc = bundle_to_policy_doc(
+                    bundle, organization=org.get("tenant") or bundle.get("organization")
+                )
                 _apply_policy_doc(ctx, odoc, stricter_only=False)
                 ctx.policy_id = str(odoc["policy_id"])
                 ctx.organization = str(odoc["organization"])
-                ctx.validity = {"issued_at": odoc.get("issued_at"), "expires_at": odoc.get("expires_at")}
+                ctx.validity = {
+                    "issued_at": odoc.get("issued_at"),
+                    "expires_at": odoc.get("expires_at"),
+                }
                 ctx.signer = str(odoc.get("signer") or "")
-                ctx.permitted_exception_issuers = list(bundle.get("permitted_exception_issuers") or [])
-                ctx.max_exception_lifetime_seconds = int(bundle.get("max_exception_lifetime_seconds") or 0)
+                ctx.permitted_exception_issuers = list(
+                    bundle.get("permitted_exception_issuers") or []
+                )
+                ctx.max_exception_lifetime_seconds = int(
+                    bundle.get("max_exception_lifetime_seconds") or 0
+                )
                 ctx.allow_target_waivers = False
                 ctx.source = str(org.get("cache_path") or "org-policy")
                 ctx.digest = str(odoc.get("digest") or "")
                 if org.get("grace"):
-                    ctx.diagnostics.append("organization policy is in offline grace period; explicit freshness warning")
+                    ctx.diagnostics.append(
+                        "organization policy is in offline grace period; explicit freshness warning"
+                    )
                 for r in org.get("reasons") or []:
                     ctx.diagnostics.append(f"organization policy: {r}")
             if org.get("reasons") and not org.get("hold"):
                 for r in org.get("reasons"):
-                    if "rejected" in str(r) or "error" in str(r) or "mismatch" in str(r) or "rollback" in str(r):
+                    if (
+                        "rejected" in str(r)
+                        or "error" in str(r)
+                        or "mismatch" in str(r)
+                        or "rollback" in str(r)
+                    ):
                         ctx.diagnostics.append(f"organization policy rejected update: {r}")
     return ctx
 
@@ -708,15 +725,22 @@ def apply_trusted_exceptions(
             notes.append(f"trusted exception for {entry['rule']} expired at {exp}; re-activated")
             continue
         exc_issuer = sup.get("issuer")
-        if ctx.permitted_exception_issuers and str(exc_issuer or "") not in ctx.permitted_exception_issuers:
-            notes.append(f"trusted exception for {entry['rule']} issuer {exc_issuer!r} is not permitted by organization policy")
+        if (
+            ctx.permitted_exception_issuers
+            and str(exc_issuer or "") not in ctx.permitted_exception_issuers
+        ):
+            notes.append(
+                f"trusted exception for {entry['rule']} issuer {exc_issuer!r} is not permitted by organization policy"
+            )
             continue
         if ctx.max_exception_lifetime_seconds:
             issued = sup.get("issued_at")
             issued_ts = None
             if isinstance(issued, str):
                 try:
-                    issued_ts = time.mktime(time.strptime(issued, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
+                    issued_ts = (
+                        time.mktime(time.strptime(issued, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
+                    )
                 except Exception:
                     issued_ts = None
             exp_ts = None
@@ -725,8 +749,14 @@ def apply_trusted_exceptions(
                     exp_ts = time.mktime(time.strptime(exp, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
                 except Exception:
                     exp_ts = None
-            if issued_ts is not None and exp_ts is not None and (exp_ts - issued_ts) > ctx.max_exception_lifetime_seconds:
-                notes.append(f"trusted exception for {entry['rule']} lifetime exceeds organization policy maximum")
+            if (
+                issued_ts is not None
+                and exp_ts is not None
+                and (exp_ts - issued_ts) > ctx.max_exception_lifetime_seconds
+            ):
+                notes.append(
+                    f"trusted exception for {entry['rule']} lifetime exceeds organization policy maximum"
+                )
                 continue
         if sup.get("digest") and subject_digest and sup["digest"] != subject_digest:
             notes.append(

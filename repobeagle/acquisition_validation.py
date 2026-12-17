@@ -10,9 +10,16 @@ eligibility are reported separately.
 from __future__ import annotations
 
 import re
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
-from .contracts import Manifest, acquired_content_digest, resolve_selected_paths, selection_issues, selection_match
+from .contracts import (
+    Manifest,
+    acquired_content_digest,
+    resolve_selected_paths,
+    selection_issues,
+    selection_match,
+)
 
 MODEL_SCHEMES = {"hf", "huggingface", "modelscope", "openface"}
 PACKAGE_SCHEMES = {
@@ -93,13 +100,30 @@ def _identity_info(value: Any, repo_type_hint: str = "") -> dict[str, Any]:
             if host == "huggingface.co":
                 provider = "huggingface"
                 if path_part.startswith("datasets/"):
-                    derived_type, encoded_type, path_part = "dataset", "dataset", path_part[len("datasets/"):]
+                    derived_type, encoded_type, path_part = (
+                        "dataset",
+                        "dataset",
+                        path_part[len("datasets/") :],
+                    )
                 elif path_part.startswith("spaces/"):
-                    derived_type, encoded_type, path_part = "space", "space", path_part[len("spaces/"):]
-            elif host in ("modelscope.ai", "www.modelscope.ai", "modelscope.cn", "www.modelscope.cn"):
+                    derived_type, encoded_type, path_part = (
+                        "space",
+                        "space",
+                        path_part[len("spaces/") :],
+                    )
+            elif host in (
+                "modelscope.ai",
+                "www.modelscope.ai",
+                "modelscope.cn",
+                "www.modelscope.cn",
+            ):
                 provider = "modelscope"
                 if path_part.startswith("datasets/"):
-                    derived_type, encoded_type, path_part = "dataset", "dataset", path_part[len("datasets/"):]
+                    derived_type, encoded_type, path_part = (
+                        "dataset",
+                        "dataset",
+                        path_part[len("datasets/") :],
+                    )
             elif host == "openface.co":
                 provider = "openface"
             else:
@@ -108,15 +132,23 @@ def _identity_info(value: Any, repo_type_hint: str = "") -> dict[str, Any]:
             provider = "huggingface"
             combined = (u.netloc + "/" + path_part).strip("/")
             if combined.startswith("datasets/"):
-                derived_type, encoded_type, combined = "dataset", "dataset", combined[len("datasets/"):]
+                derived_type, encoded_type, combined = (
+                    "dataset",
+                    "dataset",
+                    combined[len("datasets/") :],
+                )
             elif combined.startswith("spaces/"):
-                derived_type, encoded_type, combined = "space", "space", combined[len("spaces/"):]
+                derived_type, encoded_type, combined = "space", "space", combined[len("spaces/") :]
             path_part = combined
         elif scheme == "modelscope":
             provider = "modelscope"
             combined = (u.netloc + "/" + path_part).strip("/")
             if combined.startswith("datasets/"):
-                derived_type, encoded_type, combined = "dataset", "dataset", combined[len("datasets/"):]
+                derived_type, encoded_type, combined = (
+                    "dataset",
+                    "dataset",
+                    combined[len("datasets/") :],
+                )
             path_part = combined
         elif scheme == "openface":
             provider = "openface"
@@ -126,9 +158,13 @@ def _identity_info(value: Any, repo_type_hint: str = "") -> dict[str, Any]:
     else:
         path_part = raw.strip("/")
         if path_part.startswith("datasets/"):
-            derived_type, encoded_type, path_part = "dataset", "dataset", path_part[len("datasets/"):]
+            derived_type, encoded_type, path_part = (
+                "dataset",
+                "dataset",
+                path_part[len("datasets/") :],
+            )
         elif path_part.startswith("spaces/"):
-            derived_type, encoded_type, path_part = "space", "space", path_part[len("spaces/"):]
+            derived_type, encoded_type, path_part = "space", "space", path_part[len("spaces/") :]
     repo_type = repo_type_hint or derived_type or "model"
     conflict = bool(repo_type_hint and encoded_type and repo_type_hint != encoded_type)
     return {
@@ -207,6 +243,7 @@ def _validate_content(
     if manifest_obj is None:
         return
     from .git_content import reconciled_archive
+
     if manifest_obj.resolver == "git" and not reconciled_archive(manifest_obj):
         bad("GIT_ARCHIVE_PROVENANCE_MISMATCH")
     entries = list(manifest_obj.entries)
@@ -246,8 +283,11 @@ def _validate_content(
         if ":" not in expected_digest:
             expected_digest = f"{expected_algo}:{expected_digest}"
         git = expected_algo == "git-sha1"
-        if not (re.fullmatch(r"git-sha1:[0-9a-f]{40}", expected_digest) if git
-                else _digest_ok(expected_digest, expected_algo)):
+        if not (
+            re.fullmatch(r"git-sha1:[0-9a-f]{40}", expected_digest)
+            if git
+            else _digest_ok(expected_digest, expected_algo)
+        ):
             bad("CONTENT_EXPECTATION_INVALID")
             continue
         if raw.get("verified") is not True:
@@ -261,8 +301,10 @@ def _validate_content(
         elif git:
             # A deduplicated blob must have one consistent identity in both namespaces.
             storage = digest.lower()
-            if (git_by_storage.setdefault(storage, expected_digest) != expected_digest
-                    or storage_by_git.setdefault(expected_digest, storage) != storage):
+            if (
+                git_by_storage.setdefault(storage, expected_digest) != expected_digest
+                or storage_by_git.setdefault(expected_digest, storage) != storage
+            ):
                 bad("CONTENT_GIT_IDENTITY_CONFLICT")
         if not isinstance(expected_field, str) or expected_field != expected_digest:
             bad("CONTENT_EXPECTED_DIGEST_MISMATCH")
@@ -277,7 +319,10 @@ def _validate_content(
         if isinstance(digest, str):
             prev = blob_ids.get(digest)
             size_val = raw.get("size")
-            if prev is not None and prev != (digest, size_val if isinstance(size_val, int) else None):
+            if prev is not None and prev != (
+                digest,
+                size_val if isinstance(size_val, int) else None,
+            ):
                 bad("CONTENT_BLOB_CONTRADICTORY")
             blob_ids[digest] = (digest, size_val if isinstance(size_val, int) else None)
         size = raw.get("size")
@@ -321,10 +366,17 @@ def _validate_content(
             if str(provisional.get("manifest_digest") or "") != expected_manifest_digest:
                 bad("PROVISIONAL_RECEIPT_MISMATCH")
             acq_action = request.get("acquisition_action") if isinstance(request, Mapping) else ""
-            wanted_action = str(acq_action) if isinstance(acq_action, str) and acq_action else expected_action
-            if not isinstance(provisional.get("action"), str) or str(provisional.get("action")) != wanted_action:
+            wanted_action = (
+                str(acq_action) if isinstance(acq_action, str) and acq_action else expected_action
+            )
+            if (
+                not isinstance(provisional.get("action"), str)
+                or str(provisional.get("action")) != wanted_action
+            ):
                 bad("PROVISIONAL_RECEIPT_MISMATCH")
-            expected_artifact_digest = acquired_content_digest([b for b in raw_blobs if isinstance(b, Mapping)])
+            expected_artifact_digest = acquired_content_digest(
+                [b for b in raw_blobs if isinstance(b, Mapping)]
+            )
             artifact_digest = provisional.get("artifact_digest")
             if not isinstance(artifact_digest, str) or not artifact_digest:
                 bad("PROVISIONAL_ARTIFACT_DIGEST_MISSING")
@@ -343,7 +395,11 @@ def _validate_content(
                     if not isinstance(pb, Mapping):
                         bad("PROVISIONAL_RECEIPT_MISMATCH")
                         continue
-                    if not isinstance(pb.get("path"), str) or not isinstance(pb.get("digest"), str) or not isinstance(pb.get("verified"), bool):
+                    if (
+                        not isinstance(pb.get("path"), str)
+                        or not isinstance(pb.get("digest"), str)
+                        or not isinstance(pb.get("verified"), bool)
+                    ):
                         bad("PROVISIONAL_RECEIPT_MISMATCH")
                         continue
                     got.append((pb.get("path"), pb.get("digest"), pb.get("verified")))
@@ -455,7 +511,11 @@ def validate_get_result(
         bad("DECISION_OUTCOME_INVALID")
         outcome = str(outcome or "")
     enforcement = decision.get("enforcement")
-    if not isinstance(enforcement, str) or enforcement not in ("enforced", "advisory", "unavailable"):
+    if not isinstance(enforcement, str) or enforcement not in (
+        "enforced",
+        "advisory",
+        "unavailable",
+    ):
         bad("ENFORCEMENT_INVALID")
         enforcement = str(enforcement or "")
     policy_digest = decision.get("policy_digest")
@@ -499,9 +559,14 @@ def validate_get_result(
                 if table_dec.get(key) != decision.get(key):
                     bad("DECISION_TABLE_MISMATCH")
                     break
-            if isinstance(table_dec.get("missing_checks"), list) and table_dec.get("missing_checks") != missing_checks:
+            if (
+                isinstance(table_dec.get("missing_checks"), list)
+                and table_dec.get("missing_checks") != missing_checks
+            ):
                 bad("DECISION_TABLE_MISMATCH")
-            if isinstance(table_dec.get("reason_codes"), list) and list(table_dec.get("reason_codes") or []) != list(reason_codes):
+            if isinstance(table_dec.get("reason_codes"), list) and list(
+                table_dec.get("reason_codes") or []
+            ) != list(reason_codes):
                 bad("DECISION_TABLE_MISMATCH")
     decision_rows = doc.get("decision_table")
     if decision_rows is not None and not isinstance(decision_rows, list):
@@ -522,7 +587,10 @@ def validate_get_result(
             if not isinstance(row_outcome, str):
                 bad("DECISION_TABLE_MISMATCH")
             row_reasons = row.get("reason_codes")
-            if row_reasons is not None and (not isinstance(row_reasons, list) or not all(isinstance(x, str) for x in row_reasons)):
+            if row_reasons is not None and (
+                not isinstance(row_reasons, list)
+                or not all(isinstance(x, str) for x in row_reasons)
+            ):
                 bad("DECISION_TABLE_MISMATCH")
                 row_reasons = None
             if row_action == expected_action:
@@ -537,7 +605,11 @@ def validate_get_result(
                 elif isinstance(mapped, Mapping):
                     if row_outcome != mapped.get("outcome") or row_action != mapped.get("action"):
                         bad("DECISION_TABLE_MISMATCH")
-                    if isinstance(row_reasons, list) and isinstance(mapped.get("reason_codes"), list) and list(row_reasons) != list(mapped.get("reason_codes") or []):
+                    if (
+                        isinstance(row_reasons, list)
+                        and isinstance(mapped.get("reason_codes"), list)
+                        and list(row_reasons) != list(mapped.get("reason_codes") or [])
+                    ):
                         bad("DECISION_TABLE_MISMATCH")
 
     # Strict request selection/path types.
@@ -562,7 +634,9 @@ def validate_get_result(
     if request and request_paths != req_include_sorted:
         bad("REQUEST_SELECTION_MISMATCH")
     retrieval_mode = request.get("retrieval_mode") if request else None
-    if retrieval_mode is not None and (not isinstance(retrieval_mode, str) or retrieval_mode not in ("direct", "staged")):
+    if retrieval_mode is not None and (
+        not isinstance(retrieval_mode, str) or retrieval_mode not in ("direct", "staged")
+    ):
         bad("REQUEST_RETRIEVAL_MODE_INVALID")
     acquisition_action = request.get("acquisition_action") if request else None
     if acquisition_action is not None and not isinstance(acquisition_action, str):
@@ -622,7 +696,14 @@ def validate_get_result(
         resolved_revision = identity.get("resolved_revision")
         manifest_digest = identity.get("manifest_digest")
         identity_subject = identity.get("subject_digest")
-        for val in (repo_type, origin, target_id, resolved_revision, manifest_digest, identity_subject):
+        for val in (
+            repo_type,
+            origin,
+            target_id,
+            resolved_revision,
+            manifest_digest,
+            identity_subject,
+        ):
             if not isinstance(val, str) or not val:
                 bad("IDENTITY_INCOMPLETE")
         if requested_ref is not None and not isinstance(requested_ref, str):
@@ -698,13 +779,20 @@ def validate_get_result(
                 bad("REQUEST_IDENTITY_MISMATCH")
             if request.get("ref") != requested_ref:
                 bad("REQUEST_REF_MISMATCH")
-            if expected_selection is not None and sorted(str(x) for x in expected_selection) != request_paths:
+            if (
+                expected_selection is not None
+                and sorted(str(x) for x in expected_selection) != request_paths
+            ):
                 bad("SELECTION_MISMATCH")
         if manifest_obj is not None:
             recomputed = manifest_obj.digest()
             if str(result.get("manifest_digest") or "") != recomputed:
                 bad("MANIFEST_DIGEST_MISMATCH")
-            if manifest_digest != recomputed or identity_subject != recomputed or subject_digest != recomputed:
+            if (
+                manifest_digest != recomputed
+                or identity_subject != recomputed
+                or subject_digest != recomputed
+            ):
                 bad("SUBJECT_DIGEST_MISMATCH")
             if manifest_obj.resolved_revision != resolved_revision:
                 bad("MANIFEST_REVISION_MISMATCH")
@@ -716,7 +804,9 @@ def validate_get_result(
             platform_type = platform.get("repo_type")
             if not isinstance(platform_type, str) or platform_type != repo_type:
                 bad("MANIFEST_REPO_TYPE_MISMATCH")
-            manifest_hint = platform_type if isinstance(platform_type, str) and platform_type else repo_type
+            manifest_hint = (
+                platform_type if isinstance(platform_type, str) and platform_type else repo_type
+            )
             manifest_info = _identity_info(manifest_obj.origin, repo_type_hint=manifest_hint)
             if manifest_info.get("invalid"):
                 bad("MANIFEST_IDENTITY_INVALID")
@@ -731,11 +821,15 @@ def validate_get_result(
                 bad("MANIFEST_IDENTITY_MISMATCH")
             if manifest_target.get("path") != canon.get("path"):
                 bad("MANIFEST_IDENTITY_MISMATCH")
-            if manifest_target.get("provider") and manifest_target.get("provider") != canon.get("provider"):
+            if manifest_target.get("provider") and manifest_target.get("provider") != canon.get(
+                "provider"
+            ):
                 bad("MANIFEST_IDENTITY_MISMATCH")
             if manifest_target.get("repo_type") != repo_type:
                 bad("MANIFEST_IDENTITY_MISMATCH")
-            selection_obj = manifest_obj.selection if isinstance(manifest_obj.selection, Mapping) else {}
+            selection_obj = (
+                manifest_obj.selection if isinstance(manifest_obj.selection, Mapping) else {}
+            )
             if not isinstance(manifest_obj.selection, Mapping):
                 bad("MANIFEST_SELECTION_INVALID")
             manifest_include, m_ok = _str_list(selection_obj.get("include"))
@@ -763,7 +857,9 @@ def validate_get_result(
             if set(entry_paths) != allowed:
                 bad("SELECTION_MISMATCH")
             if request_paths:
-                if not entry_paths or not all(selection_match(ep, request_paths) for ep in entry_paths):
+                if not entry_paths or not all(
+                    selection_match(ep, request_paths) for ep in entry_paths
+                ):
                     bad("SELECTION_MISMATCH")
             issues = selection_issues(
                 entry_paths,
@@ -777,9 +873,15 @@ def validate_get_result(
                 bad("REQUESTED_SELECTION_INCOMPLETE")
         expected_revision = str(expected_revision or "")
         if expected_revision:
-            if str(requested_ref or "") != expected_revision or str(request.get("ref") or "") != expected_revision:
+            if (
+                str(requested_ref or "") != expected_revision
+                or str(request.get("ref") or "") != expected_revision
+            ):
                 bad("REVISION_MISMATCH")
-            if re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", expected_revision) and resolved_revision != expected_revision:
+            if (
+                re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", expected_revision)
+                and resolved_revision != expected_revision
+            ):
                 bad("REVISION_MISMATCH")
     elif actual_kind:
         # Package/ecosystem-specific identity: exact origin/target/revision/digest consistency.
@@ -808,19 +910,29 @@ def validate_get_result(
                 bad("REQUEST_IDENTITY_MISMATCH")
             if request.get("ref") != requested_ref:
                 bad("REQUEST_REF_MISMATCH")
-            if expected_selection is not None and sorted(str(x) for x in expected_selection) != request_paths:
+            if (
+                expected_selection is not None
+                and sorted(str(x) for x in expected_selection) != request_paths
+            ):
                 bad("SELECTION_MISMATCH")
         if manifest_obj is not None:
             recomputed = manifest_obj.digest()
             if str(result.get("manifest_digest") or "") != recomputed:
                 bad("MANIFEST_DIGEST_MISMATCH")
-            if manifest_digest != recomputed or identity_subject != recomputed or subject_digest != recomputed:
+            if (
+                manifest_digest != recomputed
+                or identity_subject != recomputed
+                or subject_digest != recomputed
+            ):
                 bad("SUBJECT_DIGEST_MISMATCH")
             if manifest_obj.resolved_revision != resolved_revision:
                 bad("MANIFEST_REVISION_MISMATCH")
             if manifest_obj.requested_ref != requested_ref:
                 bad("MANIFEST_REQUESTED_REF_MISMATCH")
-            if str(manifest_obj.origin or "") != origin or str(manifest_obj.target_id or "") != target_id:
+            if (
+                str(manifest_obj.origin or "") != origin
+                or str(manifest_obj.target_id or "") != target_id
+            ):
                 bad("MANIFEST_IDENTITY_MISMATCH")
             manifest_exclude_pkg: list[str] = []
             if not isinstance(manifest_obj.selection, Mapping):
@@ -852,7 +964,9 @@ def validate_get_result(
             if set(entry_paths) != allowed:
                 bad("SELECTION_MISMATCH")
             if request_paths:
-                if not entry_paths or not all(selection_match(ep, request_paths) for ep in entry_paths):
+                if not entry_paths or not all(
+                    selection_match(ep, request_paths) for ep in entry_paths
+                ):
                     bad("SELECTION_MISMATCH")
             issues = selection_issues(
                 entry_paths,
@@ -866,9 +980,15 @@ def validate_get_result(
                 bad("REQUESTED_SELECTION_INCOMPLETE")
         expected_revision = str(expected_revision or "")
         if expected_revision:
-            if str(requested_ref or "") != expected_revision or str(request.get("ref") or "") != expected_revision:
+            if (
+                str(requested_ref or "") != expected_revision
+                or str(request.get("ref") or "") != expected_revision
+            ):
                 bad("REVISION_MISMATCH")
-            if re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", expected_revision) and resolved_revision != expected_revision:
+            if (
+                re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", expected_revision)
+                and resolved_revision != expected_revision
+            ):
                 bad("REVISION_MISMATCH")
 
     result_state = result.get("state")
@@ -891,20 +1011,39 @@ def validate_get_result(
         bad=bad,
     )
 
-    content_valid = not any(r.startswith("CONTENT_") or r.startswith("PROVISIONAL_") for r in reasons)
+    content_valid = not any(
+        r.startswith("CONTENT_") or r.startswith("PROVISIONAL_") for r in reasons
+    )
     structural_valid = not any(
-        r in (
-            "SCHEMA_INVALID", "STATE_MISMATCH", "REQUEST_MISSING", "RESULT_MISSING",
-            "DECISION_MISSING", "IDENTITY_MISSING", "MANIFEST_INVALID", "RESULT_STATE_MISMATCH",
-            "REQUEST_INVALID", "RESULT_INVALID", "DECISION_INVALID", "IDENTITY_INVALID",
+        r
+        in (
+            "SCHEMA_INVALID",
+            "STATE_MISMATCH",
+            "REQUEST_MISSING",
+            "RESULT_MISSING",
+            "DECISION_MISSING",
+            "IDENTITY_MISSING",
+            "MANIFEST_INVALID",
+            "RESULT_STATE_MISMATCH",
+            "REQUEST_INVALID",
+            "RESULT_INVALID",
+            "DECISION_INVALID",
+            "IDENTITY_INVALID",
         )
         for r in reasons
     )
     identity_valid = not any(
-        "IDENTITY" in r or "SELECTION" in r or "REVISION" in r or "MANIFEST" in r or "REQUEST_" in r or "ECOSYSTEM" in r
+        "IDENTITY" in r
+        or "SELECTION" in r
+        or "REVISION" in r
+        or "MANIFEST" in r
+        or "REQUEST_" in r
+        or "ECOSYSTEM" in r
         for r in reasons
     )
-    evidence_complete = bool(isinstance(missing_checks, list) and not missing_checks and content_valid)
+    evidence_complete = bool(
+        isinstance(missing_checks, list) and not missing_checks and content_valid
+    )
     enforcement_available = enforcement == "enforced"
     ok = not reasons
     request_is_dry_run = bool(request.get("dry_run")) if isinstance(request, Mapping) else False
@@ -921,7 +1060,11 @@ def validate_get_result(
         "identity": dict(identity),
         "decision": dict(decision) if decision else None,
         "manifest": manifest_obj,
-        "canonical_identity": canonical_model_identity(identity.get("origin"), str(identity.get("repo_type") or "")) if is_model else {},
+        "canonical_identity": canonical_model_identity(
+            identity.get("origin"), str(identity.get("repo_type") or "")
+        )
+        if is_model
+        else {},
         "structural_valid": structural_valid,
         "identity_valid": identity_valid,
         "evidence_complete": evidence_complete,

@@ -17,12 +17,13 @@ import secrets
 import shutil
 import stat
 import time
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, BinaryIO, Callable, Iterator, Mapping
+from typing import Any
 
-from .budgets import Budget, BudgetExceeded, Cancelled
-from .contracts import canonical_json, digest_of
+from .budgets import Budget
+from .contracts import canonical_json
 
 try:  # POSIX locking
     import fcntl
@@ -135,8 +136,10 @@ class Store:
     # --- blob paths -----------------------------------------------------------
     def _blob_path(self, digest: str) -> Path:
         algo, _, hexpart = digest.partition(":")
-        if algo not in ("sha256", "sha512") or not hexpart or any(
-            c not in "0123456789abcdef" for c in hexpart
+        if (
+            algo not in ("sha256", "sha512")
+            or not hexpart
+            or any(c not in "0123456789abcdef" for c in hexpart)
         ):
             raise StoreError("invalid_digest", f"invalid blob digest {digest!r}")
         return self.blobs / algo / hexpart[:2] / hexpart
@@ -453,7 +456,9 @@ class Store:
             try:
                 os.link(staging, dest)  # atomic no-overwrite publish
             except FileExistsError as ex:
-                raise StoreError("destination_exists", f"destination already exists: {dest}") from ex
+                raise StoreError(
+                    "destination_exists", f"destination already exists: {dest}"
+                ) from ex
             except OSError:
                 # Cross-filesystem or link-unsupported: exclusive create then rename is unsafe
                 # for overwrite; re-check then rename only if absent.

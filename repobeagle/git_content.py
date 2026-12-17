@@ -1,4 +1,5 @@
 """Git blob identity and bounded GitHub source archive verification."""
+
 import gzip
 import hashlib
 import re
@@ -37,7 +38,9 @@ def verify_archive(path, repo, commit, transport, limit=256 << 20):
         if name in expected or not name or any(x in ("", ".", "..") for x in name.split("/")):
             raise ValueError("invalid tree path")
         if (item["type"], item["mode"]) not in (
-            ("tree", "040000"), ("blob", "100644"), ("blob", "100755")
+            ("tree", "040000"),
+            ("blob", "100644"),
+            ("blob", "100755"),
         ):
             raise ValueError("unsupported Git entry")
         expected[name] = item
@@ -56,12 +59,15 @@ def verify_archive(path, repo, commit, transport, limit=256 << 20):
             while (member := archive.next()) is not None:
                 if not member.name.startswith(prefix + "/") or member.sparse is not None:
                     raise ValueError("unexpected archive entry")
-                item = expected.pop(member.name[len(prefix)+1:])
+                item = expected.pop(member.name[len(prefix) + 1 :])
                 if member.isdir() and item["type"] == "tree" and not member.size:
                     continue
-                if (member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE)
-                        or item["type"] != "blob" or member.size != item["size"]
-                        or bool(member.mode & 0o111) != (item["mode"] == "100755")):
+                if (
+                    member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE)
+                    or item["type"] != "blob"
+                    or member.size != item["size"]
+                    or bool(member.mode & 0o111) != (item["mode"] == "100755")
+                ):
                     raise ValueError("archive metadata mismatch")
                 oid, _ = blob_hashes(archive.extractfile(member), member.size)
                 if oid != "git-sha1:" + item["sha"]:

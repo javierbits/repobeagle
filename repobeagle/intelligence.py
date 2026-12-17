@@ -13,17 +13,16 @@ import json
 import os
 import tempfile
 import time
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from .receipts import (
     CanonicalizationError,
     LocalKeySigner,
     TrustStore,
     canonical_json_bytes,
-    ed25519_sign,
     ed25519_verify,
-    load_public_key,
 )
 
 SNAPSHOT_SCHEMA = "repobeagle-intelligence-snapshot"
@@ -150,7 +149,10 @@ def verify_snapshot(
     if not isinstance(snapshot, dict):
         reasons.append("snapshot_not_object")
         return result
-    if snapshot.get("schema") != SNAPSHOT_SCHEMA or snapshot.get("schema_version") != SNAPSHOT_VERSION:
+    if (
+        snapshot.get("schema") != SNAPSHOT_SCHEMA
+        or snapshot.get("schema_version") != SNAPSHOT_VERSION
+    ):
         reasons.append("unsupported_snapshot_schema")
         return result
     result["payload"] = snapshot
@@ -162,7 +164,9 @@ def verify_snapshot(
     result["sequence"] = seq
     signature = snapshot.get("signature") if isinstance(snapshot.get("signature"), Mapping) else {}
     try:
-        payload_bytes = canonical_json_bytes({k: v for k, v in snapshot.items() if k != "signature"})
+        payload_bytes = canonical_json_bytes(
+            {k: v for k, v in snapshot.items() if k != "signature"}
+        )
     except CanonicalizationError as ex:
         reasons.append(f"canonicalization_error:{ex}")
         return result
@@ -187,10 +191,14 @@ def verify_snapshot(
         reasons.append("unknown_signer")
         result["trust"] = False
     else:
-        result["authentic"] = len(sig) == 64 and ed25519_verify(rec["public_key"], payload_bytes, sig)
+        result["authentic"] = len(sig) == 64 and ed25519_verify(
+            rec["public_key"], payload_bytes, sig
+        )
         if not result["authentic"]:
             reasons.append("signature_invalid")
-        trust_ok, status, why = trust.check(key_id, now=t, issued_at=_parse_iso(snapshot.get("issued_at")))
+        trust_ok, status, why = trust.check(
+            key_id, now=t, issued_at=_parse_iso(snapshot.get("issued_at"))
+        )
         result["trust"] = trust_ok
         if not trust_ok:
             reasons.append(why)
@@ -224,10 +232,7 @@ def verify_snapshot(
                 result["rollback"] = True
                 reasons.append("snapshot_sequence_conflict")
     result["valid"] = bool(
-        result["integrity"]
-        and result["authentic"]
-        and result["trust"]
-        and not result["rollback"]
+        result["integrity"] and result["authentic"] and result["trust"] and not result["rollback"]
     )
     return result
 
@@ -236,7 +241,9 @@ def default_store_root() -> Path:
     state = os.environ.get("XDG_STATE_HOME")
     if state:
         return Path(state) / "repobeagle" / "intelligence"
-    return Path(os.environ.get("HOME") or "/tmp") / ".local" / "state" / "repobeagle" / "intelligence"
+    return (
+        Path(os.environ.get("HOME") or "/tmp") / ".local" / "state" / "repobeagle" / "intelligence"
+    )
 
 
 class IntelligenceStore:
@@ -296,7 +303,14 @@ class IntelligenceStore:
             current = self._read_json(self.last_good_path)
             source = "last_good"
         if current is None:
-            return {"available": False, "stale": True, "source": None, "reason": "no intelligence snapshot", "snapshot": None, "meta": meta}
+            return {
+                "available": False,
+                "stale": True,
+                "source": None,
+                "reason": "no intelligence snapshot",
+                "snapshot": None,
+                "meta": meta,
+            }
         expires_at = _parse_iso(current.get("expires_at"))
         stale = expires_at is None or t > expires_at
         out = {
@@ -313,7 +327,10 @@ class IntelligenceStore:
         out["valid"] = False
         if trust is None:
             out["authenticated"] = False
-            out["verification"] = {"valid": False, "reasons": ["trust_required_to_authenticate_snapshot"]}
+            out["verification"] = {
+                "valid": False,
+                "reasons": ["trust_required_to_authenticate_snapshot"],
+            }
         else:
             verify = verify_snapshot(current, trust, now=t)
             out["verification"] = {k: v for k, v in verify.items() if k != "payload"}
@@ -376,7 +393,9 @@ class IntelligenceStore:
             "stale": not verify["fresh"],
             "history": history_name,
         }
-        self._atomic_write(self.meta_path, json.dumps(new_meta, sort_keys=True, indent=2).encode("utf-8"))
+        self._atomic_write(
+            self.meta_path, json.dumps(new_meta, sort_keys=True, indent=2).encode("utf-8")
+        )
         return {
             "accepted": True,
             "replay": False,
@@ -387,7 +406,9 @@ class IntelligenceStore:
             "history": history_name,
         }
 
-    def publish_file(self, path: str | Path, trust: TrustStore, *, now: float | None = None) -> dict[str, Any]:
+    def publish_file(
+        self, path: str | Path, trust: TrustStore, *, now: float | None = None
+    ) -> dict[str, Any]:
         try:
             raw = Path(path).read_bytes()
         except OSError as ex:

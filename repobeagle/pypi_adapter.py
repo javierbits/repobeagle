@@ -8,15 +8,13 @@ Build systems (sdists) are distinct artifacts; builds are never run during inspe
 
 from __future__ import annotations
 
-import base64
-import hashlib
-import json
 import re
 import urllib.parse
 import zipfile
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from .budgets import Budget
 from .contracts import Manifest, ManifestEntry, UnresolvedReference
@@ -103,7 +101,13 @@ def parse_pypi_uri(uri: str) -> PyPIRef:
         raise DependencyError("invalid_uri", f"invalid PyPI package name {name!r}")
     if version and not re.fullmatch(r"[A-Za-z0-9._+!-]{1,80}", version):
         raise DependencyError("invalid_uri", f"invalid PyPI version {version!r}")
-    return PyPIRef(name=name, normalized=normalize_name(name), version=version, extras=extras, index=index.rstrip("/"))
+    return PyPIRef(
+        name=name,
+        normalized=normalize_name(name),
+        version=version,
+        extras=extras,
+        index=index.rstrip("/"),
+    )
 
 
 def _default_env(platform: Platform) -> dict[str, str]:
@@ -112,14 +116,24 @@ def _default_env(platform: Platform) -> dict[str, str]:
     short = f"{m.group(1)}.{m.group(2)}" if m else "3.11"
     full = f"{short}.0"
     arch = platform.arch
-    machine = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "aarch64", "aarch64": "aarch64"}.get(arch, arch)
-    sys_platform = {"linux": "linux", "darwin": "darwin", "macos": "darwin", "win32": "win32", "windows": "win32"}.get(platform.os, platform.os)
+    machine = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "aarch64", "aarch64": "aarch64"}.get(
+        arch, arch
+    )
+    sys_platform = {
+        "linux": "linux",
+        "darwin": "darwin",
+        "macos": "darwin",
+        "win32": "win32",
+        "windows": "win32",
+    }.get(platform.os, platform.os)
     return {
         "python_version": short,
         "python_full_version": full,
         "sys_platform": sys_platform,
         "platform_machine": machine,
-        "platform_system": {"linux": "Linux", "darwin": "Darwin", "win32": "Windows"}.get(sys_platform, platform.os.title()),
+        "platform_system": {"linux": "Linux", "darwin": "Darwin", "win32": "Windows"}.get(
+            sys_platform, platform.os.title()
+        ),
         "os_name": "nt" if sys_platform == "win32" else "posix",
         "implementation_name": "cpython",
         "extra": "",
@@ -200,7 +214,12 @@ def evaluate_marker(marker: str, env: Mapping[str, str]) -> bool:
             return not comparison()
         left = value()
         kind, op = peek()
-        if kind == "logic" and op == "not" and idx + 1 < len(tokens) and tokens[idx + 1] == ("logic", "in"):
+        if (
+            kind == "logic"
+            and op == "not"
+            and idx + 1 < len(tokens)
+            and tokens[idx + 1] == ("logic", "in")
+        ):
             take()
             take()
             right = value()
@@ -214,7 +233,9 @@ def evaluate_marker(marker: str, env: Mapping[str, str]) -> bool:
             right = value()
             if op in ("==", "==="):
                 if re.fullmatch(r"\d+(\.\d+)*", left) and re.fullmatch(r"\d+(\.\d+)*", right):
-                    return _version_tuple(left)[: len(_version_tuple(right))] == _version_tuple(right)
+                    return _version_tuple(left)[: len(_version_tuple(right))] == _version_tuple(
+                        right
+                    )
                 return left == right
             if op == "!=":
                 return left != right
@@ -222,7 +243,10 @@ def evaluate_marker(marker: str, env: Mapping[str, str]) -> bool:
                 c = _compare_versions(left, right)
                 return {"<": c < 0, "<=": c <= 0, ">": c > 0, ">=": c >= 0}[op]
             if op == "~=":
-                return _compare_versions(left, right) >= 0 and _version_tuple(left)[:1] == _version_tuple(right)[:1]
+                return (
+                    _compare_versions(left, right) >= 0
+                    and _version_tuple(left)[:1] == _version_tuple(right)[:1]
+                )
             return False
         return True
 
@@ -246,7 +270,9 @@ def evaluate_marker(marker: str, env: Mapping[str, str]) -> bool:
         return False
 
 
-def parse_requires_dist(spec: str, env: Mapping[str, str], extras: tuple[str, ...]) -> Requirement | None:
+def parse_requires_dist(
+    spec: str, env: Mapping[str, str], extras: tuple[str, ...]
+) -> Requirement | None:
     raw = str(spec or "").strip()
     if not raw:
         return None
@@ -255,13 +281,13 @@ def parse_requires_dist(spec: str, env: Mapping[str, str], extras: tuple[str, ..
         envs = [dict(env, extra=e) for e in (extras or ("",))]
         if not any(evaluate_marker(marker, e) for e in envs):
             return None
-    m = re.match(
-        r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[([^\]]+)\])?\s*(.*)$", req_part.strip()
-    )
+    m = re.match(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[([^\]]+)\])?\s*(.*)$", req_part.strip())
     if not m:
         return None
     name = m.group(1)
-    req_extras = tuple(sorted(x.strip().lower() for x in (m.group(2) or "").split(",") if x.strip()))
+    req_extras = tuple(
+        sorted(x.strip().lower() for x in (m.group(2) or "").split(",") if x.strip())
+    )
     constraint = m.group(3).strip() or "*"
     return Requirement(
         "pypi",
@@ -302,7 +328,11 @@ def version_matches(version: str, constraint: str) -> bool:
                 return False
         elif op == "~=":
             parts = _version_tuple(target)
-            if _compare_versions(version, target) < 0 or _version_tuple(version)[: max(1, len(parts) - 1)] != parts[: max(1, len(parts) - 1)]:
+            if (
+                _compare_versions(version, target) < 0
+                or _version_tuple(version)[: max(1, len(parts) - 1)]
+                != parts[: max(1, len(parts) - 1)]
+            ):
                 return False
     return True
 
@@ -344,7 +374,12 @@ def wheel_compatible(filename: str, platform: Platform) -> bool:
     for tag in parsed["python_tags"]:
         if tag in (f"py{major}", f"py{major}{minor}", f"cp{major}{minor}", "py3"):
             py_ok = True
-        elif tag.startswith("cp") and tag[2:].isdigit() and int(tag[2:]) <= int(major + minor) and len(tag) == 4:
+        elif (
+            tag.startswith("cp")
+            and tag[2:].isdigit()
+            and int(tag[2:]) <= int(major + minor)
+            and len(tag) == 4
+        ):
             py_ok = True
     if not py_ok:
         return False
@@ -354,16 +389,35 @@ def wheel_compatible(filename: str, platform: Platform) -> bool:
     )
     if not abi_ok:
         return False
-    machine = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "aarch64", "aarch64": "aarch64"}.get(platform.arch, platform.arch)
-    arch_variants = {platform.arch, machine, "amd64" if machine == "x86_64" else machine, "arm64" if machine == "aarch64" else machine}
-    os_tag = {"linux": "linux", "darwin": "macosx", "macos": "macosx", "win32": "win", "windows": "win"}.get(platform.os, platform.os)
+    machine = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "aarch64", "aarch64": "aarch64"}.get(
+        platform.arch, platform.arch
+    )
+    arch_variants = {
+        platform.arch,
+        machine,
+        "amd64" if machine == "x86_64" else machine,
+        "arm64" if machine == "aarch64" else machine,
+    }
+    os_tag = {
+        "linux": "linux",
+        "darwin": "macosx",
+        "macos": "macosx",
+        "win32": "win",
+        "windows": "win",
+    }.get(platform.os, platform.os)
     plat_ok = False
     for tag in parsed["platform_tags"]:
         if tag == "any":
             plat_ok = True
-        elif os_tag == "linux" and (tag.startswith("manylinux") or tag.startswith("linux_")) and any(v in tag for v in arch_variants):
+        elif (
+            os_tag == "linux"
+            and (tag.startswith("manylinux") or tag.startswith("linux_"))
+            and any(v in tag for v in arch_variants)
+        ):
             plat_ok = True
-        elif os_tag == "macosx" and tag.startswith("macosx") and any(v in tag for v in arch_variants):
+        elif (
+            os_tag == "macosx" and tag.startswith("macosx") and any(v in tag for v in arch_variants)
+        ):
             plat_ok = True
         elif os_tag == "win" and tag.startswith("win") and any(v in tag for v in arch_variants):
             plat_ok = True
@@ -400,20 +454,28 @@ class PyPIRegistry(Registry):
         self.index = index.rstrip("/")
         self._cache: dict[tuple[str, str | None], dict[str, Any]] = {}
 
-    def project(self, name: str, version: str | None = None, index: str | None = None) -> dict[str, Any]:
+    def project(
+        self, name: str, version: str | None = None, index: str | None = None
+    ) -> dict[str, Any]:
         base = (index or self.index).rstrip("/")
         norm = normalize_name(name)
         key = (base + "|" + norm, version)
         if key in self._cache:
             return self._cache[key]
-        path = f"/pypi/{urllib.parse.quote(norm)}/json" if not version else f"/pypi/{urllib.parse.quote(norm)}/{urllib.parse.quote(version)}/json"
+        path = (
+            f"/pypi/{urllib.parse.quote(norm)}/json"
+            if not version
+            else f"/pypi/{urllib.parse.quote(norm)}/{urllib.parse.quote(version)}/json"
+        )
         doc = self.transport.fetch_json(base + path, max_bytes=16 * 1024 * 1024)
         if not isinstance(doc, dict):
             raise DependencyError("registry_invalid", f"PyPI metadata for {name} is not an object")
         self._cache[key] = doc
         return doc
 
-    def _choose_file(self, files: list[PyPIFile], platform: Platform, python_version: str) -> PyPIFile | None:
+    def _choose_file(
+        self, files: list[PyPIFile], platform: Platform, python_version: str
+    ) -> PyPIFile | None:
         wheels = []
         for f in files:
             if f.yanked:
@@ -470,7 +532,9 @@ class PyPIRegistry(Registry):
                     filename=str(f.get("filename") or ""),
                     packagetype=str(f.get("packagetype") or ""),
                     url=str(f.get("url") or ""),
-                    sha256=("sha256:" + str(sha256)) if sha256 and not str(sha256).startswith("sha256:") else sha256,
+                    sha256=("sha256:" + str(sha256))
+                    if sha256 and not str(sha256).startswith("sha256:")
+                    else sha256,
                     size=f.get("size") if isinstance(f.get("size"), int) else None,
                     requires_python=f.get("requires_python"),
                     yanked=bool(f.get("yanked")),
@@ -538,7 +602,9 @@ def resolve_pypi(
     ref = parse_pypi_uri(uri_or_ref) if isinstance(uri_or_ref, str) else uri_or_ref
     plat = platform if isinstance(platform, Platform) else Platform.parse(platform)
     reg = registry or PyPIRegistry(index=ref.index)
-    req = Requirement("pypi", ref.normalized, ref.version or "*", source=ref.index, extras=ref.extras)
+    req = Requirement(
+        "pypi", ref.normalized, ref.version or "*", source=ref.index, extras=ref.extras
+    )
     roots = [req] + list(extra_requirements or [])
     return resolve_dependencies(roots, reg, plat, budget=budget), ref
 
@@ -617,7 +683,9 @@ def reconcile_wheel(dist: Distribution, wheel_path: str | Path) -> dict[str, Any
     if normalize_name(meta.get("Name") or "") != dist.name:
         mismatches.append({"field": "name", "registry": dist.name, "wheel": meta.get("Name")})
     if str(meta.get("Version") or "") != str(dist.version):
-        mismatches.append({"field": "version", "registry": dist.version, "wheel": meta.get("Version")})
+        mismatches.append(
+            {"field": "version", "registry": dist.version, "wheel": meta.get("Version")}
+        )
     if inspected.get("record_mismatches"):
         mismatches.append({"field": "RECORD", "mismatched_members": inspected["record_mismatches"]})
     if inspected.get("gaps"):
@@ -660,7 +728,9 @@ def prepare_offline_pypi(
     return offline
 
 
-def prepare_pypi_private_env(offline_set: Mapping[str, Any], dest: str | Path, store: Store) -> dict[str, Any]:
+def prepare_pypi_private_env(
+    offline_set: Mapping[str, Any], dest: str | Path, store: Store
+) -> dict[str, Any]:
     """Extract sealed wheels into a private site directory and record console entry points."""
     import shutil
 
@@ -687,7 +757,9 @@ def prepare_pypi_private_env(offline_set: Mapping[str, Any], dest: str | Path, s
                     target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
                     with z.open(info) as src, open(target, "wb") as out:
                         shutil.copyfileobj(src, out)
-                ep = next((n for n in z.namelist() if n.endswith(".dist-info/entry_points.txt")), None)
+                ep = next(
+                    (n for n in z.namelist() if n.endswith(".dist-info/entry_points.txt")), None
+                )
                 if ep:
                     section = None
                     for line in z.read(ep).decode("utf-8", "replace").splitlines():
@@ -715,11 +787,17 @@ def prepare_pypi_private_env(offline_set: Mapping[str, Any], dest: str | Path, s
     }
 
 
-def describe_pypi_binding(command: str, argv: list[str], private_env: Mapping[str, Any]) -> dict[str, Any]:
+def describe_pypi_binding(
+    command: str, argv: list[str], private_env: Mapping[str, Any]
+) -> dict[str, Any]:
     """Bind pipx run / uvx to a prepared private environment of exact offline artifacts."""
     cmd = str(command or "").lower()
     if cmd not in ("pipx", "uvx"):
-        return {"supported": False, "advisory": True, "reason": f"unsupported PyPI runner {command!r}"}
+        return {
+            "supported": False,
+            "advisory": True,
+            "reason": f"unsupported PyPI runner {command!r}",
+        }
     args = [str(a) for a in argv]
     if cmd == "pipx":
         if not args or args[0] != "run":
@@ -741,7 +819,11 @@ def describe_pypi_binding(command: str, argv: list[str], private_env: Mapping[st
     norm = normalize_name(base)
     bins = private_env.get("bins") if isinstance(private_env, Mapping) else None
     if not isinstance(bins, Mapping) or not bins:
-        return {"supported": False, "advisory": False, "reason": "binding unavailable: no prepared private environment"}
+        return {
+            "supported": False,
+            "advisory": False,
+            "reason": "binding unavailable: no prepared private environment",
+        }
     match = None
     for name, path in bins.items():
         if normalize_name(name) == norm or normalize_name(name) == normalize_name(pkg):
@@ -750,8 +832,16 @@ def describe_pypi_binding(command: str, argv: list[str], private_env: Mapping[st
     if match is None and len(bins) == 1:
         match = next(iter(bins.values()))
     if match is None:
-        return {"supported": False, "advisory": False, "reason": f"{norm} is not in the prepared private environment"}
-    env = {"PYTHONPATH": str(private_env.get("site_dir") or ""), "PIP_NO_INDEX": "1", "UV_OFFLINE": "1"}
+        return {
+            "supported": False,
+            "advisory": False,
+            "reason": f"{norm} is not in the prepared private environment",
+        }
+    env = {
+        "PYTHONPATH": str(private_env.get("site_dir") or ""),
+        "PIP_NO_INDEX": "1",
+        "UV_OFFLINE": "1",
+    }
     return {
         "supported": True,
         "advisory": False,

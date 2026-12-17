@@ -10,16 +10,15 @@ from __future__ import annotations
 
 import inspect
 import ipaddress
-import json
 import socket
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Any
 
-from .contracts import canonical_json
 from .core import VERSION
 
 MAX_REDIRECTS = 5
@@ -124,7 +123,9 @@ def validate_url(
             raise TransportError("dns_failed", f"no addresses for {host!r}")
         for ip in ips:
             if _ip_forbidden(ip):
-                raise TransportError("private_network_denied", f"host {host!r} resolves to a non-public address")
+                raise TransportError(
+                    "private_network_denied", f"host {host!r} resolves to a non-public address"
+                )
     return parts
 
 
@@ -154,7 +155,9 @@ def parse_content_range(value: str) -> tuple[int, int, int | None]:
 class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Disable urllib's automatic redirects so every hop is validated by Transport.fetch."""
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # pragma: no cover - simple override
+    def redirect_request(
+        self, req, fp, code, msg, headers, newurl
+    ):  # pragma: no cover - simple override
         return None
 
 
@@ -181,15 +184,27 @@ class Transport:
             try:
                 sig = inspect.signature(credential_for)
                 positional = [
-                    p for p in sig.parameters.values()
+                    p
+                    for p in sig.parameters.values()
                     if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
                 ]
-                if any(p.kind == p.VAR_POSITIONAL for p in sig.parameters.values()) or len(positional) >= 3:
+                if (
+                    any(p.kind == p.VAR_POSITIONAL for p in sig.parameters.values())
+                    or len(positional) >= 3
+                ):
                     self._cred_arity = 3
             except (TypeError, ValueError):
                 self._cred_arity = 2
 
-    def _credentials(self, host: str, scheme: str, port: int, *, initial_origin: tuple[str, str, int] | None = None, origin: tuple[str, str, int] | None = None) -> str | None:
+    def _credentials(
+        self,
+        host: str,
+        scheme: str,
+        port: int,
+        *,
+        initial_origin: tuple[str, str, int] | None = None,
+        origin: tuple[str, str, int] | None = None,
+    ) -> str | None:
         if self.credential_for is None:
             return None
         if self._cred_arity >= 3:
@@ -243,7 +258,11 @@ class Transport:
             for k in list(req_headers):
                 if str(k).lower() == "authorization":
                     req_headers.pop(k, None)
-            if allow_authorization and caller_auth and (auth_origin is None or auth_origin == origin):
+            if (
+                allow_authorization
+                and caller_auth
+                and (auth_origin is None or auth_origin == origin)
+            ):
                 auth_origin = origin
                 req_headers["Authorization"] = caller_auth
             else:
@@ -294,13 +313,19 @@ class Transport:
                 if status in (301, 302, 303, 307, 308):
                     location = ex.headers.get("Location") if ex.headers else None
                     if not location:
-                        raise TransportError("bad_redirect", "redirect without Location", status=status) from ex
+                        raise TransportError(
+                            "bad_redirect", "redirect without Location", status=status
+                        ) from ex
                     hops += 1
                     if hops > self.policy.max_redirects:
-                        raise TransportError("too_many_redirects", "redirect limit reached", status=status) from ex
+                        raise TransportError(
+                            "too_many_redirects", "redirect limit reached", status=status
+                        ) from ex
                     cur_url = urllib.parse.urljoin(cur_url, location)
                     continue
-                raise TransportError("http_error", f"HTTP {status} for {parts.hostname}", status=status) from ex
+                raise TransportError(
+                    "http_error", f"HTTP {status} for {parts.hostname}", status=status
+                ) from ex
             except Exception as ex:
                 raise TransportError("network_error", f"{type(ex).__name__}: {ex}") from ex
             status = int(getattr(resp, "status", None) or getattr(resp, "code", 200) or 200)
@@ -313,7 +338,9 @@ class Transport:
                     resp.close()
                 except Exception:
                     pass
-                return Response(status=status, headers=resp_headers, body=b"", url=cur_url, bytes_received=0)
+                return Response(
+                    status=status, headers=resp_headers, body=b"", url=cur_url, bytes_received=0
+                )
             if status in (301, 302, 303, 307, 308):
                 location = resp.headers.get("Location") if getattr(resp, "headers", None) else None
                 try:
@@ -324,7 +351,9 @@ class Transport:
                     raise TransportError("bad_redirect", "redirect without Location", status=status)
                 hops += 1
                 if hops > self.policy.max_redirects:
-                    raise TransportError("too_many_redirects", "redirect limit reached", status=status)
+                    raise TransportError(
+                        "too_many_redirects", "redirect limit reached", status=status
+                    )
                 cur_url = urllib.parse.urljoin(cur_url, location)
                 continue
             resp_headers = {}
@@ -340,19 +369,29 @@ class Transport:
                     resp.close()
                 except Exception:
                     pass
-                raise TransportError("unsupported_encoding", f"Content-Encoding {encoding!r} is not allowed", status=status)
+                raise TransportError(
+                    "unsupported_encoding",
+                    f"Content-Encoding {encoding!r} is not allowed",
+                    status=status,
+                )
             cl = next((v for k, v in resp_headers.items() if k.lower() == "content-length"), None)
             if cl is not None:
                 try:
                     cl_int = int(cl)
                 except ValueError as ex:
-                    raise TransportError("bad_content_length", "invalid Content-Length", status=status) from ex
+                    raise TransportError(
+                        "bad_content_length", "invalid Content-Length", status=status
+                    ) from ex
                 if cl_int > limit:
                     try:
                         resp.close()
                     except Exception:
                         pass
-                    raise TransportError("response_too_large", f"Content-Length {cl_int} exceeds {limit}", status=status)
+                    raise TransportError(
+                        "response_too_large",
+                        f"Content-Length {cl_int} exceeds {limit}",
+                        status=status,
+                    )
             if validators:
                 for name in ("etag", "last-modified"):
                     want = next((v for k, v in validators.items() if k.lower() == name), None)
@@ -363,7 +402,9 @@ class Transport:
                                 resp.close()
                             except Exception:
                                 pass
-                            raise TransportError("object_changed", f"{name} changed during transfer", status=status)
+                            raise TransportError(
+                                "object_changed", f"{name} changed during transfer", status=status
+                            )
             body = b""
             try:
                 chunks = []
@@ -375,14 +416,18 @@ class Transport:
                     chunks.append(chunk)
                     body += chunk
                     if len(body) > limit:
-                        raise TransportError("response_too_large", f"body exceeds {limit} bytes", status=status)
+                        raise TransportError(
+                            "response_too_large", f"body exceeds {limit} bytes", status=status
+                        )
             finally:
                 try:
                     resp.close()
                 except Exception:
                     pass
             if len(body) > limit:
-                raise TransportError("response_too_large", f"body exceeds {limit} bytes", status=status)
+                raise TransportError(
+                    "response_too_large", f"body exceeds {limit} bytes", status=status
+                )
             cr = None
             range_ignored = False
             if byte_range is not None:
@@ -392,7 +437,9 @@ class Transport:
                 )
                 if status == 206:
                     if not cr_header:
-                        raise TransportError("bad_content_range", "206 response without Content-Range", status=status)
+                        raise TransportError(
+                            "bad_content_range", "206 response without Content-Range", status=status
+                        )
                     cr = parse_content_range(cr_header)
                     if cr[0] != start or cr[1] > end:
                         raise TransportError(
@@ -430,7 +477,9 @@ class Transport:
                     range_ignored = True
                     cr = (0, max(0, len(body) - 1), len(body)) if body else (0, 0, 0)
                 elif status == 416:
-                    raise TransportError("range_not_satisfiable", "range not satisfiable", status=status)
+                    raise TransportError(
+                        "range_not_satisfiable", "range not satisfiable", status=status
+                    )
                 else:
                     raise TransportError("http_error", f"unexpected HTTP {status}", status=status)
             elif status >= 400:

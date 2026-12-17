@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import io
 import pickletools
-import struct
 import zipfile
-from dataclasses import dataclass, field
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 SYMBOL_POLICY_VERSION = 1
 MAX_PICKLE_BYTES = 16 * 1024 * 1024
@@ -25,8 +25,41 @@ MAX_MEMBER_BYTES = 16 * 1024 * 1024
 
 ALLOWED_GLOBALS: dict[str, frozenset[str]] = {
     "collections": frozenset({"OrderedDict", "defaultdict"}),
-    "builtins": frozenset({"set", "frozenset", "dict", "list", "tuple", "str", "int", "float", "bool", "bytes", "bytearray", "slice", "range", "complex"}),
-    "__builtin__": frozenset({"set", "frozenset", "dict", "list", "tuple", "str", "int", "float", "bool", "bytes", "slice", "range", "complex"}),
+    "builtins": frozenset(
+        {
+            "set",
+            "frozenset",
+            "dict",
+            "list",
+            "tuple",
+            "str",
+            "int",
+            "float",
+            "bool",
+            "bytes",
+            "bytearray",
+            "slice",
+            "range",
+            "complex",
+        }
+    ),
+    "__builtin__": frozenset(
+        {
+            "set",
+            "frozenset",
+            "dict",
+            "list",
+            "tuple",
+            "str",
+            "int",
+            "float",
+            "bool",
+            "bytes",
+            "slice",
+            "range",
+            "complex",
+        }
+    ),
     "torch._utils": frozenset(
         {
             "_rebuild_tensor",
@@ -38,7 +71,25 @@ ALLOWED_GLOBALS: dict[str, frozenset[str]] = {
             "_rebuild_device_tensor_from_numpy",
         }
     ),
-    "torch": frozenset({"Tensor", "Size", "device", "float32", "float16", "bfloat16", "int64", "int32", "int16", "int8", "uint8", "bool", "float64", "complex64", "complex128"}),
+    "torch": frozenset(
+        {
+            "Tensor",
+            "Size",
+            "device",
+            "float32",
+            "float16",
+            "bfloat16",
+            "int64",
+            "int32",
+            "int16",
+            "int8",
+            "uint8",
+            "bool",
+            "float64",
+            "complex64",
+            "complex128",
+        }
+    ),
     "torch.storage": frozenset({"_load_from_bytes"}),
     "torch.nn.parameter": frozenset({"Parameter"}),
     "numpy.core.multiarray": frozenset({"_reconstruct", "scalar"}),
@@ -47,11 +98,59 @@ ALLOWED_GLOBALS: dict[str, frozenset[str]] = {
 }
 
 DANGEROUS_GLOBALS: dict[str, frozenset[str]] = {
-    "os": frozenset({"system", "popen", "execv", "execve", "execl", "execlp", "execvp", "spawnv", "spawnl", "fork", "remove", "unlink", "rmdir", "chmod", "chown", "kill"}),
+    "os": frozenset(
+        {
+            "system",
+            "popen",
+            "execv",
+            "execve",
+            "execl",
+            "execlp",
+            "execvp",
+            "spawnv",
+            "spawnl",
+            "fork",
+            "remove",
+            "unlink",
+            "rmdir",
+            "chmod",
+            "chown",
+            "kill",
+        }
+    ),
     "posix": frozenset({"system", "popen", "execv", "execve", "fork", "kill"}),
     "subprocess": frozenset({"Popen", "run", "call", "check_call", "check_output", "getoutput"}),
-    "builtins": frozenset({"eval", "exec", "compile", "__import__", "open", "input", "breakpoint", "getattr", "setattr", "delattr", "globals", "locals", "vars"}),
-    "__builtin__": frozenset({"eval", "exec", "compile", "__import__", "open", "input", "breakpoint", "getattr", "setattr", "delattr"}),
+    "builtins": frozenset(
+        {
+            "eval",
+            "exec",
+            "compile",
+            "__import__",
+            "open",
+            "input",
+            "breakpoint",
+            "getattr",
+            "setattr",
+            "delattr",
+            "globals",
+            "locals",
+            "vars",
+        }
+    ),
+    "__builtin__": frozenset(
+        {
+            "eval",
+            "exec",
+            "compile",
+            "__import__",
+            "open",
+            "input",
+            "breakpoint",
+            "getattr",
+            "setattr",
+            "delattr",
+        }
+    ),
     "importlib": frozenset({"import_module", "__import__"}),
     "ctypes": frozenset({"CDLL", "cdll", "windll", "PyDLL", "cast", "addressof"}),
     "socket": frozenset({"socket", "create_connection"}),
@@ -194,9 +293,7 @@ def inspect_pickle_bytes(
                     parts = str(arg).split()
                     mod = parts[0] if parts else ""
                     nm = parts[1] if len(parts) > 1 else ""
-                refs.append(
-                    GlobalRef(mod, nm, classify_global(mod, nm), name, pos)
-                )
+                refs.append(GlobalRef(mod, nm, classify_global(mod, nm), name, pos))
             elif name == "STACK_GLOBAL":
                 if len(stack) >= 2 and isinstance(stack[-1], str) and isinstance(stack[-2], str):
                     mod, nm = stack[-2], stack[-1]
@@ -213,7 +310,9 @@ def inspect_pickle_bytes(
                     {
                         "opcode": name,
                         "position": pos,
-                        "value": val if isinstance(val, (str, int, tuple, list)) else str(type(val).__name__),
+                        "value": val
+                        if isinstance(val, (str, int, tuple, list))
+                        else str(type(val).__name__),
                     }
                 )
             elif name == "STOP":
@@ -232,7 +331,17 @@ def inspect_pickle_bytes(
             elif name in ("POP",):
                 if stack:
                     stack.pop()
-            elif name in ("TUPLE", "LIST", "DICT", "SET", "FROZENSET", "EMPTY_TUPLE", "EMPTY_LIST", "EMPTY_DICT", "EMPTY_SET"):
+            elif name in (
+                "TUPLE",
+                "LIST",
+                "DICT",
+                "SET",
+                "FROZENSET",
+                "EMPTY_TUPLE",
+                "EMPTY_LIST",
+                "EMPTY_DICT",
+                "EMPTY_SET",
+            ):
                 if name.startswith("EMPTY"):
                     stack.append(None)
                 else:
@@ -253,7 +362,13 @@ def inspect_pickle_bytes(
         low = str(ex).lower()
         is_incomplete = any(
             word in low
-            for word in ("truncated", "not enough", "exhausted", "before seeing stop", "unexpected end")
+            for word in (
+                "truncated",
+                "not enough",
+                "exhausted",
+                "before seeing stop",
+                "unexpected end",
+            )
         )
         return {
             "ok": False,
@@ -291,9 +406,7 @@ def inspect_pickle_bytes(
     else:
         classification = "data_only"
     for r in execution:
-        gaps.append(
-            {"code": "execution_capable_global", "module": r.module, "name": r.name}
-        )
+        gaps.append({"code": "execution_capable_global", "module": r.module, "name": r.name})
     for r in unresolved:
         gaps.append({"code": "unresolved_global", "module": r.module, "name": r.name})
     return {
@@ -354,7 +467,14 @@ def inspect_pytorch_zip(
         for info in infos[:max_members]:
             name = info.filename
             full = f"{prefix}!/{name}" if prefix else name
-            members_all.append({"path": full, "size": info.file_size, "type": "dir" if info.is_dir() else "file", "encrypted": bool(info.flag_bits & 1)})
+            members_all.append(
+                {
+                    "path": full,
+                    "size": info.file_size,
+                    "type": "dir" if info.is_dir() else "file",
+                    "encrypted": bool(info.flag_bits & 1),
+                }
+            )
             if not _safe_member_name(name):
                 gaps.append({"code": "unsafe_member_path", "path": full})
                 continue
@@ -389,7 +509,13 @@ def inspect_pytorch_zip(
                             nested = zipfile.ZipFile(io.BytesIO(z.read(info)))
                             walk(nested, full, depth + 1)
                         except Exception as ex:
-                            gaps.append({"code": "nested_archive_unreadable", "path": full, "reason": str(ex)})
+                            gaps.append(
+                                {
+                                    "code": "nested_archive_unreadable",
+                                    "path": full,
+                                    "reason": str(ex),
+                                }
+                            )
                     else:
                         gaps.append({"code": "member_too_large", "path": full})
 
@@ -406,9 +532,7 @@ def inspect_pytorch_zip(
             "storage_members": [],
             "gaps": [{"code": "not_a_zip", "reason": str(ex)}],
         }
-    has_pytorch_layout = any(
-        str(p.get("member", "")).endswith("data.pkl") for p in pickle_results
-    )
+    has_pytorch_layout = any(str(p.get("member", "")).endswith("data.pkl") for p in pickle_results)
     if not pickle_results:
         gaps.append({"code": "no_pickle_member"})
         classification = "unsupported"
@@ -456,10 +580,26 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
     try:
         st = p.lstat()
         if p.is_symlink() or not p.is_file():
-            return {"ok": False, "classification": "unsupported", "safe_to_load": False, "gaps": [{"code": "not_a_regular_file"}]}
+            return {
+                "ok": False,
+                "classification": "unsupported",
+                "safe_to_load": False,
+                "gaps": [{"code": "not_a_regular_file"}],
+            }
         size = st.st_size
-        if size > int(opts.get("max_bytes", MAX_PICKLE_BYTES)) and p.suffix.lower() not in (".zip", ".pt", ".pth", ".ckpt", ".bin"):
-            return {"ok": False, "classification": "unsupported", "safe_to_load": False, "gaps": [{"code": "pickle_too_large", "size": size}]}
+        if size > int(opts.get("max_bytes", MAX_PICKLE_BYTES)) and p.suffix.lower() not in (
+            ".zip",
+            ".pt",
+            ".pth",
+            ".ckpt",
+            ".bin",
+        ):
+            return {
+                "ok": False,
+                "classification": "unsupported",
+                "safe_to_load": False,
+                "gaps": [{"code": "pickle_too_large", "size": size}],
+            }
         with open(p, "rb") as fh:
             head = fh.read(8)
         if head[:4] == b"PK\x03\x04" or head[:4] == b"PK\x05\x06":
@@ -473,7 +613,12 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
             data = fh.read(MAX_PICKLE_BYTES + 1)
         return inspect_pickle_bytes(data)
     except OSError as ex:
-        return {"ok": False, "classification": "unsupported", "safe_to_load": False, "gaps": [{"code": "unreadable", "reason": str(ex)}]}
+        return {
+            "ok": False,
+            "classification": "unsupported",
+            "safe_to_load": False,
+            "gaps": [{"code": "unreadable", "reason": str(ex)}],
+        }
 
 
 def fickling_adapter(data: bytes) -> dict[str, Any]:
@@ -500,5 +645,7 @@ def compare_adapters(data: bytes) -> dict[str, Any]:
             "symbol_policy_version": SYMBOL_POLICY_VERSION,
         },
         "fickling": fick,
-        "agreement": None if not fick.get("available") else fick.get("classification") == std.get("classification"),
+        "agreement": None
+        if not fick.get("available")
+        else fick.get("classification") == std.get("classification"),
     }

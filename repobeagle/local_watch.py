@@ -17,8 +17,9 @@ import random
 import tempfile
 import time
 import urllib.parse
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from .intelligence import IntelligenceStore
 from .local_inventory import LocalInventory
@@ -32,7 +33,13 @@ def default_state_path() -> Path:
     state = os.environ.get("XDG_STATE_HOME")
     if state:
         return Path(state) / "repobeagle" / "local-watch-state.json"
-    return Path(os.environ.get("HOME") or "/tmp") / ".local" / "state" / "repobeagle" / "local-watch-state.json"
+    return (
+        Path(os.environ.get("HOME") or "/tmp")
+        / ".local"
+        / "state"
+        / "repobeagle"
+        / "local-watch-state.json"
+    )
 
 
 def render_scheduler_setup(kind: str, *, command: str, interval: int = 3600) -> dict[str, Any]:
@@ -48,20 +55,34 @@ def render_scheduler_setup(kind: str, *, command: str, interval: int = 3600) -> 
             "[Service]\nType=oneshot\nExecStart=" + command + "\n\n"
             "[Install]\nWantedBy=default.target\n"
         )
-        return {"kind": "systemd", "installed": False, "snippet": text, "path": "~/.config/systemd/user/repobeagle-local-watch.service"}
+        return {
+            "kind": "systemd",
+            "installed": False,
+            "snippet": text,
+            "path": "~/.config/systemd/user/repobeagle-local-watch.service",
+        }
     if kind == "launchd":
         text = (
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-            "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
-            "<plist version=\"1.0\"><dict><key>Label</key><string>com.repobeagle.localwatch</string>"
-            "<key>ProgramArguments</key><array><string>sh</string><string>-c</string><string>" + command + "</string></array>"
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+            '<plist version="1.0"><dict><key>Label</key><string>com.repobeagle.localwatch</string>'
+            "<key>ProgramArguments</key><array><string>sh</string><string>-c</string><string>"
+            + command
+            + "</string></array>"
             f"<key>StartInterval</key><integer>{int(interval)}</integer></dict></plist>\n"
         )
-        return {"kind": "launchd", "installed": False, "snippet": text, "path": "~/Library/LaunchAgents/com.repobeagle.localwatch.plist"}
+        return {
+            "kind": "launchd",
+            "installed": False,
+            "snippet": text,
+            "path": "~/Library/LaunchAgents/com.repobeagle.localwatch.plist",
+        }
     raise ValueError(f"unsupported scheduler kind {kind!r} (use cron, systemd or launchd)")
 
 
-def validate_notification_config(config: Mapping[str, Any] | None, destination: str | None) -> dict[str, Any]:
+def validate_notification_config(
+    config: Mapping[str, Any] | None, destination: str | None
+) -> dict[str, Any]:
     """Destination safeguards and explicit authorization for external notifications."""
     if not config:
         return {"allowed": False, "reason": "external notifications disabled by default"}
@@ -76,7 +97,10 @@ def validate_notification_config(config: Mapping[str, Any] | None, destination: 
     except Exception:
         return {"allowed": False, "reason": "invalid notification destination"}
     if u.scheme != "https" or not u.hostname or u.username or u.password:
-        return {"allowed": False, "reason": "notification destination must be https without credentials"}
+        return {
+            "allowed": False,
+            "reason": "notification destination must be https without credentials",
+        }
     host = u.hostname.lower()
     if host in ("localhost",) or host.endswith(".localhost"):
         return {"allowed": False, "reason": "notification destination must not be loopback"}
@@ -90,7 +114,10 @@ def validate_notification_config(config: Mapping[str, Any] | None, destination: 
     if allowed:
         origins = {str(urllib.parse.urlsplit(str(d)).netloc.lower()) for d in allowed if d}
         if u.netloc.lower() not in origins:
-            return {"allowed": False, "reason": "notification destination not in allowed_destinations"}
+            return {
+                "allowed": False,
+                "reason": "notification destination not in allowed_destinations",
+            }
     return {"allowed": True, "reason": "authorized", "destination": destination}
 
 
@@ -140,7 +167,13 @@ class LocalWatch:
         self.destination = destination
         self.rng = rng or random.Random()
         self.clock = clock or time.time
-        self.sleep = sleep or (lambda seconds, stop_event: bool(stop_event.wait(seconds)) if hasattr(stop_event, "wait") else time.sleep(seconds))
+        self.sleep = sleep or (
+            lambda seconds, stop_event: (
+                bool(stop_event.wait(seconds))
+                if hasattr(stop_event, "wait")
+                else time.sleep(seconds)
+            )
+        )
         self.recheck_fn = recheck_fn or default_recheck
         self.sender = sender or self._default_send
 
@@ -148,7 +181,9 @@ class LocalWatch:
         import urllib.request
 
         data = json.dumps(payload, sort_keys=True).encode("utf-8")
-        req = urllib.request.Request(destination, data=data, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(
+            destination, data=data, headers={"Content-Type": "application/json"}
+        )
         with urllib.request.urlopen(req, timeout=10) as resp:
             return int(getattr(resp, "status", 200))
 
@@ -198,7 +233,13 @@ class LocalWatch:
         while attempts <= self.retries:
             attempts += 1
             if stop_event is not None and getattr(stop_event, "is_set", lambda: False)():
-                return {"ok": False, "cancelled": True, "attempts": attempts - 1, "result": None, "error": "cancelled"}
+                return {
+                    "ok": False,
+                    "cancelled": True,
+                    "attempts": attempts - 1,
+                    "result": None,
+                    "error": "cancelled",
+                }
             try:
                 result = self.recheck_fn(
                     self.inventory,
@@ -220,7 +261,13 @@ class LocalWatch:
                 if attempts <= self.retries and self.retry_delay > 0:
                     self.sleep(self.retry_delay, stop_event)
         ok = result is not None and last_error is None
-        return {"ok": ok, "attempts": attempts, "result": result, "error": last_error, "cancelled": False}
+        return {
+            "ok": ok,
+            "attempts": attempts,
+            "result": result,
+            "error": last_error,
+            "cancelled": False,
+        }
 
     def _deliver(self, result: Mapping[str, Any]) -> dict[str, Any]:
         alerts = result.get("alerts") or []
@@ -231,7 +278,11 @@ class LocalWatch:
         if not check.get("allowed"):
             return {"sent": False, "reason": check.get("reason")}
         if self.dry_run:
-            return {"sent": False, "reason": "dry-run does not send notifications", "would_send": True}
+            return {
+                "sent": False,
+                "reason": "dry-run does not send notifications",
+                "would_send": True,
+            }
         payload = {
             "schema": "repobeagle-local-watch-alert",
             "schema_version": 1,
@@ -272,7 +323,9 @@ class LocalWatch:
                 wait = float(next_run - now)
                 waits.append(wait)
                 stopped = self.sleep(wait, stop_event)
-                if stopped or (stop_event is not None and getattr(stop_event, "is_set", lambda: False)()):
+                if stopped or (
+                    stop_event is not None and getattr(stop_event, "is_set", lambda: False)()
+                ):
                     cancelled = True
                     break
                 now = self.clock()
@@ -289,7 +342,9 @@ class LocalWatch:
                 state["consecutive_failures"] = 0
                 result = cycle["result"] or {}
                 state["last_alerts"] = len(result.get("alerts") or [])
-                state["alerts_created_total"] = int(state.get("alerts_created_total", 0)) + int(result.get("alerts_created") or 0)
+                state["alerts_created_total"] = int(state.get("alerts_created_total", 0)) + int(
+                    result.get("alerts_created") or 0
+                )
                 state["last_alerts_created"] = int(result.get("alerts_created") or 0)
                 note = self._deliver(result)
                 if note.get("sent") or note.get("reason") not in (None, "no new alerts"):

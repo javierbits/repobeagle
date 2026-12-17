@@ -9,13 +9,11 @@ edges are preserved, conflicts and unresolved requirements stay visible.
 
 from __future__ import annotations
 
-import fnmatch
-import hashlib
-import json
 from collections import deque
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from .budgets import Budget
 from .contracts import canonical_json, digest_of
@@ -40,7 +38,7 @@ class Platform:
     libc: str = "glibc"
 
     @classmethod
-    def parse(cls, value: str | Mapping[str, Any] | None) -> "Platform":
+    def parse(cls, value: str | Mapping[str, Any] | None) -> Platform:
         if value is None:
             return cls()
         if isinstance(value, Mapping):
@@ -97,7 +95,10 @@ class Requirement:
         if isinstance(cond, Mapping):
             if cond.get("os") and cond["os"] != platform.os:
                 return False
-            if cond.get("cpu") and cond["cpu"] not in (platform.arch, "x86_64" if platform.arch == "amd64" else platform.arch):
+            if cond.get("cpu") and cond["cpu"] not in (
+                platform.arch,
+                "x86_64" if platform.arch == "amd64" else platform.arch,
+            ):
                 return False
             if cond.get("arch") and cond["arch"] != platform.arch:
                 return False
@@ -194,7 +195,9 @@ class ResolutionResult:
     def to_dict(self) -> dict[str, Any]:
         return {
             "platform": self.platform.key(),
-            "distributions": [d.to_dict() for d in sorted(self.distributions, key=lambda d: d.identity_key())],
+            "distributions": [
+                d.to_dict() for d in sorted(self.distributions, key=lambda d: d.identity_key())
+            ],
             "edges": sorted(self.edges, key=lambda e: canonical_json(e)),
             "unresolved": sorted(self.unresolved, key=lambda u: canonical_json(u)),
             "conflicts": sorted(self.conflicts, key=lambda c: canonical_json(c)),
@@ -243,7 +246,11 @@ def resolve_dependencies(
         if dist is None:
             if req.optional:
                 result.optional_skipped.append(
-                    {"requirement": req.to_dict(), "parent": parent, "reason": "optional dependency unavailable"}
+                    {
+                        "requirement": req.to_dict(),
+                        "parent": parent,
+                        "reason": "optional dependency unavailable",
+                    }
                 )
                 continue
             result.unresolved.append(
@@ -266,7 +273,12 @@ def resolve_dependencies(
             continue
         if dist.yanked:
             result.conflicts.append(
-                {"code": "yanked_version", "name": dist.name, "version": dist.version, "source": dist.source}
+                {
+                    "code": "yanked_version",
+                    "name": dist.name,
+                    "version": dist.version,
+                    "source": dist.source,
+                }
             )
         if dist.platform.key() != plat.key():
             result.conflicts.append(
@@ -279,7 +291,9 @@ def resolve_dependencies(
                 }
             )
         existing = by_identity.get(identity4)
-        if existing is not None and (existing.version != dist.version or existing.digest != dist.digest):
+        if existing is not None and (
+            existing.version != dist.version or existing.digest != dist.digest
+        ):
             result.conflicts.append(
                 {
                     "code": "conflicting_requirement",
@@ -305,7 +319,9 @@ def resolve_dependencies(
         seen_keys.add(key)
         result.distributions.append(dist)
         if parent:
-            result.edges.append({"from": parent, "to": _dist_id(dist), "requirement": req.to_dict()})
+            result.edges.append(
+                {"from": parent, "to": _dist_id(dist), "requirement": req.to_dict()}
+            )
         if identity4 in visiting:
             result.cycles.append([_dist_id(dist), _dist_id(dist)])
         visiting.add(identity4)
@@ -375,9 +391,18 @@ def expected_integrity(dist: Distribution) -> dict[str, Any]:
 def verify_integrity(dist: Distribution, expected_digest: str | None = None) -> dict[str, Any]:
     want = expected_digest or dist.digest
     if not want:
-        return {"ok": False, "code": "MISSING_INTEGRITY", "reason": "distribution has no expected digest"}
+        return {
+            "ok": False,
+            "code": "MISSING_INTEGRITY",
+            "reason": "distribution has no expected digest",
+        }
     if dist.digest and dist.digest != want:
-        return {"ok": False, "code": "INTEGRITY_MISMATCH", "expected": want, "observed": dist.digest}
+        return {
+            "ok": False,
+            "code": "INTEGRITY_MISMATCH",
+            "expected": want,
+            "observed": dist.digest,
+        }
     return {"ok": True, "digest": want}
 
 
@@ -392,9 +417,20 @@ def verify_provenance(
     prov = dist.provenance
     if not prov:
         return {"status": "absent", "reason": "no provenance attestations present"}
-    supported = [p for p in prov if isinstance(p, Mapping) and p.get("type") in (
-        "slsa", "sigstore", "npm-provenance", "pypi-attestation", "cargo-provenance", "oci-signature"
-    )]
+    supported = [
+        p
+        for p in prov
+        if isinstance(p, Mapping)
+        and p.get("type")
+        in (
+            "slsa",
+            "sigstore",
+            "npm-provenance",
+            "pypi-attestation",
+            "cargo-provenance",
+            "oci-signature",
+        )
+    ]
     if not supported:
         return {"status": "unsupported", "reason": "attestation types are not supported"}
     trusted_issuers = trusted_issuers or set()
@@ -433,7 +469,9 @@ def verify_provenance(
     return {"status": "invalid", "reason": "no usable attestation"}
 
 
-def inspect_distribution(dist: Distribution, staged_path: str | Path | None = None) -> dict[str, Any]:
+def inspect_distribution(
+    dist: Distribution, staged_path: str | Path | None = None
+) -> dict[str, Any]:
     """Static inspection hook: integrity, provenance, file inventory when staged."""
     findings: list[dict[str, Any]] = []
     gaps: list[dict[str, Any]] = []
@@ -477,15 +515,21 @@ def prepare_offline(
     missing = []
     for dist in result.distributions:
         if not dist.digest:
-            missing.append({"name": dist.name, "version": dist.version, "reason": "missing integrity digest"})
+            missing.append(
+                {"name": dist.name, "version": dist.version, "reason": "missing integrity digest"}
+            )
             continue
         if downloader is None:
-            missing.append({"name": dist.name, "version": dist.version, "reason": "no offline downloader"})
+            missing.append(
+                {"name": dist.name, "version": dist.version, "reason": "no offline downloader"}
+            )
             continue
         try:
             rec = downloader(dist, store, budget)
             if dist.digest and rec.digest != dist.digest:
-                raise DependencyError("INTEGRITY_MISMATCH", f"{dist.name}@{dist.version} digest mismatch")
+                raise DependencyError(
+                    "INTEGRITY_MISMATCH", f"{dist.name}@{dist.version} digest mismatch"
+                )
             blobs.append(
                 {
                     "name": dist.name,

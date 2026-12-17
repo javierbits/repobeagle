@@ -11,10 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import repobeagle as rb
+from repobeagle import cli as cli_mod
 from repobeagle import contracts as c
 from repobeagle import report as rp
-from repobeagle import cli as cli_mod
 
 fail = 0
 
@@ -36,7 +35,16 @@ def scan(target, *extra, env=None):
         if env:
             e.update(env)
         r = subprocess.run(
-            [sys.executable, "repobeagle.py", "scan", str(target), *FLAGS, *extra, "--json", str(out)],
+            [
+                sys.executable,
+                "repobeagle.py",
+                "scan",
+                str(target),
+                *FLAGS,
+                *extra,
+                "--json",
+                str(out),
+            ],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -49,9 +57,14 @@ def scan(target, *extra, env=None):
 
 # Consumer report schema v2 and four-state decision
 d, r = scan("tests/fixtures/control-clean", "--consumer", "--action", "execute")
-check("consumer report uses schema v2", d.get("schema") == "report" and d.get("schema_version") == 2)
+check(
+    "consumer report uses schema v2", d.get("schema") == "report" and d.get("schema_version") == 2
+)
 check("consumer report has requested action decision", isinstance(d.get("decision"), dict))
-check("consumer decision exit matches outcome", r.returncode == c.exit_for_outcome(d["decision"]["outcome"]))
+check(
+    "consumer decision exit matches outcome",
+    r.returncode == c.exit_for_outcome(d["decision"]["outcome"]),
+)
 check("consumer report safety block consistent", c.safety_consistent(d))
 check(
     "consumer report text shows action decisions",
@@ -85,6 +98,7 @@ with tempfile.TemporaryDirectory() as td:
     )
     cd, _ = scan(clean, "--consumer", "--action", "execute")
     pd, _ = scan(pref, "--consumer", "--action", "execute")
+
     def _semantic(dec):
         return {
             "action": dec.get("action"),
@@ -94,6 +108,7 @@ with tempfile.TemporaryDirectory() as td:
             "risk": dec.get("risk"),
             "next_step": dec.get("next_step"),
         }
+
     check(
         "target preferences cannot lower consumer decision",
         _semantic(cd["decision"]) == _semantic(pd["decision"]),
@@ -104,7 +119,10 @@ with tempfile.TemporaryDirectory() as td:
         cd["verdict"] == pd["verdict"],
     )
     check("consumer ignores target custom checks", cd["counts"] == pd["counts"])
-    check("consumer records untrusted annotations separately", bool(pd["meta"]["safety"].get("maintainer_annotations")))
+    check(
+        "consumer records untrusted annotations separately",
+        bool(pd["meta"]["safety"].get("maintainer_annotations")),
+    )
     md, _ = scan(pref, "--maintainer", "--action", "execute")
     check("maintainer mode applies target preferences", md["counts"] != cd["counts"])
     check(
@@ -146,7 +164,10 @@ with tempfile.TemporaryDirectory() as td:
         badge.get("message") != "GREEN" and badge.get("color") != "brightgreen",
         json.dumps(badge),
     )
-    check("consumer badge carries safety outcome", (badge.get("safety") or {}).get("outcome") == "INSUFFICIENT")
+    check(
+        "consumer badge carries safety outcome",
+        (badge.get("safety") or {}).get("outcome") == "INSUFFICIENT",
+    )
     # Unknown schema never becomes GREEN
     unknown = json.loads(json.dumps(consumer))
     unknown["meta"]["safety"]["schema_version"] = 99
@@ -163,7 +184,9 @@ with tempfile.TemporaryDirectory() as td:
     ubadge = json.loads(uep.read_text()) if uep.exists() else {}
     check(
         "unknown schema badge is neutral UNKNOWN",
-        r2.returncode == 0 and ubadge.get("message") == "UNKNOWN" and ubadge.get("color") == "lightgrey",
+        r2.returncode == 0
+        and ubadge.get("message") == "UNKNOWN"
+        and ubadge.get("color") == "lightgrey",
         json.dumps(ubadge),
     )
     check("unknown schema never authorizes", not c.verify_report_identity(unknown)["ok"])
@@ -178,18 +201,36 @@ with tempfile.TemporaryDirectory() as td:
     orig = cli_mod._mcp_exec
 
     def fake_exec(args, timeout=1800):
-        cmd = [sys.executable, "repobeagle.py", *args, "--no-docker", "--no-osv", "--no-trust", "--no-cache"]
+        cmd = [
+            sys.executable,
+            "repobeagle.py",
+            *args,
+            "--no-docker",
+            "--no-osv",
+            "--no-trust",
+            "--no-cache",
+        ]
         return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
 
     cli_mod._mcp_exec = fake_exec
     try:
         payload = cli_mod.mcp_scan(
-            {"target": str(ROOT / "tests/fixtures/control-clean"), "action": "execute", "network": False}
+            {
+                "target": str(ROOT / "tests/fixtures/control-clean"),
+                "action": "execute",
+                "network": False,
+            }
         )
     finally:
         cli_mod._mcp_exec = orig
-    check("MCP returns requested action and decision", payload.get("requested_action") == "execute" and isinstance(payload.get("decision"), dict))
-    check("MCP decision has outcome and next step", payload["decision"]["outcome"] in c.OUTCOMES and bool(payload["decision"].get("next_step")))
+    check(
+        "MCP returns requested action and decision",
+        payload.get("requested_action") == "execute" and isinstance(payload.get("decision"), dict),
+    )
+    check(
+        "MCP decision has outcome and next step",
+        payload["decision"]["outcome"] in c.OUTCOMES and bool(payload["decision"].get("next_step")),
+    )
     check("MCP returns all action decisions", set(payload.get("decisions", {})) == set(c.ACTIONS))
 
 sys.exit(fail)

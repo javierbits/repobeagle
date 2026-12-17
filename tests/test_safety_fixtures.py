@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
-from safety_fakes import (  # noqa: E402
+from safety_fakes import (
     FakeClock,
     FakeCredentials,
     FakeGit,
@@ -52,7 +52,9 @@ def scan(fixture):
             capture_output=True,
             text=True,
             timeout=600,
-            env=dict(os.environ, XDG_CACHE_HOME=str(Path(td) / "cache"), BEAGLE_NO_UPDATE_CHECK="1"),
+            env=dict(
+                os.environ, XDG_CACHE_HOME=str(Path(td) / "cache"), BEAGLE_NO_UPDATE_CHECK="1"
+            ),
         )
         return json.loads(out.read_text()) if out.exists() else {}, r
 
@@ -80,11 +82,17 @@ check(
 
 # Deterministic fakes: clock, transport, git, range, credentials, worker, runner.
 clock = FakeClock()
-check("fake clock advances deterministically", clock.advance(5) == clock.time() and clock.iso().endswith("Z"))
+check(
+    "fake clock advances deterministically",
+    clock.advance(5) == clock.time() and clock.iso().endswith("Z"),
+)
 
 tr = FakeTransport({"https://example.test/a": b"abc"}, allow={"example.test"})
 resp = tr.request("https://example.test/a")
-check("fake transport serves allowed host and records request", resp.read() == b"abc" and len(tr.requests) == 1)
+check(
+    "fake transport serves allowed host and records request",
+    resp.read() == b"abc" and len(tr.requests) == 1,
+)
 try:
     tr.request("https://denied.test/x")
     check("fake transport denies unknown host", False)
@@ -112,7 +120,10 @@ check(
 )
 
 w = FakeWorker({"ok": True})
-check("fake worker records calls", w.run("gguf", "x", {"max_bytes": 1}) == {"ok": True} and len(w.calls) == 1)
+check(
+    "fake worker records calls",
+    w.run("gguf", "x", {"max_bytes": 1}) == {"ok": True} and len(w.calls) == 1,
+)
 try:
     FakeWorker(raises=TimeoutError("timeout")).run("gguf", "x", {})
     check("fake worker can simulate timeout", False)

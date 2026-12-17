@@ -10,14 +10,14 @@ result is advisory and automatic execution is refused.
 from __future__ import annotations
 
 import base64
-import hashlib
 import json
 import os
 import re
 import urllib.parse
-from dataclasses import dataclass, field
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from .budgets import Budget
 from .contracts import Manifest, ManifestEntry, UnresolvedReference
@@ -41,7 +41,9 @@ MANAGERS = {
     "yarn": {"name": "yarn dlx", "supports_offline_binding": False},
     "bunx": {"name": "bunx", "supports_offline_binding": False},
 }
-SEMVER_RE = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
+SEMVER_RE = re.compile(
+    r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$"
+)
 
 
 @dataclass
@@ -52,7 +54,12 @@ class NpmRef:
     subpath: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {"name": self.name, "spec": self.spec, "registry": self.registry, "subpath": self.subpath}
+        return {
+            "name": self.name,
+            "spec": self.spec,
+            "registry": self.registry,
+            "subpath": self.subpath,
+        }
 
 
 def parse_npm_uri(uri: str) -> NpmRef:
@@ -146,7 +153,9 @@ def version_satisfies(version: str, spec: str) -> bool:
     if "||" in spec:
         return any(version_satisfies(version, part.strip()) for part in spec.split("||"))
     if " " in spec:
-        return all(version_satisfies(version, part.strip()) for part in spec.split() if part.strip())
+        return all(
+            version_satisfies(version, part.strip()) for part in spec.split() if part.strip()
+        )
     base = parse_semver(spec)
     if base is not None:
         return v == base
@@ -188,7 +197,12 @@ def _name_matches_platform(pkg: Mapping[str, Any], platform: Platform) -> bool:
 
 
 def distribution_from_packument(
-    name: str, version: str, pkg: Mapping[str, Any], *, registry: str = DEFAULT_REGISTRY, platform: Platform | None = None
+    name: str,
+    version: str,
+    pkg: Mapping[str, Any],
+    *,
+    registry: str = DEFAULT_REGISTRY,
+    platform: Platform | None = None,
 ) -> Distribution:
     platform = platform or Platform()
     dist = pkg.get("dist") if isinstance(pkg.get("dist"), Mapping) else {}
@@ -228,7 +242,11 @@ def distribution_from_packument(
     bundled = pkg.get("bundledDependencies") or pkg.get("bundleDependencies") or []
     if isinstance(bundled, list):
         for dep in bundled:
-            deps.append(Requirement("npm", str(dep), "*", source=registry, optional=True, raw={"bundled": True}))
+            deps.append(
+                Requirement(
+                    "npm", str(dep), "*", source=registry, optional=True, raw={"bundled": True}
+                )
+            )
     scripts = pkg.get("scripts") if isinstance(pkg.get("scripts"), Mapping) else {}
     hooks = sorted(k for k in scripts if k in LIFECYCLE_HOOKS)
     return Distribution(
@@ -294,9 +312,7 @@ class NpmRegistry(Registry):
         elif spec in versions:
             version = spec
         else:
-            candidates = [
-                (v, parse_semver(v)) for v in versions if version_satisfies(v, spec)
-            ]
+            candidates = [(v, parse_semver(v)) for v in versions if version_satisfies(v, spec)]
             candidates = [c for c in candidates if c[1] is not None]
             if candidates:
                 candidates.sort(key=lambda c: c[1], reverse=True)
@@ -308,9 +324,17 @@ class NpmRegistry(Registry):
             return None
         if not _name_matches_platform(pkg, platform):
             # Return a platform-mismatched distribution; optional deps are skipped by resolver.
-            dist = distribution_from_packument(req.name, version, pkg, registry=req.source or self.registry, platform=Platform("other", "other"))
+            dist = distribution_from_packument(
+                req.name,
+                version,
+                pkg,
+                registry=req.source or self.registry,
+                platform=Platform("other", "other"),
+            )
             return dist
-        return distribution_from_packument(req.name, version, pkg, registry=req.source or self.registry, platform=platform)
+        return distribution_from_packument(
+            req.name, version, pkg, registry=req.source or self.registry, platform=platform
+        )
 
 
 def reconcile_tarball(registry_dist: Distribution, tarball_path: str | Path) -> dict[str, Any]:
@@ -319,14 +343,25 @@ def reconcile_tarball(registry_dist: Distribution, tarball_path: str | Path) -> 
 
     tar = inspect_npm_tarball(tarball_path)
     mismatches: list[dict[str, Any]] = []
-    pkg = (tar.get("package") or {}).get("package_json") if isinstance(tar.get("package"), Mapping) else None
+    pkg = (
+        (tar.get("package") or {}).get("package_json")
+        if isinstance(tar.get("package"), Mapping)
+        else None
+    )
     # inspect_npm_tarball returns summary fields; read package.json directly for reconciliation
     actual: dict[str, Any] = {}
     import tarfile
 
     try:
         with tarfile.open(tarball_path, mode="r:*") as tf:
-            member = next((m for m in tf.getmembers() if m.name.endswith("package/package.json") or m.name == "package.json"), None)
+            member = next(
+                (
+                    m
+                    for m in tf.getmembers()
+                    if m.name.endswith("package/package.json") or m.name == "package.json"
+                ),
+                None,
+            )
             if member is not None:
                 actual = json.loads(tf.extractfile(member).read().decode("utf-8"))
     except Exception as ex:
@@ -334,14 +369,18 @@ def reconcile_tarball(registry_dist: Distribution, tarball_path: str | Path) -> 
     expected = registry_dist.metadata.get("package_json") or {}
     for field in ("name", "version"):
         if actual.get(field) != expected.get(field):
-            mismatches.append({"field": field, "registry": expected.get(field), "tarball": actual.get(field)})
+            mismatches.append(
+                {"field": field, "registry": expected.get(field), "tarball": actual.get(field)}
+            )
     reg_hooks = sorted(k for k in (expected.get("scripts") or {}) if k in LIFECYCLE_HOOKS)
     act_hooks = sorted(k for k in (actual.get("scripts") or {}) if k in LIFECYCLE_HOOKS)
     if reg_hooks != act_hooks:
         mismatches.append({"field": "lifecycle_hooks", "registry": reg_hooks, "tarball": act_hooks})
     for field in ("dependencies", "optionalDependencies", "peerDependencies", "bin"):
         if (expected.get(field) or {}) != (actual.get(field) or {}):
-            mismatches.append({"field": field, "registry": expected.get(field), "tarball": actual.get(field)})
+            mismatches.append(
+                {"field": field, "registry": expected.get(field), "tarball": actual.get(field)}
+            )
     return {
         "ok": not mismatches and bool(actual),
         "mismatches": mismatches,
@@ -375,7 +414,9 @@ def resolve_npm(
     return resolve_dependencies(roots, reg, plat, budget=budget), ref
 
 
-def npm_manifest(ref: NpmRef, dist: Distribution, *, lockfile_integrity: str | None = None) -> Manifest:
+def npm_manifest(
+    ref: NpmRef, dist: Distribution, *, lockfile_integrity: str | None = None
+) -> Manifest:
     """Build a manifest for one exact npm distribution (tarball URL + integrity)."""
     unresolved: list[UnresolvedReference] = []
     expected = dist.digest
@@ -456,7 +497,9 @@ def prepare_offline_npm(
 
     def downloader(dist: Distribution, store: Store, budget: Budget | None):
         if not dist.url or not dist.url.startswith(("https://", "http://")):
-            raise DependencyError("missing_tarball_url", f"{dist.name}@{dist.version} has no tarball URL")
+            raise DependencyError(
+                "missing_tarball_url", f"{dist.name}@{dist.version} has no tarball URL"
+            )
         if hasattr(transport, "fetch"):
             resp = transport.fetch(dist.url, max_bytes=64 * 1024 * 1024)
             body = resp.body
@@ -466,7 +509,11 @@ def prepare_offline_npm(
         if budget is not None:
             budget.charge("transferred_bytes", len(body), dist.name)
         return store.put_bytes(
-            body, expected_digest=dist.digest, algorithm=(dist.digest.split(":", 1)[0] if dist.digest and ":" in dist.digest else "sha512")
+            body,
+            expected_digest=dist.digest,
+            algorithm=(
+                dist.digest.split(":", 1)[0] if dist.digest and ":" in dist.digest else "sha512"
+            ),
         )
 
     offline = prepare_offline(result, store, downloader=downloader, budget=budget)
@@ -475,7 +522,9 @@ def prepare_offline_npm(
     return offline
 
 
-def prepare_npm_private_env(offline_set: Mapping[str, Any], dest: str | Path, store: Store) -> dict[str, Any]:
+def prepare_npm_private_env(
+    offline_set: Mapping[str, Any], dest: str | Path, store: Store
+) -> dict[str, Any]:
     """Extract sealed npm tarballs into a private node_modules tree and record exact bin paths."""
     import shutil
     import tarfile
@@ -504,7 +553,11 @@ def prepare_npm_private_env(offline_set: Mapping[str, Any], dest: str | Path, st
                         continue
                     parts = m.name.split("/")
                     rel_parts = parts[1:] if parts and parts[0] == "package" else parts
-                    if not rel_parts or any(p in ("", ".", "..") for p in rel_parts) or m.name.startswith("/"):
+                    if (
+                        not rel_parts
+                        or any(p in ("", ".", "..") for p in rel_parts)
+                        or m.name.startswith("/")
+                    ):
                         continue
                     out = pkg_dir.joinpath(*rel_parts)
                     out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -553,11 +606,17 @@ def prepare_npm_private_env(offline_set: Mapping[str, Any], dest: str | Path, st
     }
 
 
-def describe_npm_binding(command: str, argv: list[str], offline_set: Mapping[str, Any]) -> dict[str, Any]:
+def describe_npm_binding(
+    command: str, argv: list[str], offline_set: Mapping[str, Any]
+) -> dict[str, Any]:
     """Whether a named manager command can consume only the sealed offline artifacts."""
     cmd = str(command or "").lower()
     if cmd not in MANAGERS:
-        return {"supported": False, "advisory": True, "reason": f"unsupported npm manager command {command!r}"}
+        return {
+            "supported": False,
+            "advisory": True,
+            "reason": f"unsupported npm manager command {command!r}",
+        }
     info = MANAGERS[cmd]
     if not info["supports_offline_binding"]:
         return {
@@ -583,17 +642,37 @@ def describe_npm_binding(command: str, argv: list[str], offline_set: Mapping[str
         return {"supported": False, "advisory": False, "reason": "no package or bin named"}
     if pkg_arg is None:
         return {"supported": False, "advisory": False, "reason": "no package named"}
-    wanted = pkg_arg.split("@", 1)[0] if not pkg_arg.startswith("@") else "@" + pkg_arg[1:].split("@", 1)[0]
+    wanted = (
+        pkg_arg.split("@", 1)[0]
+        if not pkg_arg.startswith("@")
+        else "@" + pkg_arg[1:].split("@", 1)[0]
+    )
     match = next((p for p in packages if p.get("name") == wanted or p.get("name") == pkg_arg), None)
     if match is None:
-        return {"supported": False, "advisory": False, "reason": f"{wanted} is not in the sealed offline set"}
+        return {
+            "supported": False,
+            "advisory": False,
+            "reason": f"{wanted} is not in the sealed offline set",
+        }
     bin_path = match.get("bin_path")
     if not bin_path:
-        return {"supported": False, "advisory": False, "reason": "sealed package has no bound executable bin"}
+        return {
+            "supported": False,
+            "advisory": False,
+            "reason": "sealed package has no bound executable bin",
+        }
     return {
         "supported": True,
         "advisory": False,
         "argv": ["node", str(bin_path)] + rest,
-        "env": {"npm_config_offline": "true", "npm_config_audit": "false", "npm_config_fund": "false"},
-        "distribution": {"name": match.get("name"), "version": match.get("version"), "digest": match.get("digest")},
+        "env": {
+            "npm_config_offline": "true",
+            "npm_config_audit": "false",
+            "npm_config_fund": "false",
+        },
+        "distribution": {
+            "name": match.get("name"),
+            "version": match.get("version"),
+            "digest": match.get("digest"),
+        },
     }

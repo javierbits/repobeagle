@@ -12,15 +12,16 @@ import fnmatch
 import os
 import re
 import subprocess
-from dataclasses import dataclass, field
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
 
+from .acquire import manifest_from_snapshot
 from .budgets import Budget
 from .contracts import Manifest, ManifestEntry, UnresolvedReference
-from .fetch import REV_RE, check_rev
+from .fetch import check_rev
 from .inventory import take_snapshot
-from .acquire import manifest_from_snapshot
 
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}([0-9a-f]{24})?$")
 SLUG_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -136,11 +137,15 @@ def resolve_git_source(
     fn = resolver or _git_ls_remote
     commit = str(fn(origin, ref) or "").strip().lower()
     if not COMMIT_RE.fullmatch(commit):
-        raise SourceError("unresolved_commit", f"resolver returned no immutable commit for {origin}@{ref}")
+        raise SourceError(
+            "unresolved_commit", f"resolver returned no immutable commit for {origin}@{ref}"
+        )
     return GitResolution(origin=origin, requested_ref=ref, commit=commit)
 
 
-def detect_ref_move(pinned: GitResolution, resolver: Callable[[str, str | None], str]) -> dict[str, Any]:
+def detect_ref_move(
+    pinned: GitResolution, resolver: Callable[[str, str | None], str]
+) -> dict[str, Any]:
     """Check whether the requested ref now resolves elsewhere; a pinned commit never changes."""
     current = resolve_git_source(pinned.origin, pinned.requested_ref, resolver=resolver)
     return {
@@ -219,7 +224,9 @@ def resolve_release_assets(
 
             doc = _json.loads(body.decode("utf-8"))
     except Exception as ex:
-        raise SourceError("release_unresolved", f"cannot resolve release {slug}@{tag}: {ex}") from ex
+        raise SourceError(
+            "release_unresolved", f"cannot resolve release {slug}@{tag}: {ex}"
+        ) from ex
     if not isinstance(doc, Mapping):
         raise SourceError("release_invalid", "release response is not an object")
     resolved_tag = str(doc.get("tag_name") or "").strip()
@@ -347,15 +354,35 @@ def compare_source_to_distribution(
 ) -> dict[str, Any]:
     """Check whether a published distribution can be bound to its claimed source."""
     disagreements = []
-    if source.source_commit and distribution.source_commit and source.source_commit != distribution.source_commit:
+    if (
+        source.source_commit
+        and distribution.source_commit
+        and source.source_commit != distribution.source_commit
+    ):
         disagreements.append(
-            {"field": "source_commit", "source": source.source_commit, "distribution": distribution.source_commit}
+            {
+                "field": "source_commit",
+                "source": source.source_commit,
+                "distribution": distribution.source_commit,
+            }
         )
-    if source.release_tag and distribution.release_tag and source.release_tag != distribution.release_tag:
+    if (
+        source.release_tag
+        and distribution.release_tag
+        and source.release_tag != distribution.release_tag
+    ):
         disagreements.append(
-            {"field": "release_tag", "source": source.release_tag, "distribution": distribution.release_tag}
+            {
+                "field": "release_tag",
+                "source": source.release_tag,
+                "distribution": distribution.release_tag,
+            }
         )
-    if source.distribution_digest and distribution.distribution_digest and source.distribution_digest != distribution.distribution_digest:
+    if (
+        source.distribution_digest
+        and distribution.distribution_digest
+        and source.distribution_digest != distribution.distribution_digest
+    ):
         disagreements.append(
             {
                 "field": "distribution_digest",

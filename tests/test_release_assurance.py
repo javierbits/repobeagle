@@ -1,4 +1,5 @@
 """Offline release checks for T24/T25, Git and local watch."""
+
 import hashlib
 import io
 import json
@@ -24,8 +25,10 @@ class Assurance(unittest.TestCase):
     def test_rfc8032_section_7_1_second_vector(self):
         seed = bytes.fromhex("4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb")
         pub = bytes.fromhex("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c")
-        sig = bytes.fromhex("92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
-                            "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00")
+        sig = bytes.fromhex(
+            "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
+            "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00"
+        )
         self.assertEqual(rc.ed25519_public_key(seed), pub)
         self.assertEqual(rc.ed25519_sign(seed, b"r"), sig)
         self.assertTrue(rc.ed25519_verify(pub, b"r", sig))
@@ -55,13 +58,19 @@ class Assurance(unittest.TestCase):
         for obj in ({1: 1}, {"\ud800": 0}, {"x": "\udfff"}, 2**53, float("nan")):
             with self.assertRaises(rc.CanonicalizationError):
                 rc.canonical_json_bytes(obj)
-        self.assertEqual(rc.canonical_json_bytes({"\ue000": 0, "😀": 1}),
-                         '{"😀":1,"\ue000":0}'.encode())
+        self.assertEqual(
+            rc.canonical_json_bytes({"\ue000": 0, "😀": 1}), '{"😀":1,"\ue000":0}'.encode()
+        )
 
     def test_archive(self):
-        commit, tree = "a"*40, "b"*40
-        entry = dict(path="file", mode="100644", type="blob", size=1,
-                     sha=hashlib.sha1(b"blob 1\0x").hexdigest())
+        commit, tree = "a" * 40, "b" * 40
+        entry = dict(
+            path="file",
+            mode="100644",
+            type="blob",
+            size=1,
+            sha=hashlib.sha1(b"blob 1\0x").hexdigest(),
+        )
 
         class API:
             def fetch_json(self, url):
@@ -96,14 +105,18 @@ class Assurance(unittest.TestCase):
                 self.send_response(204)
                 self.end_headers()
 
-        with HTTPServer(("127.0.0.1", 0), Receiver) as server, patch.dict(os.environ, {"no_proxy": "*"}):
+        with (
+            HTTPServer(("127.0.0.1", 0), Receiver) as server,
+            patch.dict(os.environ, {"no_proxy": "*"}),
+        ):
             server.timeout = 3
             thread = threading.Thread(target=server.handle_request)
             thread.start()
             watch = LocalWatch(None, destination="https://notify.invalid/test")
             # Substitute only the test transport destination after authorization.
             watch.sender = lambda _, payload: watch._default_send(
-                f"http://127.0.0.1:{server.server_port}/", payload)
+                f"http://127.0.0.1:{server.server_port}/", payload
+            )
             result = {"alerts": [{"id": "fixture"}], "alerts_created": 1}
             self.assertFalse(watch._deliver(result)["sent"])
             watch.notification_config = {"authorized": True, "notifications_enabled": True}
@@ -120,13 +133,26 @@ class Assurance(unittest.TestCase):
             for i in range(3):
                 (src / "b.py").write_text(f"y={i}")
                 args = ["--no-cache"] if i == 2 else []
-                subprocess.run([sys.executable, str(ROOT/"repobeagle.py"), "scan", str(src),
-                                "--fast", "--no-docker", "--json", str(out), *args],
-                               env={**os.environ, "XDG_CACHE_HOME": tmp}, check=True, capture_output=True)
+                subprocess.run(
+                    [
+                        sys.executable,
+                        str(ROOT / "repobeagle.py"),
+                        "scan",
+                        str(src),
+                        "--fast",
+                        "--no-docker",
+                        "--json",
+                        str(out),
+                        *args,
+                    ],
+                    env={**os.environ, "XDG_CACHE_HOME": tmp},
+                    check=True,
+                    capture_output=True,
+                )
                 doc = json.loads(out.read_bytes())
                 tools = doc.get("tools") or doc["meta"]["tools"]
                 stats = tools["agent-checks"].get("fact_cache")
-                self.assertEqual(stats, None if args else {"hits": i, "misses": 2-i})
+                self.assertEqual(stats, None if args else {"hits": i, "misses": 2 - i})
 
 
 if __name__ == "__main__":

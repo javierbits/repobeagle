@@ -22,7 +22,10 @@ def check(name, ok, detail=""):
 
 
 def complete_checks(action):
-    return {check: {"status": "complete", "evidence_ids": [f"ev:{check}"]} for check in BUILTIN_ACTION_CHECKS[action]}
+    return {
+        check: {"status": "complete", "evidence_ids": [f"ev:{check}"]}
+        for check in BUILTIN_ACTION_CHECKS[action]
+    }
 
 
 def base_facts(action):
@@ -65,7 +68,13 @@ for action in c.ACTIONS:
     # review
     facts_r = base_facts(action)
     facts_r["findings"] = [
-        {"rule": "some-warning", "severity": "medium", "file": "a.py", "line": 1, "tool": "agent-checks"}
+        {
+            "rule": "some-warning",
+            "severity": "medium",
+            "file": "a.py",
+            "line": 1,
+            "tool": "agent-checks",
+        }
     ]
     dec_r = d.decide(action, SUBJECT, facts_r, POLICY, CLOCK)
     check(f"{action}: warning REVIEW", dec_r.outcome == "REVIEW")
@@ -76,29 +85,45 @@ facts = base_facts("execute")
 facts["checks"] = {}
 facts["prohibited_capability"] = True
 dec = d.decide("execute", SUBJECT, facts, POLICY, CLOCK)
-check("block preserved with missing checks", dec.outcome == "BLOCK" and "PROHIBITED_CAPABILITY" in dec.reason_codes)
+check(
+    "block preserved with missing checks",
+    dec.outcome == "BLOCK" and "PROHIBITED_CAPABILITY" in dec.reason_codes,
+)
 
 # Block + review includes review reason
 facts = base_facts("load")
 facts["integrity_mismatch"] = True
 facts["findings"] = [{"rule": "w", "severity": "medium", "file": "a", "line": 1}]
 dec = d.decide("load", SUBJECT, facts, POLICY, CLOCK)
-check("block includes review reason", dec.outcome == "BLOCK" and "REVIEW_REQUIRED" in dec.reason_codes)
+check(
+    "block includes review reason", dec.outcome == "BLOCK" and "REVIEW_REQUIRED" in dec.reason_codes
+)
 
 # Unknown action and malformed inputs never allow
 dec = d.decide("teleport", SUBJECT, {}, POLICY, CLOCK)
-check("unknown action is insufficient", dec.outcome == "INSUFFICIENT" and "ACTION_UNSUPPORTED" in dec.reason_codes)
+check(
+    "unknown action is insufficient",
+    dec.outcome == "INSUFFICIENT" and "ACTION_UNSUPPORTED" in dec.reason_codes,
+)
 dec = d.decide("load", None, None, None, CLOCK)
 check("malformed inputs are insufficient", dec.outcome == "INSUFFICIENT")
 dec = d.decide("load", SUBJECT, {"checks": {"x": "bad"}, "findings": "bad"}, POLICY, CLOCK)
 check("malformed facts never allow", dec.outcome != "ALLOW")
 
 # Partial scope and metadata-only never allow
-for scope in ({"mode": "fast"}, {"mode": "privacy-only"}, {"mode": "metadata"}, {"mode": "changed"}):
+for scope in (
+    {"mode": "fast"},
+    {"mode": "privacy-only"},
+    {"mode": "metadata"},
+    {"mode": "changed"},
+):
     facts = base_facts("execute")
     facts["scope"] = scope
     dec = d.decide("execute", SUBJECT, facts, POLICY, CLOCK)
-    check(f"scope {scope['mode']} cannot allow", dec.outcome == "INSUFFICIENT" and "PARTIAL_SCOPE" in dec.reason_codes)
+    check(
+        f"scope {scope['mode']} cannot allow",
+        dec.outcome == "INSUFFICIENT" and "PARTIAL_SCOPE" in dec.reason_codes,
+    )
 
 # Scoped evidence: warning on open does not affect independently verified load
 facts = base_facts("load")
@@ -115,7 +140,10 @@ dec = d.decide("load", SUBJECT, facts, POLICY, CLOCK)
 check("scoped warning does not block separate verified load", dec.outcome == "ALLOW")
 facts_open = base_facts("open")
 facts_open["findings"] = copy.deepcopy(facts["findings"])
-check("scoped warning still reviews open", d.decide("open", SUBJECT, facts_open, POLICY, CLOCK).outcome == "REVIEW")
+check(
+    "scoped warning still reviews open",
+    d.decide("open", SUBJECT, facts_open, POLICY, CLOCK).outcome == "REVIEW",
+)
 
 # Policy denial and denied action
 pol = PolicyContext(consumer=True, enforcement="enforced", denied_actions={"execute"})
@@ -140,7 +168,10 @@ facts["findings"] = [
         },
     }
 ]
-check("valid trusted exception reviews? no, allows", d.decide("load", SUBJECT, facts, POLICY, CLOCK).outcome == "ALLOW")
+check(
+    "valid trusted exception reviews? no, allows",
+    d.decide("load", SUBJECT, facts, POLICY, CLOCK).outcome == "ALLOW",
+)
 facts["findings"][0]["suppression"]["until"] = "2020-01-01"
 dec = d.decide("load", SUBJECT, facts, POLICY, CLOCK)
 check("expired trusted exception does not suppress", dec.outcome == "REVIEW")
@@ -156,19 +187,30 @@ facts["findings"] = [
         "suppression": {"rule": "w", "reason": "repo says ok", "source": "ignore"},
     }
 ]
-check("target suppression never lowers consumer decision", d.decide("load", SUBJECT, facts, POLICY, CLOCK).outcome == "REVIEW")
+check(
+    "target suppression never lowers consumer decision",
+    d.decide("load", SUBJECT, facts, POLICY, CLOCK).outcome == "REVIEW",
+)
 
 # Identity mismatch blocks; unknown format insufficient
 facts = base_facts("load")
 facts["identity"] = {"verified": True, "mismatch": True}
-check("identity mismatch blocks", d.decide("load", SUBJECT, facts, POLICY, CLOCK).outcome == "BLOCK")
+check(
+    "identity mismatch blocks", d.decide("load", SUBJECT, facts, POLICY, CLOCK).outcome == "BLOCK"
+)
 facts = base_facts("load")
 facts["unsupported_format"] = True
-check("unsupported format insufficient", d.decide("load", SUBJECT, facts, POLICY, CLOCK).outcome == "INSUFFICIENT")
+check(
+    "unsupported format insufficient",
+    d.decide("load", SUBJECT, facts, POLICY, CLOCK).outcome == "INSUFFICIENT",
+)
 
 # Required environment and validity
 dec = d.decide("download", SUBJECT, base_facts("download"), POLICY, CLOCK)
-check("download allow is quarantine only", "QUARANTINE_ONLY" in dec.reason_codes and dec.required_environment.get("quarantine_only"))
+check(
+    "download allow is quarantine only",
+    "QUARANTINE_ONLY" in dec.reason_codes and dec.required_environment.get("quarantine_only"),
+)
 check("decision records policy digest", dec.policy_digest == POLICY.digest)
 check("decision records subject digest", dec.subject_digest == SUBJECT["digest"])
 
@@ -187,7 +229,10 @@ check("reordering facts leaves output unchanged", d1.to_dict() == d2.to_dict())
 # Property: removing required evidence never produces ALLOW
 for action in c.ACTIONS:
     facts = base_facts(action)
-    check(f"{action}: control allows", d.decide(action, SUBJECT, facts, POLICY, CLOCK).outcome == "ALLOW")
+    check(
+        f"{action}: control allows",
+        d.decide(action, SUBJECT, facts, POLICY, CLOCK).outcome == "ALLOW",
+    )
     for req in BUILTIN_ACTION_CHECKS[action]:
         f = copy.deepcopy(facts)
         f["checks"].pop(req, None)
@@ -211,6 +256,9 @@ for action in c.ACTIONS:
 # decide_all_actions covers every action deterministically
 all_d = d.decide_all_actions(SUBJECT, base_facts("execute"), POLICY, CLOCK)
 check("decide_all_actions covers every action", set(all_d) == set(c.ACTIONS))
-check("all decisions serialize and parse", all(c.Decision.from_dict(v.to_dict()).to_dict() == v.to_dict() for v in all_d.values()))
+check(
+    "all decisions serialize and parse",
+    all(c.Decision.from_dict(v.to_dict()).to_dict() == v.to_dict() for v in all_d.values()),
+)
 
 sys.exit(fail)

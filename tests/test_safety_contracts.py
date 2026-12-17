@@ -43,7 +43,10 @@ a = {"b": [1, 2], "a": {"z": 1, "y": 2}}
 b = {"a": {"y": 2, "z": 1}, "b": [1, 2]}
 check("canonical JSON is sorted and stable", c.canonical_json(a) == c.canonical_json(b))
 check("canonical bytes hash deterministically", c.digest_of(a) == c.digest_of(b))
-check("canonical rejects non-finite", raises(lambda: c.canonical_json({"x": float("nan")}), c.ContractError))
+check(
+    "canonical rejects non-finite",
+    raises(lambda: c.canonical_json({"x": float("nan")}), c.ContractError),
+)
 
 # Request round trip and validation
 ex = Path(ROOT) / "schemas" / "examples"
@@ -52,15 +55,15 @@ check("request round-trips", c.Request.from_dict(req.to_dict()).to_dict() == req
 check(
     "request rejects unknown action",
     raises(
-        lambda: c.Request.from_dict(
-            c.strict_loads((ex / "request.invalid.json").read_text())
-        ),
+        lambda: c.Request.from_dict(c.strict_loads((ex / "request.invalid.json").read_text())),
         c.ContractError,
     ),
 )
 req_bad = req.to_dict()
 req_bad["extra"] = 1
-check("request rejects unknown fields", raises(lambda: c.Request.from_dict(req_bad), c.ContractError))
+check(
+    "request rejects unknown fields", raises(lambda: c.Request.from_dict(req_bad), c.ContractError)
+)
 
 # Manifest round trip and path safety
 man = c.Manifest.from_dict(c.strict_loads((ex / "manifest.valid.json").read_text()))
@@ -69,18 +72,21 @@ check("manifest digest stable", man.digest() == c.Manifest.from_dict(man.to_dict
 check(
     "manifest rejects path traversal",
     raises(
-        lambda: c.Manifest.from_dict(
-            c.strict_loads((ex / "manifest.invalid.json").read_text())
-        ),
+        lambda: c.Manifest.from_dict(c.strict_loads((ex / "manifest.invalid.json").read_text())),
         c.ContractError,
     ),
 )
 dup = man.to_dict()
 dup["entries"].append(dict(dup["entries"][0]))
-check("manifest rejects duplicate paths", raises(lambda: c.Manifest.from_dict(dup), c.ContractError))
+check(
+    "manifest rejects duplicate paths", raises(lambda: c.Manifest.from_dict(dup), c.ContractError)
+)
 bad_digest = man.to_dict()
 bad_digest["entries"][0]["digest"] = "md5:abc"
-check("manifest rejects invalid digest", raises(lambda: c.Manifest.from_dict(bad_digest), c.ContractError))
+check(
+    "manifest rejects invalid digest",
+    raises(lambda: c.Manifest.from_dict(bad_digest), c.ContractError),
+)
 
 # Coverage counters and states
 cov = c.Coverage.from_dict(c.strict_loads((ex / "coverage.valid.json").read_text()))
@@ -88,9 +94,7 @@ check("coverage round-trips", c.Coverage.from_dict(cov.to_dict()).to_dict() == c
 check(
     "coverage rejects counters exceeding eligible",
     raises(
-        lambda: c.Coverage.from_dict(
-            c.strict_loads((ex / "coverage.invalid.json").read_text())
-        ),
+        lambda: c.Coverage.from_dict(c.strict_loads((ex / "coverage.invalid.json").read_text())),
         c.ContractError,
     ),
 )
@@ -105,14 +109,15 @@ check("decision round-trips", c.Decision.from_dict(dec.to_dict()).to_dict() == d
 check(
     "decision rejects unknown outcome",
     raises(
-        lambda: c.Decision.from_dict(
-            c.strict_loads((ex / "decision.invalid.json").read_text())
-        ),
+        lambda: c.Decision.from_dict(c.strict_loads((ex / "decision.invalid.json").read_text())),
         c.ContractError,
     ),
 )
-check("decision exit codes centralized", [c.exit_for_outcome(o) for o in c.OUTCOMES] == [0, 1, 2, 3])
+check(
+    "decision exit codes centralized", [c.exit_for_outcome(o) for o in c.OUTCOMES] == [0, 1, 2, 3]
+)
 check("unknown outcome display is neutral", c.display_outcome("SOMETHING") == "UNKNOWN")
+
 
 # Report safety reader: consistency, fingerprint, unknown schema, immutability
 def sample_report():
@@ -156,12 +161,17 @@ r2 = sample_report()
 r2["meta"]["seconds"] = 99.0
 r2["meta"]["scanned_at"] = "2027-01-01T00:00:00Z"
 r2["notes"] = ["different"]
-check("report fingerprint ignores timings and display strings", c.report_fingerprint(r1) == c.report_fingerprint(r2))
+check(
+    "report fingerprint ignores timings and display strings",
+    c.report_fingerprint(r1) == c.report_fingerprint(r2),
+)
 r3 = sample_report()
 r3["findings"] = [
     {"rule": "x", "tool": "agent-checks", "severity": "high", "file": "a", "line": 1, "title": "x"}
 ]
-check("report fingerprint changes with findings", c.report_fingerprint(r1) != c.report_fingerprint(r3))
+check(
+    "report fingerprint changes with findings", c.report_fingerprint(r1) != c.report_fingerprint(r3)
+)
 check("consistent safety block accepted", c.safety_consistent(r1))
 r_bad = copy.deepcopy(r1)
 r_bad["meta"]["safety"]["decisions"]["execute"]["outcome"] = "ALLOW"
@@ -184,9 +194,7 @@ check(
 )
 check(
     "identity mismatch detected",
-    not c.verify_report_identity(
-        {**r1, "meta": {**r1["meta"], "commit": "f" * 40}}
-    )["ok"],
+    not c.verify_report_identity({**r1, "meta": {**r1["meta"], "commit": "f" * 40}})["ok"],
 )
 legacy = {"version": "1.0.0", "verdict": "GREEN", "meta": {}, "findings": []}
 check("legacy v1 report remains readable", c.verify_report_identity(legacy)["ok"])
