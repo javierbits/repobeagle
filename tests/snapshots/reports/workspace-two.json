@@ -59,10 +59,269 @@
     }
   ],
   "meta": {
+    "artifact_digest": "sha256:52e203944a050d8145da3ec3feade2599f7460b5f432088a36cdc83562180148",
     "capabilities": {
+      "entry_points": [],
       "environment": [],
+      "explanations": {},
       "files": 7,
       "filesystem": [],
+      "graph": {
+        "cycles": [],
+        "edges": [
+          {
+            "confidence": "medium",
+            "dst": "external:a.example.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "packages/a/index.html",
+              "line": 1
+            },
+            "src": "artifact:packages/a/index.html",
+            "type": "contacts"
+          },
+          {
+            "confidence": "low",
+            "dst": "resource:filesystem",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-write",
+            "scope": "code",
+            "span": {
+              "file": "packages/a/index.html",
+              "line": 1
+            },
+            "src": "artifact:packages/a/index.html",
+            "type": "writes"
+          },
+          {
+            "confidence": "medium",
+            "dst": "external:a.example.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "packages/a/index.js",
+              "line": 1
+            },
+            "src": "artifact:packages/a/index.js",
+            "type": "contacts"
+          },
+          {
+            "confidence": "medium",
+            "dst": "action:downloads:download",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-download",
+            "scope": "code",
+            "span": {
+              "file": "packages/a/index.js",
+              "line": 1
+            },
+            "src": "artifact:packages/a/index.js",
+            "type": "downloads"
+          },
+          {
+            "confidence": "high",
+            "dst": "interpreter:node",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-interpreter",
+            "scope": "code",
+            "span": {
+              "file": "packages/a/index.js",
+              "line": 1
+            },
+            "src": "artifact:packages/a/index.js",
+            "type": "invokes"
+          },
+          {
+            "confidence": "low",
+            "dst": "resource:filesystem",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-write",
+            "scope": "code",
+            "span": {
+              "file": "packages/a/index.js",
+              "line": 1
+            },
+            "src": "artifact:packages/a/index.js",
+            "type": "writes"
+          },
+          {
+            "confidence": "medium",
+            "dst": "external:a.example.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "packages/b/index.html",
+              "line": 1
+            },
+            "src": "artifact:packages/b/index.html",
+            "type": "contacts"
+          },
+          {
+            "confidence": "low",
+            "dst": "resource:filesystem",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-write",
+            "scope": "code",
+            "span": {
+              "file": "packages/b/index.html",
+              "line": 1
+            },
+            "src": "artifact:packages/b/index.html",
+            "type": "writes"
+          }
+        ],
+        "entry_points": [],
+        "explanations": {},
+        "gaps": [],
+        "nodes": [
+          {
+            "attrs": {
+              "value": "download"
+            },
+            "id": "action:downloads:download",
+            "label": "download",
+            "type": "action"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "package.json",
+              "scope": "code"
+            },
+            "id": "artifact:package.json",
+            "label": "package.json",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "packages/a/CNAME",
+              "scope": "code"
+            },
+            "id": "artifact:packages/a/CNAME",
+            "label": "packages/a/CNAME",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "packages/a/index.html",
+              "scope": "code"
+            },
+            "id": "artifact:packages/a/index.html",
+            "label": "packages/a/index.html",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": "javascript",
+              "path": "packages/a/index.js",
+              "scope": "code"
+            },
+            "id": "artifact:packages/a/index.js",
+            "label": "packages/a/index.js",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "packages/a/package.json",
+              "scope": "code"
+            },
+            "id": "artifact:packages/a/package.json",
+            "label": "packages/a/package.json",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "packages/b/index.html",
+              "scope": "code"
+            },
+            "id": "artifact:packages/b/index.html",
+            "label": "packages/b/index.html",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "packages/b/package.json",
+              "scope": "code"
+            },
+            "id": "artifact:packages/b/package.json",
+            "label": "packages/b/package.json",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "value": "a.example.com"
+            },
+            "id": "external:a.example.com",
+            "label": "a.example.com",
+            "type": "external_destination"
+          },
+          {
+            "attrs": {},
+            "id": "interpreter:node",
+            "label": "node",
+            "type": "interpreter"
+          },
+          {
+            "attrs": {
+              "path": ""
+            },
+            "id": "package:.",
+            "label": "src",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "kind": "npm",
+              "path": "packages/a"
+            },
+            "id": "package:packages/a",
+            "label": "@acme/a",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "kind": "npm",
+              "path": "packages/b"
+            },
+            "id": "package:packages/b",
+            "label": "@acme/b",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "value": "filesystem"
+            },
+            "id": "resource:filesystem",
+            "label": "filesystem",
+            "type": "resource"
+          }
+        ],
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "totals": {
+          "cycles": 0,
+          "edges": 8,
+          "nodes": 14
+        },
+        "unresolved": []
+      },
       "network": [
         {
           "count": 3,
@@ -249,26 +508,6 @@
         "files": 7,
         "hits": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
-        "not_applicable": 0,
-        "ok": true,
-        "partial": 0,
-        "reasons": {},
-        "skipped": 0,
-        "status": "complete",
-        "suppressed": 0,
-        "timed_out": 0,
-        "unavailable": 0
-      },
-      "gitleaks": {
-        "applicable": 7,
-        "completed": 7,
-        "documented": false,
-        "evaluated": true,
-        "failed": 0,
-        "family": "other",
-        "files": 7,
-        "hits": 0,
-        "negative": "",
         "not_applicable": 0,
         "ok": true,
         "partial": 0,
@@ -580,23 +819,6 @@
           "unavailable": 0
         },
         "gha-unpinned-action": {
-          "completed": 7,
-          "eligible": 7,
-          "failed": 0,
-          "files": 7,
-          "hits": 0,
-          "items": 7,
-          "not_applicable": 0,
-          "partial": 0,
-          "reasons": {},
-          "skipped": 0,
-          "started": 0,
-          "status": "complete",
-          "suppressed": 0,
-          "timed_out": 0,
-          "unavailable": 0
-        },
-        "gitleaks": {
           "completed": 7,
           "eligible": 7,
           "failed": 0,
@@ -975,48 +1197,6 @@
           "state": "completed"
         },
         {
-          "check": "gitleaks",
-          "item_id": "package.json",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "packages/a/CNAME",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "packages/a/index.html",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "packages/a/index.js",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "packages/a/package.json",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "packages/b/index.html",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "packages/b/package.json",
-          "reason": "",
-          "state": "completed"
-        },
-        {
           "check": "guarddog",
           "item_id": "package.json",
           "reason": "tool not installed",
@@ -1202,7 +1382,9 @@
     "fetched_via": "local path (copied)",
     "files": 7,
     "maintainer_annotations": null,
+    "manifest_digest": "sha256:52e203944a050d8145da3ec3feade2599f7460b5f432088a36cdc83562180148",
     "mode": "local (no docker)",
+    "origin": "local://tests/fixtures/workspace-two",
     "owners": {
       "unowned": {
         "critical": 0,
@@ -1221,11 +1403,14 @@
       "consumer": false,
       "denied_actions": [],
       "diagnostics": [],
-      "digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
       "enforcement": "advisory",
+      "hold_reason": "",
       "id": "builtin",
       "limits": {},
+      "max_exception_lifetime_seconds": 0,
       "organization": "",
+      "permitted_exception_issuers": [],
       "required_checks": {
         "download": [
           "bounded-selection",
@@ -1304,6 +1489,7 @@
     },
     "profile": "balanced",
     "ref": null,
+    "resolved_revision": "sha256:52e203944a050d8145da3ec3feade2599f7460b5f432088a36cdc83562180148",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
     "safety": {
@@ -1381,7 +1567,7 @@
           "missing_checks": [],
           "next_step": "Download only into private quarantine staging; revalidate identity before any promotion.",
           "outcome": "ALLOW",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "EVIDENCE_SUFFICIENT",
             "QUARANTINE_ONLY"
@@ -1416,7 +1602,7 @@
             {
               "check": "static-checks",
               "code": "CHECK_MISSING",
-              "reason": "semgrep unavailable",
+              "reason": "gitleaks did not run",
               "status": "missing"
             }
           ],
@@ -1427,7 +1613,7 @@
           ],
           "next_step": "Provide the missing required evidence for execute: dependency-closure, static-checks.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING"
           ],
@@ -1478,7 +1664,7 @@
           ],
           "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING"
           ],
@@ -1550,7 +1736,7 @@
           ],
           "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING"
           ],
@@ -1585,7 +1771,7 @@
             {
               "check": "static-scanners",
               "code": "CHECK_MISSING",
-              "reason": "semgrep unavailable",
+              "reason": "gitleaks did not run",
               "status": "missing"
             }
           ],
@@ -1596,7 +1782,7 @@
           ],
           "next_step": "Provide the missing required evidence for install: dependency-closure, static-scanners.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING"
           ],
@@ -1655,7 +1841,7 @@
           ],
           "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING"
           ],
@@ -1684,7 +1870,7 @@
           "missing_checks": [],
           "next_step": "Open the verified snapshot in the editor with the assessed workspace settings.",
           "outcome": "ALLOW",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "EVIDENCE_SUFFICIENT"
           ],
@@ -1721,11 +1907,14 @@
         "consumer": false,
         "denied_actions": [],
         "diagnostics": [],
-        "digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
         "enforcement": "advisory",
+        "hold_reason": "",
         "id": "builtin",
         "limits": {},
+        "max_exception_lifetime_seconds": 0,
         "organization": "",
+        "permitted_exception_issuers": [],
         "required_checks": {
           "download": [
             "bounded-selection",
@@ -1821,10 +2010,6 @@
         "bandit": {
           "status": "unavailable",
           "version": null
-        },
-        "gitleaks": {
-          "status": "completed",
-          "version": "8.30.1"
         },
         "guarddog": {
           "status": "unavailable",

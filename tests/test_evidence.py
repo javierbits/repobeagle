@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 import repobeagle as rb
 
 fail = 0
-FLAGS = ["--no-docker", "--no-osv", "--no-trust", "--no-cache", "--no-color"]
+FLAGS = ["--secrets", "--no-docker", "--no-osv", "--no-trust", "--no-cache", "--no-color"]
 
 
 def check(name, ok, detail=""):

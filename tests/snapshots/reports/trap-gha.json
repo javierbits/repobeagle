@@ -119,10 +119,620 @@
     }
   ],
   "meta": {
+    "artifact_digest": "sha256:b1acc19268a7b2e9f4c8b6a89333ae30ad756994676a8b6245397640ebd99601",
     "capabilities": {
+      "entry_points": [
+        "entry:workflow:.github/workflows/after.yml",
+        "entry:workflow:.github/workflows/ci.yml"
+      ],
       "environment": [],
+      "explanations": {
+        "contacts": [
+          {
+            "capability": "contacts",
+            "entry_point": "entry:workflow:.github/workflows/ci.yml",
+            "path": [
+              {
+                "edge": null,
+                "node": {
+                  "attrs": {
+                    "kind": "workflow"
+                  },
+                  "id": "entry:workflow:.github/workflows/ci.yml",
+                  "label": "workflow ci.yml",
+                  "type": "entry_point"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "medium",
+                  "dst": "external:get.example.invalid",
+                  "evidence": "declared",
+                  "resolution": "resolved",
+                  "rule_id": "cap-network-host",
+                  "scope": "code",
+                  "span": {
+                    "file": ".github/workflows/ci.yml",
+                    "line": 1
+                  },
+                  "src": "entry:workflow:.github/workflows/ci.yml",
+                  "type": "contacts"
+                },
+                "node": {
+                  "attrs": {
+                    "value": "get.example.invalid"
+                  },
+                  "id": "external:get.example.invalid",
+                  "label": "get.example.invalid",
+                  "type": "external_destination"
+                }
+              }
+            ],
+            "target": "external:get.example.invalid"
+          }
+        ],
+        "downloads": [
+          {
+            "capability": "downloads",
+            "entry_point": "entry:workflow:.github/workflows/ci.yml",
+            "path": [
+              {
+                "edge": null,
+                "node": {
+                  "attrs": {
+                    "kind": "workflow"
+                  },
+                  "id": "entry:workflow:.github/workflows/ci.yml",
+                  "label": "workflow ci.yml",
+                  "type": "entry_point"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "medium",
+                  "dst": "action:downloads:download",
+                  "evidence": "declared",
+                  "resolution": "resolved",
+                  "rule_id": "cap-download",
+                  "scope": "code",
+                  "span": {
+                    "file": ".github/workflows/ci.yml",
+                    "line": 1
+                  },
+                  "src": "entry:workflow:.github/workflows/ci.yml",
+                  "type": "downloads"
+                },
+                "node": {
+                  "attrs": {
+                    "value": "download"
+                  },
+                  "id": "action:downloads:download",
+                  "label": "download",
+                  "type": "action"
+                }
+              }
+            ],
+            "target": "action:downloads:download"
+          }
+        ],
+        "requests_privilege": [
+          {
+            "capability": "requests_privilege",
+            "entry_point": "entry:workflow:.github/workflows/ci.yml",
+            "path": [
+              {
+                "edge": null,
+                "node": {
+                  "attrs": {
+                    "kind": "workflow"
+                  },
+                  "id": "entry:workflow:.github/workflows/ci.yml",
+                  "label": "workflow ci.yml",
+                  "type": "entry_point"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "high",
+                  "dst": "action:requests_privilege:workflow-permissions",
+                  "evidence": "declared",
+                  "resolution": "resolved",
+                  "rule_id": "cap-workflow-permission",
+                  "scope": "code",
+                  "span": {
+                    "file": ".github/workflows/ci.yml",
+                    "line": 5
+                  },
+                  "src": "entry:workflow:.github/workflows/ci.yml",
+                  "type": "requests_privilege"
+                },
+                "node": {
+                  "attrs": {
+                    "value": "workflow-permissions"
+                  },
+                  "id": "action:requests_privilege:workflow-permissions",
+                  "label": "workflow-permissions",
+                  "type": "action"
+                }
+              }
+            ],
+            "target": "action:requests_privilege:workflow-permissions"
+          }
+        ],
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:workflow:.github/workflows/ci.yml",
+            "path": [
+              {
+                "edge": null,
+                "node": {
+                  "attrs": {
+                    "kind": "workflow"
+                  },
+                  "id": "entry:workflow:.github/workflows/ci.yml",
+                  "label": "workflow ci.yml",
+                  "type": "entry_point"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "low",
+                  "dst": "resource:filesystem",
+                  "evidence": "declared",
+                  "resolution": "resolved",
+                  "rule_id": "cap-write",
+                  "scope": "code",
+                  "span": {
+                    "file": ".github/workflows/ci.yml",
+                    "line": 1
+                  },
+                  "src": "entry:workflow:.github/workflows/ci.yml",
+                  "type": "writes"
+                },
+                "node": {
+                  "attrs": {
+                    "value": "filesystem"
+                  },
+                  "id": "resource:filesystem",
+                  "label": "filesystem",
+                  "type": "resource"
+                }
+              }
+            ],
+            "target": "resource:filesystem"
+          }
+        ]
+      },
       "files": 3,
       "filesystem": [],
+      "graph": {
+        "cycles": [],
+        "edges": [
+          {
+            "confidence": "medium",
+            "dst": "external:get.example.invalid",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 14
+            },
+            "src": "artifact:.github/workflows/ci.yml",
+            "type": "contacts"
+          },
+          {
+            "confidence": "medium",
+            "dst": "action:downloads:download",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-download",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 14
+            },
+            "src": "artifact:.github/workflows/ci.yml",
+            "type": "downloads"
+          },
+          {
+            "confidence": "low",
+            "dst": "resource:filesystem",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-write",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 13
+            },
+            "src": "artifact:.github/workflows/ci.yml",
+            "type": "writes"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:action:actions/github-script@v7",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-workflow-action",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/after.yml",
+              "line": 10
+            },
+            "src": "entry:workflow:.github/workflows/after.yml",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "medium",
+            "dst": "external:get.example.invalid",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 1
+            },
+            "src": "entry:workflow:.github/workflows/ci.yml",
+            "type": "contacts"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:action:actions/checkout@v4",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-workflow-action",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 10
+            },
+            "src": "entry:workflow:.github/workflows/ci.yml",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "medium",
+            "dst": "action:downloads:download",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-download",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 1
+            },
+            "src": "entry:workflow:.github/workflows/ci.yml",
+            "type": "downloads"
+          },
+          {
+            "confidence": "high",
+            "dst": "action:requests_privilege:workflow-permissions",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-workflow-permission",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 5
+            },
+            "src": "entry:workflow:.github/workflows/ci.yml",
+            "type": "requests_privilege"
+          },
+          {
+            "confidence": "low",
+            "dst": "resource:filesystem",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-write",
+            "scope": "code",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 1
+            },
+            "src": "entry:workflow:.github/workflows/ci.yml",
+            "type": "writes"
+          }
+        ],
+        "entry_points": [
+          "entry:workflow:.github/workflows/after.yml",
+          "entry:workflow:.github/workflows/ci.yml"
+        ],
+        "explanations": {
+          "contacts": [
+            {
+              "capability": "contacts",
+              "entry_point": "entry:workflow:.github/workflows/ci.yml",
+              "path": [
+                {
+                  "edge": null,
+                  "node": {
+                    "attrs": {
+                      "kind": "workflow"
+                    },
+                    "id": "entry:workflow:.github/workflows/ci.yml",
+                    "label": "workflow ci.yml",
+                    "type": "entry_point"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "medium",
+                    "dst": "external:get.example.invalid",
+                    "evidence": "declared",
+                    "resolution": "resolved",
+                    "rule_id": "cap-network-host",
+                    "scope": "code",
+                    "span": {
+                      "file": ".github/workflows/ci.yml",
+                      "line": 1
+                    },
+                    "src": "entry:workflow:.github/workflows/ci.yml",
+                    "type": "contacts"
+                  },
+                  "node": {
+                    "attrs": {
+                      "value": "get.example.invalid"
+                    },
+                    "id": "external:get.example.invalid",
+                    "label": "get.example.invalid",
+                    "type": "external_destination"
+                  }
+                }
+              ],
+              "target": "external:get.example.invalid"
+            }
+          ],
+          "downloads": [
+            {
+              "capability": "downloads",
+              "entry_point": "entry:workflow:.github/workflows/ci.yml",
+              "path": [
+                {
+                  "edge": null,
+                  "node": {
+                    "attrs": {
+                      "kind": "workflow"
+                    },
+                    "id": "entry:workflow:.github/workflows/ci.yml",
+                    "label": "workflow ci.yml",
+                    "type": "entry_point"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "medium",
+                    "dst": "action:downloads:download",
+                    "evidence": "declared",
+                    "resolution": "resolved",
+                    "rule_id": "cap-download",
+                    "scope": "code",
+                    "span": {
+                      "file": ".github/workflows/ci.yml",
+                      "line": 1
+                    },
+                    "src": "entry:workflow:.github/workflows/ci.yml",
+                    "type": "downloads"
+                  },
+                  "node": {
+                    "attrs": {
+                      "value": "download"
+                    },
+                    "id": "action:downloads:download",
+                    "label": "download",
+                    "type": "action"
+                  }
+                }
+              ],
+              "target": "action:downloads:download"
+            }
+          ],
+          "requests_privilege": [
+            {
+              "capability": "requests_privilege",
+              "entry_point": "entry:workflow:.github/workflows/ci.yml",
+              "path": [
+                {
+                  "edge": null,
+                  "node": {
+                    "attrs": {
+                      "kind": "workflow"
+                    },
+                    "id": "entry:workflow:.github/workflows/ci.yml",
+                    "label": "workflow ci.yml",
+                    "type": "entry_point"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "high",
+                    "dst": "action:requests_privilege:workflow-permissions",
+                    "evidence": "declared",
+                    "resolution": "resolved",
+                    "rule_id": "cap-workflow-permission",
+                    "scope": "code",
+                    "span": {
+                      "file": ".github/workflows/ci.yml",
+                      "line": 5
+                    },
+                    "src": "entry:workflow:.github/workflows/ci.yml",
+                    "type": "requests_privilege"
+                  },
+                  "node": {
+                    "attrs": {
+                      "value": "workflow-permissions"
+                    },
+                    "id": "action:requests_privilege:workflow-permissions",
+                    "label": "workflow-permissions",
+                    "type": "action"
+                  }
+                }
+              ],
+              "target": "action:requests_privilege:workflow-permissions"
+            }
+          ],
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:workflow:.github/workflows/ci.yml",
+              "path": [
+                {
+                  "edge": null,
+                  "node": {
+                    "attrs": {
+                      "kind": "workflow"
+                    },
+                    "id": "entry:workflow:.github/workflows/ci.yml",
+                    "label": "workflow ci.yml",
+                    "type": "entry_point"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "low",
+                    "dst": "resource:filesystem",
+                    "evidence": "declared",
+                    "resolution": "resolved",
+                    "rule_id": "cap-write",
+                    "scope": "code",
+                    "span": {
+                      "file": ".github/workflows/ci.yml",
+                      "line": 1
+                    },
+                    "src": "entry:workflow:.github/workflows/ci.yml",
+                    "type": "writes"
+                  },
+                  "node": {
+                    "attrs": {
+                      "value": "filesystem"
+                    },
+                    "id": "resource:filesystem",
+                    "label": "filesystem",
+                    "type": "resource"
+                  }
+                }
+              ],
+              "target": "resource:filesystem"
+            }
+          ]
+        },
+        "gaps": [],
+        "nodes": [
+          {
+            "attrs": {
+              "value": "download"
+            },
+            "id": "action:downloads:download",
+            "label": "download",
+            "type": "action"
+          },
+          {
+            "attrs": {
+              "value": "workflow-permissions"
+            },
+            "id": "action:requests_privilege:workflow-permissions",
+            "label": "workflow-permissions",
+            "type": "action"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": ".github/workflows/after.yml",
+              "scope": "code"
+            },
+            "id": "artifact:.github/workflows/after.yml",
+            "label": ".github/workflows/after.yml",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": ".github/workflows/ci.yml",
+              "scope": "code"
+            },
+            "id": "artifact:.github/workflows/ci.yml",
+            "label": ".github/workflows/ci.yml",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "README.md",
+              "scope": "doc"
+            },
+            "id": "artifact:README.md",
+            "label": "README.md",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "kind": "workflow"
+            },
+            "id": "entry:workflow:.github/workflows/after.yml",
+            "label": "workflow after.yml",
+            "type": "entry_point"
+          },
+          {
+            "attrs": {
+              "kind": "workflow"
+            },
+            "id": "entry:workflow:.github/workflows/ci.yml",
+            "label": "workflow ci.yml",
+            "type": "entry_point"
+          },
+          {
+            "attrs": {
+              "value": "get.example.invalid"
+            },
+            "id": "external:get.example.invalid",
+            "label": "get.example.invalid",
+            "type": "external_destination"
+          },
+          {
+            "attrs": {
+              "kind": "package",
+              "path": ""
+            },
+            "id": "package:.",
+            "label": "src",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:action:actions/checkout@v4",
+            "label": "actions/checkout@v4",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:action:actions/github-script@v7",
+            "label": "actions/github-script@v7",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "value": "filesystem"
+            },
+            "id": "resource:filesystem",
+            "label": "filesystem",
+            "type": "resource"
+          }
+        ],
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "totals": {
+          "cycles": 0,
+          "edges": 9,
+          "nodes": 12
+        },
+        "unresolved": []
+      },
       "network": [
         {
           "count": 1,
@@ -311,26 +921,6 @@
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "not_applicable": 0,
         "ok": false,
-        "partial": 0,
-        "reasons": {},
-        "skipped": 0,
-        "status": "complete",
-        "suppressed": 0,
-        "timed_out": 0,
-        "unavailable": 0
-      },
-      "gitleaks": {
-        "applicable": 3,
-        "completed": 3,
-        "documented": false,
-        "evaluated": true,
-        "failed": 0,
-        "family": "other",
-        "files": 3,
-        "hits": 0,
-        "negative": "",
-        "not_applicable": 0,
-        "ok": true,
         "partial": 0,
         "reasons": {},
         "skipped": 0,
@@ -647,23 +1237,6 @@
           "timed_out": 0,
           "unavailable": 0
         },
-        "gitleaks": {
-          "completed": 3,
-          "eligible": 3,
-          "failed": 0,
-          "files": 3,
-          "hits": 0,
-          "items": 3,
-          "not_applicable": 0,
-          "partial": 0,
-          "reasons": {},
-          "skipped": 0,
-          "started": 0,
-          "status": "complete",
-          "suppressed": 0,
-          "timed_out": 0,
-          "unavailable": 0
-        },
         "import-time-network": {
           "completed": 3,
           "eligible": 3,
@@ -846,24 +1419,6 @@
           "state": "completed"
         },
         {
-          "check": "gitleaks",
-          "item_id": ".github/workflows/after.yml",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": ".github/workflows/ci.yml",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "README.md",
-          "reason": "",
-          "state": "completed"
-        },
-        {
           "check": "import-time-network",
           "item_id": ".github/workflows/after.yml",
           "reason": "",
@@ -941,7 +1496,9 @@
     "fetched_via": "local path (copied)",
     "files": 3,
     "maintainer_annotations": null,
+    "manifest_digest": "sha256:b1acc19268a7b2e9f4c8b6a89333ae30ad756994676a8b6245397640ebd99601",
     "mode": "local (no docker)",
+    "origin": "local://tests/fixtures/trap-gha",
     "owners": {
       "unowned": {
         "critical": 0,
@@ -960,11 +1517,14 @@
       "consumer": false,
       "denied_actions": [],
       "diagnostics": [],
-      "digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
       "enforcement": "advisory",
+      "hold_reason": "",
       "id": "builtin",
       "limits": {},
+      "max_exception_lifetime_seconds": 0,
       "organization": "",
+      "permitted_exception_issuers": [],
       "required_checks": {
         "download": [
           "bounded-selection",
@@ -1030,6 +1590,7 @@
     "privacy_mode": "full",
     "profile": "balanced",
     "ref": null,
+    "resolved_revision": "sha256:b1acc19268a7b2e9f4c8b6a89333ae30ad756994676a8b6245397640ebd99601",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
     "safety": {
@@ -1113,7 +1674,7 @@
           "missing_checks": [],
           "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
           "outcome": "REVIEW",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "REVIEW_REQUIRED"
           ],
@@ -1159,7 +1720,7 @@
             {
               "check": "static-checks",
               "code": "CHECK_MISSING",
-              "reason": "semgrep unavailable",
+              "reason": "gitleaks did not run",
               "status": "missing"
             }
           ],
@@ -1171,7 +1732,7 @@
           ],
           "next_step": "Provide the missing required evidence for execute: entry-point, runtime-identity, static-checks.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1229,7 +1790,7 @@
           ],
           "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1308,7 +1869,7 @@
           ],
           "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1344,7 +1905,7 @@
             {
               "check": "static-scanners",
               "code": "CHECK_MISSING",
-              "reason": "semgrep unavailable",
+              "reason": "gitleaks did not run",
               "status": "missing"
             }
           ],
@@ -1354,7 +1915,7 @@
           ],
           "next_step": "Provide the missing required evidence for install: static-scanners.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1420,7 +1981,7 @@
           ],
           "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1456,7 +2017,7 @@
           "missing_checks": [],
           "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
           "outcome": "REVIEW",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "REVIEW_REQUIRED"
           ],
@@ -1493,11 +2054,14 @@
         "consumer": false,
         "denied_actions": [],
         "diagnostics": [],
-        "digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
         "enforcement": "advisory",
+        "hold_reason": "",
         "id": "builtin",
         "limits": {},
+        "max_exception_lifetime_seconds": 0,
         "organization": "",
+        "permitted_exception_issuers": [],
         "required_checks": {
           "download": [
             "bounded-selection",
@@ -1593,10 +2157,6 @@
         "bandit": {
           "status": "unavailable",
           "version": null
-        },
-        "gitleaks": {
-          "status": "completed",
-          "version": "8.30.1"
         },
         "guarddog": {
           "status": "unavailable",

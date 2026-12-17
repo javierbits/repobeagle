@@ -210,10 +210,426 @@
     }
   ],
   "meta": {
+    "artifact_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
     "capabilities": {
+      "entry_points": [],
       "environment": [],
+      "explanations": {},
       "files": 4,
       "filesystem": [],
+      "graph": {
+        "cycles": [],
+        "edges": [
+          {
+            "confidence": "medium",
+            "dst": "external:eu.i.posthog.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 5
+            },
+            "src": "artifact:src/app.js",
+            "type": "contacts"
+          },
+          {
+            "confidence": "medium",
+            "dst": "external:www.googletagmanager.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 10
+            },
+            "src": "artifact:src/app.js",
+            "type": "contacts"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:@embrace-io/web-sdk",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 14
+            },
+            "src": "artifact:src/app.js",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:@sentry/browser",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 2
+            },
+            "src": "artifact:src/app.js",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:fullstory",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 3
+            },
+            "src": "artifact:src/app.js",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:posthog-js",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 1
+            },
+            "src": "artifact:src/app.js",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "interpreter:node",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-interpreter",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 1
+            },
+            "src": "artifact:src/app.js",
+            "type": "invokes"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:opentelemetry.exporter.otlp.proto.http.trace_exporter",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 3
+            },
+            "src": "artifact:telemetry.py",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:opentelemetry.sdk.trace",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 2
+            },
+            "src": "artifact:telemetry.py",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:opentelemetry",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 1
+            },
+            "src": "artifact:telemetry.py",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:sentry_sdk",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 7
+            },
+            "src": "artifact:telemetry.py",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "interpreter:python",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-interpreter",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 1
+            },
+            "src": "artifact:telemetry.py",
+            "type": "invokes"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:@opentelemetry/sdk-node",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 5
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:@sentry/browser",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 6
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:fullstory",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 7
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:posthog-js",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 8
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:react",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 9
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          }
+        ],
+        "entry_points": [],
+        "explanations": {},
+        "gaps": [],
+        "nodes": [
+          {
+            "attrs": {
+              "lang": null,
+              "path": "README.md",
+              "scope": "doc"
+            },
+            "id": "artifact:README.md",
+            "label": "README.md",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "package.json",
+              "scope": "code"
+            },
+            "id": "artifact:package.json",
+            "label": "package.json",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": "javascript",
+              "path": "src/app.js",
+              "scope": "code"
+            },
+            "id": "artifact:src/app.js",
+            "label": "src/app.js",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": "python",
+              "path": "telemetry.py",
+              "scope": "code"
+            },
+            "id": "artifact:telemetry.py",
+            "label": "telemetry.py",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "value": "eu.i.posthog.com"
+            },
+            "id": "external:eu.i.posthog.com",
+            "label": "eu.i.posthog.com",
+            "type": "external_destination"
+          },
+          {
+            "attrs": {
+              "value": "www.googletagmanager.com"
+            },
+            "id": "external:www.googletagmanager.com",
+            "label": "www.googletagmanager.com",
+            "type": "external_destination"
+          },
+          {
+            "attrs": {},
+            "id": "interpreter:node",
+            "label": "node",
+            "type": "interpreter"
+          },
+          {
+            "attrs": {},
+            "id": "interpreter:python",
+            "label": "python",
+            "type": "interpreter"
+          },
+          {
+            "attrs": {
+              "kind": "package",
+              "path": ""
+            },
+            "id": "package:.",
+            "label": "src",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:@embrace-io/web-sdk",
+            "label": "@embrace-io/web-sdk",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:@opentelemetry/sdk-node",
+            "label": "@opentelemetry/sdk-node",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:@sentry/browser",
+            "label": "@sentry/browser",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:fullstory",
+            "label": "fullstory",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:opentelemetry",
+            "label": "opentelemetry",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:opentelemetry.exporter.otlp.proto.http.trace_exporter",
+            "label": "opentelemetry.exporter.otlp.proto.http.trace_exporter",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:opentelemetry.sdk.trace",
+            "label": "opentelemetry.sdk.trace",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:posthog-js",
+            "label": "posthog-js",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:react",
+            "label": "react",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:sentry_sdk",
+            "label": "sentry_sdk",
+            "type": "package"
+          }
+        ],
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "totals": {
+          "cycles": 0,
+          "edges": 17,
+          "nodes": 19
+        },
+        "unresolved": []
+      },
       "network": [
         {
           "count": 1,
@@ -412,26 +828,6 @@
         "files": 4,
         "hits": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
-        "not_applicable": 0,
-        "ok": true,
-        "partial": 0,
-        "reasons": {},
-        "skipped": 0,
-        "status": "complete",
-        "suppressed": 0,
-        "timed_out": 0,
-        "unavailable": 0
-      },
-      "gitleaks": {
-        "applicable": 4,
-        "completed": 4,
-        "documented": false,
-        "evaluated": true,
-        "failed": 0,
-        "family": "other",
-        "files": 4,
-        "hits": 0,
-        "negative": "",
         "not_applicable": 0,
         "ok": true,
         "partial": 0,
@@ -774,23 +1170,6 @@
           "timed_out": 0,
           "unavailable": 0
         },
-        "gitleaks": {
-          "completed": 4,
-          "eligible": 4,
-          "failed": 0,
-          "files": 4,
-          "hits": 0,
-          "items": 4,
-          "not_applicable": 0,
-          "partial": 0,
-          "reasons": {},
-          "skipped": 0,
-          "started": 0,
-          "status": "complete",
-          "suppressed": 0,
-          "timed_out": 0,
-          "unavailable": 0
-        },
         "guarddog": {
           "completed": 0,
           "eligible": 1,
@@ -1051,30 +1430,6 @@
           "state": "completed"
         },
         {
-          "check": "gitleaks",
-          "item_id": "README.md",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "package.json",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "src/app.js",
-          "reason": "",
-          "state": "completed"
-        },
-        {
-          "check": "gitleaks",
-          "item_id": "telemetry.py",
-          "reason": "",
-          "state": "completed"
-        },
-        {
           "check": "guarddog",
           "item_id": "package.json",
           "reason": "tool not installed",
@@ -1182,7 +1537,9 @@
     "fetched_via": "local path (copied)",
     "files": 4,
     "maintainer_annotations": null,
+    "manifest_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
     "mode": "local (no docker)",
+    "origin": "local://tests/fixtures/trap-telemetry",
     "owners": {
       "unowned": {
         "critical": 0,
@@ -1201,11 +1558,14 @@
       "consumer": false,
       "denied_actions": [],
       "diagnostics": [],
-      "digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
       "enforcement": "advisory",
+      "hold_reason": "",
       "id": "builtin",
       "limits": {},
+      "max_exception_lifetime_seconds": 0,
       "organization": "",
+      "permitted_exception_issuers": [],
       "required_checks": {
         "download": [
           "bounded-selection",
@@ -1312,6 +1672,7 @@
     },
     "profile": "balanced",
     "ref": null,
+    "resolved_revision": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
     "safety": {
@@ -1402,7 +1763,7 @@
           "missing_checks": [],
           "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
           "outcome": "REVIEW",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "REVIEW_REQUIRED"
           ],
@@ -1449,7 +1810,7 @@
             {
               "check": "static-checks",
               "code": "CHECK_MISSING",
-              "reason": "semgrep unavailable",
+              "reason": "gitleaks did not run",
               "status": "missing"
             }
           ],
@@ -1460,7 +1821,7 @@
           ],
           "next_step": "Provide the missing required evidence for execute: dependency-closure, static-checks.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1525,7 +1886,7 @@
           ],
           "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1611,7 +1972,7 @@
           ],
           "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1660,7 +2021,7 @@
             {
               "check": "static-scanners",
               "code": "CHECK_MISSING",
-              "reason": "semgrep unavailable",
+              "reason": "gitleaks did not run",
               "status": "missing"
             }
           ],
@@ -1671,7 +2032,7 @@
           ],
           "next_step": "Provide the missing required evidence for install: dependency-closure, static-scanners.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1744,7 +2105,7 @@
           ],
           "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
           "outcome": "INSUFFICIENT",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "CHECK_MISSING",
             "REVIEW_REQUIRED"
@@ -1787,7 +2148,7 @@
           "missing_checks": [],
           "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
           "outcome": "REVIEW",
-          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "reason_codes": [
             "REVIEW_REQUIRED"
           ],
@@ -1824,11 +2185,14 @@
         "consumer": false,
         "denied_actions": [],
         "diagnostics": [],
-        "digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
         "enforcement": "advisory",
+        "hold_reason": "",
         "id": "builtin",
         "limits": {},
+        "max_exception_lifetime_seconds": 0,
         "organization": "",
+        "permitted_exception_issuers": [],
         "required_checks": {
           "download": [
             "bounded-selection",
@@ -1924,10 +2288,6 @@
         "bandit": {
           "status": "unavailable",
           "version": null
-        },
-        "gitleaks": {
-          "status": "completed",
-          "version": "8.30.1"
         },
         "guarddog": {
           "status": "unavailable",

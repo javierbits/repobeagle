@@ -47,7 +47,14 @@ async def interop():
             tools = {t.name: t for t in (await session.list_tools()).tools}
             check(
                 "SDK lists exactly the documented tools",
-                sorted(tools) == ["explain_report", "scan_repo", "verify_badge"],
+                sorted(tools)
+                == [
+                    "evaluate",
+                    "explain_report",
+                    "request_state_change",
+                    "scan_repo",
+                    "verify_badge",
+                ],
             )
             check(
                 "wire schemas match the declared MCP_TOOLS contract",

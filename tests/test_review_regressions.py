@@ -406,7 +406,8 @@ with tempfile.TemporaryDirectory() as td:
         "C5: receipt derives BLOCK from report decision",
         r.returncode == 0
         and payload.get("result") == "BLOCK"
-        and payload.get("enforcement_state") == "enforced",
+        and payload.get("enforcement_state") == "enforced"
+        and payload["scanner_versions"]["gitleaks"] == "8.30.1",
         (r.returncode, r.stderr, payload.get("result")),
     )
     scan_report = td / "scan.json"
@@ -424,6 +425,7 @@ with tempfile.TemporaryDirectory() as td:
         "--no-cache",
         "--no-color",
     )
+    scan_doc = json.loads(scan_report.read_text())
     receipt2 = td / "scan.receipt.json"
     r2 = run_cli(
         "receipt",
@@ -443,7 +445,8 @@ with tempfile.TemporaryDirectory() as td:
         r2.returncode == 0
         and payload2.get("result") == "BLOCK"
         and isinstance(payload2.get("scanner_versions"), dict)
-        and "gitleaks" in payload2.get("scanner_versions", {}),
+        and payload2["scanner_versions"].get("repobeagle") == scan_doc["version"]
+        and "gitleaks" not in payload2["scanner_versions"],
         (r2.returncode, r2.stderr, payload2.get("result")),
     )
 

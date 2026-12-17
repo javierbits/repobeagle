@@ -302,7 +302,7 @@ try:
     call = json.loads(msgs[3]["result"]["content"][0]["text"])
     ok = (set(msgs) == {1, 2, 3, 4, 5, 6}          # malformed line and notification produced no reply
           and init["serverInfo"]["name"] == "repobeagle" and init.get("protocolVersion")
-          and sorted(t["name"] for t in tl) == ["explain_report", "scan_repo", "verify_badge"]
+          and sorted(t["name"] for t in tl) == ["evaluate", "explain_report", "request_state_change", "scan_repo", "verify_badge"]
           and all("inputSchema" in t for t in tl)
           and call["verdict"] == "RED" and call["counts"]["critical"] > 0 and call["findings_total"] > 0
           and msgs[4]["result"].get("isError") is True and msgs[5]["result"] == {}
