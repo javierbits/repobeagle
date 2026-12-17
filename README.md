@@ -249,10 +249,12 @@ planner:
 
 `repobeagle serve` exposes the attestation API over HTTP: `GET /v1/scan/<owner>/<repo>[/<ref>]` returns the report for a 7–40 character commit (omitted ref = HEAD), `/v1/scan/<owner>/<repo>/<ref>/bundle` returns the Sigstore bundle, `/o/<owner>/<repo>` renders the self-contained HTML report and `/healthz` is the unauthenticated liveness check. A scan runs once per resolved commit and the bytes are then immutable on disk under `--cache` (a corrupt cache entry is re-scanned, never served). Budgets are sliding windows: `--ip-budget` requests per hour per address and `--repo-budget` scans per hour per repository; over budget the answer is `429` with `Retry-After`, never a wrong verdict. `--sign` signs each report with cosign keyless signing under GitHub OIDC (the `service.yml` identity) or with `--key`; an unsigned report is labeled in `meta.service.signed`, `X-Repobeagle-Signed: false` and `/bundle` answers 404. The service uses the pinned image when Docker is available and scans in-process otherwise (`--no-docker` forces the latter). Budgets and locks are per process, so a restart resets them.
 
+From the repository root, start the API on localhost. Docker prints the container ID. Run `docker stop <container-id>` before reusing port 8080.
+
 ```bash
-docker run --rm -p 8080:8080 -v beagle-cache:/tmp --entrypoint python3 ghcr.io/javierbits/repobeagle:v1.201.1 \
+docker run --rm -d -p 127.0.0.1:8080:8080 -v beagle-cache:/tmp --entrypoint python3 "ghcr.io/javierbits/repobeagle:$(cat VERSION)" \
   /opt/repobeagle/repobeagle.py serve --host 0.0.0.0 --port 8080
-curl -s localhost:8080/v1/scan/javierbits/repobeagle | jq .verdict
+curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/v1/scan/javierbits/repobeagle | jq .verdict
 ```
 
 Local repositories can be served too (`--root DIR` → `/v1/scan/local/<directory>`), which is what the offline tests exercise; GitHub mode resolves HEAD and missing refs with `git ls-remote` and scans the resolved commit. The acceptance workflow `.github/workflows/service.yml` starts the service with keyless signing, fetches a scan and its bundle, verifies them with `repobeagle verify`, repeats the request for byte-identical cached output, and proves the `429` path.
@@ -282,10 +284,12 @@ Push bodies are signed exactly like a webhook receiver expects: `X-Repobeagle-Si
 
 App permissions: `contents: read`, `metadata: read`, `pull_requests: write`, `issues: write`, `checks: write`. Configure `BEAGLE_APP_ID` + `BEAGLE_APP_PRIVATE_KEY` (PEM path or inline PEM; RS256 installation token) or a pre-issued `BEAGLE_INSTALLATION_TOKEN`, plus `BEAGLE_APP_WEBHOOK_SECRET`, and point the App's webhook URL at `https://<host>/webhook`. `--token` and `--root` make a single-installation or local test deployment possible without registering an App; the offline tests drive real signed webhook payloads against a stub GitHub API.
 
+Export `BEAGLE_APP_WEBHOOK_SECRET`, replace the example app ID and make sure container UID 10001 can read the mounted key. Run from the repository root and forward webhook requests through your HTTPS proxy to the local port.
+
 ```bash
-docker run --rm -p 8080:8080 \
-  -e BEAGLE_APP_ID=123456 -e BEAGLE_APP_PRIVATE_KEY=/keys/app.pem -e BEAGLE_APP_WEBHOOK_SECRET=... \
-  -v "$PWD/app.pem:/keys/app.pem:ro" --entrypoint python3 ghcr.io/javierbits/repobeagle:v1.201.1 \
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -e BEAGLE_APP_ID=123456 -e BEAGLE_APP_PRIVATE_KEY=/keys/app.pem -e BEAGLE_APP_WEBHOOK_SECRET \
+  -v "$PWD/app.pem:/keys/app.pem:ro" --entrypoint python3 "ghcr.io/javierbits/repobeagle:$(cat VERSION)" \
   /opt/repobeagle/repobeagle.py app --host 0.0.0.0 --port 8080
 ```
 
