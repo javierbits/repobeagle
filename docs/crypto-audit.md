@@ -1,8 +1,8 @@
 # Receipt and signature review packet
 
 Independent cryptographic review is pending. This packet describes the follow-up
-implementation working tree after `5b8875b`; the source hashes below were re-verified after
-the follow-up edits and must be recorded again once the follow-up commit is created.
+implementation committed as `cdf714f3155e3e9615608272deca3a08c03d879e`; the source hashes below were
+re-verified against that commit.
 
 ## Scope and trust boundaries
 
