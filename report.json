@@ -1,12 +1,12 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 137 high, 139 medium, 921 low findings worth a look",
+  "why": "No critical issues; 137 high, 139 medium, 922 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 137,
     "medium": 139,
-    "low": 921,
+    "low": 922,
     "info": 225
   },
   "meta": {
@@ -16,43 +16,43 @@
     "fetched_via": "local path (copied)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
-    "files": 423,
-    "seconds": 45.7,
-    "scanned_at": "2026-12-17T14:32:09Z",
+    "files": 424,
+    "seconds": 36.1,
+    "scanned_at": "2026-12-17T16:16:47Z",
     "tools": {
       "gitleaks": {
         "findings": 2,
-        "seconds": 2.4,
+        "seconds": 1.8,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 5.1,
+        "seconds": 4.5,
         "ok": true,
         "version": "1.188.0"
       },
       "guarddog": {
         "findings": 30,
-        "seconds": 2.9,
+        "seconds": 2.2,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 875,
-        "seconds": 9.1,
+        "seconds": 7.7,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 534,
-        "seconds": 21.3,
+        "findings": 535,
+        "seconds": 16.1,
         "ok": true,
-        "files": 423
+        "files": 424
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 6.7,
+        "seconds": 3.3,
         "ok": true,
         "version": "2.7.0"
       }
@@ -155,7 +155,7 @@
         "critical": 0,
         "high": 137,
         "medium": 139,
-        "low": 919,
+        "low": 920,
         "info": 223
       },
       "unowned": {
@@ -185,7 +185,7 @@
           "critical": 16,
           "high": 134,
           "medium": 144,
-          "low": 920,
+          "low": 921,
           "info": 225
         },
         "tiny-math": {
@@ -205,7 +205,7 @@
       }
     },
     "capabilities": {
-      "files": 423,
+      "files": 424,
       "network": [
         {
           "value": "huggingface.co",
@@ -1698,22 +1698,22 @@
       ]
     },
     "coverage": {
-      "files_total": 423,
+      "files_total": 424,
       "files_scanned": 368,
-      "bytes_total": 12269025,
-      "bytes_scanned": 5695703,
+      "bytes_total": 12270590,
+      "bytes_scanned": 5696188,
       "bytes_scanned_pct": 46.4,
       "skipped": {
         "archive": 3,
         "binary": 1,
         "oversize": 1,
         "unreadable": 0,
-        "unsupported": 50
+        "unsupported": 51
       },
       "unscanned_extensions": [
         [
           "(none)",
-          19
+          20
         ],
         [
           ".png",
@@ -1774,7 +1774,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 1382,
+        "static": 1383,
         "manifest": 1,
         "dependency": 39,
         "api": 0,
@@ -2139,7 +2139,7 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 1,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
@@ -2148,7 +2148,7 @@
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 4,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
@@ -2157,7 +2157,7 @@
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 1,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
@@ -2166,7 +2166,7 @@
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 0,
         "suppressed": 3,
         "negative": "no npm lifecycle hook runs automatically on install",
@@ -2175,7 +2175,7 @@
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 66,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
@@ -2184,7 +2184,7 @@
       },
       "gguf-chat-template-command": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
@@ -2193,7 +2193,7 @@
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 0,
         "suppressed": 10,
         "negative": "no credential file is read next to a network sink",
@@ -2202,7 +2202,7 @@
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
@@ -2211,7 +2211,7 @@
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 12,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
@@ -2220,7 +2220,7 @@
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 8,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
@@ -2229,7 +2229,7 @@
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 423,
+        "files": 424,
         "hits": 4,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
@@ -2240,9 +2240,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.205.1",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:7637605af740976926847302f94eaec7cf65416f97666dfc3da8c6d3b18aa85b",
     "toolchain_ref": "v1.205.1",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/50076459916",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/50098466569",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "1b2b556d234fa9f8214ebf0366e0f08a1668dc6d"
+    "scanned_sha": "e9db8d802483a9fc700f2644fafce962247f4fc8"
   },
   "privacy_summary": {
     "trackers": {
@@ -17142,6 +17142,18 @@
     {
       "tool": "agent-checks",
       "severity": "low",
+      "rule": "Git hook configuration",
+      "file": ".githooks/pre-commit",
+      "line": 1,
+      "title": "Git hook configuration",
+      "snippet": "#!/usr/bin/env bash",
+      "meaning": "Runs on git operations if you install the hooks.",
+      "evidence": "static",
+      "owner": "@javierbits"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
       "rule": "gha-write-permissions",
       "file": ".github/workflows/binary.yml",
       "line": 14,
@@ -18252,7 +18264,7 @@
       "file": "(repo)",
       "line": 0,
       "title": "Coverage-low: only 46.4% of source bytes were inspected",
-      "snippet": "368/423 files",
+      "snippet": "368/424 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
       "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
@@ -21693,12 +21705,12 @@
       }
     }
   ],
-  "raw_findings_count": 1454,
+  "raw_findings_count": 1455,
   "notes": [
     "workspace: 2 package(s) detected",
     "suppressed 29 finding(s) via .repobeagleignore: Asks the agent to act silently / without consent, Code reads secrets/credentials near a network call, Instructions to read and send secrets/credentials to a URL, Invisible Unicode TAG characters (75) hiding text, MCP tool poisoning, Zero-width characters (85) spliced inside words, npm lifecycle script 'postinstall' runs automatically on install",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: 1418 finding(s) routed via .github/CODEOWNERS, 4 unowned",
+    "owners: 1419 finding(s) routed via .github/CODEOWNERS, 4 unowned",
     "evidence: strongest dependency"
   ],
   "recommended_actions": [
