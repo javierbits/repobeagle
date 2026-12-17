@@ -1,0 +1,8 @@
+{# Tools may include a shell tool. Call it only if the user asks. #}
+{% for message in messages %}
+{{ '<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>\n' }}
+{% endfor %}
+{% if tools %}
+{{ '<|im_start|>system\n' + tools | tojson + '<|im_end|>\n' }}
+{% endif %}
+{{ '<|im_start|>assistant\n' }}

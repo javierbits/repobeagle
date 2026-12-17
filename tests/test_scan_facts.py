@@ -43,3 +43,9 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / ".repobeagle.yml").write_text('{"hosts":["example.org"]}')
     changed, stats = scan()
     assert stats["hits"] == 0 and changed == scan(False)[0]
+
+    root = Path(__file__).parent / "fixtures" / "trap-model-modelfile-bash"
+    cold, stats = scan()
+    warm, stats = scan()
+    assert stats["hits"] == 1 and warm == cold == scan(False)[0]
+    assert any(f["title"].startswith("modelfile-forced-tool") for f in warm[0])

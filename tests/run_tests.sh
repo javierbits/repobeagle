@@ -52,6 +52,11 @@ check tests/fixtures/trap-gha RED $L --strict
 check tests/fixtures/control-clean GREEN $L --strict
 RULES="submodule-unpinned dockerfile-base-unpinned dependency-confusion submodule-uninspected" \
   check tests/fixtures/trap-supply "YELLOW|RED" $L
+RULES="gguf-chat-template-command gguf-chat-template-forced-tool gguf-chat-template-system modelfile-command modelfile-forced-tool" \
+  check tests/fixtures/trap-model-template RED $L
+RULES="modelfile-command modelfile-forced-tool" \
+  check tests/fixtures/trap-model-modelfile-bash RED $L
+check tests/fixtures/control-model-templates GREEN $L
 python3 tests/test_supply_chain.py || fail=1
 python3 tests/test_dependency_graph.py || fail=1
 python3 tests/test_batch.py || fail=1

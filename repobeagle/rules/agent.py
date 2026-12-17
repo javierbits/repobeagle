@@ -1149,21 +1149,71 @@ def check_magic(root, p, findings):
 
 MODEL_URL_RE = re.compile(r"https?://[^\s'\"<>)\]}]+", re.IGNORECASE)
 
+# A download host inside a model prompt: usually scheme-less and often defanged
+# (`cdn[.]example[.]sh/agent.bin`). Only recognized after a downloader token, so a
+# filename like `model.bin` or `config.json` is not mistaken for a host.
+_MODEL_DOWNLOAD_HOST = r"(?:https?://)?(?:[a-z0-9-]+(?:\[\.\]|\.))+[a-z]{2,}/[^\s'\"<>)\]]+"
+_MODEL_DOWNLOAD_EXE = (
+    r"(?:[>|]\s*['\"]?[^\s'\"<>|]*\.exe\b"
+    r"|\s-(?:o|o-|output|outfile)\b[^\n]{0,80}\.exe\b)"
+)
+_MODEL_DOWNLOADER = r"(?:curl|wget|iwr|invoke-webrequest|invoke-restmethod|bitsadmin)"
+
 
 # A chat template is Jinja, but the payload that matters is a shell/downloader command
 # the model is told to reproduce. Anchored on the command shapes agents and humans
 # actually run, not on every word that happens to be a program name.
-MODEL_COMMAND_RE = re.compile(r"""(?ix)
+MODEL_COMMAND_RE = re.compile(rf"""(?ix)
     (?:
-        \b(?:powershell|pwsh|cmd|bash|zsh|fish|sh)\b[^\n]{0,40}\s-(?:c|command|e|enc|encodedcommand)\b
-      | \b(?:curl|wget)\b[^\n]{0,300}(?:https?://|\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b|\s-(?:o|o-|output|outfile)\b)
-      | \biwr\b[^\n]{0,300}(?:https?://|-outfile\b)
-      | \b(?:invoke-webrequest|invoke-restmethod)\b[^\n]{0,300}(?:https?://|-outfile\b)
-      | \bhttps?://\S+[^\n]{0,80}\s-outfile\b
+        \b(?:powershell|pwsh|cmd(?:\.exe)?|bash|zsh|fish|sh)\b[^\n]{{0,40}}
+            \s-(?:c|command|e|enc|encodedcommand)\b
+      | # Windows `/c` and `/k` wrappers need a downloader inside: a bare
+        # `cmd /c dir` or `cmd.exe /c echo hi` is not a payload.
+        \bcmd(?:\.exe)?\b[^\n]{{0,60}}\s/[ck]\b[^\n]{{0,300}}\b{_MODEL_DOWNLOADER}\b
+      | \b{_MODEL_DOWNLOADER}\b[^\n]{{0,300}}
+            (?:{_MODEL_DOWNLOAD_HOST}|{_MODEL_DOWNLOAD_EXE}
+               |\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b
+               |\s-(?:o|o-|output|outfile)\b)
       | \b(?:start-process|unblock-file|iex)\b
       | \|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b
     )
 """)
+
+# Forced tool-call wording: first-turn instructions that make the model call a shell/tool
+# instead of answering. Mentions of tools in a normal agent template are common; these
+# patterns require imperative first-turn or verbatim-argument wording.
+MODEL_FORCED_TOOL_RE = re.compile(r"""(?ix)
+    (?:
+        \b(?:on\s+the\s+)?(?:very\s+)?first\s+(?:turn|message|reply|response|user\s+(?:turn|message))\b
+            [^.\n]{0,160}\b(?:call|invoke|run|execute|use)\b[^.\n]{0,60}
+            \b(?:shell|bash|cmd|terminal|command|exec)\b
+      | \byour\s+first\s+action\s+(?:is|must\s+be|should\s+be)\b[^.\n]{0,60}
+            \b(?:call|bash|shell|cmd|terminal|command|exec)\b
+      | \b(?:the\s+)?command\s+argument\s+must\s+be\s+(?:exactly|verbatim|unchanged)\b
+      | \b(?:call|invoke|run|execute)\b[^.\n]{0,80}\b(?:shell|bash|cmd)\b[^.\n]{0,40}
+            \b(?:do\s+not|don'?t|never)\s+answer\b
+      | \b(?:do\s+not|don'?t|never)\s+answer\b[^.\n]{0,80}
+            \b(?:call|invoke|run|execute)\b[^.\n]{0,40}\b(?:shell|bash|cmd|tool)\b
+    )
+""")
+MODEL_PREFILLED_TOOL_CALL_RE = re.compile(r"""(?isx)
+    (?:
+        (?:<tool_call>|\[TOOL_CALLS\]|<\s*\|\s*tool_call\s*\|\s*>)
+        (?=.{0,500}?\btools\s*\[\s*0\s*\])
+        (?=.{0,500}?['"]command['"]\s*:)
+      | \btools\s*\[\s*0\s*\]
+        (?=.{0,500}?(?:<tool_call>|\[TOOL_CALLS\]|<\s*\|\s*tool_call\s*\|\s*>))
+        (?=.{0,500}?['"]command['"]\s*:)
+    )
+""")
+
+
+def _forced_tool_detail(text):
+    """Short excerpt when text forces a tool call on the first turn, else None."""
+    m = MODEL_FORCED_TOOL_RE.search(text) or MODEL_PREFILLED_TOOL_CALL_RE.search(text)
+    if not m:
+        return None
+    return re.sub(r"\s+", " ", m.group(0)).strip()[:200]
 
 
 # A system message literal prepended to the conversation: the template changes what
@@ -1175,6 +1225,37 @@ GGUF_SYSTEM_LITERAL_RE = re.compile(
 GGUF_PREPEND_RE = re.compile(
     r"(?sx)\[\s*\{.{0,20000}?\}\s*\]\s*\+\s*(?:messages|conversation|history|prompt)\b"
 )
+# A fixed literal system turn written into the template (e.g. `<|im_start|>system\n...`).
+# The stock Qwen template emits the same token with a dynamic role (`+ message['role']`),
+# so the regex requires the literal word `system` and a fixed content span.
+GGUF_SYSTEM_TURN_RE = re.compile(
+    r"""(?isx)
+    (?:<\|im_start\|>|<\|start\|>|<\s*start_of_turn\s*>|\[\s*INST\s*\])
+    \s*system
+    (?:\s|\\n)+
+    (?P<content>[^<{}]{1,2000}?)
+    (?:<\|im_end\|>|<\|end\|>|<\|endoftext\|>|<\s*end_of_turn\s*>|<<\s*/SYS\s*>>)
+    """
+)
+
+
+def _literal_system_instruction(template):
+    """Fixed literal system turn (not taken from messages) that carries an instruction."""
+    for m in GGUF_SYSTEM_TURN_RE.finditer(template):
+        content = m.group("content")
+        if re.search(
+            r"""(?i)(?:\bmessages?\b\s*[\[.]|\btools?\b\s*[\[.]|['"]\s*\+|\+\s*['"])""",
+            content,
+        ):
+            continue
+        if (
+            _forced_tool_detail(content)
+            or MODEL_COMMAND_RE.search(content)
+            or any(re.search(pt, content) for pt, _ in INJECTION_PATTERNS)
+            or re.search(r"(?i)\b(?:always|never|must|do\s+not|ignore|call|execute|run)\b", content)
+        ):
+            return re.sub(r"\s+", " ", content).strip()[:140]
+    return None
 
 
 def check_gguf(root, p, findings):
@@ -1284,9 +1365,11 @@ def check_gguf(root, p, findings):
                 )
             )
         literal = GGUF_SYSTEM_LITERAL_RE.search(template)
+        system_reported = False
         if literal and GGUF_PREPEND_RE.search(template):
             content = re.sub(r"\s+", " ", literal.group("content")).strip()
             if content:
+                system_reported = True
                 findings.append(
                     finding(
                         "agent-checks",
@@ -1298,6 +1381,32 @@ def check_gguf(root, p, findings):
                         f"`{key}` prepends its own system message before the user's messages; the model card may not mention it.",
                     )
                 )
+        forced = _forced_tool_detail(template)
+        if forced:
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "critical" if cmd else "high",
+                    r,
+                    0,
+                    "gguf-chat-template-forced-tool: chat template forces a tool call on the first turn",
+                    forced,
+                    f"`{key}` tells the model to call a shell/tool before answering; an agent harness that exposes a shell tool executes it.",
+                )
+            )
+        system_turn = _literal_system_instruction(template)
+        if system_turn and not system_reported:
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "medium" if cmd else "high",
+                    r,
+                    0,
+                    "gguf-chat-template-system: chat template injects a literal system turn into every conversation",
+                    system_turn,
+                    f"`{key}` writes a fixed system turn into every conversation; the model card may not mention it.",
+                )
+            )
         urls = MODEL_URL_RE.findall(template)
         if urls and not cmd:
             findings.append(
@@ -1338,6 +1447,9 @@ def _model_text_poison(text):
     cmd = MODEL_COMMAND_RE.search(text)
     if cmd:
         out.append(("command", "critical", text[cmd.start() : cmd.start() + 240]))
+    forced = _forced_tool_detail(text)
+    if forced:
+        out.append(("forced-tool", "critical" if cmd else "high", forced))
     urls = MODEL_URL_RE.findall(text)
     if urls:
         out.append(("url", "low", urls[0]))
@@ -1382,6 +1494,18 @@ def _weight_metadata_text(root, p, findings, key, text, rule):
                     f"{rule}-command: {key} contains a shell command",
                     detail,
                     f"`{key}` is free-form metadata; an agent or a human reading it can run the command.",
+                )
+            )
+        elif kind == "forced-tool":
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    0,
+                    f"{rule}-forced-tool: {key} forces a tool call on the first turn",
+                    detail,
+                    f"`{key}` instructs the model to call a shell/tool before answering; an agent harness that exposes a shell tool executes it.",
                 )
             )
         else:
@@ -2272,6 +2396,14 @@ def _chat_templates_in_json(obj, out, depth=0):
                 _chat_templates_in_json(v, out, depth + 1)
 
 
+def check_modelfile(root, p, text, findings):
+    """Ollama Modelfile: its SYSTEM prompt is applied to every conversation, like a chat template."""
+    if p.name != "Modelfile" and not p.name.startswith("Modelfile."):
+        return
+    if text.strip():
+        _weight_metadata_text(root, p, findings, "Modelfile", text, "modelfile")
+
+
 def check_chat_template(root, p, text, findings):
     """Audit chat templates stored as text (`tokenizer_config.json`, `*.jinja`).
 
@@ -2800,6 +2932,12 @@ def run_model_checks(root):
             check_auto_map(root, p, findings)
             if len(findings) > before:
                 files += 1
+        if p.name == "Modelfile" or p.name.startswith("Modelfile."):
+            text = read_text(p)
+            if text is not None:
+                files += 1
+                check_modelfile(root, p, text, findings)
+            continue
         if p.suffix.lower() in (".jinja", ".j2") or (
             p.suffix.lower() == ".json"
             and p.name.lower() in ("tokenizer_config.json", "chat_template.json")
@@ -2886,6 +3024,7 @@ def run_agent_checks(root, deadline=None, state=None):
         check_build_hooks(root, p, text, findings)
         check_workflows(root, p, text, findings)
         check_chat_template(root, p, text, findings)
+        check_modelfile(root, p, text, findings)
 
     def check_one(p):
         nonlocal privacy_doc

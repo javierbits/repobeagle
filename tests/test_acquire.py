@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -467,5 +468,35 @@ with tempfile.TemporaryDirectory() as td:
     finally:
         fetch_mod.urllib.request.urlopen = orig_urlopen
         fetch_mod.parse_header = orig_parse
+
+# A split model's first shard gets priority even if another GGUF sorts earlier.
+# Completed small headers may extend the normal count, up to the hard cap.
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    header = b"GGUF" + (3).to_bytes(4, "little") + bytes(16)
+    for ignored, expected in ((False, 2), (True, 2), (False, 1)):
+        names = ["a.gguf", "model-00001-of-00002.gguf", "model-00002-of-00002.gguf"]
+        for i, name in enumerate(names):
+            (root / name).write_text(
+                f"version https://git-lfs.github.com/spec/v1\noid sha256:{i:064x}\nsize 100\n"
+            )
+        with (
+            patch.object(fetch_mod, "MODEL_HEADER_MAX_FILES", 1),
+            patch.object(fetch_mod, "MODEL_HEADER_HARD_MAX_FILES", 2),
+            patch.object(
+                fetch_mod, "MODEL_HEADER_SMALL_BYTES", len(header) if expected == 2 else 1
+            ),
+            patch.object(fetch_mod, "_lfs_download", return_value=("https://cdn.example", {})),
+            patch.object(
+                fetch_mod, "_lfs_range", return_value=(header, {"range_ignored": ignored})
+            ),
+        ):
+            count = fetch_mod.materialize_model_headers(root, "https://huggingface.co/owner/model")
+        check(
+            f"first shard priority and bounded header count (ignored={ignored}, expected={expected})",
+            count == expected
+            and (root / names[1]).read_bytes() == header
+            and (root / names[2]).read_bytes().startswith(b"version "),
+        )
 
 sys.exit(fail)
