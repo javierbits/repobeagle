@@ -45,14 +45,21 @@ def check(name, ok, detail=""):
 
 
 def _strip_volatile_safety(safety):
-    """Decision timestamps are evaluation-time metadata, not part of the report shape."""
+    """Verify host-specific fields before normalizing them and strip evaluation times."""
     if not isinstance(safety, dict):
         return safety
     out = json.loads(json.dumps(safety))
+    arch = os.uname().machine if hasattr(os, "uname") else ""
+    request = out["request"]
+    assert request["target_os"] == sys.platform and request["arch"] == arch, request
+    request.update(target_os="<host-os>", arch="<host-arch>")
     decisions = out.get("decisions")
     if isinstance(decisions, dict):
         for dec in decisions.values():
-            if isinstance(dec, dict) and isinstance(dec.get("validity"), dict):
+            target = dec["required_environment"]["target_platform"]
+            assert target["os"] == sys.platform and target["arch"] == arch, target
+            target.update(os="<host-os>", arch="<host-arch>")
+            if isinstance(dec.get("validity"), dict):
                 dec["validity"].pop("evaluated_at", None)
     return out
 
