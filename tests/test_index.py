@@ -246,9 +246,7 @@ with tempfile.TemporaryDirectory() as td:
         )
         # Pick a report with different bytes: out1 also contains a byte-identical report
         # for the signed tree, so sorting by name can otherwise select the same content.
-        unrelated = next(
-            p for p in result_files(out1) if p.read_bytes() != reports[0].read_bytes()
-        )
+        unrelated = next(p for p in result_files(out1) if p.read_bytes() != reports[0].read_bytes())
         tampered = tdp / "tampered-report.json"
         for payload in (reports[0].read_bytes() + b" ", unrelated.read_bytes()):
             tampered.write_bytes(payload)
