@@ -5,7 +5,9 @@ import json
 import os
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import repobeagle as rb
@@ -46,16 +48,26 @@ check("rejects 14-digit int", not rb._card_number_ok("42424242424242"))
 check("accepts amex", rb._card_number_ok("378282246310005"))
 check("rejects decimal", not rb._card_number_ok("435.258435754"))
 
-_today_env = os.environ.get("BEAGLE_TODAY")
-os.environ["BEAGLE_TODAY"] = "2026-11-29"
-check("cookie expiry counts whole days from BEAGLE_TODAY (ISO 8601)", rb._expiry_days("2027-01-01T00:00:00Z") == 33)
-check("cookie expiry counts whole days from BEAGLE_TODAY (RFC 1123)", rb._expiry_days("Fri, 01 Jan 2027 12:00:00 GMT") == 33)
-check("cookie expiry in the past is negative", rb._expiry_days("2026-11-01T00:00:00Z") == -28)
-check("unparsable cookie expiry is None", rb._expiry_days("next tuesday") is None)
-if _today_env is None:
-    del os.environ["BEAGLE_TODAY"]
-else:
-    os.environ["BEAGLE_TODAY"] = _today_env
+with patch.dict(os.environ, BEAGLE_TODAY="2026-11-29"):
+    check(
+        "cookie expiry counts whole days from BEAGLE_TODAY (ISO 8601)",
+        rb._expiry_days("2027-01-01T00:00:00Z") == 33,
+    )
+    check(
+        "cookie expiry counts whole days from BEAGLE_TODAY (RFC 1123)",
+        rb._expiry_days("Fri, 01 Jan 2027 12:00:00 GMT") == 33,
+    )
+    check("cookie expiry in the past is negative", rb._expiry_days("2026-11-01T00:00:00Z") == -28)
+    check("unparsable cookie expiry is None", rb._expiry_days("next tuesday") is None)
+    check(
+        "cookie expiry normalizes the timezone", rb._expiry_days("2026-11-30T01:00:00+02:00") == 0
+    )
+
+with patch.dict(os.environ), patch("repobeagle.core.datetime") as clock:
+    os.environ.pop("BEAGLE_TODAY", None)
+    clock.now.return_value = datetime(2026, 11, 29, 23, 59, tzinfo=timezone.utc)
+    check("unpinned cookie expiry uses UTC midnight", rb._expiry_days("2026-11-30T00:00:00Z") == 1)
+    clock.now.assert_called_once_with(timezone.utc)
 
 findings = [
     {

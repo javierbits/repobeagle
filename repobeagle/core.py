@@ -887,7 +887,7 @@ def _expiry_days(value):
         when = when.replace(tzinfo=dt.timezone.utc)
     # Whole days from the start of _today() (UTC), not from the wall clock: the count is part of the
     # finding text, so BEAGLE_TODAY has to pin it and two scans on the same day have to agree.
-    return (when - dt.datetime.combine(_today(), dt.time(), dt.timezone.utc)).days
+    return (when - dt.datetime.combine(_today(utc=True), dt.time(), dt.timezone.utc)).days
 
 
 FORM_RE = re.compile(r"(?i)<form[^>]+action\s*=\s*[\"']((?:https?:)?//[^\"']+)")
@@ -2859,7 +2859,7 @@ def parse_suppression(line, lineno=0):
     return {"rule": body, "reason": reason, "until": until, "line": lineno}
 
 
-def _today():
+def _today(*, utc=False):
     """Today's date; BEAGLE_TODAY=YYYY-MM-DD pins it for deterministic tests and airgapped runs."""
     raw = os.environ.get("BEAGLE_TODAY")
     if raw:
@@ -2867,7 +2867,7 @@ def _today():
             return date.fromisoformat(raw)
         except ValueError:
             pass
-    return date.today()
+    return datetime.now(timezone.utc).date() if utc else date.today()
 
 
 def suppression_status(entry, today=None):
