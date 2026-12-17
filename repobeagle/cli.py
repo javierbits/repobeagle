@@ -3398,7 +3398,7 @@ def cmd_get(a):
                 scheme="git",
                 origin=manifest.origin,
                 target_id=manifest.target_id,
-                ref=git_resolution.commit,
+                ref=git_resolution.requested_ref,
                 action=action,
                 loader=loader,
                 platform=request_platform,
@@ -5116,6 +5116,7 @@ def cmd_receipt(a):
             print(f"receipt issue: {ex}", file=sys.stderr)
             return 1
         try:
+            from .contracts import acquired_content_digest
             payload = build_receipt_payload(
                 canonical_origin=origin_value,
                 resolved_revision=revision_value,
@@ -5133,7 +5134,11 @@ def cmd_receipt(a):
                 action=str(action_value),
                 result=result_value,
                 enforcement_state=str(enforcement_value),
-                observed_integrity=dict(meta.get("observed_integrity") or {}),
+                observed_integrity=(
+                    {"acquired_content_digest": acquired_content_digest(report_doc["result"]["blobs"])}
+                    if schema_name == "get-result" and report_authoritative
+                    else dict(meta.get("observed_integrity") or {})
+                ),
                 exceptions=exceptions,
                 ttl_seconds=int(getattr(a, "expires_in", None) or 86400),
                 signer_reference=signer.reference,
@@ -7245,6 +7250,8 @@ def cmd_scan(a):
                         src,
                         out,
                         deadline=analysis_deadline,
+                        fact_workspace=(os.path.abspath(a.target) if os.path.exists(a.target) else a.target)
+                        if cache_state != "disabled" else None,
                         jobs=getattr(a, "jobs", 1),
                         fast=getattr(a, "fast", False),
                         secrets=getattr(a, "secrets", False),

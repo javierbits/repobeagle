@@ -1658,7 +1658,7 @@ def safetensors_fixture():
     raw = json.dumps(header).encode()
     return len(raw).to_bytes(8, "little") + raw + b"\x00" * 4
 
-def staged_env(td, files, commit="f" * 40, provider_name="hf"):
+def staged_env(td, files, commit="f" * 40, provider_name="hf", git_paths=()):
     state_home = td / "state"
     old_state = os.environ.get("BEAGLE_STATE_HOME")
     old_xdg = os.environ.get("XDG_CONFIG_HOME")
@@ -1672,7 +1672,11 @@ def staged_env(td, files, commit="f" * 40, provider_name="hf"):
         def resolve(self, ref, budget=None):
             return _ResolvedSnapshot(
                 ref=ref, commit=commit,
-                files=[_ModelFile(path=p, size=len(b), digest=sha(b), identity_kind="lfs-sha256", lfs=True) for p, b in sorted(files.items())],
+                files=[_ModelFile(path=p, size=len(b),
+                    digest="git-sha1:" + hashlib.sha1(f"blob {len(b)}\0".encode()+b).hexdigest(),
+                    identity_kind="git-object", lfs=False) if p in git_paths else
+                    _ModelFile(path=p, size=len(b), digest=sha(b), identity_kind="lfs-sha256", lfs=True)
+                    for p, b in sorted(files.items())],
                 catalog_identity=commit, provider=provider_name,
             )
         def file_url(self, snap, f):
@@ -1730,6 +1734,44 @@ def receipt_issue_verify(td, report_path):
     rv = run_cli("receipt", "verify", str(outp), "--bundle", str(bundlep), "--trust", str(trust_file), "--offline", "--now", str(time.time() + 60), "--json", str(vp))
     vdoc = json.loads(vp.read_text()) if vp.exists() else {}
     return rr, rv, vdoc
+
+
+def git_inventory_report(policy, scenario):
+    paths = ["a.bin", "b.bin"]
+    doc = make_get_report(policy, entries=paths, selection=paths, resolved="a" * 40)
+    result = doc["result"]
+    for i, (entry, blob) in enumerate(zip(result["manifest"]["entries"], result["blobs"])):
+        git_data = b"y" if i and scenario in ("different_git", "case_variant") else b"x"
+        raw_data = b"y" if i and scenario == "different_storage" else b"x"
+        oid = "git-sha1:" + hashlib.sha1(b"blob 1\0" + git_data, usedforsecurity=False).hexdigest()
+        digest = sha(raw_data)
+        if i and scenario == "case_variant":
+            digest = "sha256:" + digest[7:].upper()
+        entry.update(digest=oid, digest_algorithm="git-sha1")
+        blob.update(expected_digest=oid, observed_digest=oid, digest=digest, blob_id=digest)
+    recompute_report_manifest(doc)
+    return add_valid_provisional(doc)
+
+
+for git_case in ("different_git", "different_storage", "case_variant", "dedup"):
+    rc, run_doc = run_model_case(
+        ["hf", "download", "owner/model", "a.bin", "b.bin"],
+        lambda policy, case=git_case: git_inventory_report(policy, case),
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        td = Path(tmp)
+        report = td / "git.json"
+        report.write_text(json.dumps(git_inventory_report(PolicyContext().digest, git_case)))
+        issued, _, verified = receipt_issue_verify(td, report)
+        if git_case == "dedup":
+            check("Git dedup accepted by consumer", rc == 0 and run_doc.get("executed") is True, run_doc)
+            check("Git dedup receipt authorized offline", issued.returncode == 0 and verified.get("authorized") is True, (issued.stderr, verified))
+        else:
+            reason = "CONTENT_GIT_IDENTITY_CONFLICT"
+            check(f"Git {git_case} refused by consumer", rc != 0 and run_doc.get("executed") is False
+                  and reason in run_doc.get("reason_codes", []), run_doc)
+            check(f"Git {git_case} refused by receipt issuer", issued.returncode != 0 and reason in issued.stderr
+                  and not list(td.glob("*.receipt.json")), issued.stderr)
 
 # C1: modified/missing/symlinked stored blobs are re-verified before fresh staged decisions
 c1_files = {"config.json": b'{"model_type":"llama"}', "tokenizer.json": b'{"version":"1.0"}', "model.safetensors": safetensors_fixture()}
@@ -2460,5 +2502,24 @@ with tempfile.TemporaryDirectory() as td:
     r_up = recheck_mod.recheck(upgraded, snapshot=snap_r(1, [], issued=NOW), trust=trust, now=NOW + 60)
     rest_up = upgraded.active_restrictions(aid_legacy)
     check("migration: schema 2 inventory upgrades and preserves legacy restriction", upgraded.schema_version_now() == invmod.SCHEMA_VERSION and r_up["deltas"][0]["new_action"] == "REVIEW" and upgraded.show(aid_legacy)["current_action"] == "REVIEW" and rest_up and rest_up[0]["code"] == "restriction_unresolved", (upgraded.schema_version_now(), r_up["deltas"], upgraded.show(aid_legacy)["current_action"], rest_up))
+
+
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    home, get, restore = staged_env(td, c1_files, git_paths={"config.json"})
+    try:
+        rc, doc, report = get(["hf://owner/model", "--json", "@JSON"])
+        check("mixed Git/LFS verified", rc == 0, doc.get("result", {}).get("gaps"))
+        job = doc["storage_id"]
+        rc, doc, report = get(["--from-id", job, "--offline", "--json", "@JSON"])
+        rr, rv, verified = receipt_issue_verify(td, report)
+        check("mixed staged offline receipt", rc == 0 and verified.get("authorized"), (rr.stderr, verified))
+        bp = blob_path_for(home, c1_files["config.json"])
+        bp.chmod(0o600)
+        bp.write_bytes(b"x" * bp.stat().st_size)
+        rc, doc, _ = get(["--from-id", job, "--offline", "--json", "@JSON"])
+        check("modified Git blob held", rc != 0 and "INTEGRITY_MISMATCH" in json.dumps(doc))
+    finally:
+        restore()
 
 sys.exit(fail)

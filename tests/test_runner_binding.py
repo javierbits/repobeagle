@@ -275,6 +275,9 @@ try:
     scanners.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a[0], 0, '{"runc": {}, "runsc": {}}', "")
     iso = scanners.detect_isolation_runtime()
     check("registered runsc selected", iso["supported"] and iso["runtime"] == "runsc" and iso["network"] == "none", iso)
+    check("isolation image uses configured digest", iso["image"].endswith("@sha256:" + "f"*64))
+    os.environ["BEAGLE_ISOLATION_RUNTIME"] = "runc"
+    check("explicit runc cannot bypass isolation", not scanners.detect_isolation_runtime()["supported"])
     os.environ["BEAGLE_ISOLATION_RUNTIME"] = "kata-runtime"
     iso = scanners.detect_isolation_runtime()
     check("unregistered requested runtime refused", not iso["supported"] and "not registered" in iso["reason"], iso)

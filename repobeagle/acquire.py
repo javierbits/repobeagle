@@ -13,7 +13,9 @@ import io
 import os
 import secrets
 import shutil
+import tarfile
 import time
+import zlib
 import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -33,6 +35,7 @@ from .contracts import (
     selection_issues,
     selection_match,
 )
+from .git_content import blob_hashes, reconciled_archive, verify_archive
 from .inventory import Snapshot, take_snapshot
 from .store import BlobRecord, IntegrityError, Store, StoreError
 from .transport import FetchPolicy, Response, Transport, TransportError
@@ -464,6 +467,17 @@ def stage_manifest(
                 # Resume only against the same immutable identity: validate ranges and rehash.
                 if expected_size is not None and start > expected_size:
                     raise AcquireError("STALE_EVIDENCE", "partial file exceeds expected size")
+                if start == expected_size and entry.digest_algorithm == "git-sha1":
+                    with part.open("rb") as stream:
+                        oid, raw = blob_hashes(stream, start)
+                    if oid != expected_digest:
+                        raise AcquireError("INTEGRITY_MISMATCH", "resumed Git blob mismatch")
+                    rec = store.publish_staged_file(part, expected_digest=raw, expected_size=start,
+                                                    algorithm="sha256", staging_dir=part.parent)
+                    blobs.append({**rec.to_dict(), "path_in_manifest": entry.path,
+                                  "expected_digest": oid, "observed_digest": oid})
+                    staged_files.append((entry, store.blob_path(rec.blob_id)))
+                    continue
                 if expected_size is not None and start == expected_size:
                     observed, size = _hash_existing(part, algo)
                     if expected_digest and observed != expected_digest:
@@ -527,7 +541,30 @@ def stage_manifest(
                     pass
             os.chmod(part, 0o600)
             # Final full-file hash over persisted bytes.
-            observed, size = _hash_existing(part, algo)
+            git_oid = None
+            if entry.digest_algorithm == "git-sha1" and expected_digest:
+                size = part.stat().st_size
+                with part.open("rb") as stream:
+                    git_oid, observed = blob_hashes(stream, size)
+                if git_oid != expected_digest:
+                    raise AcquireError("INTEGRITY_MISMATCH", "Git blob identity mismatch")
+                expected_digest = observed
+            else:
+                observed, size = _hash_existing(part, algo)
+            if manifest.resolver == "git" and manifest.selection.get("provider_archive_supported"):
+                try:
+                    tree = verify_archive(part, manifest.target_id, manifest.resolved_revision, transport,
+                                          min(request.max_bytes or 256 << 20, 256 << 20))
+                except (ValueError, KeyError, TypeError, AttributeError, OSError, EOFError,
+                        TransportError, tarfile.TarError, zlib.error, OverflowError) as ex:
+                    raise AcquireError("INTEGRITY_MISMATCH", "Git archive could not be reconciled") from ex
+                if _hash_existing(part, algo)[0] != observed:
+                    raise AcquireError("INTEGRITY_MISMATCH", "archive changed during verification")
+                entry.digest = expected_digest = observed
+                entry.size = size
+                entry.verification_scope = "full"
+                manifest.selection.update(content_verification="github-tree", tree_oid=tree)
+                manifest_doc, manifest_digest = manifest.to_dict(), manifest.digest()
             if expected_size is not None and size != expected_size:
                 raise AcquireError(
                     "INTEGRITY_MISMATCH",
@@ -555,6 +592,8 @@ def stage_manifest(
                 staging_dir=part.parent,
             )
             blobs.append({**rec.to_dict(), "path_in_manifest": entry.path})
+            if git_oid:
+                blobs[-1].update(expected_digest=git_oid, observed_digest=git_oid)
             staged_files.append((entry, store.blob_path(rec.blob_id)))
         # Reconcile expected and actual paths/types/sizes/digests/extras.
         expected_paths = [e.path for e in selected]
@@ -816,6 +855,8 @@ def _validate_historical_staged_evidence(
             "stored manifest_digest does not match the stored manifest",
         )
     resolver = str(manifest.resolver or "").lower()
+    if resolver == "git" and not reconciled_archive(manifest):
+        raise AcquireError("PROVENANCE_MISMATCH", "missing pinned GitHub archive evidence")
     if resolver not in _HISTORICAL_RESOLVERS:
         raise AcquireError("PROVENANCE_MISMATCH", f"stored manifest resolver {resolver!r} is unsupported")
     origin_value = str(manifest.origin or "")
@@ -918,16 +959,20 @@ def _validate_historical_staged_evidence(
             raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: missing independent expected digest")
         if ":" not in expected:
             expected = f"{algo}:{expected}"
-        canonical = _canonical_content_digest(expected, algo)
+        git = algo == "git-sha1"
+        canonical = _canonical_content_digest(blob.get("digest"), "sha256") if git else _canonical_content_digest(expected, algo)
+        if git and (not expected.startswith("git-sha1:") or len(expected) != 49
+                    or any(c not in "0123456789abcdef" for c in expected[9:])):
+            raise AcquireError("PROVENANCE_MISMATCH", "invalid Git blob id")
         if not canonical:
             raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: unsupported expected digest")
         if blob.get("verified") is not True:
             raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored blob is not marked verified")
         if blob.get("digest") != canonical:
             raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored blob digest differs from manifest")
-        if blob.get("expected_digest") != canonical:
+        if blob.get("expected_digest") != expected:
             raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored expected digest differs from manifest")
-        if blob.get("observed_digest") != canonical:
+        if blob.get("observed_digest") != expected:
             raise AcquireError("PROVENANCE_MISMATCH", f"{entry.path}: stored observed digest differs from manifest")
         blob_id = blob.get("blob_id")
         if not isinstance(blob_id, str) or not _canonical_content_digest(blob_id):
@@ -989,6 +1034,7 @@ def reverify_staged_result(manifest: Manifest, result: AcquireResult, store: Sto
         return result
     _validate_historical_staged_evidence(manifest, result)
     entries = sorted(manifest.entries, key=lambda e: e.path)
+    stored = {b["path_in_manifest"]: b["digest"] for b in result.blobs}
     fresh: list[dict[str, Any]] = []
     for entry in entries:
         expected = entry.digest or ""
@@ -996,8 +1042,12 @@ def reverify_staged_result(manifest: Manifest, result: AcquireResult, store: Sto
         if ":" not in expected:
             expected = f"{algo}:{expected}"
         try:
-            rec = store.verify_blob(expected)
-        except IntegrityError as ex:
+            rec = store.verify_blob(stored[entry.path])
+            if algo == "git-sha1":
+                with store.blob_path(rec.blob_id).open("rb") as stream:
+                    if blob_hashes(stream, rec.size) != (expected, rec.digest):
+                        raise IntegrityError("Git blob mismatch")
+        except (IntegrityError, ValueError) as ex:
             raise AcquireError(
                 "INTEGRITY_MISMATCH",
                 f"{entry.path}: stored bytes failed re-verification: {ex}",
@@ -1029,7 +1079,7 @@ def reverify_staged_result(manifest: Manifest, result: AcquireResult, store: Sto
                 "size": rec.size,
                 "expected_digest": expected,
                 "verified": True,
-                "observed_digest": rec.observed_digest or rec.digest,
+                "observed_digest": expected,
                 "path": rec.path,
                 "mode": rec.mode,
                 "path_in_manifest": entry.path,

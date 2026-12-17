@@ -167,6 +167,16 @@ class FactCache:
                         pass
 
     # --- fact storage -------------------------------------------------------------------
+    def start_scan(self):
+        # Dedicated to one synchronous rule pass. Avoid opening SQLite per file.
+        self._scan_conn = self._connect()
+        self._scan_conn.execute("PRAGMA busy_timeout = 25")
+
+    def end_scan(self):
+        if getattr(self, "_scan_conn", None) is not None:
+            self._scan_conn.close()
+            self._scan_conn = None
+
     def put_blob_fact(
         self,
         blob_digest: str,
@@ -180,7 +190,7 @@ class FactCache:
     ) -> None:
         text = json.dumps(fact, sort_keys=True, separators=(",", ":"))
         with self._lock:
-            conn = self._connect()
+            conn = getattr(self, "_scan_conn", None) or self._connect()
             try:
                 conn.execute("BEGIN IMMEDIATE")
                 conn.execute(
@@ -195,19 +205,21 @@ class FactCache:
                     pass
                 raise
             finally:
-                conn.close()
+                if conn is not getattr(self, "_scan_conn", None):
+                    conn.close()
 
     def get_blob_fact(
         self, blob_digest: str, kind: str, parser_version: str, settings_digest: str, env_digest: str
     ) -> tuple[Any | None, str]:
-        conn = self._connect()
+        conn = getattr(self, "_scan_conn", None) or self._connect()
         try:
             row = conn.execute(
                 "SELECT fact_json FROM blob_facts WHERE blob_digest=? AND kind=? AND parser_version=? AND settings_digest=? AND env_digest=?",
                 (blob_digest, kind, parser_version, settings_digest, env_digest),
             ).fetchone()
         finally:
-            conn.close()
+            if conn is not getattr(self, "_scan_conn", None):
+                conn.close()
         if row is None:
             return None, "no_blob_fact"
         try:

@@ -875,7 +875,7 @@ def cache_store(key, result):
     )
 
 
-def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
+def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_workspace=None):
     """Runs offline scanners + agent checks. Used inside the container or locally.
 
     `jobs` runs the external scanners concurrently (they are independent subprocesses with
@@ -1085,7 +1085,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
                 hits = sum(1 for f in fs if f.get("file") == item["path"])
             events.record(name, item["id"], _status, reason=_reason, hits=hits)
     t = time.time()
-    agent_state: dict[str, Any] = {"complete": True, "skipped": []}
+    agent_state: dict[str, Any] = {"complete": True, "skipped": [], "use_facts": bool(fact_workspace), "fact_workspace": fact_workspace}
     if expired():
         fs, n = [], 0
         agent_state["complete"] = False
@@ -1106,6 +1106,8 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
         "files": n,
         "status": "completed" if agent_state.get("complete", True) else "partial",
     }
+    if "fact_cache" in agent_state:
+        result["tools"]["agent-checks"]["fact_cache"] = agent_state["fact_cache"]
     _agent_complete = bool(agent_state.get("complete", True))
     _agent_skipped = set(agent_state.get("skipped") or [])
     for _rule, _family, _neg in EVIDENCE_RULES:
@@ -1940,6 +1942,15 @@ def detect_isolation_runtime(required_image_digest: bool = True):
         return out
     if required_image_digest and not re.fullmatch(r"sha256:[0-9a-f]{64}", digest or ""):
         out["reason"] = "isolated observation requires a worker image pinned by sha256 digest (BEAGLE_ISOLATION_IMAGE_DIGEST)"
+        return out
+    if digest:
+        name, _, pinned = image.partition("@")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest) or (pinned and pinned != digest):
+            out["reason"] = "invalid or conflicting isolation image digest"
+            return out
+        out["image"] = f"{name}@{digest}"
+    if runtime_pref and runtime_pref not in TRACE_ISOLATION_RUNTIMES:
+        out["reason"] = "requested runtime is not a supported stronger isolation runtime"
         return out
     runtimes = {}
     try:

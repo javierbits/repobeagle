@@ -375,17 +375,96 @@ Codex's fifteenth review found G1–G4 after the usage-limit retry. Codex then f
 
 Verification after Codex's changes: `py_compile` passed; `git diff --check` passed; all 20 targeted suites passed, including 14 new regression checks in `tests/test_recheck.py`; schema-2/schema-3 upgrades, concurrency, retry exhaustion, repeated-evidence freshness and cross-action resolution were independently reproduced.
 
-Codex final approval: **approved for the scope of the fifteen implementation reviews**. Outstanding acknowledged limitations remain outside that approval: ordinary Git-object (`git-sha1`) content reconciliation, T24 production scan-cache wiring, supported-host isolation/packaging qualification, live registry/notification integration, and independent cryptographic review.
+## Follow-up qualification on Linux arm64
+
+This section supersedes earlier open-item lists from the fifteen reviews. The earlier
+approval covered those remediation passes only. The new changes remain uncommitted.
+
+### Git and content identity
+
+Ordinary Git blobs use a streaming Git object hash over the length-prefixed blob and a
+separate raw SHA-256 storage ID. Staged verification checks both. Git SHA-1 identifies
+the upstream object and inherits SHA-1 collision limitations. It is not a signature.
+The get-result receipt binds the manifest and the aggregate path/raw-digest inventory
+in observed_integrity.acquired_content_digest. Mixed Git/LFS, same-size mutation,
+offline staged retrieval and receipt authorization passed.
+
+GitHub archives are compared to the commit and recursive tree returned by GitHub over
+HTTPS, including paths, regular file types, executable flags, sizes and blob IDs.
+The finalized manifest records tree_oid and the raw archive digest. Trust in GitHub's
+commit-to-tree mapping is required. This does not authenticate the publisher. Truncated
+trees, links, submodules, extra or absent members, provider transformations and archives
+expanding beyond the smaller of the requested limit and 256 MiB fail closed.
+Non-GitHub archive downloads remain unsupported.
+
+### T24 production cache
+
+Local host scan uses FactCache on a whole-result miss for path/text-only agent rules.
+Keys cover decoded input, relative path, stable workspace, policy, workspace packages,
+file limit, Python and rule/core code. Findings may include snippets. The SQLite cache
+is local under XDG_CACHE_HOME/repobeagle/incremental or ~/.cache/repobeagle/incremental.
+Use separate private cache roots for tenants. --no-cache bypasses reuse. Project-level
+checks and live policy/advisory stages remain separate. No SQLite mount is passed to
+the untrusted container. Graph-level recomputation remains conservative.
+
+Run `BEAGLE_BENCH_50K=1 python3 tests/test_scan_facts.py`. One Linux arm64 run
+measured the production agent rule pass, excluding external tools and network work.
+
+| Scenario | Seconds | Hits | Misses | Uncached seconds |
+|---|---:|---:|---:|---:|
+| Cold | 19.069 | 0 | 50,000 | — |
+| Warm | 9.370 | 50,000 | 0 | — |
+| 12 edits | 8.862 | 49,988 | 12 | 14.422 |
+| Rename and deletion | 8.792 | 49,998 | 1 | 14.673 |
+| Shared config change | 18.475 | 0 | 50,000 | 14.198 |
+
+Cold and warm output matched. Edited, moved and config-changed outputs matched their
+uncached controls. A two-file CLI scan also verified one hit after one edit and cache
+bypass. Cold writes and broad invalidation have measurable overhead.
+
+### T29 qualification matrix
+
+| Check | Result |
+|---|---|
+| Linux arm64 Python source with -S | Fast local scan passed |
+| uv build --wheel and fresh venv install | Fast scan passed outside checkout |
+| PyInstaller one-file binary | Fast scan passed outside checkout |
+| Dockerfile image | Built using local layer cache. Fast scan passed with read-only root, no network, dropped capabilities, no-new-privileges and tmpfs |
+| CLI Docker scanner | Fast scan passed through the normal Docker path |
+| Bubblewrap | Network namespace setup failed with RTM_NEWADDR permission denied |
+| KVM | /dev/kvm exists, open denied |
+| gVisor and Kata | No registered worker. Opt-in observation skipped. Explicit runc refused and configured digest bound to Docker image in simulated tests |
+| macOS, Windows, other architectures | Unqualified here |
+
+These smoke checks use an inert Python file. Full tool coverage, upgrade/rollback,
+platform signing and isolated package execution are separate release checks.
+Run `BEAGLE_LIVE_ISOLATION=1 python3 tests/test_release_live.py -v` with the
+scanner image available via BEAGLE_IMAGE, a registered runsc/Kata worker and
+BEAGLE_ISOLATION_IMAGE plus BEAGLE_ISOLATION_IMAGE_DIGEST set to a matching
+registry digest. Treat a skipped worker as unqualified.
+
+### Live integrations and audit
+
+`BEAGLE_LIVE_PUBLIC=1 python3 tests/test_release_live.py -v` verified acquisition
+into temporary quarantine from GitHub, Hugging Face, npm, PyPI, Cargo and Docker Hub.
+No installation, promotion or target execution occurred. Live testing corrected the
+Hugging Face model URL, OCI challenge header casing and omitted Git ref handling.
+A GitHub get-result also issued a signed receipt. Private registries, ModelScope,
+OpenFace and external notification destinations remain unqualified.
+`python3 tests/test_release_assurance.py -v` exercised a controlled loopback HTTP
+receiver with a substituted test destination, preserving production destination checks.
+No external notification was sent.
+
+The verifier rejects noncanonical sign bits and points outside the nonidentity
+prime-order subgroup. RFC 8032 cases 1 and 2, malformed signatures and JSON, and
+differential checks against cryptography 41.0.7 passed. See the
+[cryptographic review packet](crypto-audit.md). Independent review is outstanding.
 
 ## Limitations and outstanding risks
 
 - Runtime-only payloads, obfuscated logic, binary internals and weight tensor payloads remain
   outside static inspection. A quiet isolated observation never proves safety and can increase
   risk.
-- No real gVisor/VM runtime, Docker image, live package registry, live model provider or full
-  end-to-end network test was exercised in this environment; adapters and isolation commands
-  are verified with deterministic fakes/fixtures. Cargo/npm/PyPI/OCI live registry auth and
-  signature/attestation verification require configured trust roots and host runtimes.
 - Optional Fickling adapter, zstd OCI layers, foreign layers and restricted worker execution
   for deeper HDF5 traversal remain unsupported/held with explicit reasons.
 - Org policy signatures use Ed25519 pure-stdlib implementation verified against RFC 8032 and
@@ -394,11 +473,6 @@ Codex final approval: **approved for the scope of the fifteen implementation rev
 - `ruff`, `mypy`, `shellcheck`, `semgrep`, `bandit` were not installed in this environment;
   checks relied on `py_compile`, `tools/ruleset.py --check`, generated registry check and the
   Python test suite.
-- The `build` wheel builder was not installed in system Python or `.venv`, so fresh wheel,
-  one-file binary and hardened-image smoke installs were not executed; `python3 -m
-  repobeagle --version` and `python3 repobeagle.py --version` both report `RepoBeagle 1.205.1`.
-  Run the packaging and image smoke checks on a build host with `build` and Docker before
-  publishing.
 - Gate/batch/org/audit/index/app/serve/MCP consume the same decision contract and org policy
   via shared resolution/environment propagation; deep per-request policy overrides for
   long-running service tenants require deploying separate processes/tenant state roots.
@@ -437,11 +511,15 @@ workers and adapts up to `--jobs`; OCI second image reused the unchanged base la
 cache hit and one changed-layer miss. Timings are environment-dependent and recorded in test
 output only (no telemetry).
 
-Uncovered/limited branches: live network registry/model/OCI exchanges, real Docker/gVisor/VM
-isolation runs, Cargo compiler invocation (explicitly prohibited in static tests), real
-cosign/tlog verification (distinct existing signed-report workflow retained), HDF5 deeper
-worker traversal, zstd/foreign OCI layers, and external notification delivery (validated with
-fake senders only).
+Covered here: Linux arm64 packaging (wheel, one-file binary, hardened image and normal Docker
+scanner), Docker-backed fast scans, public acquisition from GitHub/Hugging Face/npm/PyPI/Cargo/
+Docker Hub, the 50,000-file production rule-cache benchmark, and a controlled loopback
+notification receiver. Remaining uncovered/limited branches: gVisor/Kata/VM isolation,
+Bubblewrap/KVM (permission/runtime unavailable on this host), macOS/Windows/other architectures,
+private registries and ModelScope/OpenFace, real external notification destinations, Cargo
+compiler invocation (explicitly prohibited in static tests), real cosign/tlog verification
+(distinct existing signed-report workflow retained), HDF5 deeper worker traversal, and
+zstd/foreign OCI layers.
 
 State which ecosystem paths actually enforce inspected bytes: `get` quarantine verification and
 promotion decisions, sealed npm `npx` bin binding, prepared PyPI private environment binding,
@@ -451,6 +529,8 @@ local inventory copy verification and policy-gated consumer decisions. Advisory-
 `pnpm dlx`/`yarn dlx`/`bunx`, arbitrary commands with `--repo`, static inspection of unsupported
 formats, and direct external loaders outside opt-in wrappers.
 
-Outstanding risks: external security review of pure-Python Ed25519/canonicalization, live
-integration verification on supported hosts, and deployment-level tenant isolation for
-long-running multi-tenant services.
+Outstanding risks: independent external security review of the pure-Python Ed25519/
+canonicalization implementation; stronger isolation runtimes and non-Linux hosts remain
+unqualified; private/authenticated integrations and real external notifications remain
+unqualified; and deployment-level tenant isolation is still required for long-running
+multi-tenant services.

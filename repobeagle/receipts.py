@@ -83,6 +83,8 @@ def _decodepoint(s: bytes) -> tuple[int, int]:
     x = _xrecover(y)
     if (x & 1) != (s[31] >> 7):
         x = _P - x
+    if x == _P:
+        raise ValueError("noncanonical sign of zero")
     P = (x, y)
     if (-x * x + y * y - 1 - _D * x * x * y * y) % _P != 0:
         raise ValueError("point not on curve")
@@ -120,6 +122,8 @@ def ed25519_sign(seed: bytes, message: bytes) -> bytes:
 
 
 def ed25519_verify(public_key: bytes, message: bytes, signature: bytes) -> bool:
+    if not all(isinstance(v, bytes) for v in (public_key, message, signature)):
+        return False
     if len(public_key) != 32 or len(signature) != 64:
         return False
     try:
@@ -130,6 +134,9 @@ def ed25519_verify(public_key: bytes, message: bytes, signature: bytes) -> bool:
     S = int.from_bytes(signature[32:], "little")
     if S >= _L:
         return False
+    for point in (A, R):
+        if point == (0, 1) or _scalarmult(point, _L) != (0, 1):
+            return False
     k = int.from_bytes(_h(signature[:32] + public_key + message), "little") % _L
     return _encodepoint(_scalarmult(_B, S)) == _encodepoint(_edwards(R, _scalarmult(A, k)))
 
@@ -202,7 +209,12 @@ class CanonicalizationError(ValueError):
 
 
 def _utf16_key(key: str) -> bytes:
-    return key.encode("utf-16-be")
+    if not isinstance(key, str):
+        raise CanonicalizationError("object keys must be strings")
+    try:
+        return key.encode("utf-16-be")
+    except UnicodeEncodeError as exc:
+        raise CanonicalizationError("invalid unicode key") from exc
 
 
 def canonical_json_bytes(value: Any) -> bytes:

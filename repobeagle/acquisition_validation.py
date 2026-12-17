@@ -206,6 +206,9 @@ def _validate_content(
         return
     if manifest_obj is None:
         return
+    from .git_content import reconciled_archive
+    if manifest_obj.resolver == "git" and not reconciled_archive(manifest_obj):
+        bad("GIT_ARCHIVE_PROVENANCE_MISMATCH")
     entries = list(manifest_obj.entries)
     if not entries:
         bad("CONTENT_MANIFEST_EMPTY")
@@ -216,6 +219,8 @@ def _validate_content(
     seen_paths: set[str] = set()
     blob_by_path: dict[str, Mapping[str, Any]] = {}
     blob_ids: dict[str, tuple[str, int | None]] = {}
+    git_by_storage: dict[str, str] = {}
+    storage_by_git: dict[str, str] = {}
     for raw in raw_blobs:
         if not isinstance(raw, Mapping):
             bad("CONTENT_EVIDENCE_INVALID")
@@ -240,7 +245,9 @@ def _validate_content(
             continue
         if ":" not in expected_digest:
             expected_digest = f"{expected_algo}:{expected_digest}"
-        if not _digest_ok(expected_digest, expected_algo):
+        git = expected_algo == "git-sha1"
+        if not (re.fullmatch(r"git-sha1:[0-9a-f]{40}", expected_digest) if git
+                else _digest_ok(expected_digest, expected_algo)):
             bad("CONTENT_EXPECTATION_INVALID")
             continue
         if raw.get("verified") is not True:
@@ -249,8 +256,14 @@ def _validate_content(
         expected_field = raw.get("expected_digest")
         observed = raw.get("observed_digest")
         blob_id = raw.get("blob_id")
-        if not isinstance(digest, str) or digest != expected_digest:
+        if not (_digest_ok(digest, "sha256") if git else digest == expected_digest):
             bad("CONTENT_DIGEST_MISMATCH")
+        elif git:
+            # A deduplicated blob must have one consistent identity in both namespaces.
+            storage = digest.lower()
+            if (git_by_storage.setdefault(storage, expected_digest) != expected_digest
+                    or storage_by_git.setdefault(expected_digest, storage) != storage):
+                bad("CONTENT_GIT_IDENTITY_CONFLICT")
         if not isinstance(expected_field, str) or expected_field != expected_digest:
             bad("CONTENT_EXPECTED_DIGEST_MISMATCH")
         if not isinstance(observed, str) or observed != expected_digest:
@@ -259,7 +272,7 @@ def _validate_content(
             bad("CONTENT_BLOB_ID_MISSING")
         elif not _digest_ok(blob_id):
             bad("CONTENT_BLOB_ID_INVALID")
-        elif blob_id != expected_digest:
+        elif blob_id != digest:
             bad("CONTENT_BLOB_ID_MISMATCH")
         if isinstance(digest, str):
             prev = blob_ids.get(digest)

@@ -204,7 +204,8 @@ class OCIRegistry:
         resp = self._http(url, headers=headers, timeout=60, max_bytes=max_bytes)
         status = getattr(resp, "status", 200)
         if status == 401:
-            challenge = self._auth_challenge(getattr(resp, "headers", {}).get("WWW-Authenticate"))
+            response_headers = {k.lower(): v for k, v in (getattr(resp, "headers", {}) or {}).items()}
+            challenge = self._auth_challenge(response_headers.get("www-authenticate"))
             if challenge is None:
                 raise DependencyError("registry_auth", "registry requires unsupported authentication")
             tok = self._token(ref, challenge, getattr(resp, "headers", {}) or {})

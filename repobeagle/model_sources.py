@@ -332,7 +332,7 @@ class HFProvider(ModelProvider):
             snapshot.ref.repo_type, "models"
         )
         return (
-            f"{snapshot.ref.endpoint}/{kind}/{snapshot.ref.owner}/{snapshot.ref.name}/"
+            f"{snapshot.ref.endpoint}/{'' if kind == 'models' else kind + '/'}{snapshot.ref.owner}/{snapshot.ref.name}/"
             f"resolve/{snapshot.commit}/{urllib.parse.quote(f.path, safe='/')}"
         )
 
