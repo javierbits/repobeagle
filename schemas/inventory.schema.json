@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repobeagle.dev/schemas/inventory.schema.json",
+  "title": "RepoBeagle Inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "items", "unresolved", "totals"],
+  "properties": {
+    "schema": {"const": "inventory"},
+    "schema_version": {"const": 1},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "parent_id", "path", "original_path", "container_chain", "declared_format", "detected_formats", "interpreters", "executable", "logical_size", "materialized_ranges", "full_digest", "classification_confidence", "rule_applicability", "status", "gaps"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "parent_id": {"type": ["string", "null"]},
+          "path": {"type": "string"},
+          "original_path": {"type": "string"},
+          "container_chain": {"type": "array", "items": {"type": "string"}},
+          "declared_format": {"type": ["string", "null"]},
+          "detected_formats": {"type": "array", "items": {"type": "string"}},
+          "interpreters": {"type": "array", "items": {"type": "string"}},
+          "executable": {"type": "boolean"},
+          "logical_size": {"type": ["integer", "null"], "minimum": 0},
+          "materialized_ranges": {"type": "array", "items": {"type": "object"}},
+          "full_digest": {"type": ["string", "null"]},
+          "classification_confidence": {"enum": ["high", "medium", "low", "unknown"]},
+          "rule_applicability": {"type": "object"},
+          "status": {"type": "string"},
+          "gaps": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    },
+    "unresolved": {"type": "array", "items": {"type": "object"}},
+    "totals": {"type": "object"}
+  }
+}

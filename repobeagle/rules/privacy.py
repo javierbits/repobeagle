@@ -493,8 +493,178 @@ def lockfile_packages(p, text):
     return out
 
 
+VENDOR_TABLE_LINE_RE = re.compile(r'\s*\("(?:ads|analytics|session-replay|crash|apm|devtool)",')
+PIXEL_BEACON_RE = re.compile(
+    r"(?i)(src\s*=|href\s*=|url\(|content\s*=|\bpixel\b|\bbeacon\b|tracking)"
+)
+PIXEL_WEB_SUFFIXES = frozenset(
+    {
+        ".html",
+        ".htm",
+        ".css",
+        ".scss",
+        ".less",
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".vue",
+        ".svelte",
+        ".astro",
+        ".php",
+    }
+)
+
+
+def _split_top_alternatives(pattern):
+    """Split a regex pattern on top-level `|` (outside escapes, classes and groups)."""
+    out, buf, depth, i, in_class = [], [], 0, 0, False
+    while i < len(pattern):
+        ch = pattern[i]
+        if ch == "\\":
+            buf.append(pattern[i : i + 2])
+            i += 2
+            continue
+        if in_class:
+            buf.append(ch)
+            if ch == "]":
+                in_class = False
+            i += 1
+            continue
+        if ch == "[":
+            in_class = True
+            buf.append(ch)
+        elif ch == "(":
+            depth += 1
+            buf.append(ch)
+        elif ch == ")":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+        elif ch == "|" and depth == 0:
+            out.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    out.append("".join(buf))
+    return out
+
+
+def _branch_mandatory_literal(branch):
+    """Longest literal run that every match of `branch` must contain, or None.
+
+    Conservative: groups, character classes, alternations and optional quantifiers are
+    treated as non-mandatory; non-ASCII literals return None (fallback to the regex).
+    """
+    best = ""
+    cur = []
+    i = 0
+    n = len(branch)
+    while i < n:
+        ch = branch[i]
+        if ch == "\\":
+            nxt = branch[i + 1] if i + 1 < n else ""
+            if nxt and nxt.isalnum() and nxt not in "nrtfv":
+                # class/assertion escape (\d, \w, \b, ...): not a literal
+                if cur:
+                    run = "".join(cur)
+                    if len(run) > len(best):
+                        best = run
+                    cur = []
+                i += 2
+                continue
+            if nxt and ord(nxt) >= 128:
+                return None
+            cur.append(nxt)
+            i += 2
+            continue
+        if ch == "[":
+            if cur:
+                run = "".join(cur)
+                if len(run) > len(best):
+                    best = run
+                cur = []
+            j = i + 1
+            while j < n:
+                if branch[j] == "\\":
+                    j += 2
+                    continue
+                if branch[j] == "]":
+                    j += 1
+                    break
+                j += 1
+            i = j
+            continue
+        if ch == "(":
+            if cur:
+                run = "".join(cur)
+                if len(run) > len(best):
+                    best = run
+                cur = []
+            depth, j = 1, i + 1
+            while j < n and depth:
+                if branch[j] == "\\":
+                    j += 2
+                    continue
+                if branch[j] == "(":
+                    depth += 1
+                elif branch[j] == ")":
+                    depth -= 1
+                j += 1
+            i = j
+            continue
+        if ch in "^$.*+?{}|)":
+            if cur:
+                run = "".join(cur)
+                if len(run) > len(best):
+                    best = run
+                cur = []
+            i += 1
+            continue
+        if ord(ch) >= 128:
+            return None
+        cur.append(ch)
+        # A literal run followed by ? or * is optional, so it is not mandatory.
+        nxt = branch[i + 1] if i + 1 < n else ""
+        if nxt in "?*" or (nxt == "{" and branch[i + 2 : i + 3] == "0"):
+            cur = []
+        i += 1
+    if cur:
+        run = "".join(cur)
+        if len(run) > len(best):
+            best = run
+    return best.lower() if len(best) >= 2 and best.isascii() else None
+
+
+def _rule_literal_triggers(rx):
+    """Mandatory literal alternatives for an indexed rule, or None (unconditional fallback)."""
+    branches = _split_top_alternatives(rx.pattern)
+    out = []
+    for b in branches:
+        lit = _branch_mandatory_literal(b)
+        if lit is None:
+            return None
+        out.append(lit)
+    return tuple(sorted(set(out))) if out else None
+
+
+_RULE_TRIGGERS = [_rule_literal_triggers(rx) for _, _, _, rx in TELEMETRY_RULES]
+_ALL_TRIGGERS = sorted({t for trig in _RULE_TRIGGERS if trig for t in trig})
+_MASTER_TRIGGER_RE = (
+    re.compile("|".join(re.escape(t) for t in sorted(_ALL_TRIGGERS, key=len, reverse=True)), re.IGNORECASE)
+    if _ALL_TRIGGERS
+    else None
+)
+
+
 def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
-    """Collects one entry per vendor, first seen (file:line). No network, no code execution."""
+    """Collects one entry per vendor, first seen (file:line). No network, no code execution.
+
+    Invariant per-file classification is hoisted out of the line loop. Rules with a
+    conservatively proven mandatory ASCII literal trigger are skipped on ASCII lines
+    that cannot contain it; every other rule (and every non-ASCII line) runs the full
+    regex, preserving Unicode case-folding and multi-alternative semantics exactly.
+    """
     r = rel(root, p)
     if LOCKFILE_RE.search(r):  # transitive deps are not evidence of this repo phoning home
         for dep in lockfile_packages(p, text):
@@ -517,10 +687,11 @@ def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
                             "src": "lockfile",
                         }
         return
+    suffix = p.suffix.lower()
     # Prose mentions vendors without using them ("alternative to Sentry"), so only opt-outs count there.
     prose = (
-        p.suffix.lower() in PROSE_EXT
-        or (p.suffix.lower() == ".txt" and bool(re.search(r"(?i)(^|/)docs?/", r)))
+        suffix in PROSE_EXT
+        or (suffix == ".txt" and bool(re.search(r"(?i)(^|/)docs?/", r)))
         or bool(AUTHORS_FILE_RE.search(r))
         or bool(LICENSE_FILE_RE.search(r))
         or p.name == "CODEOWNERS"
@@ -528,6 +699,13 @@ def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
     test_src = bool(TEST_SRC_RE.search(r) or TEST_FILE_RE.search(r)) and not r.startswith(
         "tests/fixtures/"
     )
+    skip_vendor_scan = test_src or bool(I18N_FILE_RE.search(r)) or bool(GENERATED_DIR_RE.search(r))
+    pixel_web = suffix in PIXEL_WEB_SUFFIXES
+    rules = [
+        (kind, sev, vendor, rx, _RULE_TRIGGERS[idx], (vendor == "Tracking pixel" and not pixel_web))
+        for idx, (kind, sev, vendor, rx) in enumerate(TELEMETRY_RULES)
+    ]
+    fallback_rules = [rule for rule in rules if rule[4] is None]
     for i, line in enumerate(text.split("\n"), 1):
         if len(line) > 2000:
             continue
@@ -541,30 +719,27 @@ def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
                 optouts_code.add("Do-Not-Track")
         if prose or _is_comment(line):
             continue  # a comment mentioning a vendor is a note, not a request
-        if test_src or I18N_FILE_RE.search(r) or GENERATED_DIR_RE.search(r):
-            continue  # test/i18n/generated files list words that happen to match vendor names; shipped behaviour is what matters
-        if re.match(r'\s*\("(?:ads|analytics|session-replay|crash|apm|devtool)",', line):
+        if skip_vendor_scan:
+            continue  # test/i18n/generated files list words that happen to match vendor names
+        if VENDOR_TABLE_LINE_RE.match(line):
             continue  # a vendor table entry is a definition, not usage
-        for kind, sev, vendor, rx in TELEMETRY_RULES:
-            if vendor == "Tracking pixel" and p.suffix.lower() not in (
-                ".html",
-                ".htm",
-                ".css",
-                ".scss",
-                ".less",
-                ".js",
-                ".jsx",
-                ".ts",
-                ".tsx",
-                ".vue",
-                ".svelte",
-                ".astro",
-                ".php",
-            ):
-                if not re.search(
-                    r"(?i)(src\s*=|href\s*=|url\(|content\s*=|\bpixel\b|\bbeacon\b|tracking)", line
-                ):
+        ascii_line = line.isascii()
+        line_lower = line.lower() if ascii_line else ""
+        if ascii_line and _MASTER_TRIGGER_RE is not None and not _MASTER_TRIGGER_RE.search(line):
+            # No indexed rule can match this ASCII line; run only fallback rules.
+            active_rules = fallback_rules
+        else:
+            active_rules = rules
+        beacon_ok = None
+        for kind, sev, vendor, rx, triggers, needs_beacon in active_rules:
+            if needs_beacon:
+                if beacon_ok is None:
+                    beacon_ok = bool(PIXEL_BEACON_RE.search(line))
+                if not beacon_ok:
                     continue  # a literal like 1x1.png in test data is not a beacon
+            if ascii_line and triggers is not None:
+                if not any(t in line_lower for t in triggers):
+                    continue
             key = (kind, vendor, "direct")
             if key in telemetry:
                 if rx.search(line):

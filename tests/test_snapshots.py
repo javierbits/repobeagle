@@ -44,9 +44,24 @@ def check(name, ok, detail=""):
         fail = 1
 
 
+def _strip_volatile_safety(safety):
+    """Decision timestamps are evaluation-time metadata, not part of the report shape."""
+    if not isinstance(safety, dict):
+        return safety
+    out = json.loads(json.dumps(safety))
+    decisions = out.get("decisions")
+    if isinstance(decisions, dict):
+        for dec in decisions.values():
+            if isinstance(dec, dict) and isinstance(dec.get("validity"), dict):
+                dec["validity"].pop("evaluated_at", None)
+    return out
+
+
 def snapshot(d):
     """Canonical, environment-independent view of a report (see docstring)."""
-    meta = d.get("meta") or {}
+    meta = dict(d.get("meta") or {})
+    if "safety" in meta:
+        meta["safety"] = _strip_volatile_safety(meta["safety"])
     findings = [
         f
         for f in (d.get("findings") or [])

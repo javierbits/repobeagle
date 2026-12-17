@@ -49,3 +49,19 @@ findings, file paths, `file:line` locations, short snippets of the offending
 lines, the scanned commit and image provenance. No source file content beyond
 those snippets is published, and secrets reported by gitleaks are redacted
 (`--redact=60`).
+
+## Local safety state (T24–T28)
+
+Private state lives under `$XDG_STATE_HOME/repobeagle` (fallback
+`~/.local/state/repobeagle`; macOS inventory at
+`~/Library/Application Support/Repobeagle/inventory.sqlite3`), separate from disposable
+results cache under `$XDG_CACHE_HOME/repobeagle`. State directories are `0700` and
+database/snapshot/policy/receipt/watch-state files are `0600`. Local inventory stores
+digests, facts, private local paths and per-copy verification status; it never crawls the
+home directory and never uploads anything. `inventory forget` removes records only and never
+deletes files; staged blob purge needs explicit `--purge-staged --yes` and reference checks.
+`export_redacted` and `inventory list --redacted` omit private paths. Receipts exclude
+credentials, transient URLs, personal paths and raw snippets. `local-watch` notifications are
+off by default and require explicit configuration, an allowlisted public HTTPS destination and
+explicit authorization. Recheck and offline receipt verification send no inventory or data to
+any provider. See `docs/safety-release-notes.md` for retention, backup/restore and cleanup.

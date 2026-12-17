@@ -488,3 +488,45 @@ def cmd_release(a):
         return 1 if any(f["severity"] == "high" for f in drift) else 0
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+# --- T18: separate source, release, registry and distribution identities -----------
+def source_distribution_binding(
+    source_commit=None,
+    release_tag=None,
+    registry_version=None,
+    distribution_digest=None,
+    provenance_status=None,
+):
+    """Keep source commit, release tag, registry version, digest and provenance separate."""
+    from .sources import ArtifactIdentity
+
+    return ArtifactIdentity(
+        source_commit=source_commit,
+        release_tag=release_tag,
+        registry_version=registry_version,
+        distribution_digest=distribution_digest,
+        provenance=provenance_status,
+    ).to_dict()
+
+
+def compare_source_to_distribution(source, distribution):
+    """Report disagreements between a claimed source identity and a distribution identity."""
+    from .sources import ArtifactIdentity, compare_source_to_distribution as _cmp
+
+    def _coerce(v):
+        if isinstance(v, ArtifactIdentity):
+            return v
+        if isinstance(v, dict):
+            return ArtifactIdentity(
+                source_commit=v.get("source_commit"),
+                release_tag=v.get("release_tag"),
+                registry_version=v.get("registry_version"),
+                distribution_digest=v.get("distribution_digest"),
+                provenance=v.get("provenance"),
+                source_origin=v.get("source_origin"),
+                package_identity=v.get("package_identity"),
+            )
+        return ArtifactIdentity()
+
+    return _cmp(_coerce(source), _coerce(distribution))

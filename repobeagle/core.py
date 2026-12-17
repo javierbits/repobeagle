@@ -6,6 +6,7 @@ import os
 import re
 import signal
 import ssl
+import stat
 import sys
 import tempfile
 import threading
@@ -3283,11 +3284,19 @@ def _cache_root(name):
     return base / "repobeagle" / name
 
 
-def _cache_read(path, version=None):
-    """The parsed JSON object at `path`, or None. With `version`, a mismatched `cache_version` is a miss."""
+def _cache_read(path, version=None, max_bytes=64 * 1024 * 1024):
+    """The parsed JSON object at `path`, or None. Rejects symlinks, non-regular files, oversize and bad versions."""
+    p = Path(path)
     try:
-        d = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        st = p.lstat()
+        if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+            return None
+        if st.st_size > max_bytes:
+            return None
+        fd = os.open(str(p), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        with os.fdopen(fd, "r", encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError, UnicodeDecodeError):
         return None
     if not isinstance(d, dict):
         return None
@@ -3297,19 +3306,44 @@ def _cache_read(path, version=None):
 
 
 def _cache_write(path, payload, version=None):
-    """Atomic 0600 JSON write; a cache failure never fails the caller."""
+    """Atomic private 0600 JSON write; a cache failure never fails the caller.
+
+    Uses a unique same-directory temp file, exclusive create, fsync and replace so
+    concurrent writers cannot corrupt each other and a symlink destination is never
+    followed. The parent directory is created 0700.
+    """
     path = Path(path)
     data = dict(payload)
     if version is not None:
         data["cache_version"] = version
+    tmp = None
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".tmp")
-        tmp.write_text(json.dumps(data), encoding="utf-8")
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        try:
+            os.chmod(path.parent, 0o700)
+        except OSError:
+            pass
+        if path.exists() and path.is_symlink():
+            return
+        fd, tmp = tempfile.mkstemp(prefix=".tmp-", dir=str(path.parent))
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data))
+            fh.flush()
+            try:
+                os.fsync(fh.fileno())
+            except OSError:
+                pass
         os.chmod(tmp, 0o600)
         os.replace(tmp, path)
+        tmp = None
     except OSError:
         pass
+    finally:
+        if tmp:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
 
 
 TEST_PATH = re.compile(

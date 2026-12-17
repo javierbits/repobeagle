@@ -753,6 +753,22 @@ GREEN is evidence, not proof.
 
 def cmd_index(a):
     """Builds the signed public index from a curated list: never executes repository code."""
+    for attr, var in (
+        ("org_policy", "BEAGLE_ORG_POLICY_BUNDLE"),
+        ("org_trust", "BEAGLE_ORG_POLICY_TRUST"),
+        ("org_policy_cache", "BEAGLE_ORG_POLICY_CACHE"),
+        ("org_tenant", "BEAGLE_ORG_TENANT"),
+        ("org_audience", "BEAGLE_ORG_AUDIENCE"),
+        ("org_project", "BEAGLE_ORG_PROJECT"),
+        ("org_platform", "BEAGLE_ORG_PLATFORM"),
+    ):
+        val = getattr(a, attr, None)
+        if val:
+            os.environ[var] = str(val)
+    if getattr(a, "org_require_policy", False):
+        os.environ["BEAGLE_ORG_POLICY_REQUIRED"] = "1"
+    if getattr(a, "org_offline_grace", None) is not None:
+        os.environ["BEAGLE_ORG_OFFLINE_GRACE"] = str(a.org_offline_grace)
     out = Path(a.out)
     try:
         out.mkdir(parents=True, exist_ok=True)

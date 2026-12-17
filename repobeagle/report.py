@@ -37,6 +37,45 @@ _SARIF_LEVEL = {
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 
 
+def safety_block(d):
+    """meta.safety when present and readable; unknown schema versions stay display-only."""
+    meta = d.get("meta") if isinstance(d, dict) else None
+    safety = meta.get("safety") if isinstance(meta, dict) else None
+    return safety if isinstance(safety, dict) else None
+
+
+def safety_decisions(d):
+    """Sorted (action, decision) pairs from meta.safety, or []."""
+    safety = safety_block(d)
+    if not safety:
+        return []
+    decisions = safety.get("decisions")
+    if not isinstance(decisions, dict):
+        return []
+    out = []
+    for action in sorted(decisions):
+        dec = decisions[action]
+        if isinstance(dec, dict):
+            out.append((action, dec))
+    return out
+
+
+def _outcome_label(outcome):
+    return outcome if outcome in ("ALLOW", "REVIEW", "BLOCK", "INSUFFICIENT") else "UNKNOWN"
+
+
+def safety_schema_problem(d):
+    safety = safety_block(d)
+    if not safety:
+        return None
+    if safety.get("schema") != "report-safety":
+        return "unknown safety schema id"
+    ver = safety.get("schema_version")
+    if ver != 1:
+        return f"unknown safety schema version {ver!r}: display-only, authorization unavailable"
+    return None
+
+
 def _suppression_label(f):
     """Where a finding was accepted, why, and (for a policy waiver) who signed it."""
     sup = f.get("suppression") if isinstance(f.get("suppression"), dict) else {}
@@ -122,6 +161,23 @@ def sarif_report(d):
             "profile": meta.get("profile"),
             "privacy_mode": meta.get("privacy_mode"),
             "ruleset": meta.get("ruleset"),
+            **(
+                {
+                    "requested_action": meta["safety"].get("requested_action"),
+                    "enforcement": meta["safety"].get("enforcement"),
+                    "safety_schema_version": meta["safety"].get("schema_version"),
+                    "decisions": {
+                        a: {
+                            "outcome": dec.get("outcome"),
+                            "reason_codes": dec.get("reason_codes"),
+                            "next_step": dec.get("next_step"),
+                        }
+                        for a, dec in safety_decisions(d)
+                    },
+                }
+                if safety_block(d)
+                else {}
+            ),
         },
     }
     return {"$schema": SARIF_SCHEMA, "version": "2.1.0", "runs": [run]}
@@ -131,13 +187,33 @@ def markdown_report(d):
     """Renders a stored report as a Markdown table suitable for a PR comment. Pure."""
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     c = d.get("counts") or {}
+    raw_verdict = d.get("verdict")
+    verdict_label = str(raw_verdict) if raw_verdict not in (None, "") else "?"
+    if verdict_label not in ("GREEN", "YELLOW", "RED", "?"):
+        verdict_label = "UNKNOWN"
     out = [
-        f"## RepoBeagle: {d.get('verdict') or '?'}",
+        f"## RepoBeagle: {verdict_label}",
         "",
         f"`{meta.get('target', '?')}` · profile `{meta.get('profile', '?')}` · "
         f"{c.get('critical', 0)} critical / {c.get('high', 0)} high / {c.get('medium', 0)} medium / {c.get('low', 0)} low",
         "",
     ]
+    problem = safety_schema_problem(d)
+    if problem:
+        out += [f"> {problem}", ""]
+    decisions = safety_decisions(d)
+    if decisions:
+        requested = (safety_block(d) or {}).get("requested_action")
+        out += ["| Action | Outcome | Reasons | Next step |", "|---|---|---|---|"]
+        for action, dec in decisions:
+            mark = "**" if action == requested else ""
+            outcome = _outcome_label(dec.get("outcome"))
+            reasons = ", ".join(str(x) for x in dec.get("reason_codes") or []) or "-"
+            step = str(dec.get("next_step") or "").replace("|", "\\|")
+            out.append(
+                f"| {mark}{action}{mark} | {outcome} | `{reasons}` | {step} |"
+            )
+        out.append("")
     fs = [
         f
         for f in (d.get("findings") or [])
@@ -167,7 +243,9 @@ def html_report(d):
 
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     c = d.get("counts") or {}
-    verdict = str(d.get("verdict") or "?")
+    verdict = str(d.get("verdict") or "UNKNOWN")
+    if verdict not in ("GREEN", "YELLOW", "RED"):
+        verdict = "UNKNOWN"
     color = {"GREEN": "#1a7f37", "YELLOW": "#9a6700", "RED": "#cf222e"}.get(verdict, "#57606a")
     fs = [
         f for f in d.get("findings") or [] if isinstance(f, dict) and f.get("severity") in SEV_ORDER
@@ -205,6 +283,27 @@ def html_report(d):
         )
     notes = "".join(f"<li>{escape(str(n))}</li>" for n in d.get("notes") or [])
     counts = " · ".join(f"{escape(s)} {c.get(s, 0)}" for s in SEV_ORDER)
+    safety_rows = []
+    for action, dec in safety_decisions(d):
+        safety_rows.append(
+            "<tr><td>"
+            + escape(action)
+            + "</td><td>"
+            + escape(_outcome_label(dec.get("outcome")))
+            + "</td><td><code>"
+            + escape(", ".join(str(x) for x in dec.get("reason_codes") or []))
+            + "</code></td><td>"
+            + escape(str(dec.get("next_step") or ""))
+            + "</td></tr>"
+        )
+    safety_html = (
+        "<h2>Action decisions</h2><table><thead><tr><th>Action</th><th>Outcome</th>"
+        "<th>Reasons</th><th>Next step</th></tr></thead><tbody>"
+        + "".join(safety_rows)
+        + "</tbody></table>"
+        if safety_rows
+        else ""
+    )
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -236,6 +335,8 @@ def html_report(d):
         f"<h1>RepoBeagle: <span class='verdict'>{escape(verdict)}</span></h1>"
         f"<div class='facts'>{escape(' · '.join(facts))}</div>"
         f"<div class='facts'>{counts}</div>"
+        + (f"<div class='facts'>{escape(safety_schema_problem(d))}</div>" if safety_schema_problem(d) else "")
+        + safety_html
         + (f"<h2>Notes</h2><ul>{notes}</ul>" if notes else "")
         + (
             "<table><thead><tr><th>Severity</th><th>Rule</th><th>Location</th><th>Finding</th></tr></thead><tbody>"
@@ -411,7 +512,9 @@ def render_report(
     meta, findings, v, why, counts, notes, ai, use_color, maxn=40, min_sev="info", group_by=None
 ):
     C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
-    vc = {"RED": "1;41;97", "YELLOW": "1;43;30", "GREEN": "1;42;30"}[v]
+    vc = {"RED": "1;41;97", "YELLOW": "1;43;30", "GREEN": "1;42;30"}.get(v, "1;47;30")
+    if v not in ("RED", "YELLOW", "GREEN"):
+        v = "UNKNOWN"
     sc = {"critical": "1;91", "high": "91", "medium": "93", "low": "96", "info": "37"}
     tiers = meta.get("tiers") if isinstance(meta.get("tiers"), dict) else {}
     fast = tiers.get("mode") == "fast"
@@ -601,8 +704,22 @@ def render_report(
         if not_evaluated:
             parts.append("not evaluated: " + ", ".join(not_evaluated[:10]))
         print(C("1", "\nChecks run: ") + "; ".join(parts))
+    safety = meta.get("safety") if isinstance(meta.get("safety"), dict) else None
+    if safety:
+        problem = safety_schema_problem({"meta": meta})
+        print(C("1", "\nAction decisions:"))
+        if problem:
+            print(f"  {problem}")
+        requested = safety.get("requested_action")
+        for action, dec in safety_decisions({"meta": meta}):
+            mark = "*" if action == requested else " "
+            outcome = _outcome_label(dec.get("outcome"))
+            codes = ", ".join(str(x) for x in dec.get("reason_codes") or []) or "-"
+            print(f" {mark} {action:<16} {outcome:<12} {codes}")
+            if action == requested and dec.get("next_step"):
+                print(f"     next: {dec.get('next_step')}")
     print(C("1", "\nRecommended actions:"))
-    for a in ACTIONS[v]:
+    for a in ACTIONS.get(v, ACTIONS["GREEN"]):
         print(f"  - {a}")
     if notes:
         print(C("2", "\nNotes:"))

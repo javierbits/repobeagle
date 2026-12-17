@@ -66,16 +66,22 @@ SINGLE_COMPRESSION = {".gz": "gzip", ".xz": "xz", ".bz2": "bz2"}
 
 
 def archive_kind(path):
-    """'zip' | 'tar' | 'gzip' | 'xz' | 'bz2' | None (7z/zst/rar stay uninspectable)."""
-    name = str(path).lower()
-    if name.endswith(".zip"):
-        return "zip"
-    if name.endswith(TAR_EXTS):
-        return "tar"
-    for ext, kind in SINGLE_COMPRESSION.items():
-        if name.endswith(ext):
-            return kind
-    return None
+    """'zip' | 'tar' | 'gzip' | 'xz' | 'bz2' | None via the shared artifact adapter registry."""
+    from .artifacts import detect_format
+
+    fmt = detect_format(path)
+    return {
+        "zip": "zip",
+        "jar": "zip",
+        "wheel": "zip",
+        "keras": "zip",
+        "tar": "tar",
+        "crate": "tar",
+        "npm-tarball": "tar",
+        "gzip": "gzip",
+        "xz": "xz",
+        "bz2": "bz2",
+    }.get(fmt or "")
 
 
 def _safe_member_path(name):
@@ -106,142 +112,50 @@ def _copy_bounded(reader, out_path, limit):
 
 
 def safe_extract(archive, dest):
-    """Extract one level of a zip/tar (or single-file .gz/.xz/.bz2) into `dest` under strict limits.
+    """Extract an archive through the common adapter registry into a private destination.
 
-    Rejects absolute and `..` members, never creates or follows symlinks (they are recorded), caps the
-    entry count, per-entry size and total bytes, and stops cleanly when a cap is hit. Returns a summary;
-    the archive itself is never extracted on the host beyond `dest`.
+    Keeps the legacy summary shape while sharing canonical path validation, conflict
+    detection, nesting and budget accounting with the artifact adapters.
     """
-    import bz2
-    import gzip
-    import lzma
-    import stat
-    import tarfile
+    from .artifacts import extract_archive
+    from .budgets import Budget
 
     archive = Path(archive)
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
-    kind = archive_kind(archive)
-    summary = {
+    budget = Budget.create(
+        {
+            "entry_count": int(ARCHIVE_MAX_ENTRIES),
+            "archive_entry_bytes": int(ARCHIVE_MAX_ENTRY_BYTES),
+            "expanded_bytes": int(ARCHIVE_MAX_TOTAL_BYTES),
+        }
+    )
+    res = extract_archive(archive, dest, budget=budget)
+    fmt = res.get("format")
+    legacy_fmt = {
+        "zip": "zip",
+        "jar": "zip",
+        "wheel": "zip",
+        "keras": "zip",
+        "tar": "tar",
+        "crate": "tar",
+        "npm-tarball": "tar",
+        "gzip": "gzip",
+        "xz": "xz",
+        "bz2": "bz2",
+    }.get(fmt)
+    return {
         "archive": str(archive),
-        "format": kind,
-        "encrypted": False,
-        "entries": 0,
-        "extracted": 0,
-        "bytes": 0,
-        "truncated": False,
-        "skipped": [],
+        "format": legacy_fmt,
+        "encrypted": bool(res.get("encrypted")),
+        "entries": int(res.get("entries") or 0),
+        "extracted": int(res.get("extracted") or 0),
+        "bytes": int(res.get("bytes") or 0),
+        "truncated": bool(res.get("truncated")),
+        "skipped": list(res.get("skipped") or []),
     }
 
-    def skip(name, reason):
-        if len(summary["skipped"]) < 25:
-            summary["skipped"].append({"name": str(name), "reason": reason})
 
-    def room():
-        return (
-            summary["bytes"] < ARCHIVE_MAX_TOTAL_BYTES
-            and summary["extracted"] < ARCHIVE_MAX_ENTRIES
-        )
-
-    if kind == "zip":
-        if zip_encrypted(archive):
-            summary["encrypted"] = True
-            return summary
-        with zipfile.ZipFile(archive) as z:
-            infos = z.infolist()
-            summary["entries"] = len(infos)
-            for info in infos:
-                name = info.filename
-                if not room():
-                    summary["truncated"] = True
-                    skip(name, "size/entry budget reached")
-                    continue
-                relp = (
-                    _safe_member_path(name.rstrip("/"))
-                    if info.is_dir()
-                    else _safe_member_path(name)
-                )
-                if relp is None:
-                    skip(name, "absolute or '..' path")
-                    continue
-                mode = info.external_attr >> 16
-                if stat.S_ISLNK(mode):
-                    skip(name, "symlink (recorded, not created)")
-                    continue
-                if info.is_dir():
-                    (dest / relp).mkdir(parents=True, exist_ok=True)
-                    continue
-                if info.file_size > ARCHIVE_MAX_ENTRY_BYTES:
-                    skip(name, f"entry larger than {ARCHIVE_MAX_ENTRY_BYTES} bytes")
-                    continue
-                remaining = min(ARCHIVE_MAX_ENTRY_BYTES, ARCHIVE_MAX_TOTAL_BYTES - summary["bytes"])
-                with z.open(info) as src:
-                    written, complete = _copy_bounded(src, dest / relp, remaining)
-                summary["bytes"] += written
-                summary["extracted"] += 1
-                if not complete:
-                    summary["truncated"] = True
-                    skip(name, "entry truncated at the byte budget")
-                if written < info.file_size:
-                    summary["truncated"] = True
-    elif kind == "tar":
-        with tarfile.open(archive, mode="r:*") as tf:
-            members = tf.getmembers()
-            summary["entries"] = len(members)
-            for m in members:
-                if not room():
-                    summary["truncated"] = True
-                    skip(m.name, "size/entry budget reached")
-                    continue
-                if m.isdir():
-                    relp = _safe_member_path(m.name)
-                    if relp:
-                        (dest / relp).mkdir(parents=True, exist_ok=True)
-                    continue
-                if m.issym() or m.islnk():
-                    skip(m.name, "symlink/hardlink (recorded, not created)")
-                    continue
-                if not m.isfile():
-                    skip(m.name, "special file (not extracted)")
-                    continue
-                relp = _safe_member_path(m.name)
-                if relp is None:
-                    skip(m.name, "absolute or '..' path")
-                    continue
-                if m.size > ARCHIVE_MAX_ENTRY_BYTES:
-                    skip(m.name, f"entry larger than {ARCHIVE_MAX_ENTRY_BYTES} bytes")
-                    continue
-                tsrc = tf.extractfile(m)
-                if tsrc is None:
-                    skip(m.name, "unreadable member")
-                    continue
-                remaining = min(ARCHIVE_MAX_ENTRY_BYTES, ARCHIVE_MAX_TOTAL_BYTES - summary["bytes"])
-                with tsrc:
-                    written, complete = _copy_bounded(tsrc, dest / relp, remaining)
-                summary["bytes"] += written
-                summary["extracted"] += 1
-                if not complete:
-                    summary["truncated"] = True
-                    skip(m.name, "entry truncated at the byte budget")
-    elif kind in SINGLE_COMPRESSION:
-        out_name = re.sub(r"\.(gz|xz|bz2)$", "", archive.name)
-        try:
-            if kind == "gzip":
-                csrc = gzip.open(archive, "rb")
-            elif kind == "xz":
-                csrc = lzma.open(archive, "rb")
-            else:
-                csrc = bz2.open(archive, "rb")
-            with csrc:
-                written, complete = _copy_bounded(csrc, dest / out_name, ARCHIVE_MAX_ENTRY_BYTES)
-            summary.update({"entries": 1, "extracted": 1, "bytes": written})
-            if not complete:
-                summary["truncated"] = True
-                skip(out_name, "entry truncated at the byte budget")
-        except (OSError, EOFError) as ex:
-            summary["truncated"] = True
-            skip(archive.name, f"unreadable {kind} stream: {ex}")
-    return summary
 
 
 # ----------------------------------------------------------------------------
@@ -368,14 +282,93 @@ def _lfs_download(base, oid, size, timeout=30):
     return href, action.get("header") or {}
 
 
-def _lfs_prefix(href, headers, n, timeout=30):
+def _parse_content_range_local(value):
+    if not value or not value.lower().startswith("bytes "):
+        raise ValueError(f"unsupported Content-Range {value!r}")
+    span, _, total_s = value[6:].strip().partition("/")
+    start_s, _, end_s = span.partition("-")
+    start, end = int(start_s), int(end_s)
+    total = None if total_s in ("", "*") else int(total_s)
+    if start < 0 or end < start or (total is not None and end >= total):
+        raise ValueError(f"invalid Content-Range {value!r}")
+    return start, end, total
+
+
+_RANGE_CACHE: dict[tuple[str, int, int, str], bytes] = {}
+_RANGE_CACHE_MAX = 64
+
+
+def _lfs_range(href, headers, start, end, timeout=30, expected_total=None, validators=None):
+    """Fetch a validated byte range. Returns (body, meta).
+
+    A 206 must start at the requested start and not exceed the requested end, with a
+    matching total when known. A 200 is accepted only for a prefix from zero (bounded);
+    it is never appended as a suffix. ETag/Last-Modified changes are rejected.
+    """
     if urllib.parse.urlsplit(href).scheme not in ("https", "http"):
         raise ValueError(f"LFS download href must be http(s): {href!r}")
+    if start < 0 or end < start:
+        raise ValueError(f"invalid byte range {start}-{end}")
     h = dict(headers or {})
     h.setdefault("User-Agent", f"repobeagle/{VERSION}")
-    h["Range"] = f"bytes=0-{max(0, n - 1)}"
-    with urllib.request.urlopen(urllib.request.Request(href, headers=h), timeout=timeout) as resp:
-        return resp.read(n)
+    h["Range"] = f"bytes={start}-{end}"
+    want = end - start + 1
+    req = urllib.request.Request(href, headers=h)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        status = int(getattr(resp, "status", None) or getattr(resp, "code", 200) or 200)
+        rh = getattr(resp, "headers", None)
+        hdrs = {str(k): str(v) for k, v in rh.items()} if rh is not None and hasattr(rh, "items") else {}
+        # Read at most the bounded requested span (+1 to detect an over-long response).
+        body = resp.read(want + 1) if status == 206 or start == 0 else resp.read(0)
+    if status == 206:
+        cr = _parse_content_range_local(
+            next((v for k, v in hdrs.items() if k.lower() == "content-range"), "")
+        )
+        cr_start, cr_end, cr_total = cr
+        if cr_start != start or cr_end > end:
+            raise ValueError(f"range mismatch: requested {start}-{end}, got {cr_start}-{cr_end}")
+        if expected_total is not None and cr_total is not None and cr_total != expected_total:
+            raise ValueError(f"object total changed: {expected_total} -> {cr_total}")
+        if len(body) != cr_end - cr_start + 1:
+            raise ValueError(f"short read: got {len(body)} bytes for {cr_end - cr_start + 1}")
+        meta = {
+            "status": 206,
+            "start": cr_start,
+            "end": cr_end,
+            "total": cr_total,
+            "etag": next((v for k, v in hdrs.items() if k.lower() == "etag"), None),
+            "last_modified": next((v for k, v in hdrs.items() if k.lower() == "last-modified"), None),
+            "range_ignored": False,
+        }
+    elif status == 200:
+        if start != 0:
+            raise ValueError("server ignored a non-zero range; refusing to append as suffix")
+        if len(body) > want:
+            body = body[:want]  # bounded prefix from zero; never appended as a suffix
+        meta = {
+            "status": 200,
+            "start": 0,
+            "end": max(0, len(body) - 1),
+            "total": len(body) if len(body) >= want else None,
+            "etag": next((v for k, v in hdrs.items() if k.lower() == "etag"), None),
+            "last_modified": next((v for k, v in hdrs.items() if k.lower() == "last-modified"), None),
+            "range_ignored": True,
+        }
+    else:
+        raise ValueError(f"unexpected HTTP status {status} for range request")
+    if validators:
+        for key, hdr in (("etag", "etag"), ("last_modified", "last-modified")):
+            if validators.get(key) and meta.get(key) and validators[key] != meta[key]:
+                raise ValueError(f"object changed during ranged read ({hdr})")
+    return body, meta
+
+
+def _lfs_prefix(href, headers, n, timeout=30):
+    """Bounded prefix from zero (kept for existing callers/tests)."""
+    if n <= 0:
+        return b""
+    body, _ = _lfs_range(href, headers, 0, n - 1, timeout=timeout)
+    return body
 
 
 def _sparse_size(p, size):
@@ -428,36 +421,101 @@ def materialize_model_headers(root, target):
             continue
         limit = max(1, min(size, GGUF_MAX_BYTES))
         suffix = p.suffix.lower()
+        validators: dict[str, str] = {}
         try:
             if suffix == ".safetensors":
-                head = _lfs_prefix(href, headers, min(16, limit))
-                n = int.from_bytes(head[:8], "little") if len(head) >= 8 else 0
-                want = min(8 + n, limit) if n else 16
-                buf = head[:want] if len(head) >= want else _lfs_prefix(href, headers, want)
-                _atomic_write(p, buf[:want])
+                # Read the 8-byte length first, then only the missing header bytes.
+                first, meta = _lfs_range(
+                    href, headers, 0, min(7, limit - 1), expected_total=size
+                )
+                validators = {
+                    k: meta.get(k)
+                    for k in ("etag", "last_modified")
+                    if meta.get(k)
+                }
+                buf = bytearray(first)
+                n = int.from_bytes(bytes(buf[:8]), "little") if len(buf) >= 8 else 0
+                want = min(8 + n, limit) if n else min(16, limit)
+                if len(buf) < want:
+                    if meta.get("range_ignored") and len(buf) < want:
+                        # Server ignored ranges and supplied only a bounded prefix; cannot
+                        # append a second response from zero as a suffix.
+                        _atomic_write(p, bytes(buf))
+                        _sparse_size(p, size)
+                        done += 1
+                        continue
+                    more, _ = _lfs_range(
+                        href,
+                        headers,
+                        len(buf),
+                        want - 1,
+                        expected_total=size,
+                        validators=validators,
+                    )
+                    buf.extend(more)
+                _atomic_write(p, bytes(buf[:want]))
                 _sparse_size(p, size)
                 done += 1
                 continue
             if suffix != ".gguf":
                 want = min(1 << 20, limit)
-                _atomic_write(p, _lfs_prefix(href, headers, want))
+                buf, _ = _lfs_range(href, headers, 0, want - 1, expected_total=size)
+                _atomic_write(p, buf[:want])
                 done += 1
                 continue
         except Exception:
             continue
-        want = min(1 << 20, limit)
-        while True:
-            try:
-                buf = _lfs_prefix(href, headers, want)
-            except Exception:
-                buf = None
-                break
-            _, consumed, complete, error = parse_header(buf, GGUF_MAX_BYTES)
-            if complete or error or len(buf) < want or want >= limit:
-                _atomic_write(p, buf[:consumed] if complete else buf)
+        # GGUF: disjoint growth steps 1/4/16/32 MiB; never re-fetch bytes already held.
+        buf = bytearray()
+        try:
+            for target in (1 << 20, 4 << 20, 16 << 20, 32 << 20):
+                target = min(target, limit)
+                if len(buf) >= target:
+                    break
+                if len(buf) == 0:
+                    body, meta = _lfs_range(
+                        href, headers, 0, target - 1, expected_total=size
+                    )
+                    buf.extend(body)
+                    validators = {
+                        k: meta.get(k) for k in ("etag", "last_modified") if meta.get(k)
+                    }
+                    if meta.get("range_ignored"):
+                        # One bounded prefix from zero; stop if it did not complete.
+                        _, consumed, complete, error = parse_header(bytes(buf), GGUF_MAX_BYTES)
+                        if complete or error or len(buf) < target:
+                            _atomic_write(p, bytes(buf[:consumed]) if complete else bytes(buf))
+                            done += 1
+                            break
+                        continue
+                else:
+                    start = len(buf)
+                    body, meta = _lfs_range(
+                        href,
+                        headers,
+                        start,
+                        target - 1,
+                        expected_total=size,
+                        validators=validators,
+                    )
+                    buf.extend(body)
+                _, consumed, complete, error = parse_header(bytes(buf), GGUF_MAX_BYTES)
+                if complete or error:
+                    _atomic_write(p, bytes(buf[:consumed]) if complete else bytes(buf))
+                    done += 1
+                    break
+                if target >= limit:
+                    _atomic_write(p, bytes(buf))
+                    done += 1
+                    break
+            else:
+                _atomic_write(p, bytes(buf))
                 done += 1
-                break
-            want = min(want * 4, limit)
+        except Exception:
+            if buf:
+                _atomic_write(p, bytes(buf))
+                done += 1
+            continue
     return done
 
 

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repobeagle.dev/schemas/decision.schema.json",
+  "title": "RepoBeagle Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "action", "outcome", "reason_codes", "decisive_evidence_ids", "missing_checks", "next_step", "policy_digest", "subject_digest", "required_environment", "validity", "enforcement", "risk", "details"],
+  "properties": {
+    "schema": {"const": "decision"},
+    "schema_version": {"const": 1},
+    "action": {"enum": ["download", "extract", "open", "install", "load", "execute", "inspect-isolated"]},
+    "outcome": {"enum": ["ALLOW", "REVIEW", "BLOCK", "INSUFFICIENT"]},
+    "reason_codes": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "decisive_evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "missing_checks": {"type": "array", "items": {"type": "string"}},
+    "next_step": {"type": "string", "minLength": 1},
+    "policy_digest": {"type": "string"},
+    "subject_digest": {"type": "string"},
+    "required_environment": {"type": "object"},
+    "validity": {"type": "object"},
+    "enforcement": {"enum": ["enforced", "advisory", "unavailable"]},
+    "risk": {"enum": ["GREEN", "YELLOW", "RED"]},
+    "details": {"type": "array", "items": {"type": "object"}}
+  }
+}

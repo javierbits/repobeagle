@@ -353,8 +353,23 @@ def scan_repositories(packages, a, notes):
                     argv.append("--" + flag.replace("_", "-"))
             if getattr(a, "max_seconds", None) is not None:
                 argv += ["--max-seconds", str(a.max_seconds)]
+            env = {}
+            for attr, var in (
+                ("org_policy", "BEAGLE_ORG_POLICY_BUNDLE"),
+                ("org_trust", "BEAGLE_ORG_POLICY_TRUST"),
+                ("org_policy_cache", "BEAGLE_ORG_POLICY_CACHE"),
+                ("org_tenant", "BEAGLE_ORG_TENANT"),
+                ("org_audience", "BEAGLE_ORG_AUDIENCE"),
+                ("org_project", "BEAGLE_ORG_PROJECT"),
+                ("org_platform", "BEAGLE_ORG_PLATFORM"),
+            ):
+                val = getattr(a, attr, None)
+                if val:
+                    env[var] = str(val)
+            if getattr(a, "org_require_policy", False):
+                env["BEAGLE_ORG_POLICY_REQUIRED"] = "1"
             try:
-                r = subprocess.run(argv, capture_output=True, text=True, timeout=3600)
+                r = subprocess.run(argv, capture_output=True, text=True, timeout=3600, env={**os.environ, **env})
             except subprocess.TimeoutExpired:
                 return repo, {"error": "scan timed out after 3600 s"}
             try:

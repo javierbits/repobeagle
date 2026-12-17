@@ -1,0 +1,55 @@
+{
+  "schema": "repobeagle-receipt-test-vectors",
+  "schema_version": 1,
+  "vectors": [
+    {
+      "name": "ed25519-canonical-v1",
+      "private_key_seed_hex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "public_key_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "key_id": "ed25519:21fe31dfa154a261",
+      "canonical_sha256": "sha256:c499f98036687728634a8ea399ca6b6b8ed830ffcb2a9f174d5b0b2e5e20fb2a",
+      "signature_base64": "+ieU/LqK2bfQqMLL0zbodwB68LF+e7jsbfWdk6mqep1oVhUc8mBN44Uz025EIXwC2aNc1CiiNBX5o1TGxxeRAg==",
+      "bundle": {
+        "schema": "repobeagle-receipt-bundle",
+        "schema_version": 1,
+        "alg": "ed25519",
+        "issuer": "test-issuer",
+        "key_id": "ed25519:21fe31dfa154a261",
+        "receipt_sha256": "sha256:c499f98036687728634a8ea399ca6b6b8ed830ffcb2a9f174d5b0b2e5e20fb2a",
+        "signature": "+ieU/LqK2bfQqMLL0zbodwB68LF+e7jsbfWdk6mqep1oVhUc8mBN44Uz025EIXwC2aNc1CiiNBX5o1TGxxeRAg==",
+        "signer_reference": "test-issuer/ed25519:21fe31dfa154a261"
+      },
+      "payload": {
+        "action": "download",
+        "artifact_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "canonical_origin": "hf://example/model",
+        "component_graph_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "dependency_graph_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "enforcement_state": "enforced",
+        "exceptions": [],
+        "expires_at": "2026-01-02T00:00:00Z",
+        "image": "ghcr.io/javierbits/repobeagle@sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "inspection_depth": "static",
+        "issued_at": "2026-01-01T00:00:00Z",
+        "manifest_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "observed_integrity": {
+          "verified": true
+        },
+        "parser_versions": {
+          "gguf": "1"
+        },
+        "policy_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "report_fingerprint": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resolved_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result": "ALLOW",
+        "ruleset": "r1",
+        "scanner_versions": {
+          "repobeagle": "1.205.1"
+        },
+        "schema": "repobeagle-receipt",
+        "schema_version": 1,
+        "signer_reference": "test-issuer/ed25519:21fe31dfa154a261"
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -45,7 +46,14 @@ from .core import (
     redact_pii,
     rel,
 )
-from .fetch import WEB_UA, _local_image_digest, _web_get, safe_extract
+from .evidence import (
+    EVIDENCE_RULES,
+    InspectionEvents,
+    build_ledger_from_events,
+    check_applicable,
+)
+from .fetch import WEB_UA, _local_image_digest, _web_get, docker_ok, safe_extract
+from .modelmeta import WEIGHT_EXT
 from .rules.agent import run_agent_checks
 from .rules.privacy import RULESET
 
@@ -156,9 +164,18 @@ def _gitleaks_limits(src):
     return None
 
 
+def _trusted_gitleaks_config(out):
+    """A pinned gitleaks config outside the scanned tree (consumer mode ignores repo config)."""
+    cfg = Path(out) / "gitleaks-trusted.toml"
+    if not cfg.exists():
+        cfg.write_text("[extend]\nuseDefault = true\n", encoding="utf-8")
+    return cfg
+
+
 def scan_gitleaks(src, out):
     rp = Path(out) / "gitleaks.json"
     limits = _gitleaks_limits(src)
+    trusted = os.environ.get("BEAGLE_TRUSTED_SCANNER_CONFIG", "").lower() in ("1", "true", "yes")
     res = _run(
         [
             "gitleaks",
@@ -176,6 +193,7 @@ def scan_gitleaks(src, out):
             "--no-banner",
             "--log-level",
             "error",
+            *(["--config", str(_trusted_gitleaks_config(out))] if trusted else []),
             *(["--max-target-megabytes", str(limits[0])] if limits else []),
         ]
     )
@@ -510,13 +528,23 @@ def scan_capabilities(root, trace=None):
                         "verified": True,
                         "source": "trace",
                     }
-    return {
+    result = {
         "files": files,
         **{
             k: sorted(v.values(), key=lambda e: (-e["count"], e["value"]))[:CAP_LIMIT]
             for k, v in caps.items()
         },
     }
+    try:
+        from .capability_graph import build_capability_graph
+
+        graph = build_capability_graph(root, trace=trace).to_dict()
+        result["graph"] = graph
+        result["entry_points"] = graph.get("entry_points") or []
+        result["explanations"] = graph.get("explanations") or {}
+    except Exception as ex:
+        result["graph"] = {"schema": "capability-graph", "schema_version": 1, "error": f"{type(ex).__name__}: {ex}", "nodes": [], "edges": []}
+    return result
 
 
 COVERAGE_EXTS = (
@@ -590,43 +618,99 @@ LANG_BY_EXT = {
 
 
 def scan_coverage(root):
-    """What the scan actually inspected: source bytes, skipped reasons, and which languages it never read. Never executes code."""
+    """What the scan actually inspected: source bytes, skip reasons, language blind spots.
+
+    Language inspection is counted only after a file is actually read and parsed as text.
+    Model containers are tracked in their own dimension and never inflate text or payload
+    coverage. The legacy keys stay stable for existing readers; the separated dimensions
+    are exposed under `dimensions`.
+    """
     total = scanned = 0
     bytes_total = bytes_scanned = 0
     reasons = {"archive": 0, "binary": 0, "oversize": 0, "unreadable": 0, "unsupported": 0}
+    deferred = 0
+    excluded = 0
+    model_files = 0
     exts: dict[str, int] = {}
     languages: dict[str, dict[str, int]] = {"inspected": {}, "no_rules": {}}
+    dims = {
+        "manifest": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
+        "text": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
+        "archive": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
+        "model": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
+        "payload": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
+        "dependency": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
+    }
+    model_prefix_bytes = 0
     for p in iter_files(root):
         total += 1
+        dims["manifest"]["eligible"] += 1
         try:
-            size = p.stat().st_size
+            st = p.stat()
+            size = st.st_size
         except OSError:
-            size = 0
+            reasons["unreadable"] += 1
+            dims["manifest"]["failed"] += 1
+            continue
         bytes_total += size
         ext = p.suffix.lower()
         lang = LANG_BY_EXT.get(ext)
-        if lang:
-            bucket = languages["inspected" if ext in COVERAGE_EXTS else "no_rules"]
-            bucket[lang] = bucket.get(lang, 0) + 1
         if ext in ARCHIVE_EXT:
             reasons["archive"] += 1
+            dims["archive"]["eligible"] += 1
+            dims["archive"]["skipped"] += 1
+            dims["manifest"]["inspected"] += 1
+            if lang:
+                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
             continue
         if ext in BINARY_EXT:
             reasons["binary"] += 1
+            dims["manifest"]["inspected"] += 1
+            if lang:
+                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
+            continue
+        if ext in WEIGHT_EXT:
+            model_files += 1
+            dims["model"]["eligible"] += 1
+            dims["model"]["inspected"] += 1
+            dims["payload"]["eligible"] += 1
+            dims["payload"]["partial" if size > 0 else "inspected"] += 1
+            dims["manifest"]["inspected"] += 1
+            if lang:
+                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
             continue
         if ext not in COVERAGE_EXTS:
             reasons["unsupported"] += 1
+            dims["manifest"]["inspected"] += 1
             exts[ext or "(none)"] = exts.get(ext or "(none)", 0) + 1
+            if lang:
+                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
             continue
         if size > MAX_FILE:
             reasons["oversize"] += 1
+            dims["text"]["eligible"] += 1
+            dims["text"]["skipped"] += 1
+            dims["manifest"]["inspected"] += 1
+            if lang:
+                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
             continue
         text = read_text(p)
         if text is None:
             reasons["binary"] += 1
+            dims["text"]["eligible"] += 1
+            dims["text"]["skipped"] += 1
+            dims["manifest"]["inspected"] += 1
+            if lang:
+                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
             continue
         scanned += 1
         bytes_scanned += size
+        dims["text"]["eligible"] += 1
+        dims["text"]["inspected"] += 1
+        dims["manifest"]["inspected"] += 1
+        if lang:
+            bucket = languages["inspected"]
+            bucket[lang] = bucket.get(lang, 0) + 1
     pct = round(100.0 * bytes_scanned / bytes_total, 1) if bytes_total else 100.0
     return {
         "files_total": total,
@@ -635,6 +719,11 @@ def scan_coverage(root):
         "bytes_scanned": bytes_scanned,
         "bytes_scanned_pct": pct,
         "skipped": reasons,
+        "deferred": deferred,
+        "excluded": excluded,
+        "model_files": model_files,
+        "model_prefix_bytes": model_prefix_bytes,
+        "dimensions": dims,
         "unscanned_extensions": sorted(exts.items(), key=lambda kv: (-kv[1], kv[0]))[:12],
         "languages": {
             k: dict(sorted(v.items(), key=lambda kv: (-kv[1], kv[0]))[:12])
@@ -644,49 +733,113 @@ def scan_coverage(root):
 
 
 # --- Content-addressed analysis cache -------------------------------------------------
-CACHE_VERSION = 1
+CACHE_VERSION = 2
+CACHE_SCHEMA = 2
 
 
-def tree_digest(root):
-    """sha256 content address of a local tree: sorted paths, sizes and (bounded) file bytes."""
+def tree_digest(root, full=True, ranges=None):
+    """sha256 identity of a local tree.
+
+    With `full=True` (default) every byte of every regular file is hashed: a same-size
+    change outside a sample window always changes the identity. `ranges` is a separate
+    inspected-ranges digest and is never used as a full identity. Sparse holes are still
+    read as their logical zero bytes; callers with huge sparse fixtures use the
+    inventory snapshot digest instead.
+    """
+    if not full:
+        return range_digest(root, ranges or [])
     h = hashlib.sha256()
     root = Path(root)
     for p in sorted(iter_files(root)):
         try:
-            st = p.stat()
+            st = p.lstat()
         except OSError:
+            continue
+        if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
             continue
         h.update(rel(root, p).encode("utf-8") + b"\0" + str(st.st_size).encode() + b"\0")
         try:
             with open(p, "rb") as fh:
-                if st.st_size <= MAX_FILE:
-                    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-                        h.update(chunk)
-                else:  # oversize: size plus head/tail bytes
-                    h.update(fh.read(65536))
-                    fh.seek(max(0, st.st_size - 65536))
-                    h.update(fh.read(65536))
+                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                    h.update(chunk)
         except OSError:
             h.update(b"<unreadable>")
         h.update(b"\0")
     return h.hexdigest()
 
 
+def range_digest(root, ranges):
+    """Digest of explicitly inspected byte ranges; never a full-content identity."""
+    h = hashlib.sha256()
+    for r in sorted(ranges or [], key=lambda x: (str(x.get("path", "")), x.get("start", 0))):
+        h.update(
+            json.dumps(
+                {
+                    "path": r.get("path"),
+                    "start": r.get("start"),
+                    "end": r.get("end"),
+                },
+                sort_keys=True,
+            ).encode()
+        )
+    return "ranges:" + h.hexdigest()
+
+
+def scanner_versions_snapshot():
+    """Availability and versions of the external scanners that can change cached facts."""
+    out = {}
+    for name in ("gitleaks", "semgrep", "guarddog", "bandit"):
+        out[name] = {"available": shutil.which(name) is not None, "version": tool_version(name)}
+    return out
+
+
 def analysis_cache_key(
-    src, commit, use_docker, since=None, config_sha="", fast=False, secrets=False
+    src,
+    commit,
+    use_docker,
+    since=None,
+    config_sha="",
+    fast=False,
+    secrets=False,
+    *,
+    policy_digest="",
+    scan_mode="full",
+    settings="",
+    limits="",
+    platform="",
+    header_state="",
+    parser_versions="",
+    image_digest=None,
+    tool_versions=None,
 ):
-    """Content-addressed key: tree (commit for git targets), ruleset, image, mode, scope, tool and policy config."""
+    """Content-addressed key over every input that can change cached facts.
+
+    Profile, display filters and other presentation-only choices are deliberately not
+    part of the key: the cache stores raw findings and the profile re-filters them.
+    """
+    if tool_versions is None:
+        tool_versions = scanner_versions_snapshot()
     parts = {
         "v": CACHE_VERSION,
-        "tree": commit or tree_digest(src),
+        "schema": CACHE_SCHEMA,
+        "tree": commit or tree_digest(src, full=True),
+        "tree_kind": "git-commit" if commit else "full-content-sha256",
         "ruleset": RULESET,
-        "image": _local_image_digest(IMAGE) or IMAGE,
+        "image": image_digest or _local_image_digest(IMAGE) or IMAGE,
         "docker": bool(use_docker),
         "since": since or "",
         "tool": VERSION,
         "config": config_sha,
         "fast": bool(fast),
         "secrets": bool(secrets),
+        "policy": policy_digest or "",
+        "scan_mode": scan_mode,
+        "settings": settings,
+        "limits": limits,
+        "platform": platform or f"{os.name}:{sys.platform}:{os.uname().machine if hasattr(os, 'uname') else ''}",
+        "headers": header_state,
+        "parsers": parser_versions,
+        "tools": tool_versions,
     }
     return hashlib.sha256(
         json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()
@@ -694,16 +847,32 @@ def analysis_cache_key(
 
 
 def cache_load(key):
-    d = _cache_read(_cache_root("results") / f"{key}.json", CACHE_VERSION)
-    result = (d or {}).get("result")
+    path = _cache_root("results") / f"{key}.json"
+    try:
+        if path.is_symlink():
+            return None
+    except OSError:
+        return None
+    d = _cache_read(path, CACHE_VERSION)
+    if not isinstance(d, dict) or d.get("cache_schema") != CACHE_SCHEMA:
+        return None
+    result = d.get("result")
     if not isinstance(result, dict) or not isinstance(result.get("findings"), list):
+        return None
+    # Cached results are facts only; live policy, exceptions, trust and advisories are
+    # always reapplied by the caller.
+    if not isinstance(d.get("key"), str) or d.get("key") != key:
         return None
     return result
 
 
 def cache_store(key, result):
-    """Atomic 0600 write; a cache failure never fails the scan."""
-    _cache_write(_cache_root("results") / f"{key}.json", {"result": result}, CACHE_VERSION)
+    """Atomic private 0600 write; a cache failure never fails the scan."""
+    _cache_write(
+        _cache_root("results") / f"{key}.json",
+        {"result": result, "key": key, "cache_schema": CACHE_SCHEMA},
+        CACHE_VERSION,
+    )
 
 
 def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
@@ -735,6 +904,47 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
     if fast:
         result["tiers"] = {"mode": "fast", "skipped": list(FAST_SKIPPED_STAGES)}
     complete = True
+    events = InspectionEvents()
+    inv_items: list[dict[str, Any]] = []
+    for _p in iter_files(src):
+        _ext = _p.suffix.lower()
+        if _ext in WEIGHT_EXT:
+            _kind = "safetensors" if _ext == ".safetensors" else "gguf" if _ext == ".gguf" else "model"
+        elif _ext in ARCHIVE_EXT:
+            _kind = "archive"
+        elif _ext in BINARY_EXT:
+            _kind = "binary"
+        elif _p.name == "package.json":
+            _kind = "package"
+        else:
+            _kind = "text"
+        try:
+            _size = _p.stat().st_size
+        except OSError:
+            _size = None
+        inv_items.append(
+            {"id": rel(src, _p), "path": rel(src, _p), "kind": _kind, "size": _size}
+        )
+    for _rule, _family, _neg in EVIDENCE_RULES:
+        for _item in inv_items:
+            if check_applicable(_rule, _item):
+                events.register_eligible(_rule, _item["id"], _item)
+
+    def _tool_applies(tool_name: str, item: dict[str, Any]) -> bool:
+        ext = Path(item["path"]).suffix.lower()
+        if tool_name == "bandit":
+            return ext == ".py"
+        if tool_name == "guarddog":
+            return Path(item["path"]).name.lower() in {
+                "package.json",
+                "requirements.txt",
+                "pyproject.toml",
+                "setup.py",
+                "setup.cfg",
+            }
+        if tool_name == "semgrep":
+            return item["kind"] == "text" and ext in COVERAGE_EXTS
+        return item["kind"] in ("text", "package", "binary", "archive")
     if jobs is None:
         try:
             jobs = int(os.environ.get("BEAGLE_JOBS", "1") or 1)
@@ -752,17 +962,40 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
 
     def run_tool(name, fn, versions):
         t = time.time()
+        available = shutil.which(name) is not None
+        status = "completed"
+        reason = ""
         try:
             fs, note = fn(src, out)
         except ScanDeadline:
             fs, note = [], f"{name} cut by --max-seconds"
+            status, reason = "timed_out", "deadline"
         except Exception as ex:
             fs, note = [], f"{name} crashed: {ex}"
+            status, reason = "failed", f"crashed: {type(ex).__name__}"
+        else:
+            if not available:
+                status, reason = "unavailable", "tool not installed"
+            elif note:
+                low = note.lower()
+                if "not installed" in low:
+                    status, reason = "unavailable", "tool not installed"
+                elif "timed out" in low:
+                    status, reason = "timed_out", "timeout"
+                elif "cut by" in low:
+                    status, reason = "timed_out", "deadline"
+                elif "skipped" in low:
+                    status, reason = "skipped", note[:120]
+                elif "crashed" in low or "no report" in low:
+                    status, reason = "failed", note[:120]
         entry = {
             "findings": len(fs),
             "seconds": round(time.time() - t, 1),
             "ok": note is None or "skipped" in (note or ""),
+            "status": status,
         }
+        if reason:
+            entry["reason"] = reason
         ver = versions[name].result()
         if ver:
             entry["version"] = ver
@@ -787,41 +1020,41 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
         version_pool = ThreadPoolExecutor(max_workers=min(4, len(tools)))
         versions = {name: version_pool.submit(tool_version, name) for name, _ in tools}
     if jobs > 1 and len(tools) > 1:
-        from concurrent.futures import wait as wait_futures
+        from .scheduler import Scheduler, Task
 
-        pool = ThreadPoolExecutor(max_workers=min(jobs, len(tools)))
-        futures: dict[int, Any] = {}
+        sched = Scheduler(jobs=min(jobs, len(tools)), max_per_origin=len(tools))
+        tasks = []
+        skipped_deadline: set[int] = set()
         for idx, (name, fn) in enumerate(tools):
             if expired():
                 incomplete(name, "skipped: --max-seconds deadline reached")
-                futures[idx] = None
+                skipped_deadline.add(idx)
                 continue
-            futures[idx] = pool.submit(run_tool, name, fn, versions)
-        pending = [f for f in futures.values() if f is not None]
-        done, not_done = wait_futures(pending, timeout=_deadline_left(deadline))
+            tasks.append(Task(fn=run_tool, args=(name, fn, versions), tool=name, item=name, kind="cpu", order=idx))
+        done_tasks = sched.run(tasks, deadline=deadline)
         collected: dict[int, tuple[Any, ...]] = {}
-        for idx, fut in futures.items():
-            if fut is None:
-                collected[idx] = (
-                    tools[idx][0],
-                    [],
-                    None,
-                    {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True},
-                )
-            elif fut in done:
-                collected[idx] = fut.result()
-        for fut in not_done:
-            fut.cancel()
-            idx = next(i for i, f in futures.items() if f is fut)
-            name = tools[idx][0]
+        for idx in skipped_deadline:
             collected[idx] = (
-                name,
+                tools[idx][0],
                 [],
-                f"{name} cut by --max-seconds (still running)",
-                {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True},
+                None,
+                {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True, "status": "skipped", "reason": "deadline"},
             )
-            incomplete(name, "cut by --max-seconds")
-        pool.shutdown(wait=False)
+        for task in done_tasks:
+            idx = task.order
+            name = tools[idx][0]
+            if task.status == "ok" and isinstance(task.result, tuple):
+                collected[idx] = task.result
+            else:
+                reason = "deadline" if task.status == "cancelled" else f"{type(task.error).__name__}: {task.error}" if task.error else task.status
+                note = f"{name} cut by --max-seconds (still running)" if task.status == "cancelled" else f"{name} failed: {reason}"
+                collected[idx] = (
+                    name,
+                    [],
+                    note,
+                    {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True, "status": "timed_out" if task.status == "cancelled" else "failed", "reason": reason},
+                )
+                incomplete(name, "cut by --max-seconds" if task.status == "cancelled" else note)
         ordered = [collected[i] for i in sorted(collected)]
     else:
         ordered = []
@@ -829,7 +1062,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
             if expired():
                 incomplete(name, "skipped: --max-seconds deadline reached")
                 ordered.append(
-                    (name, [], None, {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True})
+                    (name, [], None, {"findings": 0, "seconds": 0.0, "ok": False, "skipped": True, "status": "skipped", "reason": "deadline"})
                 )
                 continue
             ordered.append(run_tool(name, fn, versions))
@@ -842,6 +1075,15 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
             result["notes"].append(note)
         if entry.get("skipped") and name and not any(name in n for n in result["notes"]):
             result["notes"].append(f"{name} skipped")
+        _status = str(entry.get("status") or "completed")
+        _reason = str(entry.get("reason") or "")
+        for item in inv_items:
+            if not _tool_applies(name, item):
+                continue
+            hits = 0
+            if _status == "completed":
+                hits = sum(1 for f in fs if f.get("file") == item["path"])
+            events.record(name, item["id"], _status, reason=_reason, hits=hits)
     t = time.time()
     agent_state: dict[str, Any] = {"complete": True, "skipped": []}
     if expired():
@@ -862,7 +1104,27 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
         "seconds": round(time.time() - t, 1),
         "ok": bool(agent_state.get("complete", True)),
         "files": n,
+        "status": "completed" if agent_state.get("complete", True) else "partial",
     }
+    _agent_complete = bool(agent_state.get("complete", True))
+    _agent_skipped = set(agent_state.get("skipped") or [])
+    for _rule, _family, _neg in EVIDENCE_RULES:
+        for item in inv_items:
+            if not check_applicable(_rule, item):
+                continue
+            if item["id"] in _agent_skipped:
+                events.record(_rule, item["id"], "partial", reason="per-file alarm")
+            elif not _agent_complete:
+                events.record(_rule, item["id"], "partial", reason="deadline or skipped phase")
+            else:
+                hits = sum(
+                    1
+                    for f in fs
+                    if f.get("file") == item["path"]
+                    and str(f.get("rule") or str(f.get("title") or "").split(":")[0])
+                    == _rule
+                )
+                events.record(_rule, item["id"], "completed", hits=hits)
     if agent_state.get("workspace"):
         result["workspace"] = agent_state["workspace"]
     if not agent_state.get("complete", True):
@@ -914,6 +1176,14 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None):
         result["notes"].append(
             "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished"
         )
+    result["evidence_events"] = events.to_dict()
+    result["ledger"] = build_ledger_from_events(
+        events,
+        result["findings"],
+        [],
+        complete,
+        extra_checks=list(result["tools"]),
+    )
     (out / "inner.json").write_text(json.dumps(result))
     return result
 
@@ -1649,17 +1919,71 @@ def parse_strace(text, src):
     return {k: v for k, v in evidence.items() if v}, stats
 
 
-def run_trace(src, out, timeout=None):
-    """(evidence, info): run the install phase under strace in the hardened image (opt-in; executes repo code)."""
+TRACE_ISOLATION_RUNTIMES = ("runsc", "kata-runtime", "kata")
+
+
+def detect_isolation_runtime(required_image_digest: bool = True):
+    """Supported stronger isolation boundary (gVisor runsc or a VM runtime) for inspect --isolated."""
+    runtime_pref = os.environ.get("BEAGLE_ISOLATION_RUNTIME", "").strip()
+    image = os.environ.get("BEAGLE_ISOLATION_IMAGE", IMAGE)
+    digest = os.environ.get("BEAGLE_ISOLATION_IMAGE_DIGEST", "").strip()
+    out = {
+        "supported": False,
+        "runtime": runtime_pref or None,
+        "image": image,
+        "image_digest": digest or None,
+        "network": "none",
+        "reason": "",
+    }
+    if not docker_ok():
+        out["reason"] = "Docker is unavailable; no isolation boundary"
+        return out
+    if required_image_digest and not re.fullmatch(r"sha256:[0-9a-f]{64}", digest or ""):
+        out["reason"] = "isolated observation requires a worker image pinned by sha256 digest (BEAGLE_ISOLATION_IMAGE_DIGEST)"
+        return out
+    runtimes = {}
+    try:
+        r = subprocess.run(
+            ["docker", "info", "--format", "{{json .Runtimes}}"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        if r.returncode == 0 and (r.stdout or "").strip():
+            loaded = json.loads(r.stdout)
+            if isinstance(loaded, dict):
+                runtimes = loaded
+    except Exception:
+        runtimes = {}
+    if runtime_pref:
+        if runtime_pref in runtimes:
+            out.update({"supported": True, "runtime": runtime_pref, "reason": "ok"})
+        else:
+            out["reason"] = f"requested isolation runtime {runtime_pref!r} is not registered with Docker"
+        return out
+    for candidate in TRACE_ISOLATION_RUNTIMES:
+        if candidate in runtimes:
+            out.update({"supported": True, "runtime": candidate, "reason": "ok"})
+            return out
+    out["reason"] = "no stronger isolation runtime registered (install gVisor runsc or a VM runtime such as kata-runtime)"
+    return out
+
+
+def build_trace_command(
+    src,
+    out,
+    *,
+    timeout=None,
+    runtime=None,
+    image=None,
+    isolated=False,
+    memory=None,
+    cpus="2",
+    pids_limit=512,
+    container_name=None,
+):
+    """Docker argv for the hardened trace/observation path: egress denied, read-only host inputs."""
     out = Path(out)
-    out.mkdir(parents=True, exist_ok=True)
-    os.chmod(out, 0o777)
-    commands = detect_install_commands(src)
-    script = ["cd /src"]
-    for label, command in commands:
-        script += [f"echo ':: {label}'", f"( {command} ) || true"]
-    (out / "run.sh").write_text("\n".join(script) + "\n", encoding="utf-8")
-    os.chmod(out / "run.sh", 0o755)
     uid = os.getuid() if os.getuid() != 0 else 65534
     gid = os.getgid() if os.getgid() != 0 else 65534
     cmd = [
@@ -1667,10 +1991,12 @@ def run_trace(src, out, timeout=None):
         "run",
         "--rm",
         "--network",
-        "bridge",
+        "none",
         "--read-only",
         "--tmpfs",
         "/tmp:rw,exec,size=1g",
+        "--tmpfs",
+        "/src:rw,exec,size=2g",
         "--user",
         f"{uid}:{gid}",
         "--cap-drop",
@@ -1678,49 +2004,235 @@ def run_trace(src, out, timeout=None):
         "--security-opt",
         "no-new-privileges",
         "--pids-limit",
-        "512",
+        str(pids_limit),
         "--memory",
-        os.environ.get("BEAGLE_MEMORY", "6g"),
+        memory or os.environ.get("BEAGLE_MEMORY", "6g"),
+        "--cpus",
+        str(cpus),
+    ]
+    if container_name:
+        cmd += ["--name", str(container_name)]
+    if runtime:
+        cmd += ["--runtime", runtime]
+    cmd += [
         "-e",
         "HOME=/tmp",
         "-e",
+        "XDG_CACHE_HOME=/tmp/.cache",
+        "-e",
+        "XDG_CONFIG_HOME=/tmp/.config",
+        "-e",
         "npm_config_update_notifier=false",
         "-e",
+        "npm_config_cache=/tmp/.npm",
+        "-e",
         "PIP_DISABLE_PIP_VERSION_CHECK=1",
+        "-e",
+        "PIP_NO_INDEX=1",
         "-v",
-        f"{src}:/src:rw",
+        f"{src}:/host-src:ro",
         "-v",
-        f"{out}:/out:rw",
+        f"{out}:/in:ro",
         "--entrypoint",
         "strace",
-        IMAGE,
+        image or IMAGE,
         "-f",
         "-s",
         "512",
         "-e",
         "trace=connect,execve,openat",
         "-o",
-        "/out/trace.txt",
+        "/dev/stderr",
         "sh",
-        "/out/run.sh",
+        "/in/run.sh",
     ]
-    t0 = time.time()
-    r = subprocess.run(
-        cmd, capture_output=True, text=True, timeout=timeout or TRACE_DEFAULT_TIMEOUT
+    return cmd
+
+
+def run_trace(src, out, timeout=None, isolation=None, runtime=None, image=None):
+    """(evidence, info): run the install phase under strace in a hardened container (opt-in; executes repo code).
+
+    Network egress is denied, host inputs are mounted read-only, and the trace is captured on
+    the host's trusted stderr channel rather than a target-writable directory.
+    """
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    os.chmod(out, 0o755)
+    commands = detect_install_commands(src)
+    script = [
+        "mkdir -p /src",
+        "cp -a /host-src/. /src/ 2>/dev/null || true",
+        "cd /src",
+        "exec >/tmp/target.log 2>&1",
+    ]
+    script += ["rc=0"]
+    for label, command in commands:
+        script += [f"echo ':: {label}'", f"( {command} ) || rc=$?"]
+    script += ["exit $rc"]
+    (out / "run.sh").write_text("\n".join(script) + "\n", encoding="utf-8")
+    os.chmod(out / "run.sh", 0o644)
+    iso = isolation if isinstance(isolation, dict) else {}
+    chosen_runtime = runtime or iso.get("runtime")
+    chosen_image = image or iso.get("image") or IMAGE
+    import secrets as _secrets
+
+    container_name = "rb-trace-" + _secrets.token_hex(8)
+    cmd = build_trace_command(
+        src,
+        out,
+        timeout=timeout,
+        runtime=chosen_runtime,
+        image=chosen_image,
+        isolated=bool(iso.get("supported")),
+        container_name=container_name,
     )
-    trace_file = out / "trace.txt"
-    text = trace_file.read_text(errors="replace") if trace_file.is_file() else ""
-    evidence, stats = parse_strace(text, src)
+    t0 = time.time()
+    timed_out = False
+    r = None
+    text = ""
+    try:
+        r = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout or TRACE_DEFAULT_TIMEOUT
+        )
+        text = r.stderr or ""
+    except subprocess.TimeoutExpired as ex:
+        timed_out = True
+        raw = ex.stderr or ex.output or b""
+        text = raw.decode("utf-8", "ignore") if isinstance(raw, bytes) else str(raw)
+    except Exception as ex:
+        text = f"strace: observation failed before target execution: {type(ex).__name__}: {ex}\n"
+    cleanup_verified = False
+    cleanup_text = "container failed to start; no target container state was created"
+    exit_code = r.returncode if r is not None else None
+    runtime_started = bool(timed_out or (exit_code is not None and exit_code not in (125, 126, 127)))
+    try:
+        trace_file = out / "trace.txt"
+        trace_file.write_text(text, encoding="utf-8")
+        os.chmod(trace_file, 0o644)
+        evidence, stats = parse_strace(text, src)
+        lines = [line for line in text.splitlines() if line.strip()]
+        instrumentation_ready = bool(lines) and any(
+            marker in line
+            for line in lines
+            for marker in ("execve(", "connect(", "openat(", "clone(", "strace:")
+        )
+        expected_commands: list[tuple[str, list[str]]] = []
+        for _label, command in commands:
+            try:
+                parts = shlex.split(str(command))
+            except ValueError:
+                parts = str(command).split()
+            if parts:
+                expected_commands.append((os.path.basename(parts[0]), parts[1:]))
+        successful_execve: list[tuple[str, list[str]]] = []
+        failed_execve: list[tuple[str, list[str]]] = []
+        for line in lines:
+            if "execve(" not in line:
+                continue
+            m = re.search(r'execve\("([^"]+)",\s*\[(.*?)\]', line)
+            if not m:
+                continue
+            exe_name = os.path.basename(m.group(1))
+            argv_tokens = re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(2))
+            tail = argv_tokens[1:] if argv_tokens and os.path.basename(argv_tokens[0]) == exe_name else argv_tokens
+            if re.search(r"=\s*0\s*$", line):
+                successful_execve.append((exe_name, tail))
+            else:
+                failed_execve.append((exe_name, tail))
+        available = list(successful_execve)
+        target_commands = []
+        for exe_name, args in expected_commands:
+            matched = False
+            for idx, (seen_exe, seen_args) in enumerate(available):
+                if seen_exe == exe_name and seen_args == args:
+                    available.pop(idx)
+                    matched = True
+                    break
+            target_commands.append({"executable": exe_name, "args": args, "succeeded": matched})
+        target_executed = bool(
+            expected_commands
+            and all(item["succeeded"] for item in target_commands)
+            and evidence.get("processes")
+        )
+    finally:
+        # Verify cleanup in a guaranteed finalization path, including timeout/exception exits.
+        if runtime_started:
+            try:
+                chk = subprocess.run(
+                    ["docker", "ps", "-a", "--filter", f"name=^{container_name}$", "--format", "{{.Names}}"],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                )
+                still_present = bool((chk.stdout or "").strip())
+                if still_present:
+                    try:
+                        subprocess.run(["docker", "rm", "-f", container_name], capture_output=True, text=True, timeout=15)
+                    except Exception:
+                        pass
+                    post = subprocess.run(
+                        ["docker", "ps", "-a", "--filter", f"name=^{container_name}$", "--format", "{{.Names}}"],
+                        capture_output=True,
+                        text=True,
+                        timeout=15,
+                    )
+                    still_after = bool((post.stdout or "").strip())
+                    cleanup_verified = bool(post.returncode == 0 and not still_after)
+                    cleanup_text = (
+                        "container was still present after run and removal was verified"
+                        if cleanup_verified
+                        else "container was still present after run and removal could not be verified"
+                    )
+                elif chk.returncode == 0:
+                    cleanup_verified = True
+                    cleanup_text = "container absence verified after --rm; disposable tmpfs discarded"
+                else:
+                    cleanup_text = "container cleanup could not be independently verified"
+            except Exception as ex:
+                cleanup_text = f"container cleanup verification failed: {type(ex).__name__}: {ex}"
+    observation_complete = bool(
+        not timed_out
+        and runtime_started
+        and exit_code == 0
+        and instrumentation_ready
+        and target_executed
+        and cleanup_verified
+        and lines
+    )
     info = {
         "commands": [{"label": label, "command": command} for label, command in commands],
+        "target_commands": target_commands,
+        "failed_execve": [{"executable": e, "args": a} for e, a in failed_execve],
         "syscalls": stats,
         "seconds": round(time.time() - t0, 1),
-        "exit": r.returncode,
-        "network": "bridge (install downloads need it; the report says so)",
-        "output_tail": ((r.stderr or "") + (r.stdout or ""))[-300:],
+        "exit": exit_code,
+        "timed_out": timed_out,
+        "network": "none (egress denied)",
+        "isolation": {
+            "runtime": chosen_runtime or "runc",
+            "image": chosen_image,
+            "network": "none",
+            "read_only_host_inputs": True,
+            "shared_mounts": False,
+            "sockets": False,
+            "credentials_isolated": True,
+            "private_home": True,
+            "limits": {"cpus": "2", "pids": 512, "memory": os.environ.get("BEAGLE_MEMORY", "6g")},
+            "trusted_channel": "host-captured container stderr (target stdout/stderr redirected to /tmp/target.log)",
+        },
+        "instrumentation_complete": observation_complete,
+        "states": {
+            "runtime_started": runtime_started,
+            "instrumentation_ready": instrumentation_ready,
+            "target_executed": target_executed,
+            "observation_complete": observation_complete,
+            "cleanup_verified": cleanup_verified,
+        },
+        "blocked_attempts": {"network": list((evidence.get("network") or []))},
+        "cleanup": cleanup_text,
+        "output_tail": ((r.stderr if r is not None else "") + (r.stdout if r is not None else ""))[-300:],
     }
     return evidence, info
-
 
 def osv_db_dir():
     """Where osv-scanner caches its offline vulnerability databases."""

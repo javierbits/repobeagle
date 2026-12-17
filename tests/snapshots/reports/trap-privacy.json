@@ -2622,103 +2622,328 @@
     },
     "checks": {
       "Code reads secrets/credentials near a network call": {
+        "applicable": 23,
+        "completed": 23,
         "documented": false,
         "evaluated": true,
+        "failed": 0,
         "family": "agent",
         "files": 23,
         "hits": 0,
         "negative": "no credential file is read next to a network sink",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       },
       "Download-and-execute": {
+        "applicable": 23,
+        "completed": 23,
         "documented": false,
         "evaluated": true,
+        "failed": 0,
         "family": "agent",
         "files": 23,
         "hits": 0,
         "negative": "no installer/script is downloaded and executed",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "agent-checks": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "bandit": {
+        "applicable": 1,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 1
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 1
       },
       "cookie-flags": {
+        "applicable": 23,
+        "completed": 23,
         "documented": true,
         "evaluated": true,
+        "failed": 0,
         "family": "privacy",
         "files": 23,
         "hits": 8,
         "negative": "no cookie is written without Secure/SameSite where it matters",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       },
       "gguf-chat-template-command": {
+        "applicable": 0,
+        "completed": 0,
         "documented": false,
-        "evaluated": true,
+        "evaluated": false,
+        "failed": 0,
         "family": "agent",
-        "files": 23,
+        "files": 0,
         "hits": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       },
       "gha-curl-pipe-shell": {
+        "applicable": 23,
+        "completed": 23,
         "documented": false,
         "evaluated": true,
+        "failed": 0,
         "family": "agent",
         "files": 23,
         "hits": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       },
       "gha-pwn-request": {
+        "applicable": 23,
+        "completed": 23,
         "documented": false,
         "evaluated": true,
+        "failed": 0,
         "family": "agent",
         "files": 23,
         "hits": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       },
       "gha-unpinned-action": {
+        "applicable": 23,
+        "completed": 23,
         "documented": false,
         "evaluated": true,
+        "failed": 0,
         "family": "agent",
         "files": 23,
         "hits": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gitleaks": {
+        "applicable": 23,
+        "completed": 23,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "other",
+        "files": 23,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "guarddog": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       },
       "import-time-network": {
+        "applicable": 23,
+        "completed": 23,
         "documented": true,
         "evaluated": true,
+        "failed": 0,
         "family": "privacy",
         "files": 23,
         "hits": 2,
         "negative": "no network call runs at module scope",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
+        "applicable": 0,
+        "completed": 0,
         "documented": false,
-        "evaluated": true,
+        "evaluated": false,
+        "failed": 0,
         "family": "agent",
-        "files": 23,
+        "files": 0,
         "hits": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       },
       "pii-in-url": {
+        "applicable": 23,
+        "completed": 23,
         "documented": true,
         "evaluated": true,
+        "failed": 0,
         "family": "privacy",
         "files": 23,
         "hits": 3,
         "negative": "no PII is placed in URL query parameters",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "semgrep": {
+        "applicable": 16,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 16
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 16
       },
       "third-party-script": {
+        "applicable": 23,
+        "completed": 23,
         "documented": true,
         "evaluated": true,
+        "failed": 0,
         "family": "privacy",
         "files": 23,
         "hits": 10,
         "negative": "no script is loaded from a third-party host",
-        "suppressed": 0
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
       }
     },
     "commit": null,
@@ -2727,6 +2952,52 @@
       "bytes_scanned": 10200,
       "bytes_scanned_pct": 84.2,
       "bytes_total": 12119,
+      "deferred": 0,
+      "dimensions": {
+        "archive": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "manifest": {
+          "eligible": 23,
+          "failed": 0,
+          "inspected": 23,
+          "partial": 0,
+          "skipped": 0
+        },
+        "model": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "payload": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "text": {
+          "eligible": 16,
+          "failed": 0,
+          "inspected": 16,
+          "partial": 0,
+          "skipped": 0
+        }
+      },
+      "excluded": 0,
       "files_scanned": 16,
       "files_total": 23,
       "languages": {
@@ -2738,6 +3009,8 @@
         },
         "no_rules": {}
       },
+      "model_files": 0,
+      "model_prefix_bytes": 0,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -2784,8 +3057,1707 @@
       "strongest": "manifest",
       "sufficient": true
     },
+    "evidence_events": {
+      "checks": {
+        "Code reads secrets/credentials near a network call": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 0,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "Download-and-execute": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 0,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "bandit": {
+          "completed": 0,
+          "eligible": 1,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 1,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 1
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 1
+        },
+        "cookie-flags": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 8,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-curl-pipe-shell": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 0,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-pwn-request": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 0,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-unpinned-action": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 0,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gitleaks": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 0,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "import-time-network": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 2,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "pii-in-url": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 3,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "semgrep": {
+          "completed": 0,
+          "eligible": 16,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 16,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 16
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 16
+        },
+        "third-party-script": {
+          "completed": 23,
+          "eligible": 23,
+          "failed": 0,
+          "files": 23,
+          "hits": 10,
+          "items": 23,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        }
+      },
+      "detail_limit": 256,
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "bandit",
+          "item_id": "server.py",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gitleaks",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "AndroidManifest.xml",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "Cargo.toml",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "PRIVACY.md",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "extension/manifest.json",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "ios/Info.plist",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "network_security_config.xml",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "package-lock.json",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "server.py",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "src/logger.rs",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "support.js",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "web/analytics.js",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "web/app.js",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "web/consent.html",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "web/index.html",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "web/widget.tsx",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "AndroidManifest.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "CNAME",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "PRIVACY.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "extension/manifest.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "go.sum",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "ios/Info.plist",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "ios/PrivacyInfo.xcprivacy",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "mac/MiaWidget.entitlements",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "network_security_config.xml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "package-lock.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "sentry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "server.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "src/logger.rs",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "support.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "telemetry.properties",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "web/analytics.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "web/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "web/consent.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "web/index.html",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "web/style.css",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "web/widget.tsx",
+          "reason": "",
+          "state": "completed"
+        }
+      ],
+      "omitted_detail_counts": {}
+    },
     "fetched_via": "local path (copied)",
     "files": 23,
+    "maintainer_annotations": null,
     "mode": "local (no docker)",
     "owners": {
       "unowned": {
@@ -2797,6 +4769,81 @@
       }
     },
     "pii_redacted": true,
+    "policy": {
+      "allow_target_waivers": false,
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "annotations": {},
+      "consumer": false,
+      "denied_actions": [],
+      "diagnostics": [],
+      "digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+      "enforcement": "advisory",
+      "id": "builtin",
+      "limits": {},
+      "organization": "",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "rule_overrides": {},
+      "signer": "",
+      "source": "builtin",
+      "suppressions": 0,
+      "trusted": true,
+      "validity": {}
+    },
     "privacy_mode": "full",
     "privacy_profile": "Privacy profile: 15 tracker vendor(s), 35 third-party host(s), 22 PII item(s), 2 vendor config(s), 31 permission scope(s), 10 consent signal(s), 1 identity-sharing call(s)",
     "privacy_summary": {
@@ -3006,6 +5053,1311 @@
     "ref": null,
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
+    "safety": {
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "coverage": {
+        "archive": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "bytes_eligible": 12119,
+        "bytes_inspected": 10200,
+        "dependency": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "manifest": {
+          "eligible": 23,
+          "failed": 0,
+          "inspected": 23,
+          "partial": 0,
+          "skipped": 0
+        },
+        "model": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "omitted_detail_counts": {},
+        "payload": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "ranges": [
+          {
+            "end": 10200,
+            "start": 0
+          }
+        ],
+        "schema": "coverage",
+        "schema_version": 1,
+        "text": {
+          "eligible": 16,
+          "failed": 0,
+          "inspected": 16,
+          "partial": 0,
+          "skipped": 0
+        },
+        "unknown_totals": []
+      },
+      "decisions": {
+        "download": {
+          "action": "download",
+          "decisive_evidence_ids": [
+            "android-cleartext@AndroidManifest.xml:10#34",
+            "android-cleartext@network_security_config.xml:3#33",
+            "android-permission@AndroidManifest.xml:5#116",
+            "android-permission@AndroidManifest.xml:7#32",
+            "android-permission@AndroidManifest.xml:9#31",
+            "browser-capability@web/analytics.js:6#21",
+            "browser-capability@web/analytics.js:7#22",
+            "browser-capability@web/app.js:25#63",
+            "browser-capability@web/app.js:26#23",
+            "browser-capability@web/app.js:28#64",
+            "browser-capability@web/app.js:29#65",
+            "client-id@web/analytics.js:8#66",
+            "consent-order@web/analytics.js:19#69",
+            "consent-order@web/analytics.js:4#68",
+            "cookie-flags@server.py:11#109",
+            "cookie-flags@server.py:25#104",
+            "cookie-flags@server.py:25#106",
+            "cookie-flags@server.py:29#103",
+            "cookie-flags@server.py:7#105",
+            "cookie-flags@web/analytics.js:4#107",
+            "cookie-flags@web/app.js:24#108",
+            "cookie-lifetime@web/analytics.js:15#112",
+            "cookie-write@web/analytics.js:4#110",
+            "cookie-write@web/app.js:24#111",
+            "extension-connectable@extension/manifest.json:42#115",
+            "extension-permission@extension/manifest.json:5#29",
+            "extension-permission@extension/manifest.json:6#30",
+            "extension-resource@extension/manifest.json:31#114",
+            "external-endpoint@web/app.js:16#72",
+            "external-endpoint@web/index.html:54#71",
+            "fingerprint@web/analytics.js:2#18",
+            "fingerprint@web/analytics.js:2#40",
+            "fingerprint@web/app.js:12#19",
+            "fingerprint@web/app.js:13#39",
+            "form-method@web/index.html:56#118",
+            "iframe-allow@web/index.html:18#28",
+            "iframe-allow@web/index.html:41#27",
+            "iframe-allow@web/index.html:61#26",
+            "import-time-network@server.py:3#20",
+            "import-time-network@web/analytics.js:5#41",
+            "import-time-storage@web/analytics.js:4#42",
+            "insecure-endpoint@web/app.js:15#25",
+            "insecure-endpoint@web/index.html:13#24",
+            "ios-cleartext@ios/Info.plist:10#35",
+            "ios-tracking@ios/PrivacyInfo.xcprivacy:4#67",
+            "ip-logging@server.py:6#43",
+            "permissions-policy@(repo):0#119",
+            "pii-address@support.js:2#49",
+            "pii-address@support.js:3#50",
+            "pii-address@support.js:4#51",
+            "pii-card@web/analytics.js:12#53",
+            "pii-in-url@web/analytics.js:21#55",
+            "pii-in-url@web/app.js:31#56",
+            "pii-log@server.py:6#44",
+            "pii-phone@web/analytics.js:3#46",
+            "pii-phone@web/app.js:30#45",
+            "pii-phone@web/app.js:35#47",
+            "pii-phone@web/app.js:36#48",
+            "pii-postcode@support.js:5#54",
+            "pii-ssn@web/analytics.js:13#52",
+            "referrer-policy@web/index.html:8#113",
+            "telemetry-analytics@ios/PrivacyInfo.xcprivacy:14#15",
+            "telemetry-analytics@web/analytics.js:19#12",
+            "telemetry-analytics@web/app.js:6#11",
+            "telemetry-analytics@web/index.html:11#37",
+            "telemetry-analytics@web/index.html:16#14",
+            "telemetry-analytics@web/index.html:17#13",
+            "telemetry-apm@go.sum:1#38",
+            "telemetry-apm@web/app.js:21#17",
+            "telemetry-crash@Cargo.toml:5#16",
+            "telemetry-identify@web/app.js:11#117",
+            "telemetry-session-replay@package-lock.json:6#36",
+            "third-party-cdn@web/index.html:24#73",
+            "third-party-cdn@web/index.html:3#74",
+            "third-party-embed@web/index.html:18#100",
+            "third-party-embed@web/index.html:41#99",
+            "third-party-embed@web/index.html:44#98",
+            "third-party-embed@web/index.html:61#97",
+            "third-party-form@web/index.html:23#101",
+            "third-party-form@web/index.html:50#102",
+            "third-party-media@web/index.html:11#86",
+            "third-party-media@web/index.html:12#87",
+            "third-party-media@web/index.html:28#91",
+            "third-party-media@web/index.html:32#90",
+            "third-party-media@web/index.html:43#89",
+            "third-party-media@web/index.html:47#93",
+            "third-party-media@web/index.html:53#92",
+            "third-party-media@web/style.css:2#88",
+            "third-party-preconnect@web/index.html:4#94",
+            "third-party-preload@web/index.html:5#95",
+            "third-party-preload@web/index.html:55#96",
+            "third-party-script@web/app.js:8#79",
+            "third-party-script@web/consent.html:5#75",
+            "third-party-script@web/index.html:15#78",
+            "third-party-script@web/index.html:16#81",
+            "third-party-script@web/index.html:17#83",
+            "third-party-script@web/index.html:27#77",
+            "third-party-script@web/index.html:30#76",
+            "third-party-script@web/index.html:45#80",
+            "third-party-script@web/index.html:60#82",
+            "third-party-stylesheet@web/index.html:36#84",
+            "third-party-stylesheet@web/index.html:6#85",
+            "tracking-cookie@web/analytics.js:11#58",
+            "tracking-cookie@web/analytics.js:11#61",
+            "tracking-cookie@web/analytics.js:16#57",
+            "tracking-cookie@web/analytics.js:16#59",
+            "tracking-cookie@web/app.js:14#62",
+            "tracking-cookie@web/app.js:19#60",
+            "vendor-pii@web/app.js:4#70"
+          ],
+          "details": [],
+          "enforcement": "advisory",
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "outcome": "REVIEW",
+          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "network": "restricted",
+            "quarantine_only": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "aarch64",
+              "os": "linux"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:d0fc7ea706c9e7308dc3dee1a152cdbd5d9efdb8e41049b7276574cf6b9ff4ae",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "execute": {
+          "action": "execute",
+          "decisive_evidence_ids": [
+            "android-cleartext@AndroidManifest.xml:10#34",
+            "android-cleartext@network_security_config.xml:3#33",
+            "android-permission@AndroidManifest.xml:5#116",
+            "android-permission@AndroidManifest.xml:7#32",
+            "android-permission@AndroidManifest.xml:9#31",
+            "browser-capability@web/analytics.js:6#21",
+            "browser-capability@web/analytics.js:7#22",
+            "browser-capability@web/app.js:25#63",
+            "browser-capability@web/app.js:26#23",
+            "browser-capability@web/app.js:28#64",
+            "browser-capability@web/app.js:29#65",
+            "client-id@web/analytics.js:8#66",
+            "consent-order@web/analytics.js:19#69",
+            "consent-order@web/analytics.js:4#68",
+            "cookie-flags@server.py:11#109",
+            "cookie-flags@server.py:25#104",
+            "cookie-flags@server.py:25#106",
+            "cookie-flags@server.py:29#103",
+            "cookie-flags@server.py:7#105",
+            "cookie-flags@web/analytics.js:4#107",
+            "cookie-flags@web/app.js:24#108",
+            "cookie-lifetime@web/analytics.js:15#112",
+            "cookie-write@web/analytics.js:4#110",
+            "cookie-write@web/app.js:24#111",
+            "extension-connectable@extension/manifest.json:42#115",
+            "extension-permission@extension/manifest.json:5#29",
+            "extension-permission@extension/manifest.json:6#30",
+            "extension-resource@extension/manifest.json:31#114",
+            "external-endpoint@web/app.js:16#72",
+            "external-endpoint@web/index.html:54#71",
+            "fingerprint@web/analytics.js:2#18",
+            "fingerprint@web/analytics.js:2#40",
+            "fingerprint@web/app.js:12#19",
+            "fingerprint@web/app.js:13#39",
+            "form-method@web/index.html:56#118",
+            "iframe-allow@web/index.html:18#28",
+            "iframe-allow@web/index.html:41#27",
+            "iframe-allow@web/index.html:61#26",
+            "import-time-network@server.py:3#20",
+            "import-time-network@web/analytics.js:5#41",
+            "import-time-storage@web/analytics.js:4#42",
+            "insecure-endpoint@web/app.js:15#25",
+            "insecure-endpoint@web/index.html:13#24",
+            "ios-cleartext@ios/Info.plist:10#35",
+            "ios-tracking@ios/PrivacyInfo.xcprivacy:4#67",
+            "ip-logging@server.py:6#43",
+            "permissions-policy@(repo):0#119",
+            "pii-address@support.js:2#49",
+            "pii-address@support.js:3#50",
+            "pii-address@support.js:4#51",
+            "pii-card@web/analytics.js:12#53",
+            "pii-in-url@web/analytics.js:21#55",
+            "pii-in-url@web/app.js:31#56",
+            "pii-log@server.py:6#44",
+            "pii-phone@web/analytics.js:3#46",
+            "pii-phone@web/app.js:30#45",
+            "pii-phone@web/app.js:35#47",
+            "pii-phone@web/app.js:36#48",
+            "pii-postcode@support.js:5#54",
+            "pii-ssn@web/analytics.js:13#52",
+            "referrer-policy@web/index.html:8#113",
+            "telemetry-analytics@ios/PrivacyInfo.xcprivacy:14#15",
+            "telemetry-analytics@web/analytics.js:19#12",
+            "telemetry-analytics@web/app.js:6#11",
+            "telemetry-analytics@web/index.html:11#37",
+            "telemetry-analytics@web/index.html:16#14",
+            "telemetry-analytics@web/index.html:17#13",
+            "telemetry-apm@go.sum:1#38",
+            "telemetry-apm@web/app.js:21#17",
+            "telemetry-crash@Cargo.toml:5#16",
+            "telemetry-identify@web/app.js:11#117",
+            "telemetry-session-replay@package-lock.json:6#36",
+            "third-party-cdn@web/index.html:24#73",
+            "third-party-cdn@web/index.html:3#74",
+            "third-party-embed@web/index.html:18#100",
+            "third-party-embed@web/index.html:41#99",
+            "third-party-embed@web/index.html:44#98",
+            "third-party-embed@web/index.html:61#97",
+            "third-party-form@web/index.html:23#101",
+            "third-party-form@web/index.html:50#102",
+            "third-party-media@web/index.html:11#86",
+            "third-party-media@web/index.html:12#87",
+            "third-party-media@web/index.html:28#91",
+            "third-party-media@web/index.html:32#90",
+            "third-party-media@web/index.html:43#89",
+            "third-party-media@web/index.html:47#93",
+            "third-party-media@web/index.html:53#92",
+            "third-party-media@web/style.css:2#88",
+            "third-party-preconnect@web/index.html:4#94",
+            "third-party-preload@web/index.html:5#95",
+            "third-party-preload@web/index.html:55#96",
+            "third-party-script@web/app.js:8#79",
+            "third-party-script@web/consent.html:5#75",
+            "third-party-script@web/index.html:15#78",
+            "third-party-script@web/index.html:16#81",
+            "third-party-script@web/index.html:17#83",
+            "third-party-script@web/index.html:27#77",
+            "third-party-script@web/index.html:30#76",
+            "third-party-script@web/index.html:45#80",
+            "third-party-script@web/index.html:60#82",
+            "third-party-stylesheet@web/index.html:36#84",
+            "third-party-stylesheet@web/index.html:6#85",
+            "tracking-cookie@web/analytics.js:11#58",
+            "tracking-cookie@web/analytics.js:11#61",
+            "tracking-cookie@web/analytics.js:16#57",
+            "tracking-cookie@web/analytics.js:16#59",
+            "tracking-cookie@web/app.js:14#62",
+            "tracking-cookie@web/app.js:19#60",
+            "vendor-pii@web/app.js:4#70"
+          ],
+          "details": [
+            {
+              "check": "dependency-closure",
+              "code": "CHECK_MISSING",
+              "reason": "dependency advisory evidence missing",
+              "status": "missing"
+            },
+            {
+              "check": "static-checks",
+              "code": "CHECK_MISSING",
+              "reason": "semgrep unavailable",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "dependency-closure",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: dependency-closure, static-checks.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "constrained_handoff": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "aarch64",
+              "os": "linux"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:d0fc7ea706c9e7308dc3dee1a152cdbd5d9efdb8e41049b7276574cf6b9ff4ae",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "extract": {
+          "action": "extract",
+          "decisive_evidence_ids": [
+            "android-cleartext@AndroidManifest.xml:10#34",
+            "android-cleartext@network_security_config.xml:3#33",
+            "android-permission@AndroidManifest.xml:5#116",
+            "android-permission@AndroidManifest.xml:7#32",
+            "android-permission@AndroidManifest.xml:9#31",
+            "browser-capability@web/analytics.js:6#21",
+            "browser-capability@web/analytics.js:7#22",
+            "browser-capability@web/app.js:25#63",
+            "browser-capability@web/app.js:26#23",
+            "browser-capability@web/app.js:28#64",
+            "browser-capability@web/app.js:29#65",
+            "client-id@web/analytics.js:8#66",
+            "consent-order@web/analytics.js:19#69",
+            "consent-order@web/analytics.js:4#68",
+            "cookie-flags@server.py:11#109",
+            "cookie-flags@server.py:25#104",
+            "cookie-flags@server.py:25#106",
+            "cookie-flags@server.py:29#103",
+            "cookie-flags@server.py:7#105",
+            "cookie-flags@web/analytics.js:4#107",
+            "cookie-flags@web/app.js:24#108",
+            "cookie-lifetime@web/analytics.js:15#112",
+            "cookie-write@web/analytics.js:4#110",
+            "cookie-write@web/app.js:24#111",
+            "extension-connectable@extension/manifest.json:42#115",
+            "extension-permission@extension/manifest.json:5#29",
+            "extension-permission@extension/manifest.json:6#30",
+            "extension-resource@extension/manifest.json:31#114",
+            "external-endpoint@web/app.js:16#72",
+            "external-endpoint@web/index.html:54#71",
+            "fingerprint@web/analytics.js:2#18",
+            "fingerprint@web/analytics.js:2#40",
+            "fingerprint@web/app.js:12#19",
+            "fingerprint@web/app.js:13#39",
+            "form-method@web/index.html:56#118",
+            "iframe-allow@web/index.html:18#28",
+            "iframe-allow@web/index.html:41#27",
+            "iframe-allow@web/index.html:61#26",
+            "import-time-network@server.py:3#20",
+            "import-time-network@web/analytics.js:5#41",
+            "import-time-storage@web/analytics.js:4#42",
+            "insecure-endpoint@web/app.js:15#25",
+            "insecure-endpoint@web/index.html:13#24",
+            "ios-cleartext@ios/Info.plist:10#35",
+            "ios-tracking@ios/PrivacyInfo.xcprivacy:4#67",
+            "ip-logging@server.py:6#43",
+            "permissions-policy@(repo):0#119",
+            "pii-address@support.js:2#49",
+            "pii-address@support.js:3#50",
+            "pii-address@support.js:4#51",
+            "pii-card@web/analytics.js:12#53",
+            "pii-in-url@web/analytics.js:21#55",
+            "pii-in-url@web/app.js:31#56",
+            "pii-log@server.py:6#44",
+            "pii-phone@web/analytics.js:3#46",
+            "pii-phone@web/app.js:30#45",
+            "pii-phone@web/app.js:35#47",
+            "pii-phone@web/app.js:36#48",
+            "pii-postcode@support.js:5#54",
+            "pii-ssn@web/analytics.js:13#52",
+            "referrer-policy@web/index.html:8#113",
+            "telemetry-analytics@ios/PrivacyInfo.xcprivacy:14#15",
+            "telemetry-analytics@web/analytics.js:19#12",
+            "telemetry-analytics@web/app.js:6#11",
+            "telemetry-analytics@web/index.html:11#37",
+            "telemetry-analytics@web/index.html:16#14",
+            "telemetry-analytics@web/index.html:17#13",
+            "telemetry-apm@go.sum:1#38",
+            "telemetry-apm@web/app.js:21#17",
+            "telemetry-crash@Cargo.toml:5#16",
+            "telemetry-identify@web/app.js:11#117",
+            "telemetry-session-replay@package-lock.json:6#36",
+            "third-party-cdn@web/index.html:24#73",
+            "third-party-cdn@web/index.html:3#74",
+            "third-party-embed@web/index.html:18#100",
+            "third-party-embed@web/index.html:41#99",
+            "third-party-embed@web/index.html:44#98",
+            "third-party-embed@web/index.html:61#97",
+            "third-party-form@web/index.html:23#101",
+            "third-party-form@web/index.html:50#102",
+            "third-party-media@web/index.html:11#86",
+            "third-party-media@web/index.html:12#87",
+            "third-party-media@web/index.html:28#91",
+            "third-party-media@web/index.html:32#90",
+            "third-party-media@web/index.html:43#89",
+            "third-party-media@web/index.html:47#93",
+            "third-party-media@web/index.html:53#92",
+            "third-party-media@web/style.css:2#88",
+            "third-party-preconnect@web/index.html:4#94",
+            "third-party-preload@web/index.html:5#95",
+            "third-party-preload@web/index.html:55#96",
+            "third-party-script@web/app.js:8#79",
+            "third-party-script@web/consent.html:5#75",
+            "third-party-script@web/index.html:15#78",
+            "third-party-script@web/index.html:16#81",
+            "third-party-script@web/index.html:17#83",
+            "third-party-script@web/index.html:27#77",
+            "third-party-script@web/index.html:30#76",
+            "third-party-script@web/index.html:45#80",
+            "third-party-script@web/index.html:60#82",
+            "third-party-stylesheet@web/index.html:36#84",
+            "third-party-stylesheet@web/index.html:6#85",
+            "tracking-cookie@web/analytics.js:11#58",
+            "tracking-cookie@web/analytics.js:11#61",
+            "tracking-cookie@web/analytics.js:16#57",
+            "tracking-cookie@web/analytics.js:16#59",
+            "tracking-cookie@web/app.js:14#62",
+            "tracking-cookie@web/app.js:19#60",
+            "vendor-pii@web/app.js:4#70"
+          ],
+          "details": [
+            {
+              "check": "container-supported",
+              "code": "CHECK_MISSING",
+              "reason": "no supported container",
+              "status": "missing"
+            },
+            {
+              "check": "extract-plan",
+              "code": "CHECK_MISSING",
+              "reason": "bounded extraction plan unavailable",
+              "status": "missing"
+            },
+            {
+              "check": "member-inventory",
+              "code": "CHECK_MISSING",
+              "reason": "no container inventory",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "private_root": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "aarch64",
+              "os": "linux"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:d0fc7ea706c9e7308dc3dee1a152cdbd5d9efdb8e41049b7276574cf6b9ff4ae",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "inspect-isolated": {
+          "action": "inspect-isolated",
+          "decisive_evidence_ids": [
+            "android-cleartext@AndroidManifest.xml:10#34",
+            "android-cleartext@network_security_config.xml:3#33",
+            "android-permission@AndroidManifest.xml:5#116",
+            "android-permission@AndroidManifest.xml:7#32",
+            "android-permission@AndroidManifest.xml:9#31",
+            "browser-capability@web/analytics.js:6#21",
+            "browser-capability@web/analytics.js:7#22",
+            "browser-capability@web/app.js:25#63",
+            "browser-capability@web/app.js:26#23",
+            "browser-capability@web/app.js:28#64",
+            "browser-capability@web/app.js:29#65",
+            "client-id@web/analytics.js:8#66",
+            "consent-order@web/analytics.js:19#69",
+            "consent-order@web/analytics.js:4#68",
+            "cookie-flags@server.py:11#109",
+            "cookie-flags@server.py:25#104",
+            "cookie-flags@server.py:25#106",
+            "cookie-flags@server.py:29#103",
+            "cookie-flags@server.py:7#105",
+            "cookie-flags@web/analytics.js:4#107",
+            "cookie-flags@web/app.js:24#108",
+            "cookie-lifetime@web/analytics.js:15#112",
+            "cookie-write@web/analytics.js:4#110",
+            "cookie-write@web/app.js:24#111",
+            "extension-connectable@extension/manifest.json:42#115",
+            "extension-permission@extension/manifest.json:5#29",
+            "extension-permission@extension/manifest.json:6#30",
+            "extension-resource@extension/manifest.json:31#114",
+            "external-endpoint@web/app.js:16#72",
+            "external-endpoint@web/index.html:54#71",
+            "fingerprint@web/analytics.js:2#18",
+            "fingerprint@web/analytics.js:2#40",
+            "fingerprint@web/app.js:12#19",
+            "fingerprint@web/app.js:13#39",
+            "form-method@web/index.html:56#118",
+            "iframe-allow@web/index.html:18#28",
+            "iframe-allow@web/index.html:41#27",
+            "iframe-allow@web/index.html:61#26",
+            "import-time-network@server.py:3#20",
+            "import-time-network@web/analytics.js:5#41",
+            "import-time-storage@web/analytics.js:4#42",
+            "insecure-endpoint@web/app.js:15#25",
+            "insecure-endpoint@web/index.html:13#24",
+            "ios-cleartext@ios/Info.plist:10#35",
+            "ios-tracking@ios/PrivacyInfo.xcprivacy:4#67",
+            "ip-logging@server.py:6#43",
+            "permissions-policy@(repo):0#119",
+            "pii-address@support.js:2#49",
+            "pii-address@support.js:3#50",
+            "pii-address@support.js:4#51",
+            "pii-card@web/analytics.js:12#53",
+            "pii-in-url@web/analytics.js:21#55",
+            "pii-in-url@web/app.js:31#56",
+            "pii-log@server.py:6#44",
+            "pii-phone@web/analytics.js:3#46",
+            "pii-phone@web/app.js:30#45",
+            "pii-phone@web/app.js:35#47",
+            "pii-phone@web/app.js:36#48",
+            "pii-postcode@support.js:5#54",
+            "pii-ssn@web/analytics.js:13#52",
+            "referrer-policy@web/index.html:8#113",
+            "telemetry-analytics@ios/PrivacyInfo.xcprivacy:14#15",
+            "telemetry-analytics@web/analytics.js:19#12",
+            "telemetry-analytics@web/app.js:6#11",
+            "telemetry-analytics@web/index.html:11#37",
+            "telemetry-analytics@web/index.html:16#14",
+            "telemetry-analytics@web/index.html:17#13",
+            "telemetry-apm@go.sum:1#38",
+            "telemetry-apm@web/app.js:21#17",
+            "telemetry-crash@Cargo.toml:5#16",
+            "telemetry-identify@web/app.js:11#117",
+            "telemetry-session-replay@package-lock.json:6#36",
+            "third-party-cdn@web/index.html:24#73",
+            "third-party-cdn@web/index.html:3#74",
+            "third-party-embed@web/index.html:18#100",
+            "third-party-embed@web/index.html:41#99",
+            "third-party-embed@web/index.html:44#98",
+            "third-party-embed@web/index.html:61#97",
+            "third-party-form@web/index.html:23#101",
+            "third-party-form@web/index.html:50#102",
+            "third-party-media@web/index.html:11#86",
+            "third-party-media@web/index.html:12#87",
+            "third-party-media@web/index.html:28#91",
+            "third-party-media@web/index.html:32#90",
+            "third-party-media@web/index.html:43#89",
+            "third-party-media@web/index.html:47#93",
+            "third-party-media@web/index.html:53#92",
+            "third-party-media@web/style.css:2#88",
+            "third-party-preconnect@web/index.html:4#94",
+            "third-party-preload@web/index.html:5#95",
+            "third-party-preload@web/index.html:55#96",
+            "third-party-script@web/app.js:8#79",
+            "third-party-script@web/consent.html:5#75",
+            "third-party-script@web/index.html:15#78",
+            "third-party-script@web/index.html:16#81",
+            "third-party-script@web/index.html:17#83",
+            "third-party-script@web/index.html:27#77",
+            "third-party-script@web/index.html:30#76",
+            "third-party-script@web/index.html:45#80",
+            "third-party-script@web/index.html:60#82",
+            "third-party-stylesheet@web/index.html:36#84",
+            "third-party-stylesheet@web/index.html:6#85",
+            "tracking-cookie@web/analytics.js:11#58",
+            "tracking-cookie@web/analytics.js:11#61",
+            "tracking-cookie@web/analytics.js:16#57",
+            "tracking-cookie@web/analytics.js:16#59",
+            "tracking-cookie@web/app.js:14#62",
+            "tracking-cookie@web/app.js:19#60",
+            "vendor-pii@web/app.js:4#70"
+          ],
+          "details": [
+            {
+              "check": "bounded-inputs",
+              "code": "CHECK_MISSING",
+              "reason": "no isolated input plan",
+              "status": "missing"
+            },
+            {
+              "check": "disposable-state",
+              "code": "CHECK_MISSING",
+              "reason": "no disposable observation state",
+              "status": "missing"
+            },
+            {
+              "check": "isolation-opt-in",
+              "code": "CHECK_MISSING",
+              "reason": "isolated observation was not requested",
+              "status": "missing"
+            },
+            {
+              "check": "network-policy",
+              "code": "CHECK_MISSING",
+              "reason": "no isolated network policy",
+              "status": "missing"
+            },
+            {
+              "check": "pinned-environment",
+              "code": "CHECK_MISSING",
+              "reason": "no pinned observation environment",
+              "status": "missing"
+            },
+            {
+              "check": "sandbox-available",
+              "code": "CHECK_MISSING",
+              "reason": "no approved sandbox selected",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "disposable": true,
+            "network": "denied",
+            "sandbox": "required",
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "aarch64",
+              "os": "linux"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:d0fc7ea706c9e7308dc3dee1a152cdbd5d9efdb8e41049b7276574cf6b9ff4ae",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "install": {
+          "action": "install",
+          "decisive_evidence_ids": [
+            "android-cleartext@AndroidManifest.xml:10#34",
+            "android-cleartext@network_security_config.xml:3#33",
+            "android-permission@AndroidManifest.xml:5#116",
+            "android-permission@AndroidManifest.xml:7#32",
+            "android-permission@AndroidManifest.xml:9#31",
+            "browser-capability@web/analytics.js:6#21",
+            "browser-capability@web/analytics.js:7#22",
+            "browser-capability@web/app.js:25#63",
+            "browser-capability@web/app.js:26#23",
+            "browser-capability@web/app.js:28#64",
+            "browser-capability@web/app.js:29#65",
+            "client-id@web/analytics.js:8#66",
+            "consent-order@web/analytics.js:19#69",
+            "consent-order@web/analytics.js:4#68",
+            "cookie-flags@server.py:11#109",
+            "cookie-flags@server.py:25#104",
+            "cookie-flags@server.py:25#106",
+            "cookie-flags@server.py:29#103",
+            "cookie-flags@server.py:7#105",
+            "cookie-flags@web/analytics.js:4#107",
+            "cookie-flags@web/app.js:24#108",
+            "cookie-lifetime@web/analytics.js:15#112",
+            "cookie-write@web/analytics.js:4#110",
+            "cookie-write@web/app.js:24#111",
+            "extension-connectable@extension/manifest.json:42#115",
+            "extension-permission@extension/manifest.json:5#29",
+            "extension-permission@extension/manifest.json:6#30",
+            "extension-resource@extension/manifest.json:31#114",
+            "external-endpoint@web/app.js:16#72",
+            "external-endpoint@web/index.html:54#71",
+            "fingerprint@web/analytics.js:2#18",
+            "fingerprint@web/analytics.js:2#40",
+            "fingerprint@web/app.js:12#19",
+            "fingerprint@web/app.js:13#39",
+            "form-method@web/index.html:56#118",
+            "iframe-allow@web/index.html:18#28",
+            "iframe-allow@web/index.html:41#27",
+            "iframe-allow@web/index.html:61#26",
+            "import-time-network@server.py:3#20",
+            "import-time-network@web/analytics.js:5#41",
+            "import-time-storage@web/analytics.js:4#42",
+            "insecure-endpoint@web/app.js:15#25",
+            "insecure-endpoint@web/index.html:13#24",
+            "ios-cleartext@ios/Info.plist:10#35",
+            "ios-tracking@ios/PrivacyInfo.xcprivacy:4#67",
+            "ip-logging@server.py:6#43",
+            "permissions-policy@(repo):0#119",
+            "pii-address@support.js:2#49",
+            "pii-address@support.js:3#50",
+            "pii-address@support.js:4#51",
+            "pii-card@web/analytics.js:12#53",
+            "pii-in-url@web/analytics.js:21#55",
+            "pii-in-url@web/app.js:31#56",
+            "pii-log@server.py:6#44",
+            "pii-phone@web/analytics.js:3#46",
+            "pii-phone@web/app.js:30#45",
+            "pii-phone@web/app.js:35#47",
+            "pii-phone@web/app.js:36#48",
+            "pii-postcode@support.js:5#54",
+            "pii-ssn@web/analytics.js:13#52",
+            "referrer-policy@web/index.html:8#113",
+            "telemetry-analytics@ios/PrivacyInfo.xcprivacy:14#15",
+            "telemetry-analytics@web/analytics.js:19#12",
+            "telemetry-analytics@web/app.js:6#11",
+            "telemetry-analytics@web/index.html:11#37",
+            "telemetry-analytics@web/index.html:16#14",
+            "telemetry-analytics@web/index.html:17#13",
+            "telemetry-apm@go.sum:1#38",
+            "telemetry-apm@web/app.js:21#17",
+            "telemetry-crash@Cargo.toml:5#16",
+            "telemetry-identify@web/app.js:11#117",
+            "telemetry-session-replay@package-lock.json:6#36",
+            "third-party-cdn@web/index.html:24#73",
+            "third-party-cdn@web/index.html:3#74",
+            "third-party-embed@web/index.html:18#100",
+            "third-party-embed@web/index.html:41#99",
+            "third-party-embed@web/index.html:44#98",
+            "third-party-embed@web/index.html:61#97",
+            "third-party-form@web/index.html:23#101",
+            "third-party-form@web/index.html:50#102",
+            "third-party-media@web/index.html:11#86",
+            "third-party-media@web/index.html:12#87",
+            "third-party-media@web/index.html:28#91",
+            "third-party-media@web/index.html:32#90",
+            "third-party-media@web/index.html:43#89",
+            "third-party-media@web/index.html:47#93",
+            "third-party-media@web/index.html:53#92",
+            "third-party-media@web/style.css:2#88",
+            "third-party-preconnect@web/index.html:4#94",
+            "third-party-preload@web/index.html:5#95",
+            "third-party-preload@web/index.html:55#96",
+            "third-party-script@web/app.js:8#79",
+            "third-party-script@web/consent.html:5#75",
+            "third-party-script@web/index.html:15#78",
+            "third-party-script@web/index.html:16#81",
+            "third-party-script@web/index.html:17#83",
+            "third-party-script@web/index.html:27#77",
+            "third-party-script@web/index.html:30#76",
+            "third-party-script@web/index.html:45#80",
+            "third-party-script@web/index.html:60#82",
+            "third-party-stylesheet@web/index.html:36#84",
+            "third-party-stylesheet@web/index.html:6#85",
+            "tracking-cookie@web/analytics.js:11#58",
+            "tracking-cookie@web/analytics.js:11#61",
+            "tracking-cookie@web/analytics.js:16#57",
+            "tracking-cookie@web/analytics.js:16#59",
+            "tracking-cookie@web/app.js:14#62",
+            "tracking-cookie@web/app.js:19#60",
+            "vendor-pii@web/app.js:4#70"
+          ],
+          "details": [
+            {
+              "check": "dependency-closure",
+              "code": "CHECK_MISSING",
+              "reason": "dependency advisory evidence missing",
+              "status": "missing"
+            },
+            {
+              "check": "static-scanners",
+              "code": "CHECK_MISSING",
+              "reason": "semgrep unavailable",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "dependency-closure",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: dependency-closure, static-scanners.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "fresh_resolution": false,
+            "offline_consumption": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "aarch64",
+              "os": "linux"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:d0fc7ea706c9e7308dc3dee1a152cdbd5d9efdb8e41049b7276574cf6b9ff4ae",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "load": {
+          "action": "load",
+          "decisive_evidence_ids": [
+            "android-cleartext@AndroidManifest.xml:10#34",
+            "android-cleartext@network_security_config.xml:3#33",
+            "android-permission@AndroidManifest.xml:5#116",
+            "android-permission@AndroidManifest.xml:7#32",
+            "android-permission@AndroidManifest.xml:9#31",
+            "browser-capability@web/analytics.js:6#21",
+            "browser-capability@web/analytics.js:7#22",
+            "browser-capability@web/app.js:25#63",
+            "browser-capability@web/app.js:26#23",
+            "browser-capability@web/app.js:28#64",
+            "browser-capability@web/app.js:29#65",
+            "client-id@web/analytics.js:8#66",
+            "consent-order@web/analytics.js:19#69",
+            "consent-order@web/analytics.js:4#68",
+            "cookie-flags@server.py:11#109",
+            "cookie-flags@server.py:25#104",
+            "cookie-flags@server.py:25#106",
+            "cookie-flags@server.py:29#103",
+            "cookie-flags@server.py:7#105",
+            "cookie-flags@web/analytics.js:4#107",
+            "cookie-flags@web/app.js:24#108",
+            "cookie-lifetime@web/analytics.js:15#112",
+            "cookie-write@web/analytics.js:4#110",
+            "cookie-write@web/app.js:24#111",
+            "extension-connectable@extension/manifest.json:42#115",
+            "extension-permission@extension/manifest.json:5#29",
+            "extension-permission@extension/manifest.json:6#30",
+            "extension-resource@extension/manifest.json:31#114",
+            "external-endpoint@web/app.js:16#72",
+            "external-endpoint@web/index.html:54#71",
+            "fingerprint@web/analytics.js:2#18",
+            "fingerprint@web/analytics.js:2#40",
+            "fingerprint@web/app.js:12#19",
+            "fingerprint@web/app.js:13#39",
+            "form-method@web/index.html:56#118",
+            "iframe-allow@web/index.html:18#28",
+            "iframe-allow@web/index.html:41#27",
+            "iframe-allow@web/index.html:61#26",
+            "import-time-network@server.py:3#20",
+            "import-time-network@web/analytics.js:5#41",
+            "import-time-storage@web/analytics.js:4#42",
+            "insecure-endpoint@web/app.js:15#25",
+            "insecure-endpoint@web/index.html:13#24",
+            "ios-cleartext@ios/Info.plist:10#35",
+            "ios-tracking@ios/PrivacyInfo.xcprivacy:4#67",
+            "ip-logging@server.py:6#43",
+            "permissions-policy@(repo):0#119",
+            "pii-address@support.js:2#49",
+            "pii-address@support.js:3#50",
+            "pii-address@support.js:4#51",
+            "pii-card@web/analytics.js:12#53",
+            "pii-in-url@web/analytics.js:21#55",
+            "pii-in-url@web/app.js:31#56",
+            "pii-log@server.py:6#44",
+            "pii-phone@web/analytics.js:3#46",
+            "pii-phone@web/app.js:30#45",
+            "pii-phone@web/app.js:35#47",
+            "pii-phone@web/app.js:36#48",
+            "pii-postcode@support.js:5#54",
+            "pii-ssn@web/analytics.js:13#52",
+            "referrer-policy@web/index.html:8#113",
+            "telemetry-analytics@ios/PrivacyInfo.xcprivacy:14#15",
+            "telemetry-analytics@web/analytics.js:19#12",
+            "telemetry-analytics@web/app.js:6#11",
+            "telemetry-analytics@web/index.html:11#37",
+            "telemetry-analytics@web/index.html:16#14",
+            "telemetry-analytics@web/index.html:17#13",
+            "telemetry-apm@go.sum:1#38",
+            "telemetry-apm@web/app.js:21#17",
+            "telemetry-crash@Cargo.toml:5#16",
+            "telemetry-identify@web/app.js:11#117",
+            "telemetry-session-replay@package-lock.json:6#36",
+            "third-party-cdn@web/index.html:24#73",
+            "third-party-cdn@web/index.html:3#74",
+            "third-party-embed@web/index.html:18#100",
+            "third-party-embed@web/index.html:41#99",
+            "third-party-embed@web/index.html:44#98",
+            "third-party-embed@web/index.html:61#97",
+            "third-party-form@web/index.html:23#101",
+            "third-party-form@web/index.html:50#102",
+            "third-party-media@web/index.html:11#86",
+            "third-party-media@web/index.html:12#87",
+            "third-party-media@web/index.html:28#91",
+            "third-party-media@web/index.html:32#90",
+            "third-party-media@web/index.html:43#89",
+            "third-party-media@web/index.html:47#93",
+            "third-party-media@web/index.html:53#92",
+            "third-party-media@web/style.css:2#88",
+            "third-party-preconnect@web/index.html:4#94",
+            "third-party-preload@web/index.html:5#95",
+            "third-party-preload@web/index.html:55#96",
+            "third-party-script@web/app.js:8#79",
+            "third-party-script@web/consent.html:5#75",
+            "third-party-script@web/index.html:15#78",
+            "third-party-script@web/index.html:16#81",
+            "third-party-script@web/index.html:17#83",
+            "third-party-script@web/index.html:27#77",
+            "third-party-script@web/index.html:30#76",
+            "third-party-script@web/index.html:45#80",
+            "third-party-script@web/index.html:60#82",
+            "third-party-stylesheet@web/index.html:36#84",
+            "third-party-stylesheet@web/index.html:6#85",
+            "tracking-cookie@web/analytics.js:11#58",
+            "tracking-cookie@web/analytics.js:11#61",
+            "tracking-cookie@web/analytics.js:16#57",
+            "tracking-cookie@web/analytics.js:16#59",
+            "tracking-cookie@web/app.js:14#62",
+            "tracking-cookie@web/app.js:19#60",
+            "vendor-pii@web/app.js:4#70"
+          ],
+          "details": [
+            {
+              "check": "digest-reconciliation",
+              "code": "CHECK_MISSING",
+              "reason": "expected digest reconciliation incomplete",
+              "status": "missing"
+            },
+            {
+              "check": "loader-config",
+              "code": "CHECK_MISSING",
+              "reason": "loader not named",
+              "status": "missing"
+            },
+            {
+              "check": "model-assets",
+              "code": "CHECK_MISSING",
+              "reason": "no model assets selected",
+              "status": "missing"
+            },
+            {
+              "check": "structural-inspection",
+              "code": "CHECK_MISSING",
+              "reason": "no model assets selected",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "data_only": true,
+            "loader": null,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "aarch64",
+              "os": "linux"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:d0fc7ea706c9e7308dc3dee1a152cdbd5d9efdb8e41049b7276574cf6b9ff4ae",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "open": {
+          "action": "open",
+          "decisive_evidence_ids": [
+            "android-cleartext@AndroidManifest.xml:10#34",
+            "android-cleartext@network_security_config.xml:3#33",
+            "android-permission@AndroidManifest.xml:5#116",
+            "android-permission@AndroidManifest.xml:7#32",
+            "android-permission@AndroidManifest.xml:9#31",
+            "browser-capability@web/analytics.js:6#21",
+            "browser-capability@web/analytics.js:7#22",
+            "browser-capability@web/app.js:25#63",
+            "browser-capability@web/app.js:26#23",
+            "browser-capability@web/app.js:28#64",
+            "browser-capability@web/app.js:29#65",
+            "client-id@web/analytics.js:8#66",
+            "consent-order@web/analytics.js:19#69",
+            "consent-order@web/analytics.js:4#68",
+            "cookie-flags@server.py:11#109",
+            "cookie-flags@server.py:25#104",
+            "cookie-flags@server.py:25#106",
+            "cookie-flags@server.py:29#103",
+            "cookie-flags@server.py:7#105",
+            "cookie-flags@web/analytics.js:4#107",
+            "cookie-flags@web/app.js:24#108",
+            "cookie-lifetime@web/analytics.js:15#112",
+            "cookie-write@web/analytics.js:4#110",
+            "cookie-write@web/app.js:24#111",
+            "extension-connectable@extension/manifest.json:42#115",
+            "extension-permission@extension/manifest.json:5#29",
+            "extension-permission@extension/manifest.json:6#30",
+            "extension-resource@extension/manifest.json:31#114",
+            "external-endpoint@web/app.js:16#72",
+            "external-endpoint@web/index.html:54#71",
+            "fingerprint@web/analytics.js:2#18",
+            "fingerprint@web/analytics.js:2#40",
+            "fingerprint@web/app.js:12#19",
+            "fingerprint@web/app.js:13#39",
+            "form-method@web/index.html:56#118",
+            "iframe-allow@web/index.html:18#28",
+            "iframe-allow@web/index.html:41#27",
+            "iframe-allow@web/index.html:61#26",
+            "import-time-network@server.py:3#20",
+            "import-time-network@web/analytics.js:5#41",
+            "import-time-storage@web/analytics.js:4#42",
+            "insecure-endpoint@web/app.js:15#25",
+            "insecure-endpoint@web/index.html:13#24",
+            "ios-cleartext@ios/Info.plist:10#35",
+            "ios-tracking@ios/PrivacyInfo.xcprivacy:4#67",
+            "ip-logging@server.py:6#43",
+            "permissions-policy@(repo):0#119",
+            "pii-address@support.js:2#49",
+            "pii-address@support.js:3#50",
+            "pii-address@support.js:4#51",
+            "pii-card@web/analytics.js:12#53",
+            "pii-in-url@web/analytics.js:21#55",
+            "pii-in-url@web/app.js:31#56",
+            "pii-log@server.py:6#44",
+            "pii-phone@web/analytics.js:3#46",
+            "pii-phone@web/app.js:30#45",
+            "pii-phone@web/app.js:35#47",
+            "pii-phone@web/app.js:36#48",
+            "pii-postcode@support.js:5#54",
+            "pii-ssn@web/analytics.js:13#52",
+            "referrer-policy@web/index.html:8#113",
+            "telemetry-analytics@ios/PrivacyInfo.xcprivacy:14#15",
+            "telemetry-analytics@web/analytics.js:19#12",
+            "telemetry-analytics@web/app.js:6#11",
+            "telemetry-analytics@web/index.html:11#37",
+            "telemetry-analytics@web/index.html:16#14",
+            "telemetry-analytics@web/index.html:17#13",
+            "telemetry-apm@go.sum:1#38",
+            "telemetry-apm@web/app.js:21#17",
+            "telemetry-crash@Cargo.toml:5#16",
+            "telemetry-identify@web/app.js:11#117",
+            "telemetry-session-replay@package-lock.json:6#36",
+            "third-party-cdn@web/index.html:24#73",
+            "third-party-cdn@web/index.html:3#74",
+            "third-party-embed@web/index.html:18#100",
+            "third-party-embed@web/index.html:41#99",
+            "third-party-embed@web/index.html:44#98",
+            "third-party-embed@web/index.html:61#97",
+            "third-party-form@web/index.html:23#101",
+            "third-party-form@web/index.html:50#102",
+            "third-party-media@web/index.html:11#86",
+            "third-party-media@web/index.html:12#87",
+            "third-party-media@web/index.html:28#91",
+            "third-party-media@web/index.html:32#90",
+            "third-party-media@web/index.html:43#89",
+            "third-party-media@web/index.html:47#93",
+            "third-party-media@web/index.html:53#92",
+            "third-party-media@web/style.css:2#88",
+            "third-party-preconnect@web/index.html:4#94",
+            "third-party-preload@web/index.html:5#95",
+            "third-party-preload@web/index.html:55#96",
+            "third-party-script@web/app.js:8#79",
+            "third-party-script@web/consent.html:5#75",
+            "third-party-script@web/index.html:15#78",
+            "third-party-script@web/index.html:16#81",
+            "third-party-script@web/index.html:17#83",
+            "third-party-script@web/index.html:27#77",
+            "third-party-script@web/index.html:30#76",
+            "third-party-script@web/index.html:45#80",
+            "third-party-script@web/index.html:60#82",
+            "third-party-stylesheet@web/index.html:36#84",
+            "third-party-stylesheet@web/index.html:6#85",
+            "tracking-cookie@web/analytics.js:11#58",
+            "tracking-cookie@web/analytics.js:11#61",
+            "tracking-cookie@web/analytics.js:16#57",
+            "tracking-cookie@web/analytics.js:16#59",
+            "tracking-cookie@web/app.js:14#62",
+            "tracking-cookie@web/app.js:19#60",
+            "vendor-pii@web/app.js:4#70"
+          ],
+          "details": [],
+          "enforcement": "advisory",
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "outcome": "REVIEW",
+          "policy_digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "editor_checks": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "aarch64",
+              "os": "linux"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:d0fc7ea706c9e7308dc3dee1a152cdbd5d9efdb8e41049b7276574cf6b9ff4ae",
+          "validity": {
+            "not_after": null
+          }
+        }
+      },
+      "enforcement": "advisory",
+      "exceptions": [],
+      "identity": {
+        "commit": null,
+        "ref": null,
+        "subject_digest": "sha256:d0fc7ea706c9e7308dc3dee1a152cdbd5d9efdb8e41049b7276574cf6b9ff4ae",
+        "target": "tests/fixtures/trap-privacy"
+      },
+      "policy": {
+        "allow_target_waivers": false,
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "annotations": {},
+        "consumer": false,
+        "denied_actions": [],
+        "diagnostics": [],
+        "digest": "sha256:074237e98eb2572ae116c155129649168abd07acce82f9b0703423fd7e1977dd",
+        "enforcement": "advisory",
+        "id": "builtin",
+        "limits": {},
+        "organization": "",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "rule_overrides": {},
+        "signer": "",
+        "source": "builtin",
+        "suppressions": 0,
+        "trusted": true,
+        "validity": {}
+      },
+      "request": {
+        "abi": null,
+        "action": "execute",
+        "arch": "aarch64",
+        "budget": {},
+        "extras": [],
+        "features": [],
+        "loader": null,
+        "network": "restricted",
+        "origin": "tests/fixtures/trap-privacy",
+        "paths": [],
+        "policy_id": "builtin",
+        "ref": null,
+        "report_mode": "legacy",
+        "runner": null,
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "local",
+        "target_id": "tests/fixtures/trap-privacy",
+        "target_os": "linux"
+      },
+      "requested_action": "execute",
+      "risk": "YELLOW",
+      "schema": "report-safety",
+      "schema_version": 1,
+      "tools": {
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "bandit": {
+          "status": "unavailable",
+          "version": null
+        },
+        "gitleaks": {
+          "status": "completed",
+          "version": "8.30.1"
+        },
+        "guarddog": {
+          "status": "unavailable",
+          "version": null
+        },
+        "semgrep": {
+          "status": "unavailable",
+          "version": null
+        }
+      },
+      "truncated_inputs": false
+    },
     "suppressed": 0,
     "suppressions": [],
     "target": "tests/fixtures/trap-privacy"

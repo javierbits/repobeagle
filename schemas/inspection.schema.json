@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repobeagle.dev/schemas/inspection.schema.json",
+  "title": "RepoBeagle Inspection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "parser", "parser_version", "ruleset", "input_digest", "bytes_examined", "ranges", "structural_checks", "evidence_counters", "findings", "references", "edges", "duration_ms", "termination_reason", "item_id", "evidence_ids", "affected_actions", "stage", "gaps"],
+  "properties": {
+    "schema": {"const": "inspection"},
+    "schema_version": {"const": 1},
+    "parser": {"type": "string"},
+    "parser_version": {"type": "string"},
+    "ruleset": {"type": "string"},
+    "input_digest": {"type": "string"},
+    "bytes_examined": {"type": "integer", "minimum": 0},
+    "ranges": {"type": "array", "items": {"type": "object"}},
+    "structural_checks": {"type": "array", "items": {"type": "object"}},
+    "evidence_counters": {"type": "object"},
+    "findings": {"type": "array", "items": {"type": "object"}},
+    "references": {"type": "array", "items": {"type": "object"}},
+    "edges": {"type": "array", "items": {"type": "object"}},
+    "duration_ms": {"type": "integer", "minimum": 0},
+    "termination_reason": {"type": "string"},
+    "item_id": {"type": "string"},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "affected_actions": {"type": "array", "items": {"enum": ["download", "extract", "open", "install", "load", "execute", "inspect-isolated"]}},
+    "stage": {"type": "string"},
+    "gaps": {"type": "array", "items": {"type": "object"}}
+  }
+}

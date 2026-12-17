@@ -16,6 +16,7 @@ from . import (
     audit,
     cli,
     compliance,
+    contracts,
     core,
     evidence,
     fetch,

@@ -63,6 +63,14 @@ def test_commands_and_flags_exist():
         out = run([sub, "--help"])
         help_text = out.stdout + out.stderr
         assert "usage:" in help_text, f"no help for documented subcommand {sub!r}: {line}"
+        # Nested subcommands (receipt issue, inventory import, ...) carry their own flags.
+        for tok in argv[1:]:
+            if tok.startswith("-") or tok == sub:
+                continue
+            nested = run([sub, tok, "--help"])
+            nested_text = nested.stdout + nested.stderr
+            if "usage:" in nested_text:
+                help_text += "\n" + nested_text
         for token in argv[1:]:
             if token.startswith("--") and token not in help_text:
                 raise AssertionError(

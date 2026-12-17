@@ -930,6 +930,8 @@ MAGIC = [
     (b"\xce\xfa\xed\xfe", "Mach-O binary"),
     (b"\xca\xfe\xba\xbe", "Mach-O universal / Java class"),
     (b"\xfe\xed\xfa\xcf", "Mach-O binary"),
+    (b"\xfe\xed\xfa\xce", "Mach-O binary"),
+    (b"\x00asm", "WebAssembly module"),
 ]
 
 
@@ -1114,7 +1116,17 @@ def check_magic(root, p, findings):
             head = fh.read(4)
     except OSError:
         return False
-    for sig, kind in MAGIC:
+    signatures = list(MAGIC)
+    try:
+        from ..artifacts import NATIVE_MAGIC
+
+        known = {sig for sig, _ in signatures}
+        for sig, fmt in NATIVE_MAGIC:
+            if sig not in known:
+                signatures.append((sig, f"{fmt} binary"))
+    except Exception:
+        pass
+    for sig, kind in signatures:
         if head.startswith(sig) and (sig != b"MZ" or p.suffix.lower() not in (".txt", ".md")):
             findings.append(
                 finding(

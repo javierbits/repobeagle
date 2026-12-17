@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repobeagle.dev/schemas/report-safety.schema.json",
+  "title": "RepoBeagle Report Safety Block",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "request", "identity", "coverage", "tools", "policy", "decisions", "exceptions", "enforcement", "risk"],
+  "properties": {
+    "schema": {"const": "report-safety"},
+    "schema_version": {"const": 1},
+    "request": {"type": "object"},
+    "requested_action": {"enum": ["download", "extract", "open", "install", "load", "execute", "inspect-isolated"]},
+    "identity": {"type": "object"},
+    "coverage": {"type": "object"},
+    "tools": {"type": "object"},
+    "policy": {"type": "object"},
+    "decisions": {
+      "type": "object",
+      "additionalProperties": {"type": "object"}
+    },
+    "exceptions": {"type": "array", "items": {"type": "object"}},
+    "enforcement": {"enum": ["enforced", "advisory", "unavailable"]},
+    "risk": {"enum": ["GREEN", "YELLOW", "RED"]},
+    "actions": {"type": "array", "items": {"type": "string"}},
+    "truncated_inputs": {"const": false}
+  }
+}

@@ -28,3 +28,19 @@ Reports must now name a release tag as `meta.toolchain_ref` for `verify` to acce
 
 Only the latest release receives fixes. The scanner is distributed as a Docker image, a wheel and
 a one-file binary, so upgrading is a version bump.
+
+## Safety program trust boundaries (T16–T29)
+
+- Target bytes, names, manifests, registry descriptions and cached files are untrusted data;
+  trust roots, keys, policy, output destinations, worker images and budgets remain caller-controlled.
+- Organization policy bundles, intelligence snapshots and receipts are Ed25519-signed canonical
+  JSON verified against pinned local trust roots that must resolve outside scanned targets.
+  Rotation, revocation, expiry, rollback and offline freshness/grace are explicit; missing
+  mandatory policy holds actions. Offline receipt verification never installs cosign, invokes a
+  subprocess or contacts the network.
+- Package runners bind only sealed offline artifacts or prepared private environments; ambiguous
+  invocations and manager-controlled re-resolution are refused. `inspect --isolated` requires a
+  pinned worker image digest and a registered gVisor/VM runtime with egress denied; trace
+  observation uses `--network none`, read-only host inputs and host-captured instrumentation.
+- Direct CLI actions outside RepoBeagle cannot be intercepted without opt-in wrappers. See
+  `docs/safety-release-notes.md` for security assumptions, supported matrices and outstanding risks.

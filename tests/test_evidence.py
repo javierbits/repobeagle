@@ -49,22 +49,47 @@ def scan(fixture):
 
 clean, r = scan("control-clean")
 checks = (clean.get("meta") or {}).get("checks") or {}
+rules_in_checks = {rule for rule, _, _ in rb.EVIDENCE_RULES}
 check(
-    "control-clean records the evaluated rules",
-    r.returncode == 0 and len(checks) == len(rb.EVIDENCE_RULES),
+    "control-clean records every evidence rule plus explicit tool checks",
+    r.returncode == 0
+    and rules_in_checks <= set(checks)
+    and all(t in checks for t in ("gitleaks", "semgrep", "guarddog", "bandit")),
     f"{len(checks)} entries, rc={r.returncode}",
 )
 check(
-    "zero-hit rules say what they evaluated for",
+    "applicable zero-hit rules are evaluated and inapplicable ones are not",
     all(
-        v["evaluated"] and v["files"] > 0 and v["hits"] == 0 and v["negative"] and v["family"]
-        for v in checks.values()
+        (v["evaluated"] and v["files"] > 0 and v["hits"] == 0 and v["negative"] and v["family"])
+        if v.get("applicable", 1) > 0 and v.get("status") == "complete"
+        else (not v["evaluated"] and v.get("status") == "not_applicable")
+        for rule, v in checks.items()
+        if rule in rules_in_checks
     ),
     json.dumps(list(checks.values())[:1]),
 )
 check(
+    "GGUF check is not applicable on a tree with no GGUF file",
+    checks.get("gguf-chat-template-command", {}).get("applicable") == 0
+    and checks.get("gguf-chat-template-command", {}).get("evaluated") is False,
+    json.dumps(checks.get("gguf-chat-template-command")),
+)
+check(
+    "external tools record an explicit status",
+    checks.get("semgrep", {}).get("status") in ("complete", "unavailable")
+    and (checks.get("semgrep", {}).get("status") == "complete" or "unavailable" in checks.get("semgrep", {}).get("status", "")),
+)
+check(
     "the registry documents the privacy rules in the ledger",
     all(checks[rule]["documented"] for rule, family, _ in rb.EVIDENCE_RULES if family == "privacy"),
+)
+check(
+    "checks carry explicit applicability and state counters",
+    all(
+        "applicable" in v and "status" in v and "completed" in v
+        for rule, v in checks.items()
+        if rule in rules_in_checks
+    ),
 )
 check(
     "the console lists the rules evaluated with zero hits",

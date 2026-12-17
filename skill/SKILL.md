@@ -26,7 +26,8 @@ and the `meta` facts you need to judge how much the verdict covers.
 ## Install
 
 - Hardened image (recommended): `./install.sh`; light mode: `pipx install .` (see the project README). Pin the same release tag as this skill.
-- MCP host: `skill/mcp.json` registers `repobeagle mcp` (stdio JSON-RPC: `scan_repo`, `verify_badge`, `explain_report`).
+- MCP host: `skill/mcp.json` registers `repobeagle mcp` (stdio JSON-RPC: `scan_repo`, `verify_badge`, `explain_report`, read-only `evaluate` returning decision/exact digest/scope/remediation, and `request_state_change` which requires independent caller authorization and never executes target code).
+- Organization policy (optional): pass signed `--org-policy`/`--org-trust` plus `--org-policy-cache`, `--org-tenant`, `--org-audience`, `--org-project`, `--org-platform` and `--org-require-policy` (or `BEAGLE_ORG_*`) to `scan/get/head/gate/batch/org/audit/serve/app/index/mcp`; missing mandatory policy holds actions (`INSUFFICIENT`, `POLICY_MISSING`).
 
 ## Decision recipes
 
@@ -50,6 +51,10 @@ and the `meta` facts you need to judge how much the verdict covers.
 | Did the published package come from this repo? | `repobeagle release <owner/repo>` | compares the registry artifact's hooks/deps with the tag; flags `no-provenance` |
 | Serving verdicts to other people/agents | `repobeagle serve --port 8080` | immutable per-commit reports, 429 budgets, optional signing; `--root` serves local dirs; `POST /v1/watch` sends signed verdict-change webhooks/Slack and JSON/RSS feeds |
 | Unpacking an archive/asset | `repobeagle scan bundle.zip` | same verdict rules; `meta.archive` says what was expanded |
+| Package/model/OCI acquisition | `repobeagle get npm://pkg@1.0.0` / `pypi://pkg==1.0.0` / `cargo://crate@1.0.0` / `oci://registry/repo@sha256:...` / `hf://owner/model` | quarantines verified bytes; read the per-action decision table |
+| Signed receipt for an artifact | `repobeagle receipt issue --key key --report report.json --out r.json --bundle b.json` | verify offline with `receipt verify --offline --trust trust.json --bundle b.json` |
+| Reassess stored artifacts | `repobeagle recheck --all --offline --snapshot-store DIR --trust trust.json` | new alerts are deduplicated; stale data is flagged; `local-watch --once` runs one foreground cycle |
+| Optional isolated observation | `repobeagle inspect <dir> --isolated` | requires pinned image digest + gVisor/VM runtime; a quiet run never proves safety |
 
 ## Reading a result
 

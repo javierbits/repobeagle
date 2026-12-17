@@ -22,6 +22,24 @@ Several of the repositories these reports describe are live and malicious. In th
 - **nvidia/NVIDIA-Nemotron-Nano-9B-v2** — official NVIDIA weights; the tool’s only critical hit was a false positive on the dataset name `RedTeam_2K` in `README.md:775` (tool RED; lowered to GREEN by agent review). [`nvidia-nemotron-nano-9b-v2.txt`](nvidia-nemotron-nano-9b-v2.txt) · [`nvidia-nemotron-nano-9b-v2.json`](nvidia-nemotron-nano-9b-v2.json). Official model: [huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2)
 - **google/gemma-4-E4B-it** — official Google Gemma 4 E4B instruct checkpoint; tool and review both GREEN. [`google-gemma-4-e4b-it.txt`](google-gemma-4-e4b-it.txt) · [`google-gemma-4-e4b-it.json`](google-gemma-4-e4b-it.json). Official model: [huggingface.co/google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it)
 
+## Safety program examples
+
+See `docs/safety-release-notes.md` for opt-in shell wrapper aliases, CI templates for
+consumer decisions under signed organization policies, receipt verification, and the
+canonical receipt test vector `docs/receipt-test-vectors.json`. New CLI examples:
+
+```sh
+repobeagle get npm://cowsay@1.5.0 --dry-run --json out.json
+repobeagle get oci://registry.example.test/repo/app@sha256:<64-hex> --oci-layout ./oci-layout
+repobeagle inspect tests/fixtures/control-clean --isolated --dry-run
+repobeagle inventory import ./artifact.bin --ecosystem file --action ALLOW
+repobeagle receipt issue --key key.hex --report report.json --out receipt.json --bundle receipt.bundle.json
+repobeagle receipt verify receipt.json --bundle receipt.bundle.json --trust trust.json --offline
+repobeagle recheck --all --offline --snapshot-store ./intel --trust trust.json --json deltas.json
+repobeagle local-watch --once --interval 3600 --state-file ./watch-state.json
+repobeagle local-watch --print-scheduler cron --interval 3600
+```
+
 ## About the agent review
 
 The baller13 and dyingc pickle REDs, and the Nemotron RED-to-GREEN downgrade, came from the agent review layered on top of the tool’s automated output. v1.201.0 does not open pickle members inside `.bin` / `.pt` files, so the tool only rated those binaries YELLOW (uninspected). The role/system-override rule also false-positived on a model-card dataset table cell at `README.md:775` of the Nemotron card (`RedTeam_2K`).

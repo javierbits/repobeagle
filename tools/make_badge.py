@@ -19,8 +19,26 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from repobeagle.freshness import age_seconds, human_age
 
-COLORS = {"GREEN": "brightgreen", "YELLOW": "yellow", "RED": "red"}
-HEXES = {"GREEN": "#4c1", "YELLOW": "#dfb317", "RED": "#cb2431"}
+COLORS = {
+    "GREEN": "brightgreen",
+    "YELLOW": "yellow",
+    "RED": "red",
+    "ALLOW": "brightgreen",
+    "REVIEW": "yellow",
+    "BLOCK": "red",
+    "INSUFFICIENT": "lightgrey",
+    "UNKNOWN": "lightgrey",
+}
+HEXES = {
+    "GREEN": "#4c1",
+    "YELLOW": "#dfb317",
+    "RED": "#cb2431",
+    "ALLOW": "#4c1",
+    "REVIEW": "#dfb317",
+    "BLOCK": "#cb2431",
+    "INSUFFICIENT": "#9f9f9f",
+    "UNKNOWN": "#9f9f9f",
+}
 FALLBACK = ("lightgrey", "#9f9f9f")
 CHAR_W = 6.5  # approx Verdana 11px advance width per char
 PAD = 10  # horizontal padding per side, one side
@@ -34,6 +52,52 @@ def _color(verdict):
     return COLORS.get(verdict, FALLBACK[0]), HEXES.get(verdict, FALLBACK[1])
 
 
+def safety_summary(report):
+    """Action decision summary for the badge; unknown schemas never become authorization."""
+    meta = report.get("meta") if isinstance(report, dict) else None
+    safety = meta.get("safety") if isinstance(meta, dict) else None
+    if not isinstance(safety, dict):
+        return None
+    if safety.get("schema") != "report-safety" or safety.get("schema_version") != 1:
+        return {
+            "requested_action": safety.get("requested_action"),
+            "outcome": "UNKNOWN",
+            "enforcement": "unavailable",
+            "risk": report.get("verdict"),
+            "display_only": True,
+        }
+    decisions = safety.get("decisions") if isinstance(safety.get("decisions"), dict) else {}
+    requested = safety.get("requested_action") or report.get("action")
+    dec = decisions.get(requested) if isinstance(decisions.get(requested), dict) else {}
+    outcome = dec.get("outcome")
+    if outcome not in ("ALLOW", "REVIEW", "BLOCK", "INSUFFICIENT"):
+        outcome = "UNKNOWN"
+    return {
+        "requested_action": requested,
+        "outcome": outcome,
+        "enforcement": safety.get("enforcement"),
+        "risk": report.get("verdict"),
+        "reason_codes": list(dec.get("reason_codes") or []),
+    }
+
+
+def badge_verdict(report, verdict):
+    """Display label for the badge: enforced decisions never render unqualified GREEN."""
+    safety = safety_summary(report)
+    if not safety:
+        return verdict
+    if safety.get("enforcement") != "enforced" and safety.get("display_only") is not True:
+        return verdict
+    if safety.get("display_only"):
+        return "UNKNOWN"
+    outcome = safety.get("outcome")
+    if outcome == "ALLOW":
+        return verdict
+    if verdict == "GREEN":
+        return outcome
+    return verdict
+
+
 def endpoint_json(
     verdict,
     label,
@@ -45,6 +109,7 @@ def endpoint_json(
     age=None,
     fast=False,
     waivers=None,
+    safety=None,
 ):
     color, _ = _color(verdict)
     message = f"FAST · {verdict}" if fast else verdict
@@ -73,6 +138,8 @@ def endpoint_json(
         }  # diff verdict, not a full-repo one
     if waivers:
         d["waivers"] = waivers  # signed policy waivers: attested or unattested, never implied
+    if safety:
+        d["safety"] = safety  # requested action outcome is separate from the risk color
     return json.dumps(d, indent=2) + "\n"
 
 
@@ -151,9 +218,11 @@ def main():
         print(f"make_badge: cannot read report {a.report}: {ex}", file=sys.stderr)
         return 1
     verdict = report.get("verdict")
-    if verdict not in COLORS:
+    if verdict not in ("GREEN", "YELLOW", "RED"):
         print(f"make_badge: unexpected verdict {verdict!r} in {a.report}", file=sys.stderr)
         return 1
+    safety = safety_summary(report)
+    display_verdict = badge_verdict(report, verdict)
     partial = (report.get("meta") or {}).get("complete") is False
     meta = report.get("meta") or {}
     fast = isinstance(meta.get("tiers"), dict) and meta["tiers"].get("mode") == "fast"
@@ -182,7 +251,7 @@ def main():
         with open(a.endpoint, "w", encoding="utf-8") as fh:
             fh.write(
                 endpoint_json(
-                    verdict,
+                    display_verdict,
                     a.label,
                     a.link,
                     privacy,
@@ -192,12 +261,13 @@ def main():
                     age,
                     fast,
                     waivers,
+                    safety,
                 )
             )
         out = True
     if a.svg:
         with open(a.svg, "w", encoding="utf-8") as fh:
-            fh.write(svg(verdict, a.label, partial, age, fast))
+            fh.write(svg(display_verdict, a.label, partial, age, fast))
         out = True
     if not out:
         print(verdict)  # no files requested: print the verdict for scripts
