@@ -4454,7 +4454,9 @@ def git_inventory_report(policy, scenario):
     paths = ["a.bin", "b.bin"]
     doc = make_get_report(policy, entries=paths, selection=paths, resolved="a" * 40)
     result = doc["result"]
-    for i, (entry, blob) in enumerate(zip(result["manifest"]["entries"], result["blobs"])):
+    for i, (entry, blob) in enumerate(
+        zip(result["manifest"]["entries"], result["blobs"], strict=True)
+    ):
         git_data = b"y" if i and scenario in ("different_git", "case_variant") else b"x"
         raw_data = b"y" if i and scenario == "different_storage" else b"x"
         oid = "git-sha1:" + hashlib.sha1(b"blob 1\0" + git_data, usedforsecurity=False).hexdigest()

@@ -121,6 +121,12 @@ def test_caps_encrypted_and_tar():
         tar = td / "bundle.tar.gz"
         with tarfile.open(tar, "w:gz") as tf:
             data = b"ok\n"
+            folder = tarfile.TarInfo("package")
+            folder.type = tarfile.DIRTYPE
+            tf.addfile(folder)
+            child = tarfile.TarInfo("package/package.json")
+            child.size = 2
+            tf.addfile(child, io.BytesIO(b"{}"))
             ti = tarfile.TarInfo("readme.txt")
             ti.size = len(data)
             tf.addfile(ti, io.BytesIO(data))
@@ -129,6 +135,7 @@ def test_caps_encrypted_and_tar():
             link.linkname = "readme.txt"
             tf.addfile(link)
         summary = rb.safe_extract(tar, td / "tar-out")
+        assert (td / "tar-out" / "package" / "package.json").read_bytes() == b"{}"
         assert (td / "tar-out" / "readme.txt").read_text() == "ok\n"
         assert not (td / "tar-out" / "link").exists()
         assert any("symlink" in s["reason"] for s in summary["skipped"]), summary

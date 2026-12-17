@@ -153,7 +153,9 @@ def _canonical_member_path(name: str) -> tuple[Path | None, str]:
     return Path(*parts), ""
 
 
-def _check_conflicts(names: list[str]) -> tuple[dict[str, str], list[dict[str, Any]]]:
+def _check_conflicts(
+    names: list[str], directories: set[str] | None = None
+) -> tuple[dict[str, str], list[dict[str, Any]]]:
     """Detect duplicates, casefold/NFC collisions and file/dir conflicts."""
     gaps: list[dict[str, Any]] = []
     seen_exact: set[str] = set()
@@ -182,7 +184,7 @@ def _check_conflicts(names: list[str]) -> tuple[dict[str, str], list[dict[str, A
         seen_nfc[nfc] = name
     # file/directory conflicts
     for name in seen_exact:
-        if name.endswith("/"):
+        if name.endswith("/") or (directories and name in directories):
             dirs.add(name.rstrip("/"))
         else:
             files.add(name)
@@ -203,6 +205,13 @@ def _private_dest(dest: Path) -> Path:
     except OSError:
         pass
     return dest
+
+
+def open_tar_member(tf: tarfile.TarFile, member: tarfile.TarInfo):
+    stream = tf.extractfile(member)
+    if stream is None:
+        raise tarfile.ReadError("archive member has no file data")
+    return stream
 
 
 def _copy_member(
@@ -445,7 +454,7 @@ def extract_archive(
             import gzip
             import lzma
 
-            opener = {"gzip": gzip.open, "xz": lzma.open, "bz2": bz2.open}[fmt]
+            opener: Any = {"gzip": gzip.open, "xz": lzma.open, "bz2": bz2.open}[fmt]
             result["entries"] = 1
             if budget is not None:
                 try:
@@ -499,7 +508,7 @@ def extract_archive(
             members = tf.getmembers()
             result["entries"] = len(members)
             names = [m.name for m in members]
-            bad, conflict_gaps = _check_conflicts(names)
+            bad, conflict_gaps = _check_conflicts(names, {m.name for m in members if m.isdir()})
             result["gaps"].extend(conflict_gaps)
             for m in members:
                 name = m.name
@@ -557,15 +566,20 @@ def extract_archive(
                         {"path": logical, "reason": "expanded byte budget"}
                     )
                     continue
-                src = tf.extractfile(m)
-                if src is None:
+                tar_src = tf.extractfile(m)
+                if tar_src is None:
                     skip(name, "unreadable member")
                     continue
                 out_path = dest / relp
                 out_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-                with src:
+                with tar_src:
                     written, complete = _copy_member(
-                        src, out_path, min(entry_limit, m.size), remaining_total, budget, logical
+                        tar_src,
+                        out_path,
+                        min(entry_limit, m.size),
+                        remaining_total,
+                        budget,
+                        logical,
                     )
                 result["bytes"] += written
                 if budget is not None:
@@ -685,7 +699,7 @@ def _inspect_elf(data: bytes) -> dict[str, Any]:
                 e_phnum,
                 e_shentsize,
                 e_shnum,
-                e_shstrndx,
+                _e_shstrndx,
             ) = struct.unpack_from(endian + "HHIQQQIHHHHHH", data, 16)
         else:
             (
@@ -701,7 +715,7 @@ def _inspect_elf(data: bytes) -> dict[str, Any]:
                 e_phnum,
                 e_shentsize,
                 e_shnum,
-                e_shstrndx,
+                _e_shstrndx,
             ) = struct.unpack_from(endian + "HHIIIIIHHHHHH", data, 16)
         out["arch"] = ELF_MACHINES.get(e_machine, f"machine_{e_machine}")
         out["type"] = {1: "relocatable", 2: "executable", 3: "shared", 4: "core"}.get(
@@ -734,7 +748,7 @@ def _inspect_elf(data: bytes) -> dict[str, Any]:
                 break
             if cls == 2:
                 (
-                    sh_name,
+                    _sh_name,
                     sh_type,
                     _flags,
                     _addr,
@@ -747,7 +761,7 @@ def _inspect_elf(data: bytes) -> dict[str, Any]:
                 ) = struct.unpack_from(endian + "IIQQQQIIQQ", data, off)
             else:
                 (
-                    sh_name,
+                    _sh_name,
                     sh_type,
                     _flags,
                     _addr,
@@ -928,12 +942,12 @@ def _inspect_macho(data: bytes) -> dict[str, Any]:
         ):
             raise ValueError("bad Mach-O magic")
         if is64:
-            cputype, _sub, filetype, ncmds, sizeofcmds, _flags, _res = struct.unpack_from(
+            cputype, _sub, filetype, ncmds, _sizeofcmds, _flags, _res = struct.unpack_from(
                 endian + "IIIIIII", data, 4
             )
             off = 32
         else:
-            cputype, _sub, filetype, ncmds, sizeofcmds, _flags = struct.unpack_from(
+            cputype, _sub, filetype, ncmds, _sizeofcmds, _flags = struct.unpack_from(
                 endian + "IIIIII", data, 4
             )
             off = 28
@@ -1066,7 +1080,7 @@ def inspect_native(path: str | Path, options: Mapping[str, Any] | None = None) -
     """Static native/WASM inspection: headers, imports, architecture, signatures, startup metadata."""
     p = Path(path)
     try:
-        st = p.lstat()
+        p.lstat()
         if p.is_symlink() or not p.is_file():
             return {"ok": False, "gaps": [{"code": "not_a_regular_file"}]}
         limit = int((options or {}).get("max_bytes", NATIVE_MAX_BYTES))
@@ -1280,7 +1294,7 @@ def inspect_npm_tarball(path: str | Path) -> dict[str, Any]:
             if pj is None:
                 gaps.append({"code": "package_json_missing"})
             elif pj.size <= 2_000_000:
-                doc = strict_loads(tf.extractfile(pj).read())
+                doc = strict_loads(open_tar_member(tf, pj).read())
                 if not isinstance(doc, dict):
                     gaps.append({"code": "package_json_invalid"})
                 else:
@@ -1347,7 +1361,7 @@ def inspect_crate(path: str | Path) -> dict[str, Any]:
             if cargo is None:
                 gaps.append({"code": "cargo_toml_missing"})
             else:
-                text = tf.extractfile(cargo).read(1_000_000).decode("utf-8", "replace")
+                text = open_tar_member(tf, cargo).read(1_000_000).decode("utf-8", "replace")
                 for key in ("name", "version", "edition"):
                     m = re.search(rf'(?m)^{key}\s*=\s*"([^"]+)"', text)
                     if m:
@@ -1404,7 +1418,7 @@ def inspect_gitmodules(
             host = url.split("://", 1)[1].split("/", 1)[0].split("@")[-1]
         elif url.startswith("git@"):
             host = url[4:].split(":", 1)[0]
-        approved = bool(approved_origins) and any(
+        approved = approved_origins is not None and any(
             host == o or host.endswith("." + o) or url.startswith(o) for o in approved_origins
         )
         dirpath = root / path

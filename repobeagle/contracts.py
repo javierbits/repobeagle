@@ -15,7 +15,7 @@ import fnmatch
 import hashlib
 import json
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -32,7 +32,7 @@ def action_rank(action: Any) -> int:
     return ACTION_PRECEDENCE.get(str(action or "UNKNOWN").upper(), 0)
 
 
-def strongest_action(actions: Sequence[str]) -> str:
+def strongest_action(actions: Iterable[str]) -> str:
     best = "ALLOW"
     best_rank = 0
     for value in actions:
@@ -1093,7 +1093,7 @@ def report_fingerprint(report: Mapping[str, Any]) -> str:
     Excludes timings, display strings, personal paths, notes and cache state. Findings
     are reduced to their security-relevant fields.
     """
-    meta = report.get("meta") if isinstance(report.get("meta"), Mapping) else {}
+    meta = report["meta"] if isinstance(report.get("meta"), Mapping) else {}
     findings = []
     for f in report.get("findings") or []:
         if not isinstance(f, Mapping):
@@ -1118,7 +1118,7 @@ def report_fingerprint(report: Mapping[str, Any]) -> str:
                 "ok": entry.get("ok"),
                 "version": entry.get("version"),
             }
-    safety = meta.get("safety") if isinstance(meta.get("safety"), Mapping) else {}
+    safety = meta["safety"] if isinstance(meta.get("safety"), Mapping) else {}
     material = {
         "version": report.get("version"),
         "schema_version": safety.get("schema_version", SCHEMA_VERSION),

@@ -557,7 +557,7 @@ def _branch_mandatory_literal(branch):
     treated as non-mandatory; non-ASCII literals return None (fallback to the regex).
     """
     best = ""
-    cur = []
+    cur: list[str] = []
     i = 0
     n = len(branch)
     while i < n:

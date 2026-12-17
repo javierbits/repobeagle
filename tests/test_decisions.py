@@ -47,7 +47,7 @@ CLOCK = 1_700_000_000.0
 POLICY = PolicyContext(consumer=True, enforcement="enforced")
 
 
-# Every action × outcome
+# Every action x outcome
 for action in c.ACTIONS:
     facts = base_facts(action)
     dec = d.decide(action, SUBJECT, facts, POLICY, CLOCK)

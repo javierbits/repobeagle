@@ -559,6 +559,7 @@ class Store:
     def save_result(self, job_id: str, result: Mapping[str, Any]) -> Path:
         path = self._result_path(job_id)
         tmp = path.parent / f".tmp-{secrets.token_hex(8)}"
+        published = False
         try:
             fd = os.open(
                 str(tmp),
@@ -574,10 +575,10 @@ class Store:
                     pass
             os.chmod(tmp, 0o600)
             os.replace(tmp, path)
-            tmp = None
+            published = True
             return path
         finally:
-            if tmp is not None:
+            if not published:
                 try:
                     tmp.unlink()
                 except OSError:

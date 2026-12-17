@@ -71,7 +71,7 @@ def _default_resolver(host: str, port: int) -> list[str]:
     infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
     out = []
     for info in infos:
-        addr = info[4][0]
+        addr = str(info[4][0])
         if addr not in out:
             out.append(addr)
     return out
@@ -170,7 +170,7 @@ class Transport:
         *,
         resolver: Callable[[str, int], list[str]] | None = None,
         opener: Callable[..., Any] | None = None,
-        credential_for: Callable[[str, str], str | None] | None = None,
+        credential_for: Callable[..., str | None] | None = None,
         clock: Callable[[], float] | None = None,
     ):
         self.policy = policy or FetchPolicy()

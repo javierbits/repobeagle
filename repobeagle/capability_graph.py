@@ -424,13 +424,12 @@ def _capability_events(text: str, lang: str | None) -> list[dict[str, Any]]:
                     "confidence": "medium",
                 }
             )
-        if SENSITIVE_RE.search(line):
-            m = SENSITIVE_RE.search(line)
+        if sensitive := SENSITIVE_RE.search(line):
             events.append(
                 {
                     "kind": "reads",
                     "node_type": "resource",
-                    "value": m.group(0),
+                    "value": sensitive.group(0),
                     "line": i,
                     "rule_id": "cap-sensitive-read",
                     "confidence": "high",
@@ -447,13 +446,12 @@ def _capability_events(text: str, lang: str | None) -> list[dict[str, Any]]:
                     "confidence": "medium",
                 }
             )
-        if SPAWN_RE.search(line):
-            m = SPAWN_RE.search(line)
+        if spawn := SPAWN_RE.search(line):
             events.append(
                 {
                     "kind": "spawns",
                     "node_type": "action",
-                    "value": m.group(0),
+                    "value": spawn.group(0),
                     "line": i,
                     "rule_id": "cap-spawn",
                     "confidence": "medium",
@@ -492,12 +490,12 @@ def _capability_events(text: str, lang: str | None) -> list[dict[str, Any]]:
                     "confidence": "medium",
                 }
             )
-        if DYNAMIC_CALL_RE.search(line):
+        if dynamic := DYNAMIC_CALL_RE.search(line):
             events.append(
                 {
                     "kind": "unresolved_call",
                     "node_type": "action",
-                    "value": DYNAMIC_CALL_RE.search(line).group(0),
+                    "value": dynamic.group(0),
                     "line": i,
                     "rule_id": "cap-unresolved-call",
                     "confidence": "low",
@@ -670,17 +668,12 @@ def build_capability_graph(
     graph = CapabilityGraph(max_nodes=max_nodes, max_edges=max_edges)
     try:
         from .rules.agent import workspace_packages
+
+        packages, _ = workspace_packages(root)
     except Exception:
-        workspace_packages = None
-    packages: list[dict[str, Any]] = []
-    if workspace_packages is not None:
-        try:
-            packages, _ = workspace_packages(root)
-        except Exception:
-            packages = []
+        packages = []
     if not packages:
         packages = [{"name": root.name or "root", "path": "", "kind": "package"}]
-    package_by_path = {p["path"]: p for p in packages}
     for pkg in packages:
         pid = f"package:{pkg['path'] or '.'}"
         graph.add_node(
@@ -781,7 +774,7 @@ def build_capability_graph(
             except ValueError:
                 doc = None
             if isinstance(doc, dict):
-                scripts = doc.get("scripts") if isinstance(doc.get("scripts"), dict) else {}
+                scripts = doc["scripts"] if isinstance(doc.get("scripts"), dict) else {}
                 for name in LIFECYCLE:
                     if name not in scripts:
                         continue
@@ -908,7 +901,7 @@ def build_capability_graph(
                 confidence="high",
                 scope="code",
             )
-            for m in re.finditer(r"(?m)^\s*([A-Za-z0-9_.-]+)\s*=\s*([A-Za-z0-9_.:]+)", text):
+            for _m in re.finditer(r"(?m)^\s*([A-Za-z0-9_.-]+)\s*=\s*([A-Za-z0-9_.:]+)", text):
                 if "console_scripts" in text or "scripts" in low or base_name == "pyproject.toml":
                     pass
             if base_name == "pyproject.toml" and "build-backend" in text:
@@ -1006,7 +999,7 @@ def build_capability_graph(
             for ti, task in enumerate(doc.get("tasks") or [] if isinstance(doc, dict) else []):
                 if not isinstance(task, dict):
                     continue
-                cmd = task.get("command")
+                cmd = str(task.get("command"))
                 args = task.get("args") or []
                 cmdline = " ".join([str(cmd)] + [str(a) for a in args if isinstance(a, (str, int))])
                 eid = f"entry:ide-task:{relpath}:{ti}"
@@ -1146,9 +1139,9 @@ def build_capability_graph(
             graph.add_node(eid, "entry_point", f"workflow {Path(relpath).name}", kind="workflow")
             if eid not in graph.entry_points:
                 graph.entry_points.append(eid)
-            for i, line in enumerate(lines, 1):
-                if "run:" in line:
-                    cmd = line.split("run:", 1)[1].strip()
+            for i, workflow_line in enumerate(lines, 1):
+                if "run:" in workflow_line:
+                    cmd = workflow_line.split("run:", 1)[1].strip()
                     _add_events(
                         graph,
                         eid,
@@ -1172,8 +1165,8 @@ def build_capability_graph(
                             confidence="high",
                             scope="code",
                         )
-                if "uses:" in line:
-                    action = line.split("uses:", 1)[1].strip().split()[0]
+                if "uses:" in workflow_line:
+                    action = workflow_line.split("uses:", 1)[1].strip().split()[0]
                     if action and not action.startswith("./"):
                         tid = f"package:external:action:{action}"
                         graph.add_node(tid, "package", action, external=True)
@@ -1189,7 +1182,7 @@ def build_capability_graph(
                             scope="code",
                             resolution="external",
                         )
-                if "write-all" in line or "contents: write" in line:
+                if "write-all" in workflow_line or "contents: write" in workflow_line:
                     ev = {
                         "kind": "requests_privilege",
                         "node_type": "action",
@@ -1299,7 +1292,6 @@ def build_capability_graph(
                 continue
             if not isinstance(doc, dict):
                 continue
-            pkg_name = doc.get("name")
             for dep in (
                 (doc.get("dependencies") or {}) if isinstance(doc.get("dependencies"), dict) else {}
             ):

@@ -36,7 +36,7 @@ def inspect_bytes(data: bytes, *, max_bytes: int = MAX_SCAN_BYTES) -> dict[str, 
     if superblock_version > 3:
         gaps.append({"code": "unsupported_hdf5_superblock_version", "version": superblock_version})
     bounded = data[:max_bytes]
-    strings = []
+    strings: list[bytes] = []
     for m in PRINTABLE_RE.finditer(bounded):
         if len(strings) >= MAX_STRINGS:
             gaps.append({"code": "string_scan_limit", "limit": MAX_STRINGS})

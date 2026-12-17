@@ -301,6 +301,12 @@ def _merge_current_action(existing: Any, incoming: Any) -> tuple[str, bool]:
     return inc, False
 
 
+def _insert_id(cursor: sqlite3.Cursor) -> int:
+    if cursor.lastrowid is None:
+        raise sqlite3.DatabaseError("insert did not return a row ID")
+    return cursor.lastrowid
+
+
 class LocalInventory:
     def __init__(
         self,
@@ -504,7 +510,7 @@ class LocalInventory:
                 now,
             ),
         )
-        return int(cur.lastrowid)
+        return _insert_id(cur)
 
     def register_artifact(
         self,
@@ -592,7 +598,7 @@ class LocalInventory:
                             now,
                         ),
                     )
-                    artifact_id = int(cur.lastrowid)
+                    artifact_id = _insert_id(cur)
                     created = True
                 else:
                     artifact_id = int(art["id"])
@@ -826,7 +832,7 @@ class LocalInventory:
         blobs = list(getattr(result, "blobs", None) or [])
         if not blobs:
             raise InventoryError("no_digest", "verified result has no digest to register")
-        component_rows = []
+        component_rows: list[dict[str, Any]] = []
         manifest_entries = {
             getattr(e, "path", ""): e for e in getattr(manifest, "entries", None) or []
         }
@@ -1253,8 +1259,8 @@ class LocalInventory:
             "locations": locs
             if include_details
             else [
-                {"id": l["id"], "path": l["path"], "status": l["status"], "kind": l["kind"]}
-                for l in locs
+                {"id": loc["id"], "path": loc["path"], "status": loc["status"], "kind": loc["kind"]}
+                for loc in locs
             ],
             "location_status_counts": status_counts,
             "component_status_counts": comp_status_counts,
@@ -1271,7 +1277,7 @@ class LocalInventory:
                 for c in comps
             ],
             "missing_files": any(
-                l["status"] in ("missing", "modified", "inaccessible") for l in locs
+                loc["status"] in ("missing", "modified", "inaccessible") for loc in locs
             )
             or any(c["status"] in ("missing", "modified", "inaccessible") for c in comps),
             "location_count": len(locs),
@@ -1399,7 +1405,7 @@ class LocalInventory:
             requested_action = str(raw.get("requested_action") or "")
             reason = str(raw.get("reason") or code)
             severity = int(
-                raw.get("severity") if isinstance(raw.get("severity"), int) else action_rank(action)
+                raw["severity"] if isinstance(raw.get("severity"), int) else action_rank(action)
             )
             created_at = float(raw.get("created_at") or observed_at)
             evidence_at = float(raw.get("evidence_at") or created_at)
@@ -1944,7 +1950,7 @@ class LocalInventory:
                     ),
                 )
                 conn.execute("COMMIT")
-                return int(cur.lastrowid)
+                return _insert_id(cur)
             except Exception:
                 try:
                     conn.execute("ROLLBACK")
@@ -2153,7 +2159,7 @@ class LocalInventory:
                     ),
                 )
                 conn.execute("COMMIT")
-                return int(cur.lastrowid)
+                return _insert_id(cur)
             finally:
                 conn.close()
 
@@ -2174,12 +2180,12 @@ class LocalInventory:
                     "findings_summary": a["findings_summary"],
                     "locations": [
                         {
-                            "id": l["id"],
-                            "status": l["status"],
-                            "kind": l["kind"],
-                            "observed_digest": l.get("observed_digest"),
+                            "id": loc["id"],
+                            "status": loc["status"],
+                            "kind": loc["kind"],
+                            "observed_digest": loc.get("observed_digest"),
                         }
-                        for l in detail.get("locations", [])
+                        for loc in detail.get("locations", [])
                     ],
                     "receipts": [
                         {

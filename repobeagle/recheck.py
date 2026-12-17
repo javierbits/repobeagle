@@ -264,7 +264,7 @@ def recheck(
         if not isinstance(item, Mapping):
             continue
         try:
-            aid_val = int(item.get("artifact_id"))
+            aid_val = int(item.get("artifact_id", ""))
         except (TypeError, ValueError):
             continue
         fresh_candidates.setdefault(aid_val, []).append(item)
@@ -288,7 +288,6 @@ def recheck(
         digest = art["digest"]
         old_action = str(art.get("current_action") or "UNKNOWN")
         detail = art
-        prior_advisory_ids: set[str] = set()
         initial_active_signature = _restriction_signature(active_restrictions)
         if not active_restrictions and old_action != "ALLOW":
             base_action = (
@@ -323,7 +322,7 @@ def recheck(
         )
         for candidate in fresh_candidates.get(aid, []):
             try:
-                inspection_id = int(candidate.get("inspection_id"))
+                inspection_id = int(candidate.get("inspection_id", ""))
             except (TypeError, ValueError):
                 continue
             cand_action = str(candidate.get("action") or requested_action_for_artifact)
@@ -365,9 +364,11 @@ def recheck(
             checked = inventory.check_locations(aid)
             locs = checked["locations"]
             comps = checked.get("components") or []
-        bad_locs = [l for l in locs if l.get("status") in ("missing", "modified", "inaccessible")]
+        bad_locs = [
+            loc for loc in locs if loc.get("status") in ("missing", "modified", "inaccessible")
+        ]
         bad_comps = [c for c in comps if c.get("status") in ("missing", "modified", "inaccessible")]
-        if any(l.get("status") == "modified" for l in bad_locs):
+        if any(loc.get("status") == "modified" for loc in bad_locs):
             issues.append(
                 {
                     "code": "changed_file",
@@ -376,11 +377,11 @@ def recheck(
                 }
             )
             remediations.append("re-verify or replace modified local copies before use")
-        if any(l.get("status") == "missing" for l in bad_locs):
+        if any(loc.get("status") == "missing" for loc in bad_locs):
             issues.append(
                 {"code": "missing_file", "action": "REVIEW", "reason": "local copy is missing"}
             )
-        if any(l.get("status") == "inaccessible" for l in bad_locs):
+        if any(loc.get("status") == "inaccessible" for loc in bad_locs):
             issues.append(
                 {
                     "code": "inaccessible_file",
@@ -701,7 +702,8 @@ def recheck(
             "reason": reason_text,
             "remediation": remediation_text,
             "locations": [
-                {"id": l.get("id"), "path": l.get("path"), "status": l.get("status")} for l in locs
+                {"id": loc.get("id"), "path": loc.get("path"), "status": loc.get("status")}
+                for loc in locs
             ],
             "components": [
                 {
@@ -759,7 +761,7 @@ def recheck(
                         "remediation": remediation_text,
                         "old_action": old_action,
                         "new_action": new_action,
-                        "locations": [{"status": l.get("status")} for l in locs],
+                        "locations": [{"status": loc.get("status")} for loc in locs],
                     },
                     next_review_at=t + 30 * 86400,
                 )

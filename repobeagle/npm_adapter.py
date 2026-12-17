@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .artifacts import open_tar_member
 from .budgets import Budget
 from .contracts import Manifest, ManifestEntry, UnresolvedReference
 from .dependencies import (
@@ -103,7 +104,7 @@ def parse_semver(value: str):
 
 
 def _cmp_semver(a, b) -> int:
-    for x, y in zip(a[:3], b[:3]):
+    for x, y in zip(a[:3], b[:3], strict=True):
         if x != y:
             return -1 if x < y else 1
     if not a[3] and not b[3]:
@@ -205,7 +206,7 @@ def distribution_from_packument(
     platform: Platform | None = None,
 ) -> Distribution:
     platform = platform or Platform()
-    dist = pkg.get("dist") if isinstance(pkg.get("dist"), Mapping) else {}
+    dist = pkg["dist"] if isinstance(pkg.get("dist"), Mapping) else {}
     integrity = dist.get("integrity")
     digest = sri_to_digest(integrity)
     if digest is None and isinstance(dist.get("shasum"), str):
@@ -247,7 +248,7 @@ def distribution_from_packument(
                     "npm", str(dep), "*", source=registry, optional=True, raw={"bundled": True}
                 )
             )
-    scripts = pkg.get("scripts") if isinstance(pkg.get("scripts"), Mapping) else {}
+    scripts = pkg["scripts"] if isinstance(pkg.get("scripts"), Mapping) else {}
     hooks = sorted(k for k in scripts if k in LIFECYCLE_HOOKS)
     return Distribution(
         ecosystem="npm",
@@ -264,14 +265,14 @@ def distribution_from_packument(
             "tarball": dist.get("tarball"),
             "scripts": {k: scripts[k] for k in hooks},
             "lifecycle_hooks": hooks,
-            "bin": pkg.get("bin") if isinstance(pkg.get("bin"), Mapping) else {},
+            "bin": pkg["bin"] if isinstance(pkg.get("bin"), Mapping) else {},
             "os": pkg.get("os"),
             "cpu": pkg.get("cpu"),
             "bundled": bundled if isinstance(bundled, list) else [],
             "peer_meta": pkg.get("peerDependenciesMeta") or {},
             "deprecated": pkg.get("deprecated"),
         },
-        provenance=pkg.get("provenance") if isinstance(pkg.get("provenance"), list) else [],
+        provenance=pkg["provenance"] if isinstance(pkg.get("provenance"), list) else [],
         url=dist.get("tarball"),
         yanked=bool(pkg.get("deprecated")),
         filename=f"{name.replace('/', '-')}-{version}.tgz",
@@ -303,8 +304,8 @@ class NpmRegistry(Registry):
             doc = self.packument(req.name, req.source)
         except Exception:
             return None
-        versions = doc.get("versions") if isinstance(doc.get("versions"), Mapping) else {}
-        dist_tags = doc.get("dist-tags") if isinstance(doc.get("dist-tags"), Mapping) else {}
+        versions = doc["versions"] if isinstance(doc.get("versions"), Mapping) else {}
+        dist_tags = doc["dist-tags"] if isinstance(doc.get("dist-tags"), Mapping) else {}
         spec = req.constraint or "latest"
         version = None
         if spec in dist_tags:
@@ -343,11 +344,6 @@ def reconcile_tarball(registry_dist: Distribution, tarball_path: str | Path) -> 
 
     tar = inspect_npm_tarball(tarball_path)
     mismatches: list[dict[str, Any]] = []
-    pkg = (
-        (tar.get("package") or {}).get("package_json")
-        if isinstance(tar.get("package"), Mapping)
-        else None
-    )
     # inspect_npm_tarball returns summary fields; read package.json directly for reconciliation
     actual: dict[str, Any] = {}
     import tarfile
@@ -363,7 +359,7 @@ def reconcile_tarball(registry_dist: Distribution, tarball_path: str | Path) -> 
                 None,
             )
             if member is not None:
-                actual = json.loads(tf.extractfile(member).read().decode("utf-8"))
+                actual = json.loads(open_tar_member(tf, member).read().decode("utf-8"))
     except Exception as ex:
         mismatches.append({"field": "package.json", "reason": str(ex)})
     expected = registry_dist.metadata.get("package_json") or {}
@@ -386,7 +382,7 @@ def reconcile_tarball(registry_dist: Distribution, tarball_path: str | Path) -> 
         "mismatches": mismatches,
         "lifecycle_hooks": act_hooks,
         "bundled": actual.get("bundledDependencies") or actual.get("bundleDependencies") or [],
-        "bins": actual.get("bin") if isinstance(actual.get("bin"), Mapping) else {},
+        "bins": actual["bin"] if isinstance(actual.get("bin"), Mapping) else {},
         "package": {
             "name": actual.get("name"),
             "version": actual.get("version"),
@@ -561,7 +557,7 @@ def prepare_npm_private_env(
                         continue
                     out = pkg_dir.joinpath(*rel_parts)
                     out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-                    with tf.extractfile(m) as src, open(out, "wb") as dst:
+                    with open_tar_member(tf, m) as src, open(out, "wb") as dst:
                         shutil.copyfileobj(src, dst)
                     if rel_parts[0] == "bin" or out.suffix in (".js", ".mjs", ".cjs"):
                         os.chmod(out, 0o700)

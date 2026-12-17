@@ -727,7 +727,7 @@ def enumerate_items(
                 unresolved.append({"reference": relp, "reason": str(ex)})
                 break
         logical = f"{chain[0]}!/{relp}" if chain else relp
-        path = root / relp if not chain else root / relp
+        path = root / relp
         etype = entry.get("type", "file")
         mode = int(entry.get("mode") or 0o644)
         size = entry.get("size")

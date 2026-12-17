@@ -200,7 +200,9 @@ with tempfile.TemporaryDirectory() as td:
 
     # A conservative trigger must be present in every string the rule matches.
     bad = []
-    for (kind, sev, vendor, rx), triggers in zip(pr.TELEMETRY_RULES, pr._RULE_TRIGGERS):
+    for (_kind, _sev, vendor, rx), triggers in zip(
+        pr.TELEMETRY_RULES, pr._RULE_TRIGGERS, strict=True
+    ):
         if triggers is None:
             continue
         for probe in (

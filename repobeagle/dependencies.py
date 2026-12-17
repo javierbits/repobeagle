@@ -58,7 +58,12 @@ class Platform:
             k, _, v = part.partition("=")
             if k and v:
                 out[k.strip()] = v.strip()
-        return cls(**{k: v for k, v in out.items() if k in ("os", "arch", "abi", "libc")})
+        return cls(
+            os=out.get("os", cls.os),
+            arch=out.get("arch", cls.arch),
+            abi=out.get("abi", cls.abi),
+            libc=out.get("libc", cls.libc),
+        )
 
     def key(self) -> str:
         return f"{self.os}/{self.arch}/{self.abi}/{self.libc}"

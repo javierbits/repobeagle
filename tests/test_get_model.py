@@ -43,13 +43,10 @@ def check(name, ok, detail=""):
 class FakeProvider:
     """In-memory provider with deterministic immutable snapshot and byte-range transport."""
 
-    instances = []
-
     def __init__(self, transport=None):
         self.files = FakeProvider.files
         self.commit = FakeProvider.commit
         self.transport = FakeProvider.transport
-        FakeProvider.instances.append(self)
 
     def resolve(self, ref, budget=None):
         return ms.ResolvedSnapshot(
@@ -75,7 +72,6 @@ class RangeFakeTransport(FakeTransport):
     def request(self, url, headers=None, timeout=30):
         headers = dict(headers or {})
         if "Range" in headers:
-            key = url.split("/", 3)[-1]
             data = self.responses[url]["body"]
             start, _, end = headers["Range"].removeprefix("bytes=").partition("-")
             start = int(start)

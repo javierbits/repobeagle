@@ -121,6 +121,13 @@ def validate_notification_config(
     return {"allowed": True, "reason": "authorized", "destination": destination}
 
 
+def _wait(seconds: float, stop_event: Any) -> bool:
+    if hasattr(stop_event, "wait"):
+        return bool(stop_event.wait(seconds))
+    time.sleep(seconds)
+    return False
+
+
 class LocalWatch:
     def __init__(
         self,
@@ -167,13 +174,7 @@ class LocalWatch:
         self.destination = destination
         self.rng = rng or random.Random()
         self.clock = clock or time.time
-        self.sleep = sleep or (
-            lambda seconds, stop_event: (
-                bool(stop_event.wait(seconds))
-                if hasattr(stop_event, "wait")
-                else time.sleep(seconds)
-            )
-        )
+        self.sleep = sleep or _wait
         self.recheck_fn = recheck_fn or default_recheck
         self.sender = sender or self._default_send
 

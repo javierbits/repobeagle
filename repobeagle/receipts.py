@@ -368,7 +368,7 @@ def build_receipt_payload(
     signer_reference: str = "",
     extra: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    t = time_now = float(now) if now is not None else __import__("time").time()
+    t = float(now) if now is not None else __import__("time").time()
     issued = issued_at or _iso(t)
     expires = expires_at or _iso(t + ttl_seconds)
     if not canonical_origin or not resolved_revision or not artifact_digest:
@@ -827,24 +827,20 @@ def verify_offline(
             reasons.append("policy_superseded")
     # parser obsolescence
     if parser_versions:
-        rpv = (
-            payload.get("parser_versions")
-            if isinstance(payload.get("parser_versions"), dict)
-            else {}
-        )
+        rpv = payload["parser_versions"] if isinstance(payload.get("parser_versions"), dict) else {}
         for name, current in parser_versions.items():
             have = rpv.get(name)
             if have is None or _version_tuple(have) < _version_tuple(current):
                 result["parser_compatible"] = False
                 reasons.append(f"obsolete_parser:{name}")
     # expired exceptions/waivers
-    exceptions = payload.get("exceptions") if isinstance(payload.get("exceptions"), list) else []
-    for ex in exceptions:
-        if not isinstance(ex, Mapping):
+    exceptions = payload["exceptions"] if isinstance(payload.get("exceptions"), list) else []
+    for exception in exceptions:
+        if not isinstance(exception, Mapping):
             result["exceptions_valid"] = False
             reasons.append("invalid_exception")
             continue
-        exp = _parse_iso(ex.get("expires_at"))
+        exp = _parse_iso(exception.get("expires_at"))
         if exp is not None and t > exp:
             result["exceptions_valid"] = False
             reasons.append("expired_exception")

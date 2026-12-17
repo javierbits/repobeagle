@@ -141,7 +141,7 @@ def safe_extract(archive, dest):
         "gzip": "gzip",
         "xz": "xz",
         "bz2": "bz2",
-    }.get(fmt)
+    }.get(fmt or "")
     return {
         "archive": str(archive),
         "format": legacy_fmt,

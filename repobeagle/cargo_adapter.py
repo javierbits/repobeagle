@@ -21,6 +21,7 @@ from typing import Any
 
 import tomllib
 
+from .artifacts import open_tar_member
 from .budgets import Budget
 from .contracts import Manifest, ManifestEntry, UnresolvedReference
 from .dependencies import (
@@ -207,7 +208,7 @@ class CargoRegistry(Registry):
             doc = self.crate_metadata(req.name)
         except Exception:
             return None
-        versions = doc.get("versions") if isinstance(doc.get("versions"), list) else []
+        versions = doc["versions"] if isinstance(doc.get("versions"), list) else []
         candidates = []
         for v in versions:
             if not isinstance(v, Mapping) or v.get("yanked"):
@@ -222,7 +223,7 @@ class CargoRegistry(Registry):
         version = str(chosen.get("num") or "")
         checksum = str(chosen.get("checksum") or "").strip().lower()
         digest = ("sha256:" + checksum) if re.fullmatch(r"[0-9a-f]{64}", checksum) else None
-        feature_map = chosen.get("features") if isinstance(chosen.get("features"), dict) else {}
+        feature_map = chosen["features"] if isinstance(chosen.get("features"), dict) else {}
         requested_features = list(req.extras or req.raw.get("features") or ())
         enabled: set[str] = set()
         queue = list(requested_features)
@@ -239,7 +240,7 @@ class CargoRegistry(Registry):
                 if value.startswith("dep:"):
                     enabled_optional.add(value[4:])
                 elif "/" in value:
-                    dep_name, _, sub = value.partition("/")
+                    dep_name, _, _sub = value.partition("/")
                     enabled_optional.add(dep_name)
                     queue.append(value)
                 elif value in feature_map:
@@ -282,7 +283,7 @@ class CargoRegistry(Registry):
                 build_deps.append(crate_id)
             if not dep_req.optional or crate_id in enabled_optional:
                 deps.append(dep_req)
-        metadata = {
+        metadata: dict[str, Any] = {
             "features": chosen.get("features") or {},
             "requested_features": list(req.extras or req.raw.get("features") or ()),
             "build_dependencies": sorted(set(build_deps)),
@@ -427,13 +428,13 @@ def reconcile_crate(dist: Distribution, crate_path: str | Path) -> dict[str, Any
             if cargo is None:
                 gaps.append({"code": "cargo_toml_missing"})
             else:
-                text = tf.extractfile(cargo).read(2_000_000).decode("utf-8", "replace")
+                text = open_tar_member(tf, cargo).read(2_000_000).decode("utf-8", "replace")
                 try:
                     doc = tomllib.loads(text)
                 except Exception as ex:
                     doc = {}
                     gaps.append({"code": "cargo_toml_invalid", "reason": str(ex)})
-                pkg = doc.get("package") if isinstance(doc.get("package"), dict) else {}
+                pkg = doc["package"] if isinstance(doc.get("package"), dict) else {}
                 info = {
                     "name": pkg.get("name"),
                     "version": pkg.get("version"),
@@ -633,7 +634,7 @@ def prepare_cargo_vendor(
                     rel = m.name.split("/", 1)[1] if "/" in m.name else m.name
                     out = target_root / rel
                     out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-                    data = tf.extractfile(m).read()
+                    data = open_tar_member(tf, m).read()
                     out.write_bytes(data)
                     checksums[rel] = {"sha256": hashlib.sha256(data).hexdigest()}
                 (target_root / ".cargo-checksum.json").write_text(

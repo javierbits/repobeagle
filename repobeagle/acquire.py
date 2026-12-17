@@ -774,7 +774,7 @@ def acquire_local(
         )
     manifest = manifest_from_snapshot(
         snap,
-        origin=source.resolve().as_uri() if source.is_absolute() else source.resolve().as_uri(),
+        origin=source.resolve().as_uri(),
         target_id=request.target_id,
         resolved_revision="snapshot:" + snap.digest,
         platform=request.platform,
@@ -1038,15 +1038,15 @@ def _validate_historical_staged_evidence(
     if not isinstance(raw_blobs, list) or not raw_blobs:
         raise AcquireError("PROVENANCE_MISMATCH", "stored result has no historical blob inventory")
     recorded: dict[str, Mapping[str, Any]] = {}
-    for blob in raw_blobs:
-        if not isinstance(blob, Mapping):
+    for stored_blob in raw_blobs:
+        if not isinstance(stored_blob, Mapping):
             raise AcquireError("PROVENANCE_MISMATCH", "stored blob record is malformed")
-        path = blob.get("path_in_manifest")
+        path = stored_blob.get("path_in_manifest")
         if not isinstance(path, str) or not path or path in recorded:
             raise AcquireError(
                 "PROVENANCE_MISMATCH", f"ambiguous or missing stored blob path {path!r}"
             )
-        recorded[path] = blob
+        recorded[path] = stored_blob
     if set(recorded) != set(entry_paths):
         raise AcquireError(
             "PROVENANCE_MISMATCH", "stored blob inventory does not match manifest entries"
@@ -1274,6 +1274,8 @@ def promote(
     targets = []
     for b in result.blobs:
         rel = b.get("path_in_manifest") or b.get("blob_id")
+        if not isinstance(rel, str):
+            raise AcquireError("invalid_path", "missing staged file path")
         _validate_manifest_path(rel)
         target = dest / rel
         if target.exists() or target.is_symlink():

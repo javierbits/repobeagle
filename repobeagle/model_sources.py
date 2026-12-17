@@ -9,6 +9,7 @@ without loading any model or framework.
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
 import struct
@@ -300,7 +301,7 @@ class HFProvider(ModelProvider):
                     }
                 )
                 continue
-            lfs = e.get("lfs") if isinstance(e.get("lfs"), Mapping) else None
+            lfs = e["lfs"] if isinstance(e.get("lfs"), Mapping) else None
             size = e.get("size")
             if lfs and lfs.get("oid") and SHA256_RE.fullmatch(str(lfs["oid"]).lower()):
                 digest = "sha256:" + str(lfs["oid"]).lower()
@@ -598,7 +599,6 @@ def build_model_manifest(
             )
         )
     # Shard map reconciliation (safetensors index files)
-    shard_refs: list[str] = []
     for f in files:
         if f.path.lower().endswith(".index.json"):
             # The index content is not fetched here; the manifest records the reference
@@ -675,7 +675,7 @@ def reconcile_shard_map(
         counts[str(v)] = counts.get(str(v), 0) + 1
     duplicates = sorted(
         [{"shard": k, "tensors": v} for k, v in counts.items() if v > 1],
-        key=lambda x: x["shard"],
+        key=lambda x: str(x["shard"]),
     )
     return {
         "ok": not missing and not unexpected,
@@ -748,7 +748,7 @@ def inspect_gguf_structure(
         off += 8
         if tensor_count > 100_000:
             raise ValueError(f"tensor count {tensor_count} exceeds 100000")
-        tensors = []
+        tensors: list[dict[str, Any]] = []
         for _ in range(tensor_count):
             if off + 8 > len(buf):
                 return {
@@ -832,7 +832,7 @@ def inspect_gguf_structure(
                 )
             spans.append((start, end, t["name"]))
         spans.sort()
-        for (s1, e1, n1), (s2, e2, n2) in zip(spans, spans[1:]):
+        for (_s1, e1, n1), (s2, _e2, n2) in itertools.pairwise(spans):
             if s2 < e1:
                 gaps.append({"code": "gguf_tensor_overlap", "first": n1, "second": n2})
         checks.append(
@@ -888,7 +888,7 @@ def inspect_safetensors_structure(
     limit: int = GGUF_MAX_BYTES,
 ) -> dict[str, Any]:
     """Bounded safetensors structure check: duplicates, dtype, shape, ranges, ordering, bounds."""
-    diagnostics = {"duplicates": [], "nonstandard": [], "starts_with_brace": True}
+    diagnostics: dict[str, Any] = {"duplicates": [], "nonstandard": [], "starts_with_brace": True}
     header, consumed, complete, error = parse_safetensors(buf, limit, diagnostics)
     checks: list[dict[str, Any]] = []
     gaps: list[dict[str, Any]] = []
@@ -970,7 +970,7 @@ def inspect_safetensors_structure(
             )
         ranges.append((start, end, name))
     ranges.sort()
-    for (s1, e1, n1), (s2, e2, n2) in zip(ranges, ranges[1:]):
+    for (_s1, e1, n1), (s2, _e2, n2) in itertools.pairwise(ranges):
         if s2 < e1:
             gaps.append({"code": "safetensors_overlap", "first": n1, "second": n2})
         elif s2 > e1:

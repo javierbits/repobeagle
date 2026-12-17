@@ -503,8 +503,8 @@ class PyPIRegistry(Registry):
             doc = self.project(req.name, None, req.source)
         except Exception:
             return None
-        info = doc.get("info") if isinstance(doc.get("info"), Mapping) else {}
-        versions = doc.get("releases") if isinstance(doc.get("releases"), Mapping) else {}
+        info = doc["info"] if isinstance(doc.get("info"), Mapping) else {}
+        versions = doc["releases"] if isinstance(doc.get("releases"), Mapping) else {}
         constraint = req.constraint or "*"
         version = None
         if constraint and constraint != "*":
@@ -525,7 +525,7 @@ class PyPIRegistry(Registry):
         for f in version_doc:
             if not isinstance(f, Mapping):
                 continue
-            digests = f.get("digests") if isinstance(f.get("digests"), Mapping) else {}
+            digests = f["digests"] if isinstance(f.get("digests"), Mapping) else {}
             sha256 = digests.get("sha256") or f.get("sha256")
             files.append(
                 PyPIFile(
@@ -535,7 +535,7 @@ class PyPIRegistry(Registry):
                     sha256=("sha256:" + str(sha256))
                     if sha256 and not str(sha256).startswith("sha256:")
                     else sha256,
-                    size=f.get("size") if isinstance(f.get("size"), int) else None,
+                    size=f["size"] if isinstance(f.get("size"), int) else None,
                     requires_python=f.get("requires_python"),
                     yanked=bool(f.get("yanked")),
                     attestations=list(f.get("attestations") or []),
@@ -767,8 +767,8 @@ def prepare_pypi_private_env(
                         if line.startswith("[") and line.endswith("]"):
                             section = line[1:-1]
                         elif "=" in line and section == "console_scripts":
-                            name, _, target = line.partition("=")
-                            mod, _, fn = target.strip().partition(":")
+                            name, _, entry_target = line.partition("=")
+                            mod, _, fn = entry_target.strip().partition(":")
                             binpath = dest / "bin" / name.strip()
                             binpath.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
                             binpath.write_text(

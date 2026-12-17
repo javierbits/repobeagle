@@ -212,7 +212,7 @@ def _digest_ok(value: str, expected_algo: str = "") -> bool:
     if expected_algo and expected_algo != algo:
         return False
     need = 64 if algo == "sha256" else 128
-    return bool(re.fullmatch(r"[0-9a-fA-F]{%d}" % need, hexpart))
+    return bool(re.fullmatch(rf"[0-9a-fA-F]{{{need}}}", hexpart))
 
 
 def _validate_content(
@@ -296,7 +296,9 @@ def _validate_content(
         expected_field = raw.get("expected_digest")
         observed = raw.get("observed_digest")
         blob_id = raw.get("blob_id")
-        if not (_digest_ok(digest, "sha256") if git else digest == expected_digest):
+        if not isinstance(digest, str) or not (
+            _digest_ok(digest, "sha256") if git else digest == expected_digest
+        ):
             bad("CONTENT_DIGEST_MISMATCH")
         elif git:
             # A deduplicated blob must have one consistent identity in both namespaces.
@@ -651,7 +653,7 @@ def validate_get_result(
         bad("REQUEST_SCHEME_INVALID")
         raw_scheme = ""
     scheme = str(raw_scheme or "").lower()
-    manifest_dict = result.get("manifest") if isinstance(result.get("manifest"), Mapping) else {}
+    manifest_dict = result["manifest"] if isinstance(result.get("manifest"), Mapping) else {}
     if result.get("manifest") is not None and not isinstance(result.get("manifest"), Mapping):
         bad("MANIFEST_INVALID")
     raw_resolver = manifest_dict.get("resolver") if isinstance(manifest_dict, Mapping) else ""

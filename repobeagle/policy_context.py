@@ -470,8 +470,8 @@ def _apply_policy_doc(ctx: PolicyContext, doc: Mapping[str, Any], *, stricter_on
             cs if ctx.allowed_capabilities is None else (ctx.allowed_capabilities & cs)
         )
     for k, v in (doc.get("limits") or {}).items():
-        prev = ctx.limits.get(k)
-        ctx.limits[k] = v if prev is None else min(prev, v)
+        previous_limit = ctx.limits.get(k)
+        ctx.limits[k] = v if previous_limit is None else min(previous_limit, v)
     if doc.get("min_required_checks"):
         if not isinstance(doc["min_required_checks"], list):
             raise PolicyError("min_required_checks must be a list")
@@ -621,7 +621,7 @@ def resolve_policy_context(
                 for r in org.get("reasons") or []:
                     ctx.diagnostics.append(f"organization policy: {r}")
             if org.get("reasons") and not org.get("hold"):
-                for r in org.get("reasons"):
+                for r in org["reasons"]:
                     if (
                         "rejected" in str(r)
                         or "error" in str(r)
@@ -711,7 +711,7 @@ def apply_trusted_exceptions(
     expired: list[dict[str, Any]] = []
     for idx, sup in enumerate(ctx.suppressions, 1):
         exp = sup.get("expires_at")
-        entry = {
+        entry: dict[str, Any] = {
             "rule": str(sup["rule"]),
             "reason": str(sup["reason"]),
             "until": exp[:10] if isinstance(exp, str) else None,
@@ -790,21 +790,21 @@ def apply_trusted_exceptions(
     suppressed: list[dict[str, Any]] = []
     matched_expired: list[dict[str, Any]] = []
     for f in findings:
-        entry = next((e for e in active_entries if matches(f, e)), None)
-        if entry:
+        match_entry = next((e for e in active_entries if matches(f, e)), None)
+        if match_entry:
             g = dict(f)
             g["suppressed"] = True
             g["suppression"] = {
-                "rule": entry["rule"],
-                "reason": entry["reason"],
-                "until": entry["until"],
-                "line": entry["line"],
+                "rule": match_entry["rule"],
+                "reason": match_entry["reason"],
+                "until": match_entry["until"],
+                "line": match_entry["line"],
                 "source": "trusted-policy",
-                "attestation": entry["attestation"],
-                "signer": entry.get("signer"),
+                "attestation": match_entry["attestation"],
+                "signer": match_entry.get("signer"),
             }
-            if entry.get("actions"):
-                g["suppression"]["actions"] = list(entry["actions"])
+            if match_entry.get("actions"):
+                g["suppression"]["actions"] = list(match_entry["actions"])
             suppressed.append(g)
             continue
         stale = next((e for e in expired if matches(f, e)), None)

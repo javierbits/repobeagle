@@ -48,6 +48,7 @@ class FactCache:
             os.chmod(self.root, 0o700)
         except OSError:
             pass
+        self._scan_conn: sqlite3.Connection | None = None
         self.db_path = self.root / "facts.sqlite3"
         self._lock = threading.RLock()
         self._init_schema()
@@ -178,7 +179,7 @@ class FactCache:
         self._scan_conn.execute("PRAGMA busy_timeout = 25")
 
     def end_scan(self):
-        if getattr(self, "_scan_conn", None) is not None:
+        if self._scan_conn is not None:
             self._scan_conn.close()
             self._scan_conn = None
 
@@ -553,7 +554,7 @@ class FactCache:
         ):
             can_reuse_blob = False
         if can_reuse_blob:
-            blob_fact, blob_reason = self.get_blob_fact(
+            blob_fact, _blob_reason = self.get_blob_fact(
                 blob_digest, kind, parser_version, settings_digest, env_digest
             )
             if blob_fact is not None:

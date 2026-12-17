@@ -49,7 +49,7 @@ _NEXT_STEP_ALLOW = {
     "inspect-isolated": "Run the bounded observation in the approved disposable sandbox with egress denied.",
 }
 
-_REQUIRED_ENV_DEFAULT = {
+_REQUIRED_ENV_DEFAULT: dict[str, dict[str, Any]] = {
     "download": {"quarantine_only": True, "network": "restricted"},
     "extract": {"private_root": True},
     "open": {"editor_checks": True},
@@ -286,7 +286,7 @@ def decide(
     raw_findings = facts.get("findings")
     findings: list[dict[str, Any]] = []
     if isinstance(raw_findings, list):
-        for idx, f in enumerate(raw_findings):
+        for _idx, f in enumerate(raw_findings):
             if not isinstance(f, Mapping):
                 continue
             if not _finding_relevant(f, action):

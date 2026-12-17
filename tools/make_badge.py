@@ -66,9 +66,9 @@ def safety_summary(report):
             "risk": report.get("verdict"),
             "display_only": True,
         }
-    decisions = safety.get("decisions") if isinstance(safety.get("decisions"), dict) else {}
+    decisions = safety["decisions"] if isinstance(safety.get("decisions"), dict) else {}
     requested = safety.get("requested_action") or report.get("action")
-    dec = decisions.get(requested) if isinstance(decisions.get(requested), dict) else {}
+    dec = decisions[requested] if isinstance(decisions.get(requested), dict) else {}
     outcome = dec.get("outcome")
     if outcome not in ("ALLOW", "REVIEW", "BLOCK", "INSUFFICIENT"):
         outcome = "UNKNOWN"

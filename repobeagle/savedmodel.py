@@ -171,7 +171,7 @@ def _parse_graph_def(
 ) -> None:
     for fno, wire, val in _fields(buf, span[0], span[1], state):
         if fno == 1 and wire == 2:  # NodeDef
-            node = {"name": "", "op": "", "inputs": []}
+            node: dict[str, Any] = {"name": "", "op": "", "inputs": []}
             for nno, nwire, nval in _fields(buf, val[0], val[1], state):
                 if nno == 1 and nwire == 2:
                     node["name"] = _text(buf, nval)
@@ -186,7 +186,7 @@ def _parse_graph_def(
 def _parse_signature_def(
     buf: bytes, span: tuple[int, int], state: dict[str, int]
 ) -> dict[str, Any]:
-    out = {"inputs": [], "outputs": [], "method_name": ""}
+    out: dict[str, Any] = {"inputs": [], "outputs": [], "method_name": ""}
     for fno, wire, val in _fields(buf, span[0], span[1], state):
         if fno == 1 and wire == 2:  # inputs map
             for kno, kwire, kval in _fields(buf, val[0], val[1], state):

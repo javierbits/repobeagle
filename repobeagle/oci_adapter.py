@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .artifacts import open_tar_member
 from .budgets import Budget
 from .contracts import Manifest, ManifestEntry, UnresolvedReference
 from .dependencies import DependencyError, Platform
@@ -244,7 +245,7 @@ class OCIRegistry:
 
     def fetch_manifest(self, ref: OCIRef, reference: str) -> tuple[dict[str, Any], bytes, str]:
         accept = ", ".join([MEDIA_INDEX, MEDIA_LIST, MEDIA_MANIFEST, MEDIA_DOCKER_MANIFEST])
-        body, headers, meta = self.get(ref, f"/manifests/{reference}", accept)
+        body, headers, _meta = self.get(ref, f"/manifests/{reference}", accept)
         media_type = headers.get("Content-Type") or headers.get("content-type") or ""
         try:
             doc = json.loads(body.decode("utf-8"))
@@ -338,14 +339,14 @@ def inspect_image(
         "arch": ARCH_MAP.get(plat.arch, plat.arch),
     }
     top_ref = ref.digest or ref.tag or "latest"
-    top, top_bytes, top_digest = registry.fetch_manifest(ref, top_ref)
+    top, _top_bytes, top_digest = registry.fetch_manifest(ref, top_ref)
     unresolved: list[UnresolvedReference] = []
     index_digest = None
     selected_digest = top_digest
     manifest = top
     if top.get("_mediaType") in (MEDIA_INDEX, MEDIA_LIST) or "manifests" in top:
         index_digest = top_digest
-        candidates = top.get("manifests") if isinstance(top.get("manifests"), list) else []
+        candidates = top["manifests"] if isinstance(top.get("manifests"), list) else []
         chosen = None
         for desc in candidates:
             if isinstance(desc, Mapping) and _platform_matches(desc.get("platform") or {}, want):
@@ -354,7 +355,7 @@ def inspect_image(
         if chosen is None:
             raise DependencyError("platform_unavailable", f"no manifest for platform {want}")
         selected_digest = str(chosen.get("digest") or "")
-        manifest, mbytes = _fetch_manifest_bytes(registry, ref, selected_digest)
+        manifest, _mbytes = _fetch_manifest_bytes(registry, ref, selected_digest)
     mt = manifest.get("_mediaType")
     if mt not in ALLOWED_MANIFEST_TYPES:
         raise DependencyError("unknown_media", f"unknown manifest media type {mt!r}")
@@ -380,15 +381,15 @@ def inspect_image(
         raise DependencyError("config_invalid", f"image config is not JSON: {ex}")
     if not isinstance(config, dict):
         raise DependencyError("config_invalid", "image config is not an object")
-    layers = []
-    layer_descs = manifest.get("layers") if isinstance(manifest.get("layers"), list) else []
+    layers: list[dict[str, Any]] = []
+    layer_descs = manifest["layers"] if isinstance(manifest.get("layers"), list) else []
     for desc in layer_descs:
         if not isinstance(desc, Mapping):
             continue
         media = _descriptor_media(desc)
         digest = str(desc.get("digest") or "")
         size = desc.get("size")
-        entry = {
+        entry: dict[str, Any] = {
             "digest": digest,
             "size": size,
             "mediaType": media,
@@ -410,7 +411,7 @@ def inspect_image(
         layers.append(entry)
     if config.get("os") and config.get("architecture"):
         if config.get("os") != want.get("os") or ARCH_MAP.get(
-            config.get("architecture"), config.get("architecture")
+            config["architecture"], config["architecture"]
         ) != want.get("arch"):
             unresolved.append(
                 UnresolvedReference(
@@ -419,8 +420,8 @@ def inspect_image(
                     affected_actions=["execute"],
                 )
             )
-    cfg_section = config.get("config") if isinstance(config.get("config"), dict) else {}
-    runtime = {
+    cfg_section = config["config"] if isinstance(config.get("config"), dict) else {}
+    runtime: dict[str, Any] = {
         "entrypoint": cfg_section.get("Entrypoint"),
         "cmd": cfg_section.get("Cmd"),
         "user": cfg_section.get("User"),
@@ -476,8 +477,8 @@ def _elf_needed(data: bytes) -> list[str]:
             off = e_shoff + i * e_shentsize
             if off + 64 > len(data):
                 break
-            sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size, sh_link = struct.unpack_from(
-                "<IIQQQQI", data, off
+            _sh_name, sh_type, _sh_flags, _sh_addr, sh_offset, sh_size, sh_link = (
+                struct.unpack_from("<IIQQQQI", data, off)
             )
             sections.append(
                 {"type": sh_type, "offset": sh_offset, "size": sh_size, "link": sh_link}
@@ -539,7 +540,7 @@ def _parse_apk_installed(text: str) -> list[dict[str, str]]:
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        name, _, version = line.partition("-")
+        _name, _, _version = line.partition("-")
         # apk installed db format name-version-rN
         m = re.match(r"^(.+?)-([^-]+-r\d+)$", line)
         if m:
@@ -625,7 +626,7 @@ def _summarize_layer(layer_digest: str, data: bytes, media: str) -> dict[str, An
                 continue
             if not m.isfile():
                 continue
-            payload = tf.extractfile(m).read() if m.size <= 64 * 1024 * 1024 else b""
+            payload = open_tar_member(tf, m).read() if m.size <= 64 * 1024 * 1024 else b""
             entry = {
                 "path": path,
                 "type": "file",
@@ -679,7 +680,7 @@ def inspect_layers(
     history: list[dict[str, Any]] = []
     layer_stats = []
     summaries: list[tuple[int, str, dict[str, Any]]] = []
-    cache_info = {"hits": 0, "misses": 0, "reasons": []}
+    cache_info: dict[str, Any] = {"hits": 0, "misses": 0, "reasons": []}
     for idx, layer in enumerate(image.layers):
         if layer.get("error") or not layer.get("digest"):
             layer_stats.append(
@@ -718,7 +719,7 @@ def inspect_layers(
             summary = _summarize_layer(digest, data, media)
         summaries.append((idx, digest, summary))
     for idx, digest, summary in summaries:
-        stats = {
+        stats: dict[str, Any] = {
             "layer": idx,
             "digest": digest,
             "added": 0,
@@ -840,8 +841,8 @@ def inspect_layers(
     for path, entry in fs.items():
         if entry.get("type") != "file":
             continue
-        origin = entry.get("origin")
-        summary = summary_by_digest.get(origin) or {}
+        layer_origin = entry["origin"]
+        summary = summary_by_digest.get(layer_origin) or {}
         packages.extend((summary.get("packages_by_path") or {}).get(path) or [])
         needed = (summary.get("native_deps_by_path") or {}).get(path)
         if needed:
@@ -1030,7 +1031,7 @@ def oci_manifest(image: OCIImage) -> Manifest:
         )
     )
     config_desc = (
-        image.manifest.get("config") if isinstance(image.manifest.get("config"), Mapping) else {}
+        image.manifest["config"] if isinstance(image.manifest.get("config"), Mapping) else {}
     )
     entries.append(
         ManifestEntry(
@@ -1069,7 +1070,7 @@ def oci_manifest(image: OCIImage) -> Manifest:
     selection = {
         "platform": image.platform,
         "index_digest": image.index_digest,
-        "media_types": [l.get("mediaType") for l in image.layers],
+        "media_types": [layer.get("mediaType") for layer in image.layers],
         "runtime": runtime or {},
         "base": image.provenance.get("base") if isinstance(image.provenance, dict) else None,
         "signatures": image.signatures,
@@ -1098,7 +1099,7 @@ def prepare_offline_oci(
     *,
     budget: Budget | None = None,
 ) -> dict[str, Any]:
-    blobs: dict[str, bytes] = {}
+    blobs: dict[str, dict[str, Any]] = {}
     missing: list[str] = []
     for entry in oci_manifest(image).entries:
         if entry.role == "layer" and entry.verification_scope == "none":

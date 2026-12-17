@@ -157,12 +157,12 @@ def verify_snapshot(
         return result
     result["payload"] = snapshot
     try:
-        seq = int(snapshot.get("sequence"))
+        seq = int(snapshot.get("sequence", ""))
     except (TypeError, ValueError):
         reasons.append("invalid_sequence")
         return result
     result["sequence"] = seq
-    signature = snapshot.get("signature") if isinstance(snapshot.get("signature"), Mapping) else {}
+    signature = snapshot["signature"] if isinstance(snapshot.get("signature"), Mapping) else {}
     try:
         payload_bytes = canonical_json_bytes(
             {k: v for k, v in snapshot.items() if k != "signature"}
@@ -196,7 +196,7 @@ def verify_snapshot(
         )
         if not result["authentic"]:
             reasons.append("signature_invalid")
-        trust_ok, status, why = trust.check(
+        trust_ok, _status, why = trust.check(
             key_id, now=t, issued_at=_parse_iso(snapshot.get("issued_at"))
         )
         result["trust"] = trust_ok
@@ -377,7 +377,7 @@ class IntelligenceStore:
                 "stale": not verify["fresh"],
             }
         snapshot = verify["payload"]
-        data = canonical_json_bytes({k: v for k, v in snapshot.items() if k != "signature"})
+        canonical_json_bytes({k: v for k, v in snapshot.items() if k != "signature"})
         stored = dict(snapshot)
         stored["signature"] = dict(snapshot.get("signature") or {})
         stored_bytes = json.dumps(stored, sort_keys=True, separators=(",", ":")).encode("utf-8")

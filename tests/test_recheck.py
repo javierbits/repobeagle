@@ -167,7 +167,7 @@ with tempfile.TemporaryDirectory() as td:
     check(
         "grouped alert lists all three affected local copies (private output)",
         len(alert["locations"]) == 3
-        and all(l["path"] in [str(p) for p in paths] for l in alert["locations"]),
+        and all(loc["path"] in [str(p) for p in paths] for loc in alert["locations"]),
         alert["locations"],
     )
     check(
@@ -317,7 +317,7 @@ with tempfile.TemporaryDirectory() as td:
         "changed file forces REVIEW with affected location status",
         delta["new_action"] == "REVIEW"
         and "changed_file" in delta["reason_codes"]
-        and any(l["status"] == "modified" for l in delta["locations"]),
+        and any(loc["status"] == "modified" for loc in delta["locations"]),
         delta,
     )
     check(
@@ -605,7 +605,9 @@ for writer in ("record_reassessment", "sync_restrictions"):
         original = getattr(inv, writer)
         commits = []
 
-        def interleave(*args, **kwargs):
+        def interleave(
+            *args, commits=commits, other=other, digest=digest, original=original, **kwargs
+        ):
             if not commits:
                 commits.append(register_again(other, digest, "BLOCK", "execute", NOW + 80))
             return original(*args, **kwargs)
@@ -652,7 +654,7 @@ for action in ("BLOCK", "INSUFFICIENT", "REVIEW"):
         inv, aid, digest, _ = make_inventory(Path(td))
         register_again(inv, digest, action, "execute", NOW)
 
-        def inspection(scope, when):
+        def inspection(scope, when, inv=inv, aid=aid):
             iid = inv.record_inspection(
                 aid, action=scope, result="ALLOW", inspected_at=when, policy_version="p1"
             )

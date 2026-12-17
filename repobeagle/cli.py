@@ -1736,7 +1736,7 @@ def mcp_scan(a):
     meta = d.get("meta") or {}
     fs = [f for f in d.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")]
     top = sorted(fs, key=lambda f: -SEV_ORDER.get(str(f.get("severity")), 0))[:15]
-    safety = meta.get("safety") if isinstance(meta.get("safety"), dict) else None
+    safety = meta["safety"] if isinstance(meta.get("safety"), dict) else None
     decisions = {}
     requested = None
     if safety:
@@ -1818,7 +1818,7 @@ def mcp_server(a):
                             json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
                         ).hexdigest()
                     )
-                    meta = payload.get("meta") if isinstance(payload.get("meta"), dict) else {}
+                    meta = payload["meta"] if isinstance(payload.get("meta"), dict) else {}
                     action_req = (
                         args.get("action") if args.get("action") in ACTION_SET else "download"
                     )
@@ -1845,7 +1845,7 @@ def mcp_server(a):
                         raise ValueError("digest is required")
                     if action_req not in ACTION_SET:
                         raise ValueError("action must be one of " + ", ".join(SAFETY_ACTIONS))
-                    facts = args.get("facts") if isinstance(args.get("facts"), dict) else {}
+                    facts = args["facts"] if isinstance(args.get("facts"), dict) else {}
                     payload = {
                         "read_only": True,
                         "contract": _mcp_contract(
@@ -1866,7 +1866,7 @@ def mcp_server(a):
                     action_req = args.get("action")
                     if action_req not in ACTION_SET:
                         raise ValueError("action must be one of " + ", ".join(SAFETY_ACTIONS))
-                    facts = args.get("facts") if isinstance(args.get("facts"), dict) else {}
+                    facts = args["facts"] if isinstance(args.get("facts"), dict) else {}
                     payload = {
                         "authorized": True,
                         "state_change_performed": False,
@@ -2386,7 +2386,7 @@ def head_report(
                     f["severity"] = new_sev
         if consumer:
             policy = None
-            policy_entries = []
+            policy_entries: list[dict[str, Any]] = []
             entries = []
             if policy_ctx is not None and policy_ctx.rule_overrides:
                 findings = apply_rule_overrides_to_findings(findings, policy_ctx.rule_overrides)
@@ -3248,7 +3248,7 @@ def _get_result_from_doc(doc):
     return AcquireResult(
         state=state,
         job_id=raw_job if isinstance(raw_job, str) else "",
-        manifest=doc.get("manifest") if isinstance(doc.get("manifest"), Mapping) else {},
+        manifest=doc["manifest"] if isinstance(doc.get("manifest"), Mapping) else {},
         manifest_digest=raw_md if isinstance(raw_md, str) else "",
         blobs=raw_blobs
         if isinstance(raw_blobs, list)
@@ -3260,7 +3260,7 @@ def _get_result_from_doc(doc):
         provisional_receipt=dict(raw_provisional)
         if isinstance(raw_provisional, Mapping)
         else ({} if raw_provisional is None else raw_provisional),
-        snapshot_dir=doc.get("snapshot_dir") if isinstance(doc.get("snapshot_dir"), str) else None,
+        snapshot_dir=doc["snapshot_dir"] if isinstance(doc.get("snapshot_dir"), str) else None,
         would_transfer=raw_would
         if isinstance(raw_would, list)
         else ([] if raw_would is None else raw_would),
@@ -3306,7 +3306,6 @@ def cmd_get(a):
     """Acquire a model/package artifact to quarantine and assess requested actions."""
     import secrets
 
-    consumer = True
     action = getattr(a, "action", None) or "download"
     if action not in ACTION_SET:
         print(f"get: unknown action {action!r}", file=sys.stderr)
@@ -3381,7 +3380,6 @@ def cmd_get(a):
             return 4
 
     assessment = None
-    package_eco = None
     root_dist = None
     oci_export_pending = None
     if from_id:
@@ -3394,7 +3392,7 @@ def cmd_get(a):
         except (ContractError, ValueError) as ex:
             print(f"get: staged record {from_id!r} is invalid: {ex}", file=sys.stderr)
             return 4
-        load_gap = None
+        load_gap: dict[str, Any] | None = None
         raw_state = doc.get("state")
         if not isinstance(raw_state, str) or raw_state not in (
             "preflight",
@@ -3486,6 +3484,9 @@ def cmd_get(a):
         )
         job_id = str(from_id)
     else:
+        if not target:
+            print("get: missing target", file=sys.stderr)
+            return 4
         if not loader and action == "load":
             print("get: --action load requires --loader", file=sys.stderr)
             return 4
@@ -3652,10 +3653,10 @@ def cmd_get(a):
             )
             try:
                 pypi_ref = parse_pypi_uri(target)
-                registry = PyPIRegistry(transport=transport, index=pypi_ref.index)
+                pypi_registry = PyPIRegistry(transport=transport, index=pypi_ref.index)
                 pypi_result, pypi_ref = resolve_pypi(
                     pypi_ref,
-                    registry=registry,
+                    registry=pypi_registry,
                     platform=request_platform or None,
                     budget=budget,
                 )
@@ -3669,7 +3670,7 @@ def cmd_get(a):
                 print(f"get: PyPI package {pypi_ref.name} did not resolve", file=sys.stderr)
                 return 3
             manifest = pypi_manifest(pypi_ref, root_dist)
-            transport = getattr(registry, "transport", transport)
+            transport = getattr(pypi_registry, "transport", transport)
             job_id = secrets.token_hex(8)
             req = AcquireRequest(
                 scheme="pypi",
@@ -3706,10 +3707,10 @@ def cmd_get(a):
             )
             try:
                 cargo_ref = parse_cargo_uri(target)
-                registry = CargoRegistry(transport=transport, registry=cargo_ref.registry)
+                cargo_registry = CargoRegistry(transport=transport, registry=cargo_ref.registry)
                 cargo_result, cargo_ref = resolve_cargo(
                     cargo_ref,
-                    registry=registry,
+                    registry=cargo_registry,
                     platform=request_platform or None,
                     budget=budget,
                 )
@@ -3726,7 +3727,7 @@ def cmd_get(a):
                 )
                 return 3
             manifest = cargo_manifest(cargo_ref, root_dist)
-            transport = getattr(registry, "transport", transport)
+            transport = getattr(cargo_registry, "transport", transport)
             job_id = secrets.token_hex(8)
             req = AcquireRequest(
                 scheme="cargo",
@@ -3788,7 +3789,7 @@ def cmd_get(a):
                         repo, digest = tail.rsplit("/blobs/", 1)
                         kind = "blobs"
                     else:
-                        raise ModelSourceError(f"unsupported OCI URL {url}")
+                        raise ModelSourceError("unsupported_oci_url", f"unsupported OCI URL {url}")
                     ref = oci_image.ref.__class__(oci_image.ref.registry, repo)
                     if kind == "manifests":
                         body, headers, _ = oci_registry.get(
@@ -3827,7 +3828,7 @@ def cmd_get(a):
                     layer_report = inspect_layers(oci_image, oci_registry, budget=budget)
                     layer_ok = (
                         bool(oci_image.layers)
-                        and not any(l.get("error") for l in oci_image.layers)
+                        and not any(layer.get("error") for layer in oci_image.layers)
                         and not any(s.get("skipped") for s in layer_report.get("layer_stats") or [])
                     )
                     _record_inspection(
@@ -3930,7 +3931,6 @@ def cmd_get(a):
     facts, assessment = _model_get_facts(manifest, result, assessment, loader, store, req)
     decisions = decide_all_actions({"digest": manifest.digest()}, facts, policy_ctx, None)
     requested = decisions[action]
-    exported_layout = None
     if oci_export_pending is not None:
         export_decision = decide("extract", {"digest": manifest.digest()}, facts, policy_ctx, None)
         if export_decision.outcome != "ALLOW":
@@ -3943,9 +3943,7 @@ def cmd_get(a):
         offline_oci = prepare_offline_oci(
             oci_export_pending[0], store, oci_export_pending[1], budget=budget
         )
-        exported_layout = export_oci_layout(
-            offline_oci, oci_export_pending[0], oci_export_pending[2]
-        )
+        export_oci_layout(offline_oci, oci_export_pending[0], oci_export_pending[2])
     promoted = []
     if dest and result.state == "verified":
         if requested.outcome == "ALLOW":
@@ -4669,27 +4667,27 @@ def _seal_runner_package(eco, argv, store, workdir, policy_ctx=None):
     if eco == "pypi":
         uri = f"pypi://{inv.package}" + (f"=={inv.version}" if inv.version else "")
         try:
-            ref = parse_pypi_uri(uri)
-            registry = PyPIRegistry(transport)
+            pypi_ref = parse_pypi_uri(uri)
+            pypi_registry = PyPIRegistry(transport)
             result, _ = resolve_pypi(
-                uri, registry=registry, platform=_run_platform(), budget=budget
+                uri, registry=pypi_registry, platform=_run_platform(), budget=budget
             )
             root_dist = next(
                 (
                     d
                     for d in result.distributions
-                    if normalize_name(d.name) == normalize_name(ref.name)
+                    if normalize_name(d.name) == normalize_name(pypi_ref.name)
                 ),
                 None,
             )
             if root_dist is None:
                 return None, f"PyPI package {inv.package} did not resolve"
-            manifest = pypi_manifest(ref, root_dist)
+            manifest = pypi_manifest(pypi_ref, root_dist)
             req = AcquireRequest(
                 scheme="pypi",
                 origin=manifest.origin,
                 target_id=manifest.target_id,
-                ref=ref.version or "latest",
+                ref=pypi_ref.version or "latest",
                 action="download",
                 platform=_run_platform(),
                 job_id=job_id,
@@ -4719,20 +4717,20 @@ def _seal_runner_package(eco, argv, store, workdir, policy_ctx=None):
     if eco == "crates":
         uri = f"cargo://{inv.package}" + (f"@{inv.version}" if inv.version else "")
         try:
-            ref = parse_cargo_uri(uri)
-            registry = CargoRegistry(transport=transport, registry=ref.registry)
+            cargo_ref = parse_cargo_uri(uri)
+            cargo_registry = CargoRegistry(transport=transport, registry=cargo_ref.registry)
             result, _ = resolve_cargo(
-                uri, registry=registry, platform=_run_platform(), budget=budget
+                uri, registry=cargo_registry, platform=_run_platform(), budget=budget
             )
-            root_dist = next((d for d in result.distributions if d.name == ref.name), None)
+            root_dist = next((d for d in result.distributions if d.name == cargo_ref.name), None)
             if root_dist is None:
                 return None, f"crate {inv.package} did not resolve"
-            manifest = cargo_manifest(ref, root_dist)
+            manifest = cargo_manifest(cargo_ref, root_dist)
             req = AcquireRequest(
                 scheme="cargo",
                 origin=manifest.origin,
                 target_id=manifest.target_id,
-                ref=ref.version or "latest",
+                ref=cargo_ref.version or "latest",
                 action="download",
                 platform=_run_platform(),
                 job_id=job_id,
@@ -4953,7 +4951,7 @@ def cmd_inventory(a):
             except ValueError:
                 print("inventory list: --since must be YYYY-MM-DD", file=sys.stderr)
                 return 1
-        filters = {
+        filters: dict[str, Any] = {
             "ecosystem": getattr(a, "ecosystem", None),
             "date": date,
             "since": since,
@@ -4978,12 +4976,12 @@ def cmd_inventory(a):
             )
         if not arts:
             print("inventory: no matching artifacts", file=sys.stderr)
-        for art in arts:
+        for item in arts:
             print(
-                f"{art['id']:>4}  {art['current_action']:<12} {art['digest'][:23]}  "
-                f"{(art['ecosystem'] or '-'):<8} {(art['package_name'] or '-'):<24} "
-                f"{(art['package_version'] or '-'):<12} copies={art['location_count']} "
-                f"missing={art['missing_files']}"
+                f"{item['id']:>4}  {item['current_action']:<12} {item['digest'][:23]}  "
+                f"{(item['ecosystem'] or '-'):<8} {(item['package_name'] or '-'):<24} "
+                f"{(item['package_version'] or '-'):<12} copies={item['location_count']} "
+                f"missing={item['missing_files']}"
             )
         return 0
     if sub == "show":
@@ -5087,14 +5085,14 @@ def cmd_receipt(a):
             except (OSError, ValueError) as ex:
                 print(f"receipt issue: cannot read report: {ex}", file=sys.stderr)
                 return 1
-        meta = report_doc.get("meta") if isinstance(report_doc.get("meta"), dict) else {}
+        meta = report_doc["meta"] if isinstance(report_doc.get("meta"), dict) else {}
         report_fp = (
             ("sha256:" + hashlib.sha256(report_bytes).hexdigest())
             if report_bytes is not None
             else ""
         )
-        safety = meta.get("safety") if isinstance(meta.get("safety"), dict) else {}
-        policy_meta = meta.get("policy") if isinstance(meta.get("policy"), dict) else {}
+        safety = meta["safety"] if isinstance(meta.get("safety"), dict) else {}
+        policy_meta = meta["policy"] if isinstance(meta.get("policy"), dict) else {}
         requested_action = (
             getattr(a, "action", None)
             or (safety.get("requested_action") if isinstance(safety, dict) else None)
@@ -5103,7 +5101,7 @@ def cmd_receipt(a):
             or "download"
         )
         decision_doc = (
-            report_doc.get("decision") if isinstance(report_doc.get("decision"), dict) else None
+            report_doc["decision"] if isinstance(report_doc.get("decision"), dict) else None
         )
         if decision_doc is None and isinstance(meta.get("decision"), dict):
             decision_doc = meta["decision"]
@@ -5206,10 +5204,10 @@ def cmd_receipt(a):
         derived_policy = None
         derived_action = None
         derived_subject = None
-        identity_meta = safety.get("identity") if isinstance(safety.get("identity"), dict) else {}
+        identity_meta = safety["identity"] if isinstance(safety.get("identity"), dict) else {}
         schema_name = str(report_doc.get("schema") or "")
         identity_doc = (
-            report_doc.get("identity") if isinstance(report_doc.get("identity"), dict) else {}
+            report_doc["identity"] if isinstance(report_doc.get("identity"), dict) else {}
         )
         if isinstance(decision_doc, dict):
             derived_result = decision_doc.get("outcome") or decision_doc.get("decision")
@@ -5278,14 +5276,14 @@ def cmd_receipt(a):
                 )
                 if not value
             ]
-            if missing_decision or not isinstance(decision_doc.get("missing_checks"), list):
+            if missing_decision or not isinstance((decision_doc or {}).get("missing_checks"), list):
                 print(
                     "receipt issue: report decision is missing authoritative field(s): "
                     + ", ".join(
                         missing_decision
                         + (
                             []
-                            if isinstance(decision_doc.get("missing_checks"), list)
+                            if isinstance((decision_doc or {}).get("missing_checks"), list)
                             else ["missing_checks"]
                         )
                     ),
@@ -5429,7 +5427,7 @@ def cmd_receipt(a):
                     )
                     return 1
             result_value = str(derived_result).upper()
-            enforcement_value = str(derived_enforcement)
+            enforcement_value: str | None = str(derived_enforcement)
             action_value = str(derived_action)
             artifact_value = str(derived_artifact)
             manifest_value = str(derived_manifest)
@@ -5483,7 +5481,7 @@ def cmd_receipt(a):
         if not revision_value:
             print("receipt issue: an authoritative resolved revision is required", file=sys.stderr)
             return 1
-        tools = meta.get("tools") if isinstance(meta.get("tools"), dict) else {}
+        tools = meta["tools"] if isinstance(meta.get("tools"), dict) else {}
         scanner_versions = {"repobeagle": VERSION}
         for tool_name, tool_info in tools.items():
             if isinstance(tool_info, dict) and tool_info.get("version"):
@@ -5808,7 +5806,7 @@ def cmd_inspect(a):
                 }
             )
             return emit(result, 1)
-        states = info.get("states") if isinstance(info.get("states"), dict) else {}
+        states = info["states"] if isinstance(info.get("states"), dict) else {}
         started = states.get("runtime_started", info.get("exit") not in (125, 126, 127))
         target_executed = states.get("target_executed", bool(evidence.get("processes")))
         complete = bool(info.get("instrumentation_complete", False))
@@ -5853,7 +5851,7 @@ def _run_chk(ok, reason=""):
 
 
 def _run_scan_facts(doc, checks=None, action="execute"):
-    meta = doc.get("meta") if isinstance(doc.get("meta"), dict) else {}
+    meta = doc["meta"] if isinstance(doc.get("meta"), dict) else {}
     findings = [
         dict(f)
         for f in (doc.get("findings") or [])
@@ -5874,7 +5872,7 @@ def _last_event_details(staged, kind, digest="", require_digest=True):
     for e in reversed(events):
         if not isinstance(e, dict) or e.get("kind") != kind:
             continue
-        details = e.get("details") if isinstance(e.get("details"), dict) else {}
+        details = e["details"] if isinstance(e.get("details"), dict) else {}
         if require_digest and digest and str(details.get("artifact_digest") or "") != digest:
             return None, {}
         return e, details
@@ -5921,7 +5919,7 @@ def _runner_decision_facts(sealed, binding, doc):
             or str(offline_details.get("artifact_digest")) == digest
         )
     )
-    package_findings = []
+    package_findings: list[dict[str, Any]] = []
     for e, details in ((static_event, static_details), (capability_event, capability_details)):
         if e and e.get("ok") and isinstance(details.get("findings"), list):
             package_findings.extend(f for f in details["findings"] if isinstance(f, dict))
@@ -6075,7 +6073,7 @@ def cmd_run(a):
             **_org_policy_kwargs(a),
         )
     except PolicyError as ex:
-        payload = {
+        payload: dict[str, Any] = {
             "schema": "run-result",
             "schema_version": 1,
             "status": "refused",
@@ -6369,11 +6367,9 @@ def cmd_run(a):
             }
             _emit_run_result(a, payload)
             return 3 if getattr(a, "consumer", False) else 1
-        decision_doc = (
-            get_doc.get("decision") if isinstance(get_doc.get("decision"), dict) else None
-        )
+        decision_doc = get_doc["decision"] if isinstance(get_doc.get("decision"), dict) else None
         outcome = str(decision_doc.get("outcome") or "") if decision_doc else ""
-        identity_doc = get_doc.get("identity") if isinstance(get_doc.get("identity"), dict) else {}
+        identity_doc = get_doc["identity"] if isinstance(get_doc.get("identity"), dict) else {}
         requested_revision = ""
         if model_spec and len(model_spec) > 1 and model_spec[1]:
             requested_revision = str(model_spec[1])
@@ -6405,8 +6401,6 @@ def cmd_run(a):
         problems = list(validation.get("reasons") or [])
         got_policy = str((decision_doc or {}).get("policy_digest") or "")
         expected_policy = str(getattr(run_policy_ctx, "digest", "") or "")
-        action_consistent = bool(decision_doc and decision_doc.get("action") == "download")
-        policy_consistent = bool(expected_policy and got_policy and expected_policy == got_policy)
         raw_decision_reasons = (
             decision_doc.get("reason_codes") if isinstance(decision_doc, Mapping) else None
         )
@@ -6512,7 +6506,7 @@ def cmd_run(a):
             _emit_run_result(a, payload)
             return OUTCOME_EXIT.get("INSUFFICIENT", 3)
         if a.dry_run:
-            meta_doc = doc.get("meta") if isinstance(doc.get("meta"), dict) else {}
+            meta_doc = doc["meta"] if isinstance(doc.get("meta"), dict) else {}
             subject = (
                 ((meta_doc.get("safety") or {}).get("identity") or {}).get("subject_digest")
                 if isinstance(meta_doc.get("safety"), dict)
@@ -6699,7 +6693,7 @@ def cmd_run(a):
                     )
             return OUTCOME_EXIT["INSUFFICIENT"] if getattr(a, "consumer", False) else 1
     if getattr(a, "consumer", False):
-        meta_doc = doc.get("meta") if isinstance(doc.get("meta"), dict) else {}
+        meta_doc = doc["meta"] if isinstance(doc.get("meta"), dict) else {}
         subject = (
             ((meta_doc.get("safety") or {}).get("identity") or {}).get("subject_digest")
             if isinstance(meta_doc.get("safety"), dict)
@@ -6872,7 +6866,7 @@ def cmd_run(a):
             "policy_digest": arbitrary_decision.policy_digest,
         }
         _emit_run_result(a, payload)
-        return int(result.get("exit_code") if result.get("exit_code") is not None else 1)
+        return int(result["exit_code"] if result.get("exit_code") is not None else 1)
     binding = bind_runner(
         argv,
         repo_override=a.repo,
@@ -6966,8 +6960,8 @@ def cmd_batch(a):
         }
         try:
             d = json.loads(out.read_text())
-            meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
-            dec = d.get("decision") if isinstance(d.get("decision"), dict) else None
+            meta = d["meta"] if isinstance(d.get("meta"), dict) else {}
+            dec = d["decision"] if isinstance(d.get("decision"), dict) else None
             if dec is None and isinstance(meta.get("safety"), dict):
                 safety = meta["safety"]
                 dec = (safety.get("decisions") or {}).get(safety.get("requested_action"))
@@ -6997,7 +6991,7 @@ def cmd_batch(a):
     ]
     done = sched.run(tasks)
     entries = []
-    for task, target in zip(done, targets):
+    for task, target in zip(done, targets, strict=True):
         if task.status == "ok" and isinstance(task.result, dict):
             entries.append(task.result)
         else:
@@ -7103,7 +7097,7 @@ def cmd_batch(a):
         )
     if consumer_mode:
         for e in entries:
-            dec = e.get("decision") if isinstance(e.get("decision"), dict) else {}
+            dec = e["decision"] if isinstance(e.get("decision"), dict) else {}
             outcome = dec.get("outcome") or "INSUFFICIENT"
             print(
                 f"  decision {outcome:<12} {e['target']}"
@@ -8203,7 +8197,7 @@ def cmd_scan(a):
         if consumer:
             # Trusted policy suppressions only; target-supplied waivers are never read.
             policy = None
-            policy_entries = []
+            policy_entries: list[dict[str, Any]] = []
             entries = []
             if policy_ctx.rule_overrides:
                 findings = apply_rule_overrides_to_findings(findings, policy_ctx.rule_overrides)
@@ -9008,7 +9002,7 @@ def cmd_verify(a):
             print(f"verify: unreadable report: {ex}", file=sys.stderr)
             return 1
         v, c, meta = d.get("verdict"), d.get("counts", {}), d.get("meta", {})
-        tiers = meta.get("tiers") if isinstance(meta.get("tiers"), dict) else {}
+        tiers = meta["tiers"] if isinstance(meta.get("tiers"), dict) else {}
         fast = tiers.get("mode") == "fast"
         tref = str(meta.get("toolchain_ref") or "")
         if tref and not RELEASE_TAG_RE.fullmatch(tref):
@@ -9161,7 +9155,7 @@ def cmd_verify(a):
         waiver_rc = _verify_waivers(a, d, slug)
         if waiver_rc is not None:
             return waiver_rc
-        ev_meta = meta.get("evidence") if isinstance(meta.get("evidence"), dict) else None
+        ev_meta = meta["evidence"] if isinstance(meta.get("evidence"), dict) else None
         if ev_meta is not None:
             ev_line = f"strongest {ev_meta.get('strongest') or 'none'}"
             if ev_meta.get("required"):
@@ -9170,7 +9164,7 @@ def cmd_verify(a):
             counts = ev_meta.get("counts") or {}
             detail = ", ".join(f"{k} {v}" for k, v in counts.items() if v)
             print(f"  evidence:  {ev_line}" + (f"  [{detail}]" if detail else ""))
-        ai_meta = meta.get("ai_demoted") if isinstance(meta.get("ai_demoted"), dict) else None
+        ai_meta = meta["ai_demoted"] if isinstance(meta.get("ai_demoted"), dict) else None
         if ai_meta is not None:
             print(
                 f"  ai:        {ai_meta.get('findings', 0)} benign finding(s) demoted to info (--ai-demote)"

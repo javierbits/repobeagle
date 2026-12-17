@@ -215,10 +215,10 @@ class Budget:
     def estimate(self, **needs: int) -> dict[str, Any]:
         """Show cost estimates first: compare requested amounts with remaining budget."""
         out = {}
-        for field, amount in needs.items():
-            out[field] = {
+        for resource, amount in needs.items():
+            out[resource] = {
                 "requested": int(amount),
-                "remaining": self.remaining(field),
-                "within_budget": int(amount) <= self.remaining(field),
+                "remaining": self.remaining(resource),
+                "within_budget": int(amount) <= self.remaining(resource),
             }
         return out

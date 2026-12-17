@@ -361,12 +361,12 @@ def build_ledger(findings, suppressed, files, complete, events=None):
     the bounded size is maintained.
     """
     if events is not None:
-        ledger = build_ledger_from_events(events, findings, suppressed, complete)
-        if len(_json_len(ledger)) > LEDGER_JSON_BUDGET:
+        event_ledger = build_ledger_from_events(events, findings, suppressed, complete)
+        if len(_json_len(event_ledger)) > LEDGER_JSON_BUDGET:
             # Trim optional fields first, never the counters/negative assertions.
-            for row in ledger.values():
+            for row in event_ledger.values():
                 row.pop("reasons", None)
-        return ledger
+        return event_ledger
     counts: dict[str, int] = {}
     suppressed_counts: dict[str, int] = {}
     for finding in findings or []:

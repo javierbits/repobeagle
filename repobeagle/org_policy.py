@@ -208,7 +208,7 @@ def verify_bundle(
         return result
     result["payload"] = bundle
     try:
-        seq = int(bundle.get("sequence"))
+        seq = int(bundle.get("sequence", ""))
     except (TypeError, ValueError):
         reasons.append("invalid_sequence")
         return result
@@ -220,7 +220,7 @@ def verify_bundle(
         return result
     sha = "sha256:" + hashlib.sha256(payload_bytes).hexdigest()
     result["bundle_sha256"] = sha
-    signature = bundle.get("signature") if isinstance(bundle.get("signature"), Mapping) else {}
+    signature = bundle["signature"] if isinstance(bundle.get("signature"), Mapping) else {}
     if signature.get("payload_sha256") and signature.get("payload_sha256") != sha:
         reasons.append("bundle_integrity_mismatch")
     if signature.get("alg") != "ed25519":
@@ -242,7 +242,7 @@ def verify_bundle(
         )
         if not result["authentic"]:
             reasons.append("signature_invalid")
-        trust_ok, status, why = trust.check(
+        trust_ok, _status, why = trust.check(
             key_id, now=t, issued_at=_parse_iso(bundle.get("issued_at"))
         )
         result["trust"] = trust_ok
@@ -680,7 +680,7 @@ def load_org_policy(
     freshness = loaded.get("freshness")
     stale = bool(loaded.get("stale"))
     grace = freshness == "grace"
-    cache_meta = loaded.get("meta") if isinstance(loaded.get("meta"), dict) else {}
+    cache_meta = loaded["meta"] if isinstance(loaded.get("meta"), dict) else {}
     # A cached policy is never trusted on freshness alone: revalidate its signature, current
     # trust roots, revocation/rotation, audience/platform/project/tenant scope, versions and
     # replay/rollback identity against the current context on every read.
@@ -693,7 +693,7 @@ def load_org_policy(
         else:
             try:
                 cache_verify = verify_bundle(
-                    bundle_for_use,
+                    bundle_for_use if bundle_for_use is not None else {},
                     trust,
                     audience=audience,
                     platform=platform,

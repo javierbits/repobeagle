@@ -85,7 +85,7 @@ MODEL_PARSERS = {
 def coverage_contract(cov: Mapping[str, Any] | None) -> dict[str, Any]:
     """Convert scanner coverage counters into the versioned Coverage contract."""
     cov = cov if isinstance(cov, Mapping) else {}
-    dims = cov.get("dimensions") if isinstance(cov.get("dimensions"), Mapping) else {}
+    dims = cov["dimensions"] if isinstance(cov.get("dimensions"), Mapping) else {}
     c = Coverage(
         bytes_inspected=int(cov.get("bytes_scanned") or 0),
         bytes_eligible=int(cov.get("bytes_total") or 0),
@@ -165,7 +165,7 @@ def _inspect_model_headers(files: list[Path]) -> tuple[str, str, list[str]]:
             if ext == ".safetensors":
                 from .modelmeta import read_safetensors
 
-                info, diags = read_safetensors(p)
+                info, _diags = read_safetensors(p)
                 if info is None:
                     return "failed", f"{p.name}: safetensors header unreadable", formats
             elif ext == ".gguf":
@@ -258,14 +258,13 @@ def build_scan_facts(
     res = res or {}
     meta = meta or {}
     cov = dict(coverage or {})
-    events = res.get("evidence_events") if isinstance(res.get("evidence_events"), Mapping) else {}
-    tools = res.get("tools") if isinstance(res.get("tools"), Mapping) else meta.get("tools") or {}
+    events = res["evidence_events"] if isinstance(res.get("evidence_events"), Mapping) else {}
+    tools = res["tools"] if isinstance(res.get("tools"), Mapping) else meta.get("tools") or {}
     complete = bool(res.get("complete", meta.get("complete", True)))
     if not metadata_only and meta.get("complete") is False:
         complete = False
     files_total = int(cov.get("files_total") or 0)
-    files_scanned = int(cov.get("files_scanned") or 0)
-    dims = cov.get("dimensions") if isinstance(cov.get("dimensions"), Mapping) else {}
+    dims = cov["dimensions"] if isinstance(cov.get("dimensions"), Mapping) else {}
 
     def dim_inspected(dim: str) -> int:
         d = dims.get(dim)
@@ -319,7 +318,7 @@ def build_scan_facts(
     # Model inspection
     model_files = _model_files(src_path)
     model_status, model_reason, model_formats = _inspect_model_headers(model_files)
-    model_payload = dims.get("payload") if isinstance(dims.get("payload"), Mapping) else {}
+    model_payload = dims["payload"] if isinstance(dims.get("payload"), Mapping) else {}
     payload_complete = bool(
         isinstance(model_payload, Mapping)
         and model_payload.get("eligible", 0) > 0
@@ -733,11 +732,11 @@ def decision_table(
     decisions: Mapping[str, Decision],
     labels: Mapping[str, str] | None = None,
     notes: Mapping[str, str] | None = None,
-) -> list[str]:
+) -> list[dict[str, Any]]:
     """Stable text/JSON-consistent table: label, outcome, reason codes, next step."""
     labels = labels or {}
     notes = notes or {}
-    rows = []
+    rows: list[dict[str, Any]] = []
     for action in ACTIONS:
         d = decisions.get(action)
         if d is None:

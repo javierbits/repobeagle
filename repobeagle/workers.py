@@ -300,7 +300,7 @@ def validate_worker_output(raw: str | bytes, parser_id: str) -> WorkerResult:
         output=output,
         error_code=str(doc.get("error_code") or ("" if ok else "worker_error")),
         error=str(doc.get("error") or "")[:500],
-        gap=doc.get("gap") if isinstance(doc.get("gap"), dict) else None,
+        gap=doc["gap"] if isinstance(doc.get("gap"), dict) else None,
         duration_ms=int(doc.get("duration_ms") or 0),
         isolated=bool(doc.get("isolated", False)),
     )
@@ -472,7 +472,7 @@ def run_parser(
         return _gap_result(parser_id, "parser_not_allowlisted", f"unknown parser {parser_id!r}")
     p = Path(input_path)
     try:
-        st = p.lstat()
+        p.lstat()
         if p.is_symlink() or not p.is_file():
             return _gap_result(parser_id, "invalid_input", "input must be a regular non-link file")
     except OSError as ex:
@@ -546,7 +546,7 @@ def run_request(request: Mapping[str, Any]) -> dict[str, Any]:
     if spec is None:
         return _gap_result(parser_id, "parser_not_allowlisted", "unknown parser").to_dict()
     input_path = str(request.get("input") or "")
-    options = request.get("options") if isinstance(request.get("options"), dict) else {}
+    options = request["options"] if isinstance(request.get("options"), dict) else {}
     try:
         fn = _resolve_loader(spec.loader)
         out = fn(input_path, options)

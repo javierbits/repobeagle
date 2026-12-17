@@ -625,7 +625,7 @@ with tempfile.TemporaryDirectory() as td:
         and index_doc["manifests"][0]["digest"] == img_amd.manifest_digest,
     )
     all_ok = True
-    for digest, info in offline["blobs"].items():
+    for digest, _info in offline["blobs"].items():
         out = layout_dir / "blobs" / "sha256" / digest.split(":", 1)[1]
         all_ok = all_ok and out.is_file() and sha(out.read_bytes()) == digest
     check("exported layout blobs match exact digests", all_ok and layout["ok"])

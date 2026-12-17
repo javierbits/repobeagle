@@ -75,6 +75,7 @@ def _fields(buf: bytes, start: int, end: int, budget: WireBudget):
         wire = key & 7
         if field_no == 0:
             raise OnnxError("invalid field number 0")
+        val: int | bytes | tuple[int, int]
         if wire == 0:
             val, off = _varint(buf, off, end)
             yield field_no, wire, val
@@ -534,9 +535,7 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
             data = fh.read(limit)
     except OSError as ex:
         return {"ok": False, "gaps": [{"code": "unreadable", "reason": str(ex)}]}
-    ext_files = (
-        opts.get("external_files") if isinstance(opts.get("external_files"), Mapping) else {}
-    )
+    ext_files = opts["external_files"] if isinstance(opts.get("external_files"), Mapping) else {}
     external_bytes = {}
     for loc, fp in ext_files.items():
         try:

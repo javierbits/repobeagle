@@ -288,7 +288,7 @@ def parse_runner_invocation(argv: list[str]) -> RunnerInvocation:
             inv.ambiguous = True
             inv.reason = "both --package and a positional command are ambiguous"
             return inv
-        for k, v in opts:
+        for k, _v in opts:
             if k in (
                 "--node-options",
                 "--registry",
@@ -368,7 +368,7 @@ def parse_runner_invocation(argv: list[str]) -> RunnerInvocation:
             inv.ambiguous = True
             inv.reason = "multiple or ambiguous pipx package selections"
             return inv
-        for k, v in opts:
+        for k, _v in opts:
             if k in ("--python", "--pip-args", "--index-url", "--extra-index-url"):
                 inv.ambiguous = True
                 inv.reason = f"runner option {k} changes interpreter or resolution"
@@ -399,7 +399,7 @@ def parse_runner_invocation(argv: list[str]) -> RunnerInvocation:
             inv.ambiguous = True
             inv.reason = "multiple or ambiguous uvx package selections"
             return inv
-        for k, v in opts:
+        for k, _v in opts:
             if k in (
                 "--python",
                 "--index",
@@ -436,7 +436,7 @@ def parse_runner_invocation(argv: list[str]) -> RunnerInvocation:
             inv.ambiguous = True
             inv.reason = f"unsupported or ambiguous cargo option(s): {' '.join(unknown)}"
             return inv
-        for k, v in opts:
+        for k, _v in opts:
             if k in CARGO_DYNAMIC:
                 inv.dynamic_source = True
                 inv.ambiguous = True
@@ -539,7 +539,7 @@ def resolve_runtime(argv: list[str], env: Mapping[str, Any] | None = None) -> tu
             search_path = str(env.get("PATH") or "")
         else:
             search_path = ""
-        resolved = shutil.which(exe_path, path=search_path) if search_path else ""
+        resolved = (shutil.which(exe_path, path=search_path) or "") if search_path else ""
     if not resolved:
         return "", ""
     try:
@@ -919,7 +919,7 @@ def execute_bound(
         return {"ran": False, "reason": "binding produced no argv"}
     if "env" not in binding or not isinstance(binding.get("env"), Mapping):
         return {"ran": False, "reason": "binding has no prepared execution environment"}
-    env = dict(binding.get("env"))
+    env = dict(binding["env"])
     if lease:
         if lease.get("argv_digest") != argv_digest(argv):
             return {"ran": False, "reason": "lease argv digest does not match the bound command"}

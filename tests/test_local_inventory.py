@@ -129,7 +129,10 @@ with tempfile.TemporaryDirectory() as td:
     )
     check(
         "each copy is verified before asserting a match",
-        all(l["status"] == "match" and l["observed_digest"] == digest for l in detail["locations"]),
+        all(
+            loc["status"] == "match" and loc["observed_digest"] == digest
+            for loc in detail["locations"]
+        ),
         detail["locations"],
     )
     check(
@@ -147,7 +150,7 @@ with tempfile.TemporaryDirectory() as td:
     )
 
     # moved, deleted, modified and inaccessible copies
-    locs = {l["path"]: l for l in detail["locations"]}
+    locs = {loc["path"]: loc for loc in detail["locations"]}
     loc0 = locs[str(copies[0])]
     moved_path = td / "copies" / "moved.bin"
     copies[0].rename(moved_path)
@@ -168,7 +171,7 @@ with tempfile.TemporaryDirectory() as td:
     inaccessible_dir.mkdir()
     inv.add_location(art_id, inaccessible_dir)
     check_res = inv.check_locations(art_id)
-    by_path = {l["path"]: l for l in check_res["locations"]}
+    by_path = {loc["path"]: loc for loc in check_res["locations"]}
     check("deleted copy marked missing", by_path[str(copies[1])]["status"] == "missing")
     check(
         "modified copy marked modified with observed digest",

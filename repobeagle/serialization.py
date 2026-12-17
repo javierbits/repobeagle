@@ -285,6 +285,8 @@ def inspect_pickle_bytes(
                     "gaps": [{"code": "pickle_opcode_limit", "limit": max_ops}],
                     "symbol_policy_version": SYMBOL_POLICY_VERSION,
                 }
+            if pos is None:
+                raise ValueError("missing pickle opcode offset")
             name = op.name
             if name == "GLOBAL":
                 mod, _, nm = str(arg).partition(" ")
