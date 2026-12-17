@@ -8,17 +8,35 @@ on:
     - cron: "43 5 * * 1"     # weekly (Mon 05:43 UTC)
   workflow_dispatch:
   pull_request:
-    paths: ["repobeagle.py", "repobeagle/**", "tools/index-repos.txt", "tools/index-huggingface.txt", "tools/index-modelscope.txt", "assets/og-index.png", ".github/workflows/index.yml", "VERSION"]
-  push:
-    branches: [main]
-    paths: ["repobeagle.py", "repobeagle/**", "tools/index-repos.txt", "tools/index-huggingface.txt", "tools/index-modelscope.txt", "assets/og-index.png", ".github/workflows/index.yml", "VERSION"]
+    paths: ["repobeagle.py", "tests/test_index.py", "tests/fixtures/**", "repobeagle/**", "tools/index-repos.txt", "tools/index-huggingface.txt", "tools/index-modelscope.txt", "assets/og-index.png", ".github/workflows/index.yml", "VERSION"]
 permissions:
   contents: read
 concurrency:
-  group: index
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('index-pr-{0}', github.event.number) || 'index' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+        with:
+          cosign-release: v3.1.3   # matches the CLI (fetch.py COSIGN_FALLBACK, install.sh)
+
+      - name: Check fixture history, signing and tamper rejection
+        run: |
+          command -v cosign
+          python3 tests/test_index.py
+
   build:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 240     # acceptance: 1k repos in under 4 h with --jobs 20
     permissions:
@@ -91,7 +109,7 @@ jobs:
               sys.exit(1)
           identity = (
               r"^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml"
-              r"@refs/(pull/[0-9]+/merge|heads/main)$"
+              r"@refs/heads/main$"
           )
 
           # cosign refreshes the TUF root under $HOME/.sigstore on every verify; concurrent
@@ -154,7 +172,6 @@ jobs:
           cp assets/og-index.png _site/og.png
 
       - name: Persist results on the index branch
-        if: github.event_name != 'pull_request'   # PR builds verify signing but do not write history
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -178,7 +195,7 @@ jobs:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request'   # PR builds must not publish
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

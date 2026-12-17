@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SCANNER = ROOT / "repobeagle.py"
 FIXTURES = ROOT / "tests" / "fixtures"
 fail = 0
+
+sys.path.insert(0, str(ROOT))
+from repobeagle.fetch import VERIFY_IDENTITY
 
 
 def check(name, ok, detail=""):
@@ -55,6 +59,16 @@ def build(out, *entries, summary=None, extra=()):
 def result_files(out):
     return sorted((Path(out) / "results").glob("*/*@*.json"))
 
+
+signer = "https://github.com/javierbits/repobeagle/.github/workflows/index.yml@refs/heads/main"
+check("historical index publisher is trusted", re.fullmatch(VERIFY_IDENTITY, signer))
+for other in (
+    signer.replace("/javierbits/", "/other/"),
+    signer.replace("index.yml", "other.yml"),
+    signer.replace("heads/main", "pull/1/merge"),
+    signer.replace("heads/main", "heads/topic"),
+):
+    check(f"reject unexpected signer {other}", not re.fullmatch(VERIFY_IDENTITY, other))
 
 with tempfile.TemporaryDirectory() as td:
     tdp = Path(td)
@@ -183,6 +197,16 @@ with tempfile.TemporaryDirectory() as td:
             gen.returncode == 0 and (keys / "cosign.key").is_file(),
             gen.stderr[-300:],
         )
+        # Ephemeral test signatures never need a public transparency log.
+        os.environ["TEST_COSIGN"] = shutil.which("cosign")
+        wrapper = keys / "cosign"
+        wrapper.write_text(
+            '#!/bin/sh\nif [ "$1" = sign-blob ]; then\n'
+            '  set -- "$@" --use-signing-config=false --tlog-upload=false\nfi\n'
+            'exec "$TEST_COSIGN" "$@"\n'
+        )
+        wrapper.chmod(0o700)
+        os.environ["PATH"] = str(keys) + os.pathsep + os.environ["PATH"]
         out4 = tdp / "public4"
         r6, doc6 = build(
             out4, clean, "--sign", "--key", keys / "cosign.key", summary=tdp / "summary6.json"
@@ -220,6 +244,13 @@ with tempfile.TemporaryDirectory() as td:
             ver.returncode == 0,
             (ver.stdout + ver.stderr)[-400:],
         )
+        for payload in (reports[0].read_bytes() + b" ", result_files(out1)[0].read_bytes()):
+            reports[0].write_bytes(payload)
+            rejected = subprocess.run(ver.args, cwd=ROOT, capture_output=True, timeout=120)
+            check(
+                "reject changed bytes or unrelated report",
+                rejected.returncode == 1 and b"SIGNATURE INVALID" in rejected.stderr,
+            )
         index4 = (out4 / "index.html").read_text(encoding="utf-8")
         page4 = (out4 / "repo" / "local" / "clean.html").read_text(encoding="utf-8")
         check(
