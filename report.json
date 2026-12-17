@@ -17,42 +17,42 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 423,
-    "seconds": 36.2,
-    "scanned_at": "2026-12-17T14:13:50Z",
+    "seconds": 45.7,
+    "scanned_at": "2026-12-17T14:32:09Z",
     "tools": {
       "gitleaks": {
         "findings": 2,
-        "seconds": 2.1,
+        "seconds": 2.4,
         "ok": true,
         "version": "8.30.1"
       },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.2,
+        "seconds": 5.1,
         "ok": true,
         "version": "1.188.0"
       },
       "guarddog": {
         "findings": 30,
-        "seconds": 2.3,
+        "seconds": 2.9,
         "ok": true,
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 875,
-        "seconds": 8.0,
+        "seconds": 9.1,
         "ok": true,
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 534,
-        "seconds": 18.3,
+        "seconds": 21.3,
         "ok": true,
         "files": 423
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 4.2,
+        "seconds": 6.7,
         "ok": true,
         "version": "2.7.0"
       }
@@ -1700,8 +1700,8 @@
     "coverage": {
       "files_total": 423,
       "files_scanned": 368,
-      "bytes_total": 12268626,
-      "bytes_scanned": 5695304,
+      "bytes_total": 12269025,
+      "bytes_scanned": 5695703,
       "bytes_scanned_pct": 46.4,
       "skipped": {
         "archive": 3,
@@ -2240,9 +2240,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.205.1",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:7637605af740976926847302f94eaec7cf65416f97666dfc3da8c6d3b18aa85b",
     "toolchain_ref": "v1.205.1",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/50072676881",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/50076459916",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "3184c70498313896a91d4b7f91ad6a72aad2cf34"
+    "scanned_sha": "1b2b556d234fa9f8214ebf0366e0f08a1668dc6d"
   },
   "privacy_summary": {
     "trackers": {
@@ -9344,9 +9344,9 @@
       "severity": "low",
       "rule": "Bandit B603",
       "file": "tests/test_index.py",
-      "line": 249,
+      "line": 254,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
-      "snippet": "248 reports[0].write_bytes(payload) 249 rejected = subprocess.run(ver.args, cwd=ROOT, capture_output=True, timeout=120) 250 check(",
+      "snippet": "253 args = [str(tampered) if arg == str(reports[0]) else arg for arg in ver.args] 254 rejected = subprocess.run(args, cwd=ROOT, capture_output=True, timeout=120",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
