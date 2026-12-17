@@ -1,48 +1,57 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 10 medium, 7 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 10 medium, 9 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 10,
-    "low": 7,
+    "low": 9,
     "info": 6
   },
   "meta": {
     "target": "https://huggingface.co/Giuliocc/doxa-wording-encoder",
     "ref": "f6a4865ac6f46721458edcda42febd0fecd0794b",
     "commit": "f6a4865ac6f46721458edcda42febd0fecd0794b",
+    "origin": "https://huggingface.co/Giuliocc/doxa-wording-encoder",
+    "resolved_revision": "f6a4865ac6f46721458edcda42febd0fecd0794b",
+    "artifact_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
+    "manifest_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ f6a4865ac6f46721458edcda42febd0fecd0794b + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 43,
-    "seconds": 42.7,
-    "scanned_at": "2026-12-16T18:50:32Z",
+    "seconds": 45.4,
+    "scanned_at": "2026-12-17T11:40:34Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 12.7,
+        "seconds": 13.4,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 11,
-        "seconds": 2.2,
+        "seconds": 2.1,
         "ok": true,
+        "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 11,
-        "seconds": 22.4,
-        "ok": false,
-        "files": 43
+        "findings": 13,
+        "seconds": 22.0,
+        "ok": true,
+        "files": 43,
+        "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
@@ -56,14 +65,14 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": false,
+    "complete": true,
     "cache": "miss",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
         "medium": 10,
-        "low": 7,
+        "low": 9,
         "info": 6
       }
     },
@@ -124,7 +133,2155 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:downloads:download",
+            "type": "action",
+            "label": "download",
+            "attrs": {
+              "value": "download"
+            }
+          },
+          {
+            "id": "action:unresolved:eval(",
+            "type": "action",
+            "label": "eval(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:BROWSER_PARITY.json",
+            "type": "artifact",
+            "label": "BROWSER_PARITY.json",
+            "attrs": {
+              "path": "BROWSER_PARITY.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:CITATION.cff",
+            "type": "artifact",
+            "label": "CITATION.cff",
+            "attrs": {
+              "path": "CITATION.cff",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:EVALUATION.json",
+            "type": "artifact",
+            "label": "EVALUATION.json",
+            "attrs": {
+              "path": "EVALUATION.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:EVALUATION.md",
+            "type": "artifact",
+            "label": "EVALUATION.md",
+            "attrs": {
+              "path": "EVALUATION.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:EVALUATION_AMENDMENT_1.md",
+            "type": "artifact",
+            "label": "EVALUATION_AMENDMENT_1.md",
+            "attrs": {
+              "path": "EVALUATION_AMENDMENT_1.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:EVALUATION_REGISTRATION.md",
+            "type": "artifact",
+            "label": "EVALUATION_REGISTRATION.md",
+            "attrs": {
+              "path": "EVALUATION_REGISTRATION.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:EXPORT_ATTEMPTS.json",
+            "type": "artifact",
+            "label": "EXPORT_ATTEMPTS.json",
+            "attrs": {
+              "path": "EXPORT_ATTEMPTS.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:EXPORT_PLAN.md",
+            "type": "artifact",
+            "label": "EXPORT_PLAN.md",
+            "attrs": {
+              "path": "EXPORT_PLAN.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:EXPORT_REPAIR.md",
+            "type": "artifact",
+            "label": "EXPORT_REPAIR.md",
+            "attrs": {
+              "path": "EXPORT_REPAIR.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:EXPORT_VALIDATION.json",
+            "type": "artifact",
+            "label": "EXPORT_VALIDATION.json",
+            "attrs": {
+              "path": "EXPORT_VALIDATION.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:INDEPENDENT_GATE.json",
+            "type": "artifact",
+            "label": "INDEPENDENT_GATE.json",
+            "attrs": {
+              "path": "INDEPENDENT_GATE.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:ModelRequest.schema.json",
+            "type": "artifact",
+            "label": "ModelRequest.schema.json",
+            "attrs": {
+              "path": "ModelRequest.schema.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:ModelResult.schema.json",
+            "type": "artifact",
+            "label": "ModelResult.schema.json",
+            "attrs": {
+              "path": "ModelResult.schema.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:NOTICE",
+            "type": "artifact",
+            "label": "NOTICE",
+            "attrs": {
+              "path": "NOTICE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:REPRODUCE.md",
+            "type": "artifact",
+            "label": "REPRODUCE.md",
+            "attrs": {
+              "path": "REPRODUCE.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:SHA256SUMS",
+            "type": "artifact",
+            "label": "SHA256SUMS",
+            "attrs": {
+              "path": "SHA256SUMS",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:calibration.json",
+            "type": "artifact",
+            "label": "calibration.json",
+            "attrs": {
+              "path": "calibration.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:errors.json",
+            "type": "artifact",
+            "label": "errors.json",
+            "attrs": {
+              "path": "errors.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:golden_examples.jsonl",
+            "type": "artifact",
+            "label": "golden_examples.jsonl",
+            "attrs": {
+              "path": "golden_examples.jsonl",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:illustrations.json",
+            "type": "artifact",
+            "label": "illustrations.json",
+            "attrs": {
+              "path": "illustrations.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:inference.py",
+            "type": "artifact",
+            "label": "inference.py",
+            "attrs": {
+              "path": "inference.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:political_consistency_predictions.json",
+            "type": "artifact",
+            "label": "political_consistency_predictions.json",
+            "attrs": {
+              "path": "political_consistency_predictions.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:portfolio-task.json",
+            "type": "artifact",
+            "label": "portfolio-task.json",
+            "attrs": {
+              "path": "portfolio-task.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:requirements.txt",
+            "type": "artifact",
+            "label": "requirements.txt",
+            "attrs": {
+              "path": "requirements.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:runtime_manifest.json",
+            "type": "artifact",
+            "label": "runtime_manifest.json",
+            "attrs": {
+              "path": "runtime_manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:special_tokens_map.json",
+            "type": "artifact",
+            "label": "special_tokens_map.json",
+            "attrs": {
+              "path": "special_tokens_map.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:test_predictions.jsonl",
+            "type": "artifact",
+            "label": "test_predictions.jsonl",
+            "attrs": {
+              "path": "test_predictions.jsonl",
+              "scope": "test",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:training/browser_parity.mjs",
+            "type": "artifact",
+            "label": "training/browser_parity.mjs",
+            "attrs": {
+              "path": "training/browser_parity.mjs",
+              "scope": "code",
+              "lang": "javascript"
+            }
+          },
+          {
+            "id": "artifact:training/finalize_export.py",
+            "type": "artifact",
+            "label": "training/finalize_export.py",
+            "attrs": {
+              "path": "training/finalize_export.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:training/package_model.py",
+            "type": "artifact",
+            "label": "training/package_model.py",
+            "attrs": {
+              "path": "training/package_model.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:training/repair_export.py",
+            "type": "artifact",
+            "label": "training/repair_export.py",
+            "attrs": {
+              "path": "training/repair_export.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:training/train.py",
+            "type": "artifact",
+            "label": "training/train.py",
+            "attrs": {
+              "path": "training/train.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:training_history.json",
+            "type": "artifact",
+            "label": "training_history.json",
+            "attrs": {
+              "path": "training_history.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:validation_controls.json",
+            "type": "artifact",
+            "label": "validation_controls.json",
+            "attrs": {
+              "path": "validation_controls.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:vocab.txt",
+            "type": "artifact",
+            "label": "vocab.txt",
+            "attrs": {
+              "path": "vocab.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:download.pytorch.org",
+            "type": "external_destination",
+            "label": "download.pytorch.org",
+            "attrs": {
+              "value": "download.pytorch.org"
+            }
+          },
+          {
+            "id": "external:doxa.tacitus.me",
+            "type": "external_destination",
+            "label": "doxa.tacitus.me",
+            "attrs": {
+              "value": "doxa.tacitus.me"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:tacitus.me",
+            "type": "external_destination",
+            "label": "tacitus.me",
+            "attrs": {
+              "value": "tacitus.me"
+            }
+          },
+          {
+            "id": "external:www.apache.org",
+            "type": "external_destination",
+            "label": "www.apache.org",
+            "attrs": {
+              "value": "www.apache.org"
+            }
+          },
+          {
+            "id": "interpreter:node",
+            "type": "interpreter",
+            "label": "node",
+            "attrs": {}
+          },
+          {
+            "id": "interpreter:python",
+            "type": "interpreter",
+            "label": "python",
+            "attrs": {}
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "package:external:../../web/node_modules/playwright/index.mjs",
+            "type": "package",
+            "label": "../../web/node_modules/playwright/index.mjs",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:../../web/node_modules/vite/dist/node/index.js",
+            "type": "package",
+            "label": "../../web/node_modules/vite/dist/node/index.js",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:/src/context-wording.ts",
+            "type": "package",
+            "label": "/src/context-wording.ts",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:__future__",
+            "type": "package",
+            "label": "__future__",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:argparse",
+            "type": "package",
+            "label": "argparse",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:doxa.models",
+            "type": "package",
+            "label": "doxa.models",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:hashlib",
+            "type": "package",
+            "label": "hashlib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:huggingface_hub",
+            "type": "package",
+            "label": "huggingface_hub",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:joblib",
+            "type": "package",
+            "label": "joblib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:json",
+            "type": "package",
+            "label": "json",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:node:assert/strict",
+            "type": "package",
+            "label": "node:assert/strict",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:node:fs/promises",
+            "type": "package",
+            "label": "node:fs/promises",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:node:path",
+            "type": "package",
+            "label": "node:path",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:numpy",
+            "type": "package",
+            "label": "numpy",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:onnxruntime",
+            "type": "package",
+            "label": "onnxruntime",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:onnxruntime.quantization",
+            "type": "package",
+            "label": "onnxruntime.quantization",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:pathlib",
+            "type": "package",
+            "label": "pathlib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:random",
+            "type": "package",
+            "label": "random",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:repair_export",
+            "type": "package",
+            "label": "repair_export",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:scipy.sparse",
+            "type": "package",
+            "label": "scipy.sparse",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:shutil",
+            "type": "package",
+            "label": "shutil",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:sklearn.feature_extraction.text",
+            "type": "package",
+            "label": "sklearn.feature_extraction.text",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:sklearn.linear_model",
+            "type": "package",
+            "label": "sklearn.linear_model",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:sklearn.metrics",
+            "type": "package",
+            "label": "sklearn.metrics",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:sys",
+            "type": "package",
+            "label": "sys",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:threadpoolctl",
+            "type": "package",
+            "label": "threadpoolctl",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:time",
+            "type": "package",
+            "label": "time",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:tokenizers",
+            "type": "package",
+            "label": "tokenizers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:torch",
+            "type": "package",
+            "label": "torch",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:torch.utils.data",
+            "type": "package",
+            "label": "torch.utils.data",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:train",
+            "type": "package",
+            "label": "train",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers",
+            "type": "package",
+            "label": "transformers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:CITATION.cff",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "CITATION.cff",
+              "line": 9
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:CITATION.cff",
+            "dst": "external:tacitus.me",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "CITATION.cff",
+              "line": 10
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LICENSE",
+            "dst": "external:www.apache.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LICENSE",
+              "line": 196
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LICENSE",
+            "dst": "external:www.apache.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LICENSE",
+              "line": 4
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 121
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 133
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:REPRODUCE.md",
+            "dst": "external:download.pytorch.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "REPRODUCE.md",
+              "line": 23
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:REPRODUCE.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "REPRODUCE.md",
+              "line": 3
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:inference.py",
+            "dst": "package:external:hashlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "inference.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:inference.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "inference.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:inference.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "inference.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:inference.py",
+            "dst": "package:external:onnxruntime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "inference.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:inference.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "inference.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:inference.py",
+            "dst": "package:external:tokenizers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "inference.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:inference.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "inference.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:inference.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "inference.py",
+              "line": 41
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:portfolio-task.json",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "portfolio-task.json",
+              "line": 21
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 15538
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 24
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "package:external:../../web/node_modules/playwright/index.mjs",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "package:external:../../web/node_modules/vite/dist/node/index.js",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "package:external:/src/context-wording.ts",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 33
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "package:external:node:assert/strict",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "package:external:node:fs/promises",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "package:external:node:path",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "interpreter:node",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 21
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 22
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 23
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 39
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 59
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 60
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 63
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/browser_parity.mjs",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/browser_parity.mjs",
+              "line": 67
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/finalize_export.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/finalize_export.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/finalize_export.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/finalize_export.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/finalize_export.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/finalize_export.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/finalize_export.py",
+            "dst": "package:external:repair_export",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/finalize_export.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/finalize_export.py",
+            "dst": "package:external:shutil",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/finalize_export.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/finalize_export.py",
+            "dst": "package:external:train",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/finalize_export.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/finalize_export.py",
+            "dst": "package:external:transformers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/finalize_export.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/finalize_export.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "training/finalize_export.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "external:doxa.tacitus.me",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 168
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 169
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 170
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "external:tacitus.me",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 168
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "artifact:inference.py",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 194
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "artifact:inference.py",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "package:external:hashlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "package:external:shutil",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/package_model.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "training/package_model.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:hashlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:onnxruntime.quantization",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:onnxruntime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:shutil",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:train",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 13
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "package:external:transformers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 11
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/repair_export.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "training/repair_export.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:__future__",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:argparse",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:doxa.models",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 264
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:hashlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:huggingface_hub",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 25
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:joblib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 13
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:onnxruntime.quantization",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 16
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:onnxruntime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 15
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:random",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:scipy.sparse",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 17
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:shutil",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:sklearn.feature_extraction.text",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 18
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:sklearn.linear_model",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 19
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:sklearn.metrics",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 20
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:sys",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:threadpoolctl",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 21
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:time",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 11
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:torch.utils.data",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 23
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 22
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "package:external:transformers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "training/train.py",
+              "line": 24
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "training/train.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "training/train.py",
+              "line": 100
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "training/train.py",
+              "line": 113
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "training/train.py",
+              "line": 310
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/train.py",
+              "line": 129
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/train.py",
+              "line": 208
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/train.py",
+              "line": 365
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "training/train.py",
+              "line": 394
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:vocab.txt",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "vocab.txt",
+              "line": 15391
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [
+          {
+            "src": "artifact:training/train.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "training/train.py",
+            "line": 100,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "training/train.py",
+            "line": 113,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:training/train.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "training/train.py",
+            "line": 310,
+            "reason": "unresolved dynamic target"
+          }
+        ],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 85,
+          "edges": 96,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
     },
     "coverage": {
       "files_total": 43,
@@ -137,7 +2294,55 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 9
+        "unsupported": 7
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 2,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 43,
+          "inspected": 43,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 34,
+          "inspected": 34,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 2,
+          "inspected": 0,
+          "partial": 2,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
         [
@@ -151,14 +2356,6 @@
         [
           ".cff",
           1
-        ],
-        [
-          ".onnx",
-          1
-        ],
-        [
-          ".safetensors",
-          1
         ]
       ],
       "languages": {
@@ -171,7 +2368,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 23,
+        "static": 25,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -187,6 +2384,10 @@
           "Scarf package analytics"
         ]
       },
+      "pii": [
+        "10690",
+        "14101"
+      ],
       "network": [
         "doxa.tacitus.me",
         "tacitus.me",
@@ -195,114 +2396,2837 @@
         "huggingface.co"
       ],
       "uploads": [
+        "file upload",
         "size cap"
       ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 4 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 4 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
         "evaluated": false,
-        "files": 43,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
         "evaluated": false,
-        "files": 43,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
-        "evaluated": false,
-        "files": 43,
+        "evaluated": true,
+        "files": 42,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 42,
+        "completed": 42,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 34,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 34,
+        "completed": 34,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 1,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 1,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "guarddog: no python/npm package manifest at repo root (skipped)": 1
+        },
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": true,
+        "files": 5,
+        "hits": 11,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 5,
+        "completed": 5,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       }
     },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 42,
+          "items": 42,
+          "files": 42,
+          "started": 0,
+          "completed": 42,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 34,
+          "items": 34,
+          "files": 34,
+          "started": 0,
+          "completed": 34,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "guarddog": {
+          "eligible": 1,
+          "items": 1,
+          "files": 0,
+          "started": 0,
+          "completed": 0,
+          "partial": 0,
+          "skipped": 1,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "guarddog: no python/npm package manifest at repo root (skipped)": 1
+          },
+          "status": "partial"
+        },
+        "bandit": {
+          "eligible": 5,
+          "items": 5,
+          "files": 5,
+          "started": 0,
+          "completed": 5,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 11,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "BROWSER_PARITY.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "CITATION.cff",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "EVALUATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "EVALUATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "EVALUATION_AMENDMENT_1.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "EVALUATION_REGISTRATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "EXPORT_ATTEMPTS.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "EXPORT_PLAN.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "EXPORT_REPAIR.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "EXPORT_VALIDATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "INDEPENDENT_GATE.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "ModelRequest.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "ModelResult.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "NOTICE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "REPRODUCE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "calibration.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "errors.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "golden_examples.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "illustrations.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "inference.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "onnx/model_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "political_consistency_predictions.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "portfolio-task.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "test_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "training/browser_parity.mjs",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "training/finalize_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "training/package_model.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "training/repair_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "training/train.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "training_history.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "validation_controls.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "vocab.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "BROWSER_PARITY.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "CITATION.cff",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "EVALUATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "EVALUATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "EVALUATION_AMENDMENT_1.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "EVALUATION_REGISTRATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "EXPORT_ATTEMPTS.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "EXPORT_PLAN.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "EXPORT_REPAIR.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "EXPORT_VALIDATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "INDEPENDENT_GATE.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "ModelRequest.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "ModelResult.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "NOTICE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "REPRODUCE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "calibration.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "errors.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "golden_examples.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "illustrations.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "inference.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "onnx/model_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "political_consistency_predictions.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "portfolio-task.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "test_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "training/browser_parity.mjs",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "training/finalize_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "training/package_model.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "training/repair_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "training/train.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "training_history.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "validation_controls.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "vocab.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "inference.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "training/finalize_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "training/package_model.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "training/repair_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "training/train.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "BROWSER_PARITY.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "CITATION.cff",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "EVALUATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "EVALUATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "EVALUATION_AMENDMENT_1.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "EVALUATION_REGISTRATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "EXPORT_ATTEMPTS.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "EXPORT_PLAN.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "EXPORT_REPAIR.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "EXPORT_VALIDATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "INDEPENDENT_GATE.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "ModelRequest.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "ModelResult.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "NOTICE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "REPRODUCE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "calibration.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "errors.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "golden_examples.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "illustrations.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "inference.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "onnx/model_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "political_consistency_predictions.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "portfolio-task.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "test_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "training/browser_parity.mjs",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "training/finalize_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "training/package_model.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "training/repair_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "training/train.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "training_history.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "validation_controls.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "vocab.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "BROWSER_PARITY.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "CITATION.cff",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "EVALUATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "EVALUATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "EVALUATION_AMENDMENT_1.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "EVALUATION_REGISTRATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "EXPORT_ATTEMPTS.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "EXPORT_PLAN.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "EXPORT_REPAIR.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "EXPORT_VALIDATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "INDEPENDENT_GATE.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "ModelRequest.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "ModelResult.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "NOTICE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "REPRODUCE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "calibration.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "errors.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "golden_examples.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "illustrations.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "inference.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "onnx/model_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "political_consistency_predictions.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "portfolio-task.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "test_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "training/browser_parity.mjs",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "training/finalize_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "training/package_model.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "training/repair_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "training/train.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "training_history.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "validation_controls.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "vocab.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "BROWSER_PARITY.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "CITATION.cff",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "EVALUATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "EVALUATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "EVALUATION_AMENDMENT_1.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "EVALUATION_REGISTRATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "EXPORT_ATTEMPTS.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "EXPORT_PLAN.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "EXPORT_REPAIR.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "EXPORT_VALIDATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "INDEPENDENT_GATE.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "ModelRequest.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "ModelResult.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "NOTICE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "REPRODUCE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "calibration.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "errors.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "golden_examples.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "illustrations.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "inference.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "onnx/model_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "political_consistency_predictions.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "portfolio-task.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "test_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "training/browser_parity.mjs",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "training/finalize_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "training/package_model.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "training/repair_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "training/train.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "training_history.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "validation_controls.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "vocab.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "guarddog",
+          "item_id": "requirements.txt",
+          "state": "skipped",
+          "reason": "guarddog: no python/npm package manifest at repo root (skipped)"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "BROWSER_PARITY.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "CITATION.cff",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "EVALUATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "EVALUATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "EVALUATION_AMENDMENT_1.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "BROWSER_PARITY.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "EVALUATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "EVALUATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "EVALUATION_AMENDMENT_1.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "EVALUATION_REGISTRATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "EXPORT_ATTEMPTS.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "EXPORT_PLAN.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "EXPORT_REPAIR.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "EXPORT_VALIDATION.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "INDEPENDENT_GATE.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "ModelRequest.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "ModelResult.schema.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "REPRODUCE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "calibration.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "errors.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "illustrations.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "inference.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "political_consistency_predictions.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "portfolio-task.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "training/browser_parity.mjs",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "training/finalize_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "training/package_model.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "training/repair_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "training/train.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "training_history.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "validation_controls.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "vocab.txt",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {
+        "cookie-flags": 42,
+        "import-time-network": 36,
+        "pii-in-url": 42,
+        "third-party-script": 42
+      },
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/Giuliocc/doxa-wording-encoder",
+        "target_id": "https://huggingface.co/Giuliocc/doxa-wording-encoder",
+        "ref": "f6a4865ac6f46721458edcda42febd0fecd0794b",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/Giuliocc/doxa-wording-encoder",
+        "ref": "f6a4865ac6f46721458edcda42febd0fecd0794b",
+        "commit": "f6a4865ac6f46721458edcda42febd0fecd0794b",
+        "subject_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 1194509,
+        "bytes_eligible": 93336848,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 1194509
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 43,
+          "inspected": 43,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 34,
+          "inspected": 34,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 2,
+          "inspected": 0,
+          "partial": 2,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "completed",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": null
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@training/finalize_export.py:32#10",
+            "Bandit B608@training/package_model.py:58#9",
+            "Bandit B615@training/finalize_export.py:28#0",
+            "Bandit B615@training/repair_export.py:37#1",
+            "Bandit B615@training/repair_export.py:38#2",
+            "Bandit B615@training/train.py:154#3",
+            "Bandit B615@training/train.py:180#4",
+            "Bandit B615@training/train.py:281#5",
+            "Bandit B615@training/train.py:350#6",
+            "Bandit B615@training/train.py:354#7",
+            "Bandit B615@training/train.py:378#8",
+            "Coverage-low@(repo):0#18",
+            "external-endpoint@training/package_model.py:168#14",
+            "external-endpoint@training/package_model.py:168#15",
+            "pii-postcode@tokenizer.json:10838#12",
+            "pii-postcode@tokenizer.json:14249#13",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "telemetry-devtool@tokenizer.json:19130#11"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:40:34Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@training/finalize_export.py:32#10",
+            "Bandit B608@training/package_model.py:58#9",
+            "Bandit B615@training/finalize_export.py:28#0",
+            "Bandit B615@training/repair_export.py:37#1",
+            "Bandit B615@training/repair_export.py:38#2",
+            "Bandit B615@training/train.py:154#3",
+            "Bandit B615@training/train.py:180#4",
+            "Bandit B615@training/train.py:281#5",
+            "Bandit B615@training/train.py:350#6",
+            "Bandit B615@training/train.py:354#7",
+            "Bandit B615@training/train.py:378#8",
+            "Coverage-low@(repo):0#18",
+            "external-endpoint@training/package_model.py:168#14",
+            "external-endpoint@training/package_model.py:168#15",
+            "pii-postcode@tokenizer.json:10838#12",
+            "pii-postcode@tokenizer.json:14249#13",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "telemetry-devtool@tokenizer.json:19130#11"
+          ],
+          "missing_checks": [
+            "dependency-closure",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: dependency-closure, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:40:34Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "dependency-closure",
+              "status": "missing",
+              "reason": "dependency advisory evidence missing"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@training/finalize_export.py:32#10",
+            "Bandit B608@training/package_model.py:58#9",
+            "Bandit B615@training/finalize_export.py:28#0",
+            "Bandit B615@training/repair_export.py:37#1",
+            "Bandit B615@training/repair_export.py:38#2",
+            "Bandit B615@training/train.py:154#3",
+            "Bandit B615@training/train.py:180#4",
+            "Bandit B615@training/train.py:281#5",
+            "Bandit B615@training/train.py:350#6",
+            "Bandit B615@training/train.py:354#7",
+            "Bandit B615@training/train.py:378#8",
+            "Coverage-low@(repo):0#18",
+            "external-endpoint@training/package_model.py:168#14",
+            "external-endpoint@training/package_model.py:168#15",
+            "pii-postcode@tokenizer.json:10838#12",
+            "pii-postcode@tokenizer.json:14249#13",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "telemetry-devtool@tokenizer.json:19130#11"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:40:34Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@training/finalize_export.py:32#10",
+            "Bandit B608@training/package_model.py:58#9",
+            "Bandit B615@training/finalize_export.py:28#0",
+            "Bandit B615@training/repair_export.py:37#1",
+            "Bandit B615@training/repair_export.py:38#2",
+            "Bandit B615@training/train.py:154#3",
+            "Bandit B615@training/train.py:180#4",
+            "Bandit B615@training/train.py:281#5",
+            "Bandit B615@training/train.py:350#6",
+            "Bandit B615@training/train.py:354#7",
+            "Bandit B615@training/train.py:378#8",
+            "Coverage-low@(repo):0#18",
+            "external-endpoint@training/package_model.py:168#14",
+            "external-endpoint@training/package_model.py:168#15",
+            "pii-postcode@tokenizer.json:10838#12",
+            "pii-postcode@tokenizer.json:14249#13",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "telemetry-devtool@tokenizer.json:19130#11"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:40:34Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@training/finalize_export.py:32#10",
+            "Bandit B608@training/package_model.py:58#9",
+            "Bandit B615@training/finalize_export.py:28#0",
+            "Bandit B615@training/repair_export.py:37#1",
+            "Bandit B615@training/repair_export.py:38#2",
+            "Bandit B615@training/train.py:154#3",
+            "Bandit B615@training/train.py:180#4",
+            "Bandit B615@training/train.py:281#5",
+            "Bandit B615@training/train.py:350#6",
+            "Bandit B615@training/train.py:354#7",
+            "Bandit B615@training/train.py:378#8",
+            "Coverage-low@(repo):0#18",
+            "external-endpoint@training/package_model.py:168#14",
+            "external-endpoint@training/package_model.py:168#15",
+            "pii-postcode@tokenizer.json:10838#12",
+            "pii-postcode@tokenizer.json:14249#13",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "telemetry-devtool@tokenizer.json:19130#11"
+          ],
+          "missing_checks": [
+            "dependency-closure",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: dependency-closure, static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:40:34Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "dependency-closure",
+              "status": "missing",
+              "reason": "dependency advisory evidence missing"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@training/finalize_export.py:32#10",
+            "Bandit B608@training/package_model.py:58#9",
+            "Bandit B615@training/finalize_export.py:28#0",
+            "Bandit B615@training/repair_export.py:37#1",
+            "Bandit B615@training/repair_export.py:38#2",
+            "Bandit B615@training/train.py:154#3",
+            "Bandit B615@training/train.py:180#4",
+            "Bandit B615@training/train.py:281#5",
+            "Bandit B615@training/train.py:350#6",
+            "Bandit B615@training/train.py:354#7",
+            "Bandit B615@training/train.py:378#8",
+            "Coverage-low@(repo):0#18",
+            "external-endpoint@training/package_model.py:168#14",
+            "external-endpoint@training/package_model.py:168#15",
+            "pii-postcode@tokenizer.json:10838#12",
+            "pii-postcode@tokenizer.json:14249#13",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "telemetry-devtool@tokenizer.json:19130#11"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:40:34Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "structural-inspection",
+              "status": "partial",
+              "reason": "model_quantized.onnx: onnx-graph parser unavailable"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@training/finalize_export.py:32#10",
+            "Bandit B608@training/package_model.py:58#9",
+            "Bandit B615@training/finalize_export.py:28#0",
+            "Bandit B615@training/repair_export.py:37#1",
+            "Bandit B615@training/repair_export.py:38#2",
+            "Bandit B615@training/train.py:154#3",
+            "Bandit B615@training/train.py:180#4",
+            "Bandit B615@training/train.py:281#5",
+            "Bandit B615@training/train.py:350#6",
+            "Bandit B615@training/train.py:354#7",
+            "Bandit B615@training/train.py:378#8",
+            "Coverage-low@(repo):0#18",
+            "external-endpoint@training/package_model.py:168#14",
+            "external-endpoint@training/package_model.py:168#15",
+            "pii-postcode@tokenizer.json:10838#12",
+            "pii-postcode@tokenizer.json:14249#13",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "telemetry-devtool@tokenizer.json:19130#11"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f6a4865ac6f46721458edcda42febd0fecd0794b",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:40:34Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
     "scanned_repo": "Giuliocc/doxa-wording-encoder",
     "scanned_sha": "f6a4865ac6f46721458edcda42febd0fecd0794b",
     "index": {
@@ -317,6 +5241,10 @@
         "Scarf package analytics"
       ]
     },
+    "pii": [
+      "10690",
+      "14101"
+    ],
     "network": [
       "doxa.tacitus.me",
       "tacitus.me",
@@ -325,6 +5253,7 @@
       "huggingface.co"
     ],
     "uploads": [
+      "file upload",
       "size cap"
     ],
     "transparency": [
@@ -492,6 +5421,32 @@
     {
       "tool": "privacy",
       "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 10838,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 14249,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
       "rule": "external-endpoint",
       "file": "training/package_model.py",
       "line": 168,
@@ -577,15 +5532,16 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
+      "tool": "privacy",
       "severity": "info",
-      "rule": "Slow-file",
+      "rule": "upload-surface",
       "file": "tokenizer.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "line": 18233,
+      "title": "upload-surface: file upload",
+      "snippet": "\"formidable\": 18085,",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
       "evidence": "static",
+      "remediation": "check where the uploaded file is stored and who can read it",
       "owner": "unowned"
     },
     {
@@ -626,16 +5582,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 23,
+  "raw_findings_count": 25,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
-    "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
-    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

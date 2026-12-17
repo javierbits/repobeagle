@@ -6,43 +6,53 @@
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 3,
+    "low": 2,
     "info": 3
   },
   "meta": {
     "target": "https://huggingface.co/OpenZync/enrichment-gating-v1",
     "ref": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
     "commit": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+    "origin": "https://huggingface.co/OpenZync/enrichment-gating-v1",
+    "resolved_revision": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+    "artifact_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+    "manifest_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ 2ad8a5ea08a1de28357dc297ac186ff3a8eae153 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 26.2,
-    "scanned_at": "2026-12-16T18:51:12Z",
+    "seconds": 27.7,
+    "scanned_at": "2026-12-17T11:41:04Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 9.8,
+        "seconds": 9.3,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 6,
+        "findings": 5,
         "seconds": 10.2,
         "ok": false,
-        "files": 9
+        "files": 9,
+        "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
@@ -63,7 +73,7 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 3,
+        "low": 2,
         "info": 3
       }
     },
@@ -114,7 +124,308 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:downloads:download",
+            "type": "action",
+            "label": "download",
+            "attrs": {
+              "value": "download"
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:eval_report.md",
+            "type": "artifact",
+            "label": "eval_report.md",
+            "attrs": {
+              "path": "eval_report.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model.onnx.data",
+            "type": "artifact",
+            "label": "model.onnx.data",
+            "attrs": {
+              "path": "model.onnx.data",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:docs.openzync.tech",
+            "type": "external_destination",
+            "label": "docs.openzync.tech",
+            "attrs": {
+              "value": "docs.openzync.tech"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:img.shields.io",
+            "type": "external_destination",
+            "label": "img.shields.io",
+            "attrs": {
+              "value": "img.shields.io"
+            }
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:docs.openzync.tech",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 19
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 19
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 13
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 14
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 55
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 13
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 14
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 15
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 16
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model.onnx.data",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model.onnx.data",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 15552
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 14,
+          "edges": 11,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
     },
     "coverage": {
       "files_total": 9,
@@ -127,7 +438,55 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 4
+        "unsupported": 2
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 2,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 9,
+          "inspected": 9,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 5,
+          "inspected": 5,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 2,
+          "inspected": 0,
+          "partial": 2,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
         [
@@ -136,14 +495,6 @@
         ],
         [
           ".data",
-          1
-        ],
-        [
-          ".onnx",
-          1
-        ],
-        [
-          ".safetensors",
           1
         ]
       ],
@@ -154,7 +505,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 6,
+        "static": 5,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -170,115 +521,1714 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gha-unpinned-action": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gha-pwn-request": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
         "evaluated": false,
-        "files": 9,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gguf-chat-template-command": {
         "evaluated": false,
-        "files": 9,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "import-time-network": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "third-party-script": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "cookie-flags": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "pii-in-url": {
         "evaluated": false,
-        "files": 9,
+        "files": 8,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 8,
+        "completed": 0,
+        "partial": 8,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 7,
+          "per-file alarm": 1
+        },
+        "ok": false
+      },
+      "semgrep": {
+        "evaluated": false,
+        "files": 5,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 5,
+        "completed": 5,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": false
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       }
     },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gha-unpinned-action": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gha-pwn-request": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "Download-and-execute": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "import-time-network": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "third-party-script": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "cookie-flags": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "pii-in-url": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 0,
+          "partial": 8,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 7,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "semgrep": {
+          "eligible": 5,
+          "items": 5,
+          "files": 5,
+          "started": 0,
+          "completed": 5,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "eval_report.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_report.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model.onnx.data",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/OpenZync/enrichment-gating-v1",
+        "target_id": "https://huggingface.co/OpenZync/enrichment-gating-v1",
+        "ref": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/OpenZync/enrichment-gating-v1",
+        "ref": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+        "commit": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+        "subject_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 718130,
+        "bytes_eligible": 91646210,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 718130
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 9,
+          "inspected": 9,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 5,
+          "inspected": 5,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 2,
+          "inspected": 0,
+          "partial": 2,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "partial",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": null
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "resource-budget"
+          ],
+          "next_step": "Provide the missing required evidence for download: resource-budget.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "resource-budget",
+              "status": "partial",
+              "reason": "budget/deadline exhausted"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "constrained-handoff",
+            "entry-point",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: constrained-handoff, entry-point, runtime-identity, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "constrained-handoff",
+              "status": "missing",
+              "reason": "constrained handoff unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "entry-point",
+              "status": "missing",
+              "reason": "no inspected code or executable entry point"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "runtime-identity",
+              "status": "missing",
+              "reason": "no declared interpreter or runtime"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "agent checks incomplete"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "bytes-verified",
+            "hooks-resolved",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: bytes-verified, hooks-resolved, offline-consumption, static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bytes-verified",
+              "status": "missing",
+              "reason": "bytes not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "hooks-resolved",
+              "status": "partial",
+              "reason": "hook checks incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "offline-consumption",
+              "status": "missing",
+              "reason": "offline consumption binding unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "agent checks incomplete"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "structural-inspection",
+              "status": "partial",
+              "reason": "model.onnx: onnx-graph parser unavailable"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "editor-surface",
+            "verified-snapshot"
+          ],
+          "next_step": "Provide the missing required evidence for open: editor-surface, verified-snapshot.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "editor-surface",
+              "status": "missing",
+              "reason": "editor/workspace surface not fully inspected"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "verified-snapshot",
+              "status": "missing",
+              "reason": "snapshot not fully verified"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
     "scanned_repo": "OpenZync/enrichment-gating-v1",
     "scanned_sha": "2ad8a5ea08a1de28357dc297ac186ff3a8eae153",
     "index": {
@@ -293,9 +2243,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -313,19 +2260,6 @@
       "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 10852,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -378,7 +2312,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 6,
+  "raw_findings_count": 5,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
@@ -388,7 +2322,8 @@
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

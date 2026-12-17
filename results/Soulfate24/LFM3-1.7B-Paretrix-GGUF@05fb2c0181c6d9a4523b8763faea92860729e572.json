@@ -1,0 +1,2289 @@
+{
+  "version": "1.205.1",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 9 medium, 0 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 9,
+    "low": 0,
+    "info": 2
+  },
+  "meta": {
+    "target": "https://huggingface.co/Soulfate24/LFM3-1.7B-Paretrix-GGUF",
+    "ref": "05fb2c0181c6d9a4523b8763faea92860729e572",
+    "commit": "05fb2c0181c6d9a4523b8763faea92860729e572",
+    "origin": "https://huggingface.co/Soulfate24/LFM3-1.7B-Paretrix-GGUF",
+    "resolved_revision": "05fb2c0181c6d9a4523b8763faea92860729e572",
+    "artifact_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+    "manifest_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 05fb2c0181c6d9a4523b8763faea92860729e572 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 15,
+    "seconds": 35.2,
+    "scanned_at": "2026-12-17T11:41:36Z",
+    "tools": {
+      "semgrep": {
+        "findings": 0,
+        "seconds": 5.6,
+        "ok": true,
+        "status": "completed",
+        "version": "1.189.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 11,
+        "seconds": 6.8,
+        "ok": true,
+        "files": 15,
+        "status": "completed"
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": false
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "medium": 9,
+        "low": 0,
+        "info": 2
+      }
+    },
+    "capabilities": {
+      "files": 15,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 67,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "img.shields.io",
+          "file": "README.md",
+          "line": 82,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 82,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:imatrix.gguf",
+            "type": "artifact",
+            "label": "imatrix.gguf",
+            "attrs": {
+              "path": "imatrix.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-Paretrix-Compact-33pc.gguf",
+            "type": "artifact",
+            "label": "model-Paretrix-Compact-33pc.gguf",
+            "attrs": {
+              "path": "model-Paretrix-Compact-33pc.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-Paretrix-Femto-21pc.gguf",
+            "type": "artifact",
+            "label": "model-Paretrix-Femto-21pc.gguf",
+            "attrs": {
+              "path": "model-Paretrix-Femto-21pc.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-Paretrix-Fidelity-48pc.gguf",
+            "type": "artifact",
+            "label": "model-Paretrix-Fidelity-48pc.gguf",
+            "attrs": {
+              "path": "model-Paretrix-Fidelity-48pc.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-Paretrix-Mini-30pc.gguf",
+            "type": "artifact",
+            "label": "model-Paretrix-Mini-30pc.gguf",
+            "attrs": {
+              "path": "model-Paretrix-Mini-30pc.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-Paretrix-Nano-27pc.gguf",
+            "type": "artifact",
+            "label": "model-Paretrix-Nano-27pc.gguf",
+            "attrs": {
+              "path": "model-Paretrix-Nano-27pc.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-Paretrix-Pico-24pc.gguf",
+            "type": "artifact",
+            "label": "model-Paretrix-Pico-24pc.gguf",
+            "attrs": {
+              "path": "model-Paretrix-Pico-24pc.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-Paretrix-Precision-42pc.gguf",
+            "type": "artifact",
+            "label": "model-Paretrix-Precision-42pc.gguf",
+            "attrs": {
+              "path": "model-Paretrix-Precision-42pc.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-Paretrix-Quality-36pc.gguf",
+            "type": "artifact",
+            "label": "model-Paretrix-Quality-36pc.gguf",
+            "attrs": {
+              "path": "model-Paretrix-Quality-36pc.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-paretrix.json",
+            "type": "artifact",
+            "label": "model-paretrix.json",
+            "attrs": {
+              "path": "model-paretrix.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:img.shields.io",
+            "type": "external_destination",
+            "label": "img.shields.io",
+            "attrs": {
+              "value": "img.shields.io"
+            }
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 82
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 67
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 83
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 84
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 85
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 82
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 83
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 84
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 85
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:imatrix.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "imatrix.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-Paretrix-Compact-33pc.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-Paretrix-Compact-33pc.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-Paretrix-Femto-21pc.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-Paretrix-Femto-21pc.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-Paretrix-Fidelity-48pc.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-Paretrix-Fidelity-48pc.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-Paretrix-Mini-30pc.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-Paretrix-Mini-30pc.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-Paretrix-Nano-27pc.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-Paretrix-Nano-27pc.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-Paretrix-Pico-24pc.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-Paretrix-Pico-24pc.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-Paretrix-Precision-42pc.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-Paretrix-Precision-42pc.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-Paretrix-Quality-36pc.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-Paretrix-Quality-36pc.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 18,
+          "edges": 18,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
+    },
+    "coverage": {
+      "files_total": 15,
+      "files_scanned": 2,
+      "bytes_total": 16954590,
+      "bytes_scanned": 482446,
+      "bytes_scanned_pct": 2.8,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 2
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 11,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 15,
+          "inspected": 15,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 11,
+          "inspected": 11,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 11,
+          "inspected": 0,
+          "partial": 11,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          2
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 11,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 11,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false,
+        "applicable": 11,
+        "completed": 11,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 4,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 2,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 2,
+        "completed": 2,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gguf-chat-template-command": {
+          "eligible": 11,
+          "items": 11,
+          "files": 11,
+          "started": 0,
+          "completed": 11,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 2,
+          "items": 2,
+          "files": 2,
+          "started": 0,
+          "completed": 2,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "dspark-lite32K-BF16.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "dspark-lite32K-Paretrix-Balanced.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "imatrix.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "model-Paretrix-Compact-33pc.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "model-Paretrix-Femto-21pc.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "model-Paretrix-Fidelity-48pc.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "model-Paretrix-Mini-30pc.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "model-Paretrix-Nano-27pc.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "model-Paretrix-Pico-24pc.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "model-Paretrix-Precision-42pc.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "model-Paretrix-Quality-36pc.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model-paretrix.json",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/Soulfate24/LFM3-1.7B-Paretrix-GGUF",
+        "target_id": "https://huggingface.co/Soulfate24/LFM3-1.7B-Paretrix-GGUF",
+        "ref": "05fb2c0181c6d9a4523b8763faea92860729e572",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/Soulfate24/LFM3-1.7B-Paretrix-GGUF",
+        "ref": "05fb2c0181c6d9a4523b8763faea92860729e572",
+        "commit": "05fb2c0181c6d9a4523b8763faea92860729e572",
+        "subject_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 482446,
+        "bytes_eligible": 16954590,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 482446
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 15,
+          "inspected": 15,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 11,
+          "inspected": 11,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 11,
+          "inspected": 0,
+          "partial": 11,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": null
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@imatrix.gguf:0#0",
+            "gguf-metadata-unavailable@model-Paretrix-Compact-33pc.gguf:0#1",
+            "gguf-metadata-unavailable@model-Paretrix-Femto-21pc.gguf:0#2",
+            "gguf-metadata-unavailable@model-Paretrix-Fidelity-48pc.gguf:0#3",
+            "gguf-metadata-unavailable@model-Paretrix-Mini-30pc.gguf:0#4",
+            "gguf-metadata-unavailable@model-Paretrix-Nano-27pc.gguf:0#5",
+            "gguf-metadata-unavailable@model-Paretrix-Pico-24pc.gguf:0#6",
+            "gguf-metadata-unavailable@model-Paretrix-Precision-42pc.gguf:0#7",
+            "gguf-metadata-unavailable@model-Paretrix-Quality-36pc.gguf:0#8"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:37Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@imatrix.gguf:0#0",
+            "gguf-metadata-unavailable@model-Paretrix-Compact-33pc.gguf:0#1",
+            "gguf-metadata-unavailable@model-Paretrix-Femto-21pc.gguf:0#2",
+            "gguf-metadata-unavailable@model-Paretrix-Fidelity-48pc.gguf:0#3",
+            "gguf-metadata-unavailable@model-Paretrix-Mini-30pc.gguf:0#4",
+            "gguf-metadata-unavailable@model-Paretrix-Nano-27pc.gguf:0#5",
+            "gguf-metadata-unavailable@model-Paretrix-Pico-24pc.gguf:0#6",
+            "gguf-metadata-unavailable@model-Paretrix-Precision-42pc.gguf:0#7",
+            "gguf-metadata-unavailable@model-Paretrix-Quality-36pc.gguf:0#8"
+          ],
+          "missing_checks": [
+            "entry-point",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: entry-point, runtime-identity, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:37Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "entry-point",
+              "status": "missing",
+              "reason": "no inspected code or executable entry point"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "runtime-identity",
+              "status": "missing",
+              "reason": "no declared interpreter or runtime"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@imatrix.gguf:0#0",
+            "gguf-metadata-unavailable@model-Paretrix-Compact-33pc.gguf:0#1",
+            "gguf-metadata-unavailable@model-Paretrix-Femto-21pc.gguf:0#2",
+            "gguf-metadata-unavailable@model-Paretrix-Fidelity-48pc.gguf:0#3",
+            "gguf-metadata-unavailable@model-Paretrix-Mini-30pc.gguf:0#4",
+            "gguf-metadata-unavailable@model-Paretrix-Nano-27pc.gguf:0#5",
+            "gguf-metadata-unavailable@model-Paretrix-Pico-24pc.gguf:0#6",
+            "gguf-metadata-unavailable@model-Paretrix-Precision-42pc.gguf:0#7",
+            "gguf-metadata-unavailable@model-Paretrix-Quality-36pc.gguf:0#8"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:37Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@imatrix.gguf:0#0",
+            "gguf-metadata-unavailable@model-Paretrix-Compact-33pc.gguf:0#1",
+            "gguf-metadata-unavailable@model-Paretrix-Femto-21pc.gguf:0#2",
+            "gguf-metadata-unavailable@model-Paretrix-Fidelity-48pc.gguf:0#3",
+            "gguf-metadata-unavailable@model-Paretrix-Mini-30pc.gguf:0#4",
+            "gguf-metadata-unavailable@model-Paretrix-Nano-27pc.gguf:0#5",
+            "gguf-metadata-unavailable@model-Paretrix-Pico-24pc.gguf:0#6",
+            "gguf-metadata-unavailable@model-Paretrix-Precision-42pc.gguf:0#7",
+            "gguf-metadata-unavailable@model-Paretrix-Quality-36pc.gguf:0#8"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:37Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@imatrix.gguf:0#0",
+            "gguf-metadata-unavailable@model-Paretrix-Compact-33pc.gguf:0#1",
+            "gguf-metadata-unavailable@model-Paretrix-Femto-21pc.gguf:0#2",
+            "gguf-metadata-unavailable@model-Paretrix-Fidelity-48pc.gguf:0#3",
+            "gguf-metadata-unavailable@model-Paretrix-Mini-30pc.gguf:0#4",
+            "gguf-metadata-unavailable@model-Paretrix-Nano-27pc.gguf:0#5",
+            "gguf-metadata-unavailable@model-Paretrix-Pico-24pc.gguf:0#6",
+            "gguf-metadata-unavailable@model-Paretrix-Precision-42pc.gguf:0#7",
+            "gguf-metadata-unavailable@model-Paretrix-Quality-36pc.gguf:0#8"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:37Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REQUIRED_CHECK_FAILED",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@imatrix.gguf:0#0",
+            "gguf-metadata-unavailable@model-Paretrix-Compact-33pc.gguf:0#1",
+            "gguf-metadata-unavailable@model-Paretrix-Femto-21pc.gguf:0#2",
+            "gguf-metadata-unavailable@model-Paretrix-Fidelity-48pc.gguf:0#3",
+            "gguf-metadata-unavailable@model-Paretrix-Mini-30pc.gguf:0#4",
+            "gguf-metadata-unavailable@model-Paretrix-Nano-27pc.gguf:0#5",
+            "gguf-metadata-unavailable@model-Paretrix-Pico-24pc.gguf:0#6",
+            "gguf-metadata-unavailable@model-Paretrix-Precision-42pc.gguf:0#7",
+            "gguf-metadata-unavailable@model-Paretrix-Quality-36pc.gguf:0#8"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:37Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "dspark-lite32K-BF16.gguf: ValueError"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@imatrix.gguf:0#0",
+            "gguf-metadata-unavailable@model-Paretrix-Compact-33pc.gguf:0#1",
+            "gguf-metadata-unavailable@model-Paretrix-Femto-21pc.gguf:0#2",
+            "gguf-metadata-unavailable@model-Paretrix-Fidelity-48pc.gguf:0#3",
+            "gguf-metadata-unavailable@model-Paretrix-Mini-30pc.gguf:0#4",
+            "gguf-metadata-unavailable@model-Paretrix-Nano-27pc.gguf:0#5",
+            "gguf-metadata-unavailable@model-Paretrix-Pico-24pc.gguf:0#6",
+            "gguf-metadata-unavailable@model-Paretrix-Precision-42pc.gguf:0#7",
+            "gguf-metadata-unavailable@model-Paretrix-Quality-36pc.gguf:0#8"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:05fb2c0181c6d9a4523b8763faea92860729e572",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:41:37Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "scanned_repo": "Soulfate24/LFM3-1.7B-Paretrix-GGUF",
+    "scanned_sha": "05fb2c0181c6d9a4523b8763faea92860729e572",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.205.1",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {},
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "imatrix.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:d6a2aba3fbc8\u2026 size 3657728",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "model-Paretrix-Compact-33pc.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:f4724a40d5b3\u2026 size 1169590560",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "model-Paretrix-Femto-21pc.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:f778ae85a219\u2026 size 774037024",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "model-Paretrix-Fidelity-48pc.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:f52b5d1ad659\u2026 size 1668472352",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "model-Paretrix-Mini-30pc.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:f9c6c11e909a\u2026 size 1069920800",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "model-Paretrix-Nano-27pc.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:0217b5e536f3\u2026 size 971521568",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "model-Paretrix-Pico-24pc.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:f3bc9879ee23\u2026 size 872242720",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "model-Paretrix-Precision-42pc.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:829080ea0b0a\u2026 size 1462683936",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "model-Paretrix-Quality-36pc.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:e53000185f26\u2026 size 1267228192",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "dspark-lite32K-BF16.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229002 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "dspark-lite32K-Paretrix-Balanced.gguf",
+      "line": 0,
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 12129 chars, 8229046 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 11,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "osv-scanner not installed (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

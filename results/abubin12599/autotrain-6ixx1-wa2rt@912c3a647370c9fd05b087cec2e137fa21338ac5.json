@@ -13,36 +13,46 @@
     "target": "https://huggingface.co/abubin12599/autotrain-6ixx1-wa2rt",
     "ref": "912c3a647370c9fd05b087cec2e137fa21338ac5",
     "commit": "912c3a647370c9fd05b087cec2e137fa21338ac5",
+    "origin": "https://huggingface.co/abubin12599/autotrain-6ixx1-wa2rt",
+    "resolved_revision": "912c3a647370c9fd05b087cec2e137fa21338ac5",
+    "artifact_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
+    "manifest_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ 912c3a647370c9fd05b087cec2e137fa21338ac5 + sparse checkout (2 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 31,
-    "seconds": 53.2,
-    "scanned_at": "2026-12-16T18:53:59Z",
+    "seconds": 54.9,
+    "scanned_at": "2026-12-17T11:44:00Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 15.1,
+        "seconds": 11.8,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 18,
-        "seconds": 25.5,
+        "seconds": 26.4,
         "ok": false,
-        "files": 31
+        "files": 31,
+        "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
@@ -124,7 +134,686 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:downloads:download",
+            "type": "action",
+            "label": "download",
+            "attrs": {
+              "value": "download"
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:1_Pooling/config.json",
+            "type": "artifact",
+            "label": "1_Pooling/config.json",
+            "attrs": {
+              "path": "1_Pooling/config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/1_Pooling/config.json",
+            "type": "artifact",
+            "label": "checkpoint-279/1_Pooling/config.json",
+            "attrs": {
+              "path": "checkpoint-279/1_Pooling/config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/README.md",
+            "type": "artifact",
+            "label": "checkpoint-279/README.md",
+            "attrs": {
+              "path": "checkpoint-279/README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/config.json",
+            "type": "artifact",
+            "label": "checkpoint-279/config.json",
+            "attrs": {
+              "path": "checkpoint-279/config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/config_sentence_transformers.json",
+            "type": "artifact",
+            "label": "checkpoint-279/config_sentence_transformers.json",
+            "attrs": {
+              "path": "checkpoint-279/config_sentence_transformers.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/modules.json",
+            "type": "artifact",
+            "label": "checkpoint-279/modules.json",
+            "attrs": {
+              "path": "checkpoint-279/modules.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/sentence_bert_config.json",
+            "type": "artifact",
+            "label": "checkpoint-279/sentence_bert_config.json",
+            "attrs": {
+              "path": "checkpoint-279/sentence_bert_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/special_tokens_map.json",
+            "type": "artifact",
+            "label": "checkpoint-279/special_tokens_map.json",
+            "attrs": {
+              "path": "checkpoint-279/special_tokens_map.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/tokenizer.json",
+            "type": "artifact",
+            "label": "checkpoint-279/tokenizer.json",
+            "attrs": {
+              "path": "checkpoint-279/tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/tokenizer_config.json",
+            "type": "artifact",
+            "label": "checkpoint-279/tokenizer_config.json",
+            "attrs": {
+              "path": "checkpoint-279/tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/trainer_state.json",
+            "type": "artifact",
+            "label": "checkpoint-279/trainer_state.json",
+            "attrs": {
+              "path": "checkpoint-279/trainer_state.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:checkpoint-279/vocab.txt",
+            "type": "artifact",
+            "label": "checkpoint-279/vocab.txt",
+            "attrs": {
+              "path": "checkpoint-279/vocab.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config_sentence_transformers.json",
+            "type": "artifact",
+            "label": "config_sentence_transformers.json",
+            "attrs": {
+              "path": "config_sentence_transformers.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:modules.json",
+            "type": "artifact",
+            "label": "modules.json",
+            "attrs": {
+              "path": "modules.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+            "type": "artifact",
+            "label": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+            "attrs": {
+              "path": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+            "type": "artifact",
+            "label": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+            "attrs": {
+              "path": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:sentence_bert_config.json",
+            "type": "artifact",
+            "label": "sentence_bert_config.json",
+            "attrs": {
+              "path": "sentence_bert_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:special_tokens_map.json",
+            "type": "artifact",
+            "label": "special_tokens_map.json",
+            "attrs": {
+              "path": "special_tokens_map.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:training_params.json",
+            "type": "artifact",
+            "label": "training_params.json",
+            "attrs": {
+              "path": "training_params.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:vocab.txt",
+            "type": "artifact",
+            "label": "vocab.txt",
+            "attrs": {
+              "path": "vocab.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:arxiv.org",
+            "type": "external_destination",
+            "label": "arxiv.org",
+            "attrs": {
+              "value": "arxiv.org"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:sbert.net",
+            "type": "external_destination",
+            "label": "sbert.net",
+            "attrs": {
+              "value": "sbert.net"
+            }
+          },
+          {
+            "id": "external:www.sbert.net",
+            "type": "external_destination",
+            "label": "www.sbert.net",
+            "attrs": {
+              "value": "www.sbert.net"
+            }
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "external:arxiv.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 399
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 75
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 58
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 64
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 76
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "external:sbert.net",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 74
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "external:www.sbert.net",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 58
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 123
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 133
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 181
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 185
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 186
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 187
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 207
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 211
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 212
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 213
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "checkpoint-279/README.md",
+              "line": 234
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/tokenizer.json",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "checkpoint-279/tokenizer.json",
+              "line": 15550
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:checkpoint-279/vocab.txt",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "checkpoint-279/vocab.txt",
+              "line": 15391
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 15550
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:vocab.txt",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "vocab.txt",
+              "line": 15391
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 34,
+          "edges": 24,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
     },
     "coverage": {
       "files_total": 31,
@@ -137,17 +826,57 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 9
+        "unsupported": 3
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 6,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 31,
+          "inspected": 31,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 22,
+          "inspected": 22,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 6,
+          "inspected": 6,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 6,
+          "inspected": 0,
+          "partial": 6,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".pt",
-          2
-        ],
-        [
-          ".safetensors",
-          2
-        ],
         [
           "(none)",
           1
@@ -158,14 +887,6 @@
         ],
         [
           ".1",
-          1
-        ],
-        [
-          ".onnx",
-          1
-        ],
-        [
-          ".pth",
           1
         ]
       ],
@@ -208,104 +929,2852 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gha-unpinned-action": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gha-pwn-request": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
         "evaluated": false,
-        "files": 31,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gguf-chat-template-command": {
         "evaluated": false,
-        "files": 31,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "import-time-network": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "third-party-script": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "cookie-flags": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "pii-in-url": {
         "evaluated": false,
-        "files": 31,
+        "files": 29,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 29,
+        "completed": 0,
+        "partial": 29,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 28,
+          "per-file alarm": 1
+        },
+        "ok": false
+      },
+      "semgrep": {
+        "evaluated": false,
+        "files": 22,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 22,
+        "completed": 22,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": false
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       }
     },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gha-unpinned-action": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gha-pwn-request": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "Download-and-execute": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "import-time-network": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "third-party-script": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "cookie-flags": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "pii-in-url": {
+          "eligible": 29,
+          "items": 29,
+          "files": 29,
+          "started": 0,
+          "completed": 0,
+          "partial": 29,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 28,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "semgrep": {
+          "eligible": 22,
+          "items": 22,
+          "files": 22,
+          "started": 0,
+          "completed": 22,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/optimizer.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/rng_state.pth",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/scheduler.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "onnx/model_O4.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "training_params.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/optimizer.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/rng_state.pth",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/scheduler.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "onnx/model_O4.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "training_params.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/optimizer.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/rng_state.pth",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/scheduler.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "onnx/model_O4.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "training_params.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/optimizer.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/rng_state.pth",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/scheduler.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "onnx/model_O4.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "training_params.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/optimizer.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/rng_state.pth",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/scheduler.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "onnx/model_O4.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "training_params.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/optimizer.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/rng_state.pth",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/scheduler.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "onnx/model_O4.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "training_params.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/optimizer.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/rng_state.pth",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/scheduler.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "onnx/model_O4.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "training_params.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "1_Pooling/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config_sentence_transformers.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "modules.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "sentence_bert_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "training_params.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "vocab.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/optimizer.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/rng_state.pth",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/scheduler.pt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/trainer_state.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "checkpoint-279/vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "onnx/model_O4.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703436.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.0",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runs/Sep24_08-43-52_r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v/events.out.tfevents.1758703712.r-abubin12599-autotrain-advanced-hdoy7e72-2aac0-xj76v.71.1",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "training_params.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        }
+      ],
+      "omitted_detail_counts": {
+        "pii-in-url": 27
+      },
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/abubin12599/autotrain-6ixx1-wa2rt",
+        "target_id": "https://huggingface.co/abubin12599/autotrain-6ixx1-wa2rt",
+        "ref": "912c3a647370c9fd05b087cec2e137fa21338ac5",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/abubin12599/autotrain-6ixx1-wa2rt",
+        "ref": "912c3a647370c9fd05b087cec2e137fa21338ac5",
+        "commit": "912c3a647370c9fd05b087cec2e137fa21338ac5",
+        "subject_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 1917913,
+        "bytes_eligible": 185760279,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 1917913
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 31,
+          "inspected": 31,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 22,
+          "inspected": 22,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 6,
+          "inspected": 6,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 6,
+          "inspected": 0,
+          "partial": 6,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "partial",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": null
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#12",
+            "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
+            "Prebuilt binary/compiled artifact@training_args.bin:0#6",
+            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
+            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
+            "privacy-doc@(repo):0#11",
+            "telemetry-devtool@tokenizer.json:19142#7",
+            "upload-limit@(repo):0#10"
+          ],
+          "missing_checks": [
+            "resource-budget"
+          ],
+          "next_step": "Provide the missing required evidence for download: resource-budget.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:44:00Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "resource-budget",
+              "status": "partial",
+              "reason": "budget/deadline exhausted"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#12",
+            "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
+            "Prebuilt binary/compiled artifact@training_args.bin:0#6",
+            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
+            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
+            "privacy-doc@(repo):0#11",
+            "telemetry-devtool@tokenizer.json:19142#7",
+            "upload-limit@(repo):0#10"
+          ],
+          "missing_checks": [
+            "constrained-handoff",
+            "entry-point",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: constrained-handoff, entry-point, runtime-identity, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:44:00Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "constrained-handoff",
+              "status": "missing",
+              "reason": "constrained handoff unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "entry-point",
+              "status": "missing",
+              "reason": "no inspected code or executable entry point"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "runtime-identity",
+              "status": "missing",
+              "reason": "no declared interpreter or runtime"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "agent checks incomplete"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#12",
+            "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
+            "Prebuilt binary/compiled artifact@training_args.bin:0#6",
+            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
+            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
+            "privacy-doc@(repo):0#11",
+            "telemetry-devtool@tokenizer.json:19142#7",
+            "upload-limit@(repo):0#10"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:44:00Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#12",
+            "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
+            "Prebuilt binary/compiled artifact@training_args.bin:0#6",
+            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
+            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
+            "privacy-doc@(repo):0#11",
+            "telemetry-devtool@tokenizer.json:19142#7",
+            "upload-limit@(repo):0#10"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:44:00Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#12",
+            "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
+            "Prebuilt binary/compiled artifact@training_args.bin:0#6",
+            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
+            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
+            "privacy-doc@(repo):0#11",
+            "telemetry-devtool@tokenizer.json:19142#7",
+            "upload-limit@(repo):0#10"
+          ],
+          "missing_checks": [
+            "bytes-verified",
+            "hooks-resolved",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: bytes-verified, hooks-resolved, offline-consumption, static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:44:00Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bytes-verified",
+              "status": "missing",
+              "reason": "bytes not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "hooks-resolved",
+              "status": "partial",
+              "reason": "hook checks incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "offline-consumption",
+              "status": "missing",
+              "reason": "offline consumption binding unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "agent checks incomplete"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#12",
+            "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
+            "Prebuilt binary/compiled artifact@training_args.bin:0#6",
+            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
+            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
+            "privacy-doc@(repo):0#11",
+            "telemetry-devtool@tokenizer.json:19142#7",
+            "upload-limit@(repo):0#10"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:44:00Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "structural-inspection",
+              "status": "partial",
+              "reason": "optimizer.pt: pickle parser unavailable"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#12",
+            "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
+            "Prebuilt binary/compiled artifact@training_args.bin:0#6",
+            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
+            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
+            "privacy-doc@(repo):0#11",
+            "telemetry-devtool@tokenizer.json:19142#7",
+            "upload-limit@(repo):0#10"
+          ],
+          "missing_checks": [
+            "editor-surface",
+            "verified-snapshot"
+          ],
+          "next_step": "Provide the missing required evidence for open: editor-surface, verified-snapshot.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:912c3a647370c9fd05b087cec2e137fa21338ac5",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-17T11:44:00Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "editor-surface",
+              "status": "missing",
+              "reason": "editor/workspace surface not fully inspected"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "verified-snapshot",
+              "status": "missing",
+              "reason": "snapshot not fully verified"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
     "scanned_repo": "abubin12599/autotrain-6ixx1-wa2rt",
     "scanned_sha": "912c3a647370c9fd05b087cec2e137fa21338ac5",
     "index": {
@@ -604,7 +4073,8 @@
     "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",
