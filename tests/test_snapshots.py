@@ -34,7 +34,7 @@ FIXTURES = [
 ]
 BUILTIN_TOOLS = {"agent-checks", "privacy", "telemetry"}
 VOLATILE_META = {"seconds", "scanned_at", "run_url", "cache", "tools"}
-# The goldens contain day counts ("Cookie expires in 32 days"); they are relative to this date.
+# Keep cookie lifetime findings stable across runs and host time zones.
 SNAPSHOT_TODAY = "2026-12-06"
 fail = 0
 
