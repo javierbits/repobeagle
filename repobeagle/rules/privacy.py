@@ -649,11 +649,13 @@ def _rule_literal_triggers(rx):
 
 
 _RULE_TRIGGERS = [_rule_literal_triggers(rx) for _, _, _, rx in TELEMETRY_RULES]
+_TELEMETRY_DISPATCH = tuple(
+    (*rule, triggers) for rule, triggers in zip(TELEMETRY_RULES, _RULE_TRIGGERS, strict=True)
+)
+_TELEMETRY_FALLBACK = tuple(rule for rule in _TELEMETRY_DISPATCH if rule[-1] is None)
 _ALL_TRIGGERS = sorted({t for trig in _RULE_TRIGGERS if trig for t in trig})
 _MASTER_TRIGGER_RE = (
-    re.compile(
-        "|".join(re.escape(t) for t in sorted(_ALL_TRIGGERS, key=len, reverse=True)), re.IGNORECASE
-    )
+    re.compile("|".join(re.escape(t) for t in sorted(_ALL_TRIGGERS, key=len, reverse=True)))
     if _ALL_TRIGGERS
     else None
 )
@@ -703,11 +705,6 @@ def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
     )
     skip_vendor_scan = test_src or bool(I18N_FILE_RE.search(r)) or bool(GENERATED_DIR_RE.search(r))
     pixel_web = suffix in PIXEL_WEB_SUFFIXES
-    rules = [
-        (kind, sev, vendor, rx, _RULE_TRIGGERS[idx], (vendor == "Tracking pixel" and not pixel_web))
-        for idx, (kind, sev, vendor, rx) in enumerate(TELEMETRY_RULES)
-    ]
-    fallback_rules = [rule for rule in rules if rule[4] is None]
     for i, line in enumerate(text.split("\n"), 1):
         if len(line) > 2000:
             continue
@@ -725,29 +722,26 @@ def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
             continue  # test/i18n/generated files list words that happen to match vendor names
         if VENDOR_TABLE_LINE_RE.match(line):
             continue  # a vendor table entry is a definition, not usage
-        ascii_line = line.isascii()
-        line_lower = line.lower() if ascii_line else ""
-        if ascii_line and _MASTER_TRIGGER_RE is not None and not _MASTER_TRIGGER_RE.search(line):
-            # No indexed rule can match this ASCII line; run only fallback rules.
-            active_rules = fallback_rules
-        else:
-            active_rules = rules
-        beacon_ok = None
-        for kind, sev, vendor, rx, triggers, needs_beacon in active_rules:
-            if needs_beacon:
-                if beacon_ok is None:
-                    beacon_ok = bool(PIXEL_BEACON_RE.search(line))
-                if not beacon_ok:
-                    continue  # a literal like 1x1.png in test data is not a beacon
-            if ascii_line and triggers is not None:
-                if not any(t in line_lower for t in triggers):
+        # Most rules do not match. Avoid constructing a key or checking the
+        # tracking pixel context until the vendor pattern actually matches.
+        active = _TELEMETRY_DISPATCH
+        lower = None
+        if line.isascii() and _MASTER_TRIGGER_RE is not None:
+            lower = line.lower()
+            if not _MASTER_TRIGGER_RE.search(lower):
+                active = _TELEMETRY_FALLBACK
+        for kind, sev, vendor, rx, triggers in active:
+            if triggers and lower is not None and triggers[0] not in lower:
+                if len(triggers) == 1 or not any(t in lower for t in triggers[1:]):
                     continue
+            if not rx.search(line):
+                continue
+            if vendor == "Tracking pixel" and not pixel_web and not PIXEL_BEACON_RE.search(line):
+                continue
             key = (kind, vendor, "direct")
             if key in telemetry:
-                if rx.search(line):
-                    telemetry[key]["count"] += 1
-                continue
-            if rx.search(line):
+                telemetry[key]["count"] += 1
+            else:
                 telemetry[key] = {
                     "kind": kind,
                     "sev": sev,

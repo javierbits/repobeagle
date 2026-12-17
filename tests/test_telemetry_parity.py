@@ -2,6 +2,7 @@
 """T07: telemetry dispatch optimization parity against the original naive implementation."""
 
 import re
+import statistics
 import sys
 import tempfile
 import time
@@ -219,15 +220,17 @@ with tempfile.TemporaryDirectory() as td:
                 bad.append((vendor, triggers, probe))
     check("mandatory triggers never exclude a matching ASCII line", not bad, str(bad[:2]))
 
-    # Measure rough dispatch time (informational; not a flaky assertion).
-    t0 = time.perf_counter()
-    for _ in range(3):
-        run(naive_check_telemetry, files)
-    old_s = time.perf_counter() - t0
-    t0 = time.perf_counter()
-    for _ in range(3):
-        run(pr.check_telemetry, files)
-    new_s = time.perf_counter() - t0
+    # Pair runs in alternating order and compare median CPU time. Shared CI
+    # runners can preempt either implementation during a short wall-clock trial.
+    samples = ([], [])
+    implementations = (naive_check_telemetry, pr.check_telemetry)
+    for trial in range(5):
+        for index in (0, 1) if trial % 2 == 0 else (1, 0):
+            t0 = time.process_time()
+            for _ in range(3):
+                run(implementations[index], files)
+            samples[index].append(time.process_time() - t0)
+    old_s, new_s = map(statistics.median, samples)
     print(f"  dispatch timing: old {old_s:.3f}s new {new_s:.3f}s")
     check(
         "optimized dispatch is not slower",
