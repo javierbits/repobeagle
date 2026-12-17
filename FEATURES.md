@@ -442,7 +442,7 @@ direct deps show depth 1.
 
 **What.** `--jobs N` across targets; concurrent external scanners inside a target.
 
-**Why.** `inner()` runs gitleaks → semgrep → guarddog → bandit sequentially and
+**Why.** `inner()` runs semgrep → guarddog → bandit (plus gitleaks with `secrets`) sequentially and
 `cmd_scan` handles one target. Orgs, T8 and T1 all need throughput.
 
 **Design.** `ThreadPoolExecutor` over targets; the four scanners are independent
@@ -1336,8 +1336,9 @@ clean environment exits 0 with the scanned count.
   `tests/test_ai_triage.py` drives both endpoints with a local stub.
 
 - **U21 — done.** `scan --fast` declares a reduced tier instead of inferring one from timing:
-  the in-process agent/privacy checks and gitleaks run, while semgrep, guarddog, bandit, OSV
-  and GitHub trust signals are skipped. `meta.tiers = {mode: "fast", skipped: [...]}` and the
+  the in-process agent/privacy checks run (plus gitleaks with `--secrets`), while semgrep,
+  guarddog, bandit, OSV and GitHub trust signals are skipped. `meta.tiers = {mode: "fast",
+  skipped: [...]}` and the
   notes name every skipped stage, the printed report/JSON/badge say `FAST · …`, `verify`
   rejects a fast report whose badge omits the label, and the tier is part of the analysis
   cache key. `--fast` passes through `privacy`, `run` and `batch`; `scan.yml` never sets it

@@ -101,12 +101,12 @@ jobs:
       TOOLS_REF: ${{ inputs.tools-ref }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0            # full sha so the commit status always resolves
       - name: Check out the repobeagle toolchain
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: javierbits/repobeagle
           ref: ${{ inputs.tools-ref }}
@@ -201,7 +201,7 @@ jobs:
       - name: Upload findings to GitHub code scanning
         if: inputs.upload-sarif
         continue-on-error: true            # needs security-events: write and code scanning enabled
-        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6  # v3
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3  # v3
         with:
           sarif_file: ${{ env.OUT }}/beagle.sarif
 

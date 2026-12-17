@@ -743,7 +743,7 @@ def docker_ok():
         return False
 
 
-def run_in_docker(src, out, jobs=1, fast=False):
+def run_in_docker(src, out, jobs=1, fast=False, secrets=False):
     uid = os.getuid() if os.getuid() != 0 else 65534
     gid = os.getgid() if os.getuid() != 0 else 65534
     os.chmod(out, 0o777)
@@ -773,6 +773,8 @@ def run_in_docker(src, out, jobs=1, fast=False):
     ]
     if fast:
         cmd += ["-e", "BEAGLE_FAST=1"]
+    if secrets:
+        cmd += ["-e", "BEAGLE_SECRETS=1"]
     cmd += ["-v", f"{src}:/src:ro", "-v", f"{out}:/out:rw", IMAGE, "/src", "/out"]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
     try:

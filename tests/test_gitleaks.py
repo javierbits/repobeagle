@@ -93,4 +93,40 @@ with tempfile.TemporaryDirectory() as td:
         and seen[0][seen[0].index("--max-target-megabytes") + 1].isdigit(),
     )
 
+# gitleaks is opt-in: a default scan skips it, `secrets=True` runs it.
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td) / "src"
+    root.mkdir()
+    (root / "app.py").write_text("print('hi')\n")
+    calls = []
+    orig = {
+        n: getattr(sc, n) for n in ("scan_gitleaks", "scan_semgrep", "scan_guarddog", "scan_bandit")
+    }
+    try:
+        for n in orig:
+
+            def fake(src, out, _n=n):
+                calls.append(_n)
+                return [], None
+
+            setattr(sc, n, fake)
+        res_default = sc.inner(root, Path(td) / "out1")
+        default_calls = list(calls)
+        calls.clear()
+        res_secrets = sc.inner(root, Path(td) / "out2", secrets=True)
+        secrets_calls = list(calls)
+    finally:
+        for n, fn in orig.items():
+            setattr(sc, n, fn)
+    check(
+        "a default scan does not run gitleaks",
+        "gitleaks" not in res_default["tools"] and "gitleaks" not in default_calls,
+    )
+    check(
+        "secrets=True runs gitleaks first",
+        "gitleaks" in res_secrets["tools"]
+        and secrets_calls
+        and secrets_calls[0] == "scan_gitleaks",
+    )
+
 sys.exit(1 if fail else 0)
