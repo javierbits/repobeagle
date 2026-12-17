@@ -158,6 +158,20 @@ must fire on its trap fixture and stay silent on `control-clean`) and the bounde
 `.github/workflows/nightly.yml` runs the online corpus on a schedule; it can be red
 without blocking a PR.
 
+### Pre-commit formatting hook
+
+Enable the tracked hook once per clone so staged Python files are checked with the same
+formatter as CI:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hook rejects a commit when a staged Python file would be reformatted by
+`ruff format --check`; run `ruff format <files> && git add <files>` and commit again.
+Use `git commit --no-verify` to bypass it when needed. It uses `ruff` from `.venv`,
+`.build-venv` or `PATH` (or `RUFF=/path/to/ruff`).
+
 Adding a rule or detection requires **two fixtures**: one that fires it and one that must
 not. Put them under `tests/fixtures/` and assert the rule id in `tests/run_tests.sh` — the
 suite already asserts rule ids, not just verdicts. If a legitimate repository would trip
