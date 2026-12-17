@@ -244,9 +244,16 @@ with tempfile.TemporaryDirectory() as td:
             ver.returncode == 0,
             (ver.stdout + ver.stderr)[-400:],
         )
-        for payload in (reports[0].read_bytes() + b" ", result_files(out1)[0].read_bytes()):
-            reports[0].write_bytes(payload)
-            rejected = subprocess.run(ver.args, cwd=ROOT, capture_output=True, timeout=120)
+        # Pick a report with different bytes: out1 also contains a byte-identical report
+        # for the signed tree, so sorting by name can otherwise select the same content.
+        unrelated = next(
+            p for p in result_files(out1) if p.read_bytes() != reports[0].read_bytes()
+        )
+        tampered = tdp / "tampered-report.json"
+        for payload in (reports[0].read_bytes() + b" ", unrelated.read_bytes()):
+            tampered.write_bytes(payload)
+            args = [str(tampered) if arg == str(reports[0]) else arg for arg in ver.args]
+            rejected = subprocess.run(args, cwd=ROOT, capture_output=True, timeout=120)
             check(
                 "reject changed bytes or unrelated report",
                 rejected.returncode == 1 and b"SIGNATURE INVALID" in rejected.stderr,
