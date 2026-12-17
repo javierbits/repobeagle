@@ -22,7 +22,7 @@ def check(name, ok):
 pins = rb.toolchain_pins()
 check(
     "constraints pins parsed",
-    pins.get("semgrep") == "1.188.0"
+    pins.get("semgrep") == "1.189.0"
     and pins.get("guarddog") == "3.2.0"
     and pins.get("bandit") == "1.9.4",
 )
