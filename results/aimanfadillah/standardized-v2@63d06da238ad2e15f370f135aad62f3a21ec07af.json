@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 36.5,
-    "scanned_at": "2026-12-17T11:43:42Z",
+    "seconds": 40.9,
+    "scanned_at": "2026-12-17T12:18:46Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 13.1,
+        "seconds": 12.3,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -49,7 +49,7 @@
       },
       "agent-checks": {
         "findings": 10,
-        "seconds": 14.6,
+        "seconds": 16.3,
         "ok": false,
         "files": 13,
         "status": "partial"
@@ -2092,7 +2092,7 @@
           ],
           "decisive_evidence_ids": [
             "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
+            "telemetry-devtool@vocab.txt:18983#5"
           ],
           "missing_checks": [
             "resource-budget"
@@ -2110,7 +2110,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:42Z",
+            "evaluated_at": "2026-12-17T12:18:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2140,7 +2140,7 @@
           ],
           "decisive_evidence_ids": [
             "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
+            "telemetry-devtool@vocab.txt:18983#5"
           ],
           "missing_checks": [
             "constrained-handoff",
@@ -2160,7 +2160,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:42Z",
+            "evaluated_at": "2026-12-17T12:18:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2208,7 +2208,7 @@
           ],
           "decisive_evidence_ids": [
             "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
+            "telemetry-devtool@vocab.txt:18983#5"
           ],
           "missing_checks": [
             "container-supported",
@@ -2227,7 +2227,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:42Z",
+            "evaluated_at": "2026-12-17T12:18:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2269,7 +2269,7 @@
           ],
           "decisive_evidence_ids": [
             "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
+            "telemetry-devtool@vocab.txt:18983#5"
           ],
           "missing_checks": [
             "bounded-inputs",
@@ -2293,7 +2293,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:42Z",
+            "evaluated_at": "2026-12-17T12:18:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2353,7 +2353,7 @@
           ],
           "decisive_evidence_ids": [
             "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
+            "telemetry-devtool@vocab.txt:18983#5"
           ],
           "missing_checks": [
             "bytes-verified",
@@ -2374,7 +2374,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:42Z",
+            "evaluated_at": "2026-12-17T12:18:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2422,7 +2422,7 @@
           ],
           "decisive_evidence_ids": [
             "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
+            "telemetry-devtool@vocab.txt:18983#5"
           ],
           "missing_checks": [
             "digest-reconciliation",
@@ -2443,7 +2443,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:42Z",
+            "evaluated_at": "2026-12-17T12:18:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2491,7 +2491,7 @@
           ],
           "decisive_evidence_ids": [
             "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
+            "telemetry-devtool@vocab.txt:18983#5"
           ],
           "missing_checks": [
             "editor-surface",
@@ -2509,7 +2509,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:42Z",
+            "evaluated_at": "2026-12-17T12:18:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2711,11 +2711,11 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19142,
+      "file": "vocab.txt",
+      "line": 18983,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
+      "snippet": "scarf",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"

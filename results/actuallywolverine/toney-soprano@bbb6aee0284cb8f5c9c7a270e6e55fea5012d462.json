@@ -1,12 +1,12 @@
 {
   "version": "1.205.1",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 2 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 2 medium, 0 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 2,
-    "low": 2,
+    "low": 0,
     "info": 2
   },
   "meta": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 13,
-    "seconds": 28.0,
-    "scanned_at": "2026-12-17T11:43:33Z",
+    "seconds": 35.4,
+    "scanned_at": "2026-12-17T12:18:40Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 10.1,
+        "seconds": 12.7,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,8 +48,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 4,
-        "seconds": 10.6,
+        "findings": 2,
+        "seconds": 10.8,
         "ok": false,
         "files": 13,
         "status": "partial"
@@ -73,7 +73,7 @@
         "critical": 0,
         "high": 0,
         "medium": 2,
-        "low": 2,
+        "low": 0,
         "info": 2
       }
     },
@@ -797,7 +797,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 6,
+        "static": 4,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -807,17 +807,6 @@
       "required": null,
       "sufficient": true
     },
-    "privacy_summary": {
-      "trackers": {
-        "devtool": [
-          "Scarf package analytics"
-        ]
-      },
-      "transparency": [
-        "no privacy policy file"
-      ]
-    },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -2296,9 +2285,7 @@
           ],
           "decisive_evidence_ids": [
             "Prebuilt binary/compiled artifact@word_directions.bin:0#0",
-            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19142#2"
+            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1"
           ],
           "missing_checks": [
             "resource-budget"
@@ -2316,7 +2303,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:33Z",
+            "evaluated_at": "2026-12-17T12:18:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2346,9 +2333,7 @@
           ],
           "decisive_evidence_ids": [
             "Prebuilt binary/compiled artifact@word_directions.bin:0#0",
-            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19142#2"
+            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1"
           ],
           "missing_checks": [
             "constrained-handoff",
@@ -2368,7 +2353,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:33Z",
+            "evaluated_at": "2026-12-17T12:18:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2416,9 +2401,7 @@
           ],
           "decisive_evidence_ids": [
             "Prebuilt binary/compiled artifact@word_directions.bin:0#0",
-            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19142#2"
+            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1"
           ],
           "missing_checks": [
             "container-supported",
@@ -2437,7 +2420,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:33Z",
+            "evaluated_at": "2026-12-17T12:18:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2479,9 +2462,7 @@
           ],
           "decisive_evidence_ids": [
             "Prebuilt binary/compiled artifact@word_directions.bin:0#0",
-            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19142#2"
+            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1"
           ],
           "missing_checks": [
             "bounded-inputs",
@@ -2505,7 +2486,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:33Z",
+            "evaluated_at": "2026-12-17T12:18:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2565,9 +2546,7 @@
           ],
           "decisive_evidence_ids": [
             "Prebuilt binary/compiled artifact@word_directions.bin:0#0",
-            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19142#2"
+            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1"
           ],
           "missing_checks": [
             "bytes-verified",
@@ -2588,7 +2567,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:33Z",
+            "evaluated_at": "2026-12-17T12:18:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2636,9 +2615,7 @@
           ],
           "decisive_evidence_ids": [
             "Prebuilt binary/compiled artifact@word_directions.bin:0#0",
-            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19142#2"
+            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1"
           ],
           "missing_checks": [
             "digest-reconciliation",
@@ -2659,7 +2636,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:33Z",
+            "evaluated_at": "2026-12-17T12:18:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2707,9 +2684,7 @@
           ],
           "decisive_evidence_ids": [
             "Prebuilt binary/compiled artifact@word_directions.bin:0#0",
-            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19142#2"
+            "Prebuilt binary/compiled artifact@word_vectors.bin:0#1"
           ],
           "missing_checks": [
             "editor-surface",
@@ -2727,7 +2702,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:43:33Z",
+            "evaluated_at": "2026-12-17T12:18:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2853,16 +2828,7 @@
       "mode": "huggingface"
     }
   },
-  "privacy_summary": {
-    "trackers": {
-      "devtool": [
-        "Scarf package analytics"
-      ]
-    },
-    "transparency": [
-      "no privacy policy file"
-    ]
-  },
+  "privacy_summary": {},
   "ai_review": null,
   "findings": [
     {
@@ -2890,32 +2856,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "telemetry",
-      "severity": "low",
-      "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19142,
-      "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
-      "evidence": "static",
-      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "privacy-doc",
-      "file": "(repo)",
-      "line": 0,
-      "title": "privacy-doc: no privacy policy file",
-      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
-      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
-      "evidence": "static",
-      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
-      "owner": "unowned"
-    },
-    {
       "tool": "agent-checks",
       "severity": "info",
       "rule": "weight-metadata",
@@ -2940,7 +2880,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 6,
+  "raw_findings_count": 4,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

@@ -6,7 +6,7 @@
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 3,
+    "low": 4,
     "info": 2
   },
   "meta": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 8,
-    "seconds": 28.9,
-    "scanned_at": "2026-12-17T11:50:57Z",
+    "seconds": 30.2,
+    "scanned_at": "2026-12-17T12:25:49Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 9.7,
+        "seconds": 10.2,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,8 +48,8 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 5,
-        "seconds": 10.1,
+        "findings": 6,
+        "seconds": 10.2,
         "ok": false,
         "files": 8,
         "status": "partial"
@@ -73,7 +73,7 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 3,
+        "low": 4,
         "info": 2
       }
     },
@@ -669,7 +669,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 5,
+        "static": 6,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -686,13 +686,14 @@
         ]
       },
       "pii": [
-        "10690"
+        "10690",
+        "14101"
       ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -1897,7 +1898,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:57Z",
+            "evaluated_at": "2026-12-17T12:25:49Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1943,7 +1944,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:57Z",
+            "evaluated_at": "2026-12-17T12:25:49Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2006,7 +2007,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:57Z",
+            "evaluated_at": "2026-12-17T12:25:49Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2068,7 +2069,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:57Z",
+            "evaluated_at": "2026-12-17T12:25:49Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2145,7 +2146,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:57Z",
+            "evaluated_at": "2026-12-17T12:25:49Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2210,7 +2211,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:57Z",
+            "evaluated_at": "2026-12-17T12:25:49Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2272,7 +2273,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:57Z",
+            "evaluated_at": "2026-12-17T12:25:49Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2405,7 +2406,8 @@
       ]
     },
     "pii": [
-      "10690"
+      "10690",
+      "14101"
     ],
     "transparency": [
       "no privacy policy file"
@@ -2434,6 +2436,19 @@
       "line": 10838,
       "title": "pii-postcode: 10690",
       "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "fp32/tokenizer.json",
+      "line": 14249,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
       "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
@@ -2477,7 +2492,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 5,
+  "raw_findings_count": 6,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

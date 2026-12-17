@@ -6,7 +6,7 @@
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 2,
+    "low": 0,
     "info": 3
   },
   "meta": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 5,
-    "seconds": 33.7,
-    "scanned_at": "2026-12-17T11:40:22Z",
+    "seconds": 42.1,
+    "scanned_at": "2026-12-17T12:15:26Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 13.4,
+        "seconds": 15.0,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,7 +48,7 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 5,
+        "findings": 3,
         "seconds": 10.1,
         "ok": false,
         "files": 5,
@@ -73,7 +73,7 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 2,
+        "low": 0,
         "info": 3
       }
     },
@@ -305,7 +305,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 5,
+        "static": 3,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -315,17 +315,6 @@
       "required": null,
       "sufficient": true
     },
-    "privacy_summary": {
-      "trackers": {
-        "devtool": [
-          "Scarf package analytics"
-        ]
-      },
-      "transparency": [
-        "no privacy policy file"
-      ]
-    },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -1356,7 +1345,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:22Z",
+            "evaluated_at": "2026-12-17T12:15:26Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1402,7 +1391,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:22Z",
+            "evaluated_at": "2026-12-17T12:15:26Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1465,7 +1454,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:22Z",
+            "evaluated_at": "2026-12-17T12:15:26Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1527,7 +1516,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:22Z",
+            "evaluated_at": "2026-12-17T12:15:26Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1604,7 +1593,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:22Z",
+            "evaluated_at": "2026-12-17T12:15:26Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1669,7 +1658,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:22Z",
+            "evaluated_at": "2026-12-17T12:15:26Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1731,7 +1720,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:22Z",
+            "evaluated_at": "2026-12-17T12:15:26Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1857,44 +1846,9 @@
       "mode": "huggingface"
     }
   },
-  "privacy_summary": {
-    "trackers": {
-      "devtool": [
-        "Scarf package analytics"
-      ]
-    },
-    "transparency": [
-      "no privacy policy file"
-    ]
-  },
+  "privacy_summary": {},
   "ai_review": null,
   "findings": [
-    {
-      "tool": "telemetry",
-      "severity": "low",
-      "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19130,
-      "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
-      "evidence": "static",
-      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "privacy-doc",
-      "file": "(repo)",
-      "line": 0,
-      "title": "privacy-doc: no privacy policy file",
-      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
-      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
-      "evidence": "static",
-      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
-      "owner": "unowned"
-    },
     {
       "tool": "agent-checks",
       "severity": "info",
@@ -1932,7 +1886,7 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 5,
+  "raw_findings_count": 3,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",

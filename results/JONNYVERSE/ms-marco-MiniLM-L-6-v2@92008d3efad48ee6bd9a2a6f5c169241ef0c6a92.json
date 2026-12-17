@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 16,
-    "seconds": 39.3,
-    "scanned_at": "2026-12-17T11:40:28Z",
+    "seconds": 44.5,
+    "scanned_at": "2026-12-17T12:15:29Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 13.8,
+        "seconds": 13.7,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -49,7 +49,7 @@
       },
       "agent-checks": {
         "findings": 11,
-        "seconds": 12.9,
+        "seconds": 16.1,
         "ok": false,
         "files": 16,
         "status": "partial"
@@ -2072,7 +2072,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:28Z",
+            "evaluated_at": "2026-12-17T12:15:29Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2118,7 +2118,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:28Z",
+            "evaluated_at": "2026-12-17T12:15:29Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2181,7 +2181,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:28Z",
+            "evaluated_at": "2026-12-17T12:15:29Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2243,7 +2243,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:28Z",
+            "evaluated_at": "2026-12-17T12:15:29Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2320,7 +2320,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:28Z",
+            "evaluated_at": "2026-12-17T12:15:29Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2385,7 +2385,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:28Z",
+            "evaluated_at": "2026-12-17T12:15:29Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2447,7 +2447,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:40:28Z",
+            "evaluated_at": "2026-12-17T12:15:29Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2589,11 +2589,11 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19130,
+      "file": "vocab.txt",
+      "line": 18983,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19130. Disable with the env var named in the rule.",
+      "snippet": "scarf",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"
