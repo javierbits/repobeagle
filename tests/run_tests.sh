@@ -163,6 +163,7 @@ python3 tests/test_monitoring.py || fail=1
 python3 tests/test_qualification.py || fail=1
 python3 tests/test_ux_extension.py || fail=1
 python3 tests/test_judge.py || fail=1
+python3 tests/test_judge_bench.py || fail=1
 python3 tests/test_telemetry_parity.py || fail=1
 python3 tests/test_inventory.py || fail=1
 python3 tests/test_workers.py || fail=1

@@ -1,5 +1,6 @@
 """Local inventory summary and opt-in guard configuration."""
 
+import copy
 import hashlib
 import json
 import os
@@ -570,24 +571,114 @@ def install_client(profile, client, exe, manifest):
     cfg_path = profile / cfg_rel
     doc, raw = _read_json_file(cfg_path)
     config_created = doc is None
+    original_doc = doc
+    existing = manifest.get("clients", {}).get(client)
+    existing_entry = existing if isinstance(existing, dict) else None
+    if existing_entry is not None:
+        config_created = bool(existing_entry.get("config_created", config_created))
+    added_version = False
+    if client == "cursor":
+        if existing_entry is not None and "added_version" in existing_entry:
+            added_version = bool(existing_entry.get("added_version"))
+        elif existing_entry is not None:
+            # Legacy manifest: infer from the pristine state, never from the
+            # already-installed file (which contains our version field).
+            if config_created:
+                added_version = True
+            else:
+                backup_ref = existing_entry.get("backup")
+                if backup_ref:
+                    try:
+                        backup_doc, _backup_raw = _read_json_file(
+                            _safe_profile_path(profile, backup_ref, base=profile / MANIFEST_DIR)
+                        )
+                    except (ProtectError, OSError):
+                        backup_doc = None
+                    added_version = backup_doc is not None and "version" not in backup_doc
+        else:
+            added_version = original_doc is None or "version" not in original_doc
     doc = {} if doc is None else doc
     backup_rel = None
-    existing = manifest.get("clients", {}).get(client)
-    if isinstance(existing, dict):
-        config_created = bool(existing.get("config_created", config_created))
-    if existing and existing.get("backup"):
-        backup_rel = existing["backup"]
+    if client == "cursor":
+        if existing_entry and existing_entry.get("backup"):
+            # Keep legacy backup references for cleanup, but a created config never
+            # treats its backup as an original user file.
+            backup_rel = existing_entry["backup"]
+        elif raw is not None and not config_created:
+            backup_rel = f"{BACKUP_DIR}/{client}__{cfg_rel.replace('/', '__')}"
+            _atomic_write(profile / MANIFEST_DIR / backup_rel, raw, 0o600)
+    elif existing_entry and existing_entry.get("backup"):
+        backup_rel = existing_entry["backup"]
     elif raw is not None:
         backup_rel = f"{BACKUP_DIR}/{client}__{cfg_rel.replace('/', '__')}"
         _atomic_write(profile / MANIFEST_DIR / backup_rel, raw, 0o600)
     _merge_our_hook(doc, client, exe)
     _write_json(cfg_path, doc, 0o600)
-    return {
+    entry = {
         "client": client,
         "config": cfg_rel,
         "config_created": config_created,
         "backup": backup_rel,
     }
+    if client == "cursor":
+        entry["added_version"] = added_version
+        entry["installed_sha256"] = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
+    return entry
+
+
+def _cursor_normalized(doc, added_version):
+    """Compare Cursor configs ignoring only our own version/beforeShellExecution scaffolding."""
+    value = copy.deepcopy(doc) if isinstance(doc, dict) else {}
+    if added_version and value.get("version") == 1:
+        value.pop("version", None)
+    hooks = value.get("hooks")
+    if isinstance(hooks, dict):
+        if hooks.get("beforeShellExecution") == []:
+            hooks.pop("beforeShellExecution", None)
+        if not hooks:
+            value.pop("hooks", None)
+    return value
+
+
+def _restore_or_write_cursor(profile, cfg_path, doc, raw, entry):
+    backup_rel = entry.get("backup")
+    backup_path = (
+        _safe_profile_path(profile, backup_rel, base=profile / MANIFEST_DIR) if backup_rel else None
+    )
+    backup_doc = None
+    backup_raw = None
+    if backup_path and backup_path.is_file():
+        try:
+            backup_doc, backup_raw = _read_json_file(backup_path)
+        except ProtectError:
+            backup_doc, backup_raw = None, None
+    config_created = entry.get("config_created") is True
+    if "added_version" in entry:
+        added_version = entry.get("added_version") is True
+    else:
+        # Legacy manifests predate added_version. A created config had no version
+        # originally; an existing backup without version also received our version.
+        added_version = config_created or (backup_doc is not None and "version" not in backup_doc)
+    base_doc = {} if config_created or backup_doc is None else backup_doc
+    expected_sha = entry.get("installed_sha256")
+    current_sha = hashlib.sha256(raw).hexdigest() if isinstance(raw, (bytes, bytearray)) else None
+    raw_matches = (
+        None
+        if not isinstance(expected_sha, str) or not expected_sha or current_sha is None
+        else expected_sha == current_sha
+    )
+    unmodified = raw_matches is not False and _cursor_normalized(
+        doc, added_version
+    ) == _cursor_normalized(base_doc, added_version)
+    if unmodified:
+        if config_created:
+            cfg_path.unlink()
+            return "removed"
+        if backup_doc is not None and backup_raw is not None:
+            _atomic_write(cfg_path, backup_raw, 0o600)
+            return "restored"
+    _write_json(cfg_path, doc, 0o600)
+    return "updated"
 
 
 def _restore_or_write(profile, cfg_path, doc, backup_rel, config_created):
@@ -733,17 +824,20 @@ def rollback_client(profile, client, entry):
         return [str(ex)]
     if cfg_path.exists():
         try:
-            doc, _raw = _read_json_file(cfg_path)
+            doc, raw = _read_json_file(cfg_path)
         except ProtectError as ex:
             issues.append(str(ex))
         else:
             doc = {} if doc is None else doc
             _remove_our_hook(doc, client)
             try:
-                _restore_or_write(
-                    profile, cfg_path, doc, entry.get("backup"), entry.get("config_created")
-                )
-            except ProtectError as ex:
+                if client == "cursor":
+                    _restore_or_write_cursor(profile, cfg_path, doc, raw, entry)
+                else:
+                    _restore_or_write(
+                        profile, cfg_path, doc, entry.get("backup"), entry.get("config_created")
+                    )
+            except (ProtectError, OSError) as ex:
                 issues.append(str(ex))
     if backup_path and not issues:
         try:

@@ -63,6 +63,8 @@ jobs:
           coverage json -o coverage.json
       - name: Benchmark offline consumer decisions and cache parity
         run: python3 tools/bench.py > benchmark.json
+      - name: Offline balanced action-judge benchmark
+        run: python3 -m repobeagle judge-bench --json judge-benchmark.json
       - name: Keep the coverage database
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
@@ -71,6 +73,7 @@ jobs:
           path: |
             coverage.json
             benchmark.json
+            judge-benchmark.json
             .coverage
             .coverage.*
           include-hidden-files: true

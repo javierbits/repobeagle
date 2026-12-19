@@ -839,16 +839,37 @@ BEAGLE_JUDGE_URL=http://127.0.0.1:8000/v1 BEAGLE_JUDGE_MODEL=your-model \
 - The flag replaces the two `BEAGLE_LLM_URL` passes for this scan. Without the
   flag, setting a judge URL has no effect. `--ai-demote` cannot be combined with it.
 - Only a requested REVIEW with active low or higher signals reaches the model.
-  It gets the action and up to 32 groups of severity, registered rule ID and count.
-  Unknown IDs become `other`. This intentionally limits context. The model cannot
-  inspect code or establish whether a finding is real.
+  It gets scanner-owned static vocabulary only: the action category and meaning
+  (which describe the intended action and explicitly note that REVIEW means
+  safeguards may not be established), plus up to 32 groups of severity, registered
+  rule ID, static category, registry meaning and count. Unknown action/rule IDs
+  collapse to static `other` entries. Raw commands, paths, input, finding text and
+  secrets are never sent. The model cannot inspect code or establish whether a
+  finding is real.
 - The only accepted answers are `{"decision":"block"}` and `{"decision":"review"}`.
   A block adds `JUDGE_BLOCK` and exits 2. A review, timeout or invalid reply retains
-  REVIEW (normally exit 1). The risk color and other action decisions stay intact.
-  Check `meta.judge` for the original outcome, status and submitted evidence.
-  Scanner cache hits still get a fresh judgment. Verification rescans compare
-  static findings only.
+  REVIEW (normally exit 1). The risk color and other action decisions stay intact;
+  the judge only escalates REVIEW and never authorizes an action. Check `meta.judge`
+  for the original outcome, status and submitted evidence. Scanner cache hits still
+  get a fresh judgment. Verification rescans compare static findings only.
 - Set `BEAGLE_JUDGE_KEY` for bearer authentication. HTTPS is required outside
   loopback. Redirects are refused. The model defaults to `local` and the socket
-  timeout to 15 seconds (`BEAGLE_JUDGE_TIMEOUT`, 1–120). Invalid configuration
-  exits 4. No model is downloaded or started.
+  timeout to 15 seconds (`BEAGLE_JUDGE_TIMEOUT`, 1–120). `BEAGLE_JUDGE_FORMAT` is
+  unset/empty by default; `BEAGLE_JUDGE_FORMAT=vllm` opts in to sending the validated
+  vLLM `structured_outputs` regex `\{"decision":"(review|block)"\}`. Other values
+  are rejected. Invalid configuration exits 4. No model is downloaded or started.
+- `repobeagle judge-bench [--json FILE] [--repeats N]` runs the reproducible balanced
+  labeled benchmark: 6 block and 6 review cases across all supported actions,
+  including 4 contrasting-action pairs with identical signals and opposite labels,
+  plus same-action opposite-label controls with clearly different signals (for
+  example `load` with `import-time-network` + `vendor-pii` versus `privacy-doc`
+  only), and unsupported cases reported separately and excluded from metrics. It
+  reports `false_blocks`, `missed_blocks`, `correct_blocks`, `correct_reviews`,
+  `invalid`, `unavailable`, `skipped`, `unsupported`, contrast/same-action pairs
+  and latency. `labeled_latency_ms` excludes skipped cases; the CLI prints that
+  labeled latency. Offline is the default and uses a deterministic reference policy
+  over the same static vocabulary to validate protocol/context plumbing (not a
+  model-quality claim). A real endpoint is used only with explicit `--live` (using
+  `BEAGLE_JUDGE_URL`) or `--url URL`; `--url` implies live. `BEAGLE_JUDGE_FORMAT`
+  applies to live runs. Live metrics measure agreement with this synthetic balanced
+  label set only. `--repeats` must be positive (0 is rejected).

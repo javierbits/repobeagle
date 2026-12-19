@@ -551,6 +551,31 @@ def cmd_qualify(a):
     return 0 if result.get("qualified") else 1
 
 
+def cmd_judge_bench(a):
+    """Run the labeled action-judge benchmark; real endpoints require explicit opt-in."""
+    from . import judge_bench
+
+    try:
+        raw_repeats = getattr(a, "repeats", 1)
+        repeats = 1 if raw_repeats is None else int(raw_repeats)
+        report = judge_bench.run_benchmark(
+            live=bool(getattr(a, "live", False) or getattr(a, "url", None)),
+            url=getattr(a, "url", None),
+            repeats=repeats,
+        )
+    except ValueError as ex:
+        print(f"judge-bench: {ex}", file=sys.stderr)
+        return 4
+    if getattr(a, "json", None):
+        Path(a.json).write_text(
+            json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        print(f"[repobeagle] judge-bench JSON written to {a.json}", file=sys.stderr)
+    for line in judge_bench.summary_lines(report):
+        print(line)
+    return 0
+
+
 def cmd_supply_chain(a):
     """Summarize supply-chain intelligence from a stored scan report (pure; no re-scan)."""
     try:
@@ -8359,7 +8384,8 @@ def cmd_scan(a):
             judge_config = judge.configuration()
         except ValueError:
             print(
-                "scan: check BEAGLE_JUDGE_URL, BEAGLE_JUDGE_MODEL and BEAGLE_JUDGE_TIMEOUT (1-120 seconds). Use HTTPS or loopback HTTP.",
+                "scan: check BEAGLE_JUDGE_URL, BEAGLE_JUDGE_MODEL, BEAGLE_JUDGE_TIMEOUT (1-120 seconds) "
+                "and BEAGLE_JUDGE_FORMAT (unset or vllm). Use HTTPS or loopback HTTP.",
                 file=sys.stderr,
             )
             return 4
@@ -10345,6 +10371,7 @@ MENU_GROUPS = (
         (
             "explain",
             "supply-chain",
+            "judge-bench",
             "diff",
             "trend",
             "recheck",
@@ -10694,7 +10721,7 @@ def build_parser():
     s.add_argument(
         "--judge",
         action="store_true",
-        help="consumer only: ask BEAGLE_JUDGE_URL to escalate REVIEW to BLOCK using rule counts only. Replaces LLM review and triage.",
+        help="consumer only: ask BEAGLE_JUDGE_URL to escalate REVIEW to BLOCK using static action/rule context. Replaces LLM review and triage.",
     )
     add_org_policy_args(s)
     pr = sp.add_parser("privacy", help="privacy audit: report only privacy/telemetry findings")
@@ -10940,6 +10967,24 @@ def build_parser():
     )
     sc.add_argument("report", help="report JSON produced by scan --json")
     sc.add_argument("--json", metavar="FILE", help="write the supply-chain summary as JSON")
+    jb = sp.add_parser(
+        "judge-bench",
+        help="run the balanced labeled action-judge benchmark (offline by default; real endpoint requires --live or --url)",
+    )
+    jb.add_argument("--json", metavar="FILE", help="write the benchmark report as JSON")
+    jb.add_argument(
+        "--live",
+        action="store_true",
+        help="explicitly opt in to sending benchmark cases to BEAGLE_JUDGE_URL",
+    )
+    jb.add_argument(
+        "--url",
+        metavar="URL",
+        help="judge endpoint for live measurements (implies --live; defaults to BEAGLE_JUDGE_URL)",
+    )
+    jb.add_argument(
+        "--repeats", type=int, default=1, metavar="N", help="runs per case (default: 1)"
+    )
     ex = sp.add_parser(
         "explain", help="explain how a stored report's verdict follows from its profile thresholds"
     )
@@ -11999,6 +12044,8 @@ def main():
         return cmd_explain(a)
     if a.cmd == "supply-chain":
         return cmd_supply_chain(a)
+    if a.cmd == "judge-bench":
+        return cmd_judge_bench(a)
     if a.cmd == "navigate":
         return cmd_navigate(a)
     if a.cmd == "compliance":

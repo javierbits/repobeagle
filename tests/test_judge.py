@@ -40,14 +40,49 @@ class JudgeTests(unittest.TestCase):
                 "file": "private",
                 "title": "private",
                 "snippet": "private",
+                "meaning": "raw finding text",
+                "command": "rm -rf /private",
                 "rule": "private",
             },
             {"severity": "high", "rule": "dependency-confusion", "suppressed": True},
         ]
+        evidence = judge._evidence("open", findings)
         self.assertEqual(
-            judge._evidence("open", findings)["signals"],
-            [{"rule": "other", "severity": "medium", "count": 1}],
+            evidence["signals"],
+            [
+                {
+                    "rule": "other",
+                    "severity": "medium",
+                    "category": "other",
+                    "meaning": "Unregistered rule identifier.",
+                    "count": 1,
+                }
+            ],
         )
+        self.assertEqual(evidence["action"], "open")
+        self.assertEqual(evidence["action_category"], "workspace")
+        self.assertIn("Intended action", evidence["action_meaning"])
+        self.assertIn("REVIEW means", evidence["action_meaning"])
+        self.assertNotIn("private", json.dumps(evidence))
+        self.assertNotIn("rm -rf", json.dumps(evidence))
+        self.assertNotIn("raw finding text", json.dumps(evidence))
+
+    def test_static_rule_context_and_unknown_action(self):
+        evidence = judge._evidence(
+            "/private/secret-command",
+            [{"severity": "medium", "rule": "dependency-confusion", "count": 2}],
+        )
+        self.assertEqual(evidence["action"], "other")
+        self.assertEqual(evidence["action_category"], "other")
+        self.assertNotIn("secret-command", json.dumps(evidence))
+        signal = evidence["signals"][0]
+        self.assertEqual(signal["rule"], "dependency-confusion")
+        self.assertEqual(signal["category"], "supply-chain")
+        self.assertEqual(signal["meaning"], judge.RULES["dependency-confusion"].meaning)
+        self.assertEqual(signal["count"], 1)
+        for action, (_category, meaning) in judge.ACTION_VOCABULARY.items():
+            self.assertIn("Intended action", meaning, action)
+            self.assertIn("REVIEW means", meaning, action)
 
     def test_settings(self):
         for url in (
@@ -66,6 +101,39 @@ class JudgeTests(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             judge.configuration()
+        for bad in ("json", "openai", "vllm2"):
+            with (
+                patch.dict(
+                    os.environ,
+                    BEAGLE_JUDGE_URL="https://example.org/v1",
+                    BEAGLE_JUDGE_FORMAT=bad,
+                ),
+                self.assertRaises(ValueError),
+            ):
+                judge.configuration()
+        evidence = judge._evidence("open", [{"severity": "high", "rule": "telemetry-ads"}])
+        with patch.dict(
+            os.environ,
+            BEAGLE_JUDGE_URL="https://example.org/v1",
+            BEAGLE_JUDGE_FORMAT="",
+        ):
+            default_config = judge.configuration()
+            default_body = judge.build_request(default_config, evidence)
+            self.assertNotIn("structured_outputs", default_body)
+        with patch.dict(
+            os.environ,
+            BEAGLE_JUDGE_URL="https://example.org/v1",
+            BEAGLE_JUDGE_FORMAT="vllm",
+        ):
+            vllm_config = judge.configuration()
+            vllm_body = judge.build_request(vllm_config, evidence)
+            self.assertEqual(
+                vllm_body["structured_outputs"],
+                {"regex": r'\{"decision":"(review|block)"\}'},
+            )
+            self.assertEqual(vllm_body["messages"][0]["content"], judge._PROMPT)
+            self.assertIn("action_meaning", vllm_body["messages"][1]["content"])
+            self.assertIn("telemetry", vllm_body["messages"][1]["content"])
 
     def test_rescan_keeps_source_private(self):
         doc = {"meta": {"scanned_sha": "a" * 40, "judge": {"status": "block"}}}
@@ -181,6 +249,26 @@ class JudgeTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertNotIn("judge", json.loads(out.read_bytes())["meta"])
             self.assertEqual(len(calls), 7)
+
+            # vLLM structured_outputs is opt-in and invalid formats are rejected.
+            env["BEAGLE_JUDGE_FORMAT"] = "vllm"
+            result = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(len(calls), 8)
+            _path, _auth, request = calls[-1]
+            self.assertEqual(
+                request["structured_outputs"],
+                {"regex": r'\{"decision":"(review|block)"\}'},
+            )
+            self.assertEqual(
+                json.loads(request["messages"][1]["content"]),
+                json.loads(out.read_bytes())["meta"]["judge"]["evidence"],
+            )
+            env["BEAGLE_JUDGE_FORMAT"] = "not-a-format"
+            result = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 4)
+            self.assertIn("BEAGLE_JUDGE_FORMAT", result.stderr.decode())
+            self.assertEqual(len(calls), 8)
 
 
 if __name__ == "__main__":

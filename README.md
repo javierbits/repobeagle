@@ -49,7 +49,11 @@ Use `./install.sh` for the Docker scanner on Linux or macOS. Light mode uses
 | Rehash local inventory | `repobeagle status --check` |
 
 An [optional action judge](REFERENCE.md#optional-action-judge) can escalate a
-consumer review to a block using rule counts alone. It cannot authorize an action.
+consumer review to a block using scanner-owned action/rule meanings and categories
+(never raw code, paths or secrets). It cannot authorize an action.
+`BEAGLE_JUDGE_FORMAT=vllm` opts in to vLLM structured outputs, and
+`repobeagle judge-bench` runs the offline balanced labeled benchmark (real
+endpoints require explicit `--live` or `--url`).
 
 ## Use it as an agent skill
 

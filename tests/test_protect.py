@@ -432,4 +432,132 @@ with tempfile.TemporaryDirectory() as td:
         rex.stderr,
     )
 
+    # Cursor rollback restores pristine bytes/absence, preserves user edits, and survives
+    # repeated installs including legacy manifests and empty unrelated hook arrays.
+    cursor_cases = (
+        None,
+        b"{}",
+        b'{"version": 1}\n',
+        b'{ "hooks" : {} }',
+        b'{"hooks":{"beforeShellExecution":[]}}',
+        b'{"hooks":{"beforeShellExecution":[{"command":"echo mine"}]}}',
+        b'{"version":1,"hooks":{"beforeShellExecution":[{"command":"echo mine"}]}}',
+    )
+    cursor_failures = []
+    for case_index, original in enumerate(cursor_cases):
+        for count in (1, 2):
+            for edited in (False, True):
+                root = td / f"cursor-matrix-{case_index}-{count}-{int(edited)}"
+                cfg = root / ".cursor" / "hooks.json"
+                cfg.parent.mkdir(parents=True)
+                if original is not None:
+                    cfg.write_bytes(original)
+                for _ in range(count):
+                    run_cli(
+                        ["protect", "--install", "--profile", str(root), "--client", "cursor"],
+                        env=env,
+                    )
+                    if edited:
+                        doc = json.loads(cfg.read_text())
+                        doc["mine"] = 123
+                        doc["hooks"]["beforeShellExecution"].append({"command": "echo added"})
+                        cfg.write_text(json.dumps(doc))
+                rolled = run_cli(
+                    ["protect", "--rollback", "--profile", str(root), "--client", "cursor"],
+                    env=env,
+                )
+                got = cfg.read_bytes() if cfg.exists() else None
+                if edited:
+                    text = got.decode() if got else ""
+                    ok = (
+                        rolled.returncode == 0
+                        and '"mine": 123' in text
+                        and "echo added" in text
+                        and "protect --hook" not in text
+                        and (not original or b"echo mine" not in original or "echo mine" in text)
+                    )
+                else:
+                    ok = rolled.returncode == 0 and got == original
+                if not ok:
+                    cursor_failures.append((case_index, count, edited, rolled.returncode, got))
+    check(
+        "cursor rollback matrix restores or preserves every pristine/edited case",
+        not cursor_failures,
+        cursor_failures[:4],
+    )
+
+    empty_edit = td / "cursor-empty-edit"
+    empty_cfg = empty_edit / ".cursor" / "hooks.json"
+    empty_cfg.parent.mkdir(parents=True)
+    for _ in range(2):
+        run_cli(
+            ["protect", "--install", "--profile", str(empty_edit), "--client", "cursor"], env=env
+        )
+        doc = json.loads(empty_cfg.read_text())
+        doc.setdefault("hooks", {})["afterFileEdit"] = []
+        empty_cfg.write_text(json.dumps(doc))
+    rolled_empty = run_cli(
+        ["protect", "--rollback", "--profile", str(empty_edit), "--client", "cursor"], env=env
+    )
+    empty_doc = json.loads(empty_cfg.read_text()) if empty_cfg.exists() else None
+    check(
+        "cursor rollback preserves user empty unrelated hook arrays across reinstall",
+        rolled_empty.returncode == 0
+        and empty_doc is not None
+        and empty_doc.get("hooks", {}).get("afterFileEdit") == []
+        and "protect --hook" not in empty_cfg.read_text(),
+        (rolled_empty.returncode, empty_doc),
+    )
+
+    # Upgrade path: a legacy manifest lacks added_version/installed_sha256.
+    legacy = td / "cursor-legacy"
+    legacy_cfg = legacy / ".cursor" / "hooks.json"
+    legacy_cfg.parent.mkdir(parents=True)
+    run_cli(["protect", "--install", "--profile", str(legacy), "--client", "cursor"], env=env)
+    manifest_path = legacy / ".repobeagle-protect" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    entry = manifest["clients"]["cursor"]
+    entry.pop("added_version", None)
+    entry.pop("installed_sha256", None)
+    entry["backup"] = None
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    run_cli(["protect", "--install", "--profile", str(legacy), "--client", "cursor"], env=env)
+    rolled_legacy = run_cli(
+        ["protect", "--rollback", "--profile", str(legacy), "--client", "cursor"], env=env
+    )
+    check(
+        "legacy manifest repeated install then rollback removes pristine version-only skeleton",
+        rolled_legacy.returncode == 0 and not legacy_cfg.exists(),
+        (rolled_legacy.returncode, legacy_cfg.read_text() if legacy_cfg.exists() else None),
+    )
+
+    legacy_existing = td / "cursor-legacy-existing"
+    legacy_existing_cfg = legacy_existing / ".cursor" / "hooks.json"
+    legacy_existing_cfg.parent.mkdir(parents=True)
+    legacy_original = b'{"hooks":{"beforeShellExecution":[{"command":"echo mine"}]}}'
+    legacy_existing_cfg.write_bytes(legacy_original)
+    run_cli(
+        ["protect", "--install", "--profile", str(legacy_existing), "--client", "cursor"], env=env
+    )
+    legacy_manifest_path = legacy_existing / ".repobeagle-protect" / "manifest.json"
+    legacy_manifest = json.loads(legacy_manifest_path.read_text())
+    legacy_entry = legacy_manifest["clients"]["cursor"]
+    legacy_entry.pop("added_version", None)
+    legacy_entry.pop("installed_sha256", None)
+    legacy_manifest_path.write_text(json.dumps(legacy_manifest), encoding="utf-8")
+    run_cli(
+        ["protect", "--install", "--profile", str(legacy_existing), "--client", "cursor"], env=env
+    )
+    rolled_existing = run_cli(
+        ["protect", "--rollback", "--profile", str(legacy_existing), "--client", "cursor"], env=env
+    )
+    check(
+        "legacy manifest existing no-version hooks restore original bytes after reinstall",
+        rolled_existing.returncode == 0 and legacy_existing_cfg.read_bytes() == legacy_original,
+        (
+            rolled_existing.returncode,
+            legacy_existing_cfg.read_bytes() if legacy_existing_cfg.exists() else None,
+        ),
+    )
+
 sys.exit(fail)
