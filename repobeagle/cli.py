@@ -106,7 +106,6 @@ from .decisions import (
 )
 from .evidence import build_ledger
 from .fetch import (
-    GITHUB_REPO_RE,
     VERIFY_IDENTITY,
     VERIFY_ISSUER,
     WEB_MAX_BYTES,
@@ -171,6 +170,13 @@ from .safety_report import (
     render_decision_table,
 )
 from .store import Store, StoreError
+from .targets import (
+    TargetError,
+    github_slug,
+    normalize_get_target,
+    resolve_head_target,
+    resolve_scan_target,
+)
 from .transport import FetchPolicy, Response, Transport
 
 # Lazily resolve names that were module-level re-exports before the startup
@@ -1353,14 +1359,7 @@ def cmd_trend(a):
         entries, skipped = _trend_local(files)
         label = str(paths[0]) if len(paths) == 1 else f"{targets[0]} … ({len(files)} reports)"
     elif len(targets) == 1:
-        m = GITHUB_REPO_RE.match(targets[0])
-        slug = (
-            f"{m.group(1)}/{m.group(2)}"
-            if m
-            else (
-                targets[0] if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", targets[0]) else None
-            )
-        )
+        slug = github_slug(targets[0])
         if not slug:
             print(
                 f"trend: {targets[0]!r} is neither a local path nor a github repo", file=sys.stderr
@@ -2042,6 +2041,11 @@ def cmd_map(a):
     if not a.target:
         print("map: give a target or --report", file=sys.stderr)
         return 1
+    try:
+        a.target = resolve_scan_target(a.target).value
+    except TargetError as ex:
+        print(f"map: {ex}", file=sys.stderr)
+        return 1
     work = tempfile.mkdtemp(prefix="repobeagle-map-")
     _WORKDIRS.add(work)
     rep = Path(work) / "report.json"
@@ -2383,32 +2387,31 @@ def head_report(
     annotations=None,
 ):
     """Metadata-only report for one target (GitHub contents API or a local dir). No clone, no scanners, no repo code."""
+    try:
+        resolved = resolve_head_target(target)
+    except TargetError as ex:
+        raise HeadError(str(ex))
+    target = resolved.value
+    local = resolved.kind == "local"
+    slug = target if resolved.kind == "github" else None
+    if local and not os.path.isdir(target):
+        raise HeadError(f"not a directory: {target!r}")
     from .rules.agent import run_agent_checks
     from .rules.privacy import RULESET
     from .rules.version import RULESET_VERSION
     from .scanners import scan_capabilities, scan_coverage
 
-    m = GITHUB_REPO_RE.match(target)
-    slug = (
-        f"{m.group(1)}/{m.group(2)}"
-        if m
-        else (target if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", target) else None)
-    )
-    if not os.path.isdir(target) and not slug:
-        raise HeadError(
-            f"cannot parse a github repo out of {target!r} (use owner/repo, a github URL, or a local dir)"
-        )
     work = tempfile.mkdtemp(prefix="repobeagle-head-")
     _WORKDIRS.add(work)
     try:
-        if os.path.isdir(target):
+        if local:
             files, scope, notes = head_collect_local(target)
             source = "local path (metadata subset)"
         else:
             files, scope, notes = head_collect_api(str(slug), token, use_cache=use_cache)
             source = "GitHub contents API (no clone)"
         if not files:
-            if os.path.isdir(target):
+            if local:
                 raise HeadError(f"no metadata files found in {target!r}")
             raise HeadError(
                 "no metadata fetched; " + (notes[-1] if notes else "does the repo exist?")
@@ -3028,13 +3031,8 @@ def _inspect_staged_distribution(eco, root_dist, result, store):
 
 
 def _normalize_get_target(target):
-    """Accept documented github.com/owner/project and supported Git URL forms."""
-    t = str(target or "").strip()
-    if re.fullmatch(r"(?:www\.)?github\.com/[^/]+/[^/]+/?", t):
-        t = "git://" + t.rstrip("/")
-    elif re.fullmatch(r"https://github\.com/[^/]+/[^/]+/?", t):
-        t = "git://" + t[len("https://") :].rstrip("/")
-    return t
+    """Accept documented GitHub forms, artifact shorthands and supported URI forms."""
+    return normalize_get_target(target)
 
 
 def _git_origin_from_target(target):
@@ -3445,9 +3443,12 @@ def cmd_get(a):
     if action not in ACTION_SET:
         print(f"get: unknown action {action!r}", file=sys.stderr)
         return 4
-    target = (
-        _normalize_get_target(getattr(a, "target", None)) if getattr(a, "target", None) else None
-    )
+    raw_target = getattr(a, "target", None)
+    try:
+        target = _normalize_get_target(raw_target) if raw_target else None
+    except TargetError as ex:
+        print(f"get: {ex}", file=sys.stderr)
+        return 4
     from_id = getattr(a, "from_id", None)
     dest = getattr(a, "dest", None)
     dry_run = bool(getattr(a, "dry_run", False))
@@ -7986,6 +7987,11 @@ def cmd_scan(a):
         action=requested_action if consumer else None,
     )
     try:
+        a.target = resolve_scan_target(a.target).value
+    except TargetError as ex:
+        print(f"scan: {ex}", file=sys.stderr)
+        return 1
+    try:
         policy_ctx = resolve_policy_context(
             consumer=consumer,
             maintainer=maintainer,
@@ -9265,12 +9271,7 @@ def cmd_verify(a):
         return 1
     slug = None
     if a.target:
-        m = GITHUB_REPO_RE.match(a.target)
-        slug = (
-            f"{m.group(1)}/{m.group(2)}"
-            if m
-            else (a.target if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", a.target) else None)
-        )
+        slug = github_slug(a.target)
         if not slug:
             print(f"verify: cannot parse a github repo out of {a.target!r}", file=sys.stderr)
             return 1
@@ -9629,31 +9630,9 @@ def update_available(force=False):
 def _pull_image(tag):
     if not tag:
         return False
-    if not docker_available():
-        print("[repobeagle] docker unavailable: skipped image pull")
-        return False
     ref = f"ghcr.io/javierbits/repobeagle:{tag}"
     print(f"[repobeagle] pulling {ref}")
     return subprocess.call(["docker", "pull", ref]) == 0
-
-
-def _retarget_wrapper(tag):
-    """Point an installed wrapper at another image tag (only its default; BEAGLE_IMAGE still wins)."""
-    wrapper = Path(os.environ.get("BEAGLE_BIN", os.path.expanduser("~/.local/bin"))) / "repobeagle"
-    try:
-        text = wrapper.read_text(encoding="utf-8")
-    except OSError:
-        return False
-    line = f'export BEAGLE_IMAGE="${{BEAGLE_IMAGE:-ghcr.io/javierbits/repobeagle:{tag}}}"'
-    new = re.sub(r"(?m)^export BEAGLE_IMAGE=.*$", lambda m: line, text)
-    if new == text:
-        return False
-    try:
-        wrapper.write_text(new, encoding="utf-8")
-    except OSError:
-        return False
-    print(f"[repobeagle] wrapper default image set to {tag}")
-    return True
 
 
 def _cleanup_old_images(keep, target):
@@ -9695,54 +9674,155 @@ def _cleanup_old_images(keep, target):
 def _disk_version(repo):
     try:
         return (repo / "VERSION").read_text(encoding="utf-8").strip().lstrip("v")
-    except OSError:
+    except (OSError, UnicodeError):
         return ""
+
+
+def _managed_image(image):
+    """Recognize version tags written by install.sh, including legacy wrappers."""
+    return bool(
+        re.fullmatch(r"ghcr\.io/(?:javierbits|jvr0x)/repobeagle:v[0-9]+\.[0-9]+\.[0-9]+", image)
+    )
+
+
+def _wrapper_pin(repo, image):
+    if not _managed_image(image):
+        return False
+    wrapper = Path(os.environ.get("BEAGLE_BIN", os.path.expanduser("~/.local/bin"))) / "repobeagle"
+    try:
+        with wrapper.open(encoding="utf-8") as handle:
+            lines = handle.read(8192).splitlines()
+    except (OSError, UnicodeError):
+        return False
+    return (
+        f'export BEAGLE_IMAGE="${{BEAGLE_IMAGE:-{image}}}"' in lines
+        and f'exec python3 "{repo}/repobeagle.py" "$@"' in lines
+    )
 
 
 def cmd_update(a):
     repo = Path(__file__).resolve().parent.parent
     try:
         latest = latest_release()
+        new = _parse_ver(latest)
     except Exception:
-        latest = ""
+        latest, new = "", None
+    cur = _parse_ver(VERSION)
     if a.check:
         print(f"installed: {VERSION}")
-        print(f"latest:    {latest or 'unknown'}")
-        new = _parse_ver(latest)
-        return 10 if new and _parse_ver(VERSION) and new > _parse_ver(VERSION) else 0
-    new, cur = _parse_ver(latest), _parse_ver(VERSION)
-    stale = bool(new and cur and new > cur)
-    rc = 0
-    if (repo / ".git").exists() and shutil.which("git"):
-        print(f"[repobeagle] pulling {repo}")
-        subprocess.call(["git", "-C", str(repo), "pull", "--ff-only"])
+        print(f"latest:    {latest if new else 'unknown'}")
+        if not new or not cur:
+            return 1
+        return 10 if new > cur else 0
+    if not new:
+        print(
+            "[repobeagle] release lookup unavailable. Checking the local checkout.", file=sys.stderr
+        )
     installer = repo / "install.sh"
-    if stale and installer.exists():
-        print(f"[repobeagle] installing {latest}")
-        rc = subprocess.call(["bash", str(installer)])
-    tag = latest or RELEASE
-    pulled = _pull_image(tag)
-    disk = _parse_ver(_disk_version(repo))
-    if (stale and (disk is None or disk < new)) or image_problem():
-        # stale/unreadable checkout, stale handle, or the wrapper's tag is wrong
-        _retarget_wrapper(tag)
-    if pulled and rc == 0:
-        keep = {f"ghcr.io/javierbits/repobeagle:{tag}"}
-        env_image = os.environ.get("BEAGLE_IMAGE")
-        if env_image:
-            keep.add(env_image)
-        _cleanup_old_images(keep, tag)
-    if not stale:
-        print(f"[repobeagle] up to date ({VERSION})" + ("; image refreshed" if pulled else ""))
-    elif not installer.exists():
+    if (repo / ".git").exists() and installer.is_file():
+        if not shutil.which("git"):
+            print("[repobeagle] git is required to update this checkout", file=sys.stderr)
+            return 1
+        print(f"[repobeagle] pulling {repo}")
+        rc = subprocess.call(["git", "-C", str(repo), "pull", "--ff-only"])
+        if rc:
+            print("[repobeagle] git pull failed. The wrapper was left unchanged.", file=sys.stderr)
+            return rc
+    disk_version = _disk_version(repo)
+    disk = _parse_ver(disk_version)
+    stale = bool(new and cur and new > cur)
+    if installer.is_file():
+        if not disk or not cur or disk < cur or (new and disk < new):
+            print(
+                "[repobeagle] checkout is missing a current VERSION. Check your branch before reinstalling.",
+                file=sys.stderr,
+            )
+            return 1
+        tag = f"v{disk_version}"
+        inherited = os.environ.get("BEAGLE_IMAGE", "")
+        managed = _wrapper_pin(repo, inherited)
+        if disk > cur or (managed and image_problem()):
+            # A generated wrapper exports its default into the child process.
+            # Let install.sh read the new VERSION instead of baking the old tag back in.
+            env = os.environ.copy()
+            if managed:
+                env.pop("BEAGLE_IMAGE", None)
+            print(f"[repobeagle] installing {tag}")
+            rc = subprocess.call(["bash", str(installer)], env=env)
+            if rc:
+                print(
+                    "[repobeagle] installation failed. Retry ./install.sh from the checkout.",
+                    file=sys.stderr,
+                )
+                return rc
+            if (not inherited or managed) and docker_available():
+                # install.sh migrated a wrapper pin, so the old managed tag is no longer active.
+                _cleanup_old_images({f"ghcr.io/javierbits/repobeagle:{tag}"}, tag)
+            print(
+                f"[repobeagle] installed {tag}. Run repobeagle --version to confirm the active image."
+            )
+            return 0
+    elif stale:
         print(
-            f"[repobeagle] code is still {VERSION}; run ./install.sh in your checkout to update the CLI"
+            f"[repobeagle] {latest} is available. Upgrade with your package manager or download the new binary.",
+            file=sys.stderr,
         )
-    if os.environ.get("BEAGLE_IMAGE"):
-        print(
-            f"[repobeagle] note: BEAGLE_IMAGE={os.environ['BEAGLE_IMAGE']} overrides the wrapper default"
+        return 1
+    if not new:
+        return 1
+    if IMAGE == f"ghcr.io/javierbits/repobeagle:{RELEASE}" and docker_available():
+        if not _pull_image(RELEASE):
+            print("[repobeagle] image refresh failed", file=sys.stderr)
+            return 1
+        _cleanup_old_images({IMAGE, f"ghcr.io/javierbits/repobeagle:{RELEASE}"}, RELEASE)
+    print(f"[repobeagle] up to date ({VERSION})")
+    return 0
+
+
+def cmd_doctor(a):
+    """Inspect local prerequisites without updating, installing or running a scan."""
+    docker = docker_available()
+    ready = docker and docker_ok()
+    tools = {
+        name: bool(shutil.which(name))
+        for name in ("git", "semgrep", "guarddog", "bandit", "gitleaks", "osv-scanner", "cosign")
+    }
+    issues = []
+    if _managed_image(IMAGE) and image_problem():
+        issues.append(
+            "The wrapper image differs from the CLI. Run ./install.sh from the updated checkout "
+            "or reinstall with your package manager."
         )
-    return rc
+    if docker and not ready:
+        issues.append(
+            "Docker is reachable but the configured scanner image is missing. Pull it or run ./install.sh."
+        )
+    if not ready:
+        missing = [tool for tool in ("semgrep", "guarddog", "bandit") if not tools[tool]]
+        if missing:
+            issues.append("Local scan coverage is limited. Missing tools: " + ", ".join(missing))
+    if not tools["git"]:
+        issues.append("Install git to scan remote repositories.")
+    data = {
+        "version": VERSION,
+        "mode": "docker" if ready else "local",
+        "docker_available": docker,
+        "image_available": ready,
+        "image": IMAGE if _managed_image(IMAGE) else "custom",
+        "host_tools": tools,
+        "issues": issues,
+    }
+    if a.json:
+        print(json.dumps(data, indent=2))
+    else:
+        print(f"RepoBeagle {VERSION} · {data['mode']} scans")
+        print(f"  Docker daemon    {'available' if docker else 'unavailable'}")
+        print(f"  Scanner image    {data['image']} ({'available' if ready else 'unavailable'})")
+        print("  Host tools       " + (", ".join(k for k, v in tools.items() if v) or "none"))
+        print("  Missing on host  " + (", ".join(k for k, v in tools.items() if not v) or "none"))
+        for issue in issues:
+            print(f"  ! {issue}")
+    return int(bool(issues))
 
 
 MENU_GROUPS = (
@@ -9780,7 +9860,7 @@ MENU_GROUPS = (
     ),
     (
         "Setup",
-        ("update", "version"),
+        ("doctor", "update", "version"),
     ),
 )
 
@@ -11274,11 +11354,13 @@ def build_parser():
     fb.add_argument(
         "--no-open", action="store_true", help="only print the URL; do not launch a browser"
     )
+    doctor = sp.add_parser("doctor", help="check local installation, scanner image and host tools")
+    doctor.add_argument("--json", action="store_true", help="print machine-readable diagnostics")
     up = sp.add_parser("update", help="pull the latest release and reinstall")
     up.add_argument(
         "--check",
         action="store_true",
-        help="only report installed/latest and exit 10 when an update exists",
+        help="report installed/latest (exit 10 for an update, 1 if unknown)",
     )
     # Each subcommand's --help opens with the same sentence the menu shows.
     for sub_action in ap._actions:
@@ -11406,6 +11488,8 @@ def main():
         return cmd_web(a)
     if a.cmd == "db":
         return cmd_db(a)
+    if a.cmd == "doctor":
+        return cmd_doctor(a)
     if a.cmd == "update":
         return cmd_update(a)
     if a.cmd == "version":
