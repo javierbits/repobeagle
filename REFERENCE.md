@@ -213,6 +213,33 @@ repobeagle --version | version
 repobeagle --list-personas
 repobeagle update [--check]
 ```
+
+### Target shorthand and plain-English output
+
+Targets may use explicit forms or the same shorthand everywhere the command
+accepts a target. Explicit forms remain unchanged.
+
+| Shorthand | Explicit equivalent | Commands |
+| --- | --- | --- |
+| `owner/repo`, `github:owner/repo`, `github.com/owner/repo` | `https://github.com/owner/repo.git` | `scan`, `privacy`, `map`, `run --repo`, `batch` |
+| `hf:owner/model`, `hf:datasets/owner/model` | `https://huggingface.co/owner/model` (scan) or `hf://owner/model` (get) | `scan`, `privacy`, `map`, `get` |
+| `npm:pkg@1.0.0` | `npm://pkg@1.0.0` | `get` |
+| `pypi:pkg==1.0.0` | `pypi://pkg==1.0.0` | `get` |
+| `docker:registry/repo:tag`, `oci:registry/repo:tag` | `oci://registry/repo:tag` (`docker:alpine:3.19` maps to `oci://docker.io/library/alpine:3.19`) | `get` |
+| `github:owner/repo`, `owner/repo`, GitHub URLs | `owner/repo` | `head`, `gate`, `verify`, `trend` |
+
+An existing local path stays local. A bare `owner/repo` that also exists as a
+local path is rejected as ambiguous: use `./owner/repo` for the local path or
+`github:owner/repo` for GitHub. `get` rejects ambiguous bare package or
+repository names and asks for an explicit prefix; `scan` rejects artifact
+prefixes and points at `get`. Option-shaped targets (`-foo`), control characters
+and traversal segments are rejected before any network or filesystem work.
+
+Console reports lead with a plain-English `Summary`, the `Decisive evidence`
+(findings or missing checks), a `Confidence` label derived from completeness,
+coverage, tool availability and required evidence, and `What to do`. Existing
+sections, `--verbose`, `--json` report keys and exit codes remain compatible.
+
 `repobeagle explain` takes a report produced by `scan --json` and prints the threshold arithmetic behind its verdict — which profile threshold was met, the margin to the next tier, and the largest rule contributors. It never re-scans and touches no network, so it works on a report someone shared with you.
 
 It also plans the decision: `--accept <rule>…` (rule ids or globs, the same matching as `.repobeagleignore`) simulates accepting them and prints the verdict after, plus the counts that remain — accepting rules must not hide the fact that findings remain, so the remaining counts are always printed. `--target green|yellow` chooses whole rules itself, each step the rule that moves the verdict closest to the target (lighter rules win ties), and stops when the target is reached. `--write` appends the accepted/planned rule ids to `.repobeagleignore` (or `--ignore-file FILE`) with a reason comment (default: `reviewed with repobeagle explain --write`), skipping ids that are already there, so the next scan suppresses them. If the AI review sets the verdict independently of the findings, the planner says the target cannot be reached that way. Example:

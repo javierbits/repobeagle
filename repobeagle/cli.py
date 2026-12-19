@@ -135,7 +135,6 @@ from .decisions import (
 from .dependencies import DependencyError
 from .evidence import build_ledger
 from .fetch import (
-    GITHUB_REPO_RE,
     VERIFY_IDENTITY,
     VERIFY_ISSUER,
     WEB_MAX_BYTES,
@@ -293,6 +292,13 @@ from .sources import (
     resolve_git_source,
 )
 from .store import Store, StoreError
+from .targets import (
+    TargetError,
+    github_slug,
+    normalize_get_target,
+    resolve_head_target,
+    resolve_scan_target,
+)
 from .transport import FetchPolicy, Response, Transport
 
 
@@ -1373,14 +1379,7 @@ def cmd_trend(a):
         entries, skipped = _trend_local(files)
         label = str(paths[0]) if len(paths) == 1 else f"{targets[0]} … ({len(files)} reports)"
     elif len(targets) == 1:
-        m = GITHUB_REPO_RE.match(targets[0])
-        slug = (
-            f"{m.group(1)}/{m.group(2)}"
-            if m
-            else (
-                targets[0] if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", targets[0]) else None
-            )
-        )
+        slug = github_slug(targets[0])
         if not slug:
             print(
                 f"trend: {targets[0]!r} is neither a local path nor a github repo", file=sys.stderr
@@ -1973,6 +1972,11 @@ def cmd_map(a):
     if not a.target:
         print("map: give a target or --report", file=sys.stderr)
         return 1
+    try:
+        a.target = resolve_scan_target(a.target).value
+    except TargetError as ex:
+        print(f"map: {ex}", file=sys.stderr)
+        return 1
     work = tempfile.mkdtemp(prefix="repobeagle-map-")
     _WORKDIRS.add(work)
     rep = Path(work) / "report.json"
@@ -2314,27 +2318,26 @@ def head_report(
     annotations=None,
 ):
     """Metadata-only report for one target (GitHub contents API or a local dir). No clone, no scanners, no repo code."""
-    m = GITHUB_REPO_RE.match(target)
-    slug = (
-        f"{m.group(1)}/{m.group(2)}"
-        if m
-        else (target if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", target) else None)
-    )
-    if not os.path.isdir(target) and not slug:
-        raise HeadError(
-            f"cannot parse a github repo out of {target!r} (use owner/repo, a github URL, or a local dir)"
-        )
+    try:
+        resolved = resolve_head_target(target)
+    except TargetError as ex:
+        raise HeadError(str(ex))
+    target = resolved.value
+    local = resolved.kind == "local"
+    slug = target if resolved.kind == "github" else None
+    if local and not os.path.isdir(target):
+        raise HeadError(f"not a directory: {target!r}")
     work = tempfile.mkdtemp(prefix="repobeagle-head-")
     _WORKDIRS.add(work)
     try:
-        if os.path.isdir(target):
+        if local:
             files, scope, notes = head_collect_local(target)
             source = "local path (metadata subset)"
         else:
             files, scope, notes = head_collect_api(str(slug), token, use_cache=use_cache)
             source = "GitHub contents API (no clone)"
         if not files:
-            if os.path.isdir(target):
+            if local:
                 raise HeadError(f"no metadata files found in {target!r}")
             raise HeadError(
                 "no metadata fetched; " + (notes[-1] if notes else "does the repo exist?")
@@ -2950,13 +2953,8 @@ def _inspect_staged_distribution(eco, root_dist, result, store):
 
 
 def _normalize_get_target(target):
-    """Accept documented github.com/owner/project and supported Git URL forms."""
-    t = str(target or "").strip()
-    if re.fullmatch(r"(?:www\.)?github\.com/[^/]+/[^/]+/?", t):
-        t = "git://" + t.rstrip("/")
-    elif re.fullmatch(r"https://github\.com/[^/]+/[^/]+/?", t):
-        t = "git://" + t[len("https://") :].rstrip("/")
-    return t
+    """Accept documented GitHub forms, artifact shorthands and supported URI forms."""
+    return normalize_get_target(target)
 
 
 def _git_origin_from_target(target):
@@ -3323,9 +3321,12 @@ def cmd_get(a):
     if action not in ACTION_SET:
         print(f"get: unknown action {action!r}", file=sys.stderr)
         return 4
-    target = (
-        _normalize_get_target(getattr(a, "target", None)) if getattr(a, "target", None) else None
-    )
+    raw_target = getattr(a, "target", None)
+    try:
+        target = _normalize_get_target(raw_target) if raw_target else None
+    except TargetError as ex:
+        print(f"get: {ex}", file=sys.stderr)
+        return 4
     from_id = getattr(a, "from_id", None)
     dest = getattr(a, "dest", None)
     dry_run = bool(getattr(a, "dry_run", False))
@@ -7761,6 +7762,11 @@ def cmd_scan(a):
         )
         return 4
     try:
+        a.target = resolve_scan_target(a.target).value
+    except TargetError as ex:
+        print(f"scan: {ex}", file=sys.stderr)
+        return 1
+    try:
         policy_ctx = resolve_policy_context(
             consumer=consumer,
             maintainer=maintainer,
@@ -9005,12 +9011,7 @@ def cmd_verify(a):
         return 1
     slug = None
     if a.target:
-        m = GITHUB_REPO_RE.match(a.target)
-        slug = (
-            f"{m.group(1)}/{m.group(2)}"
-            if m
-            else (a.target if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", a.target) else None)
-        )
+        slug = github_slug(a.target)
         if not slug:
             print(f"verify: cannot parse a github repo out of {a.target!r}", file=sys.stderr)
             return 1
