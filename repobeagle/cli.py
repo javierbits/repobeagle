@@ -9396,9 +9396,10 @@ def _retarget_wrapper(tag):
     return True
 
 
-def _cleanup_old_images(keep):
-    """Delete stale version-tagged repobeagle images after a successful pull; keep active refs."""
-    if not docker_available():
+def _cleanup_old_images(keep, target):
+    """Delete version-tagged repobeagle images strictly older than `target` after a pull."""
+    target_ver = _parse_ver(target)
+    if target_ver is None or not docker_available():
         return []
     repo = "ghcr.io/javierbits/repobeagle"
     try:
@@ -9416,7 +9417,8 @@ def _cleanup_old_images(keep):
     for ref in dict.fromkeys(line.strip() for line in listing.stdout.splitlines()):
         if not ref.startswith(repo + ":") or ref in keep:
             continue
-        if _parse_ver(ref.rsplit(":", 1)[1]) is None:
+        ver = _parse_ver(ref.rsplit(":", 1)[1])
+        if ver is None or ver >= target_ver:
             continue
         try:
             rm = subprocess.run(
@@ -9464,12 +9466,12 @@ def cmd_update(a):
     if (stale and (disk is None or disk < new)) or image_problem():
         # stale/unreadable checkout, stale handle, or the wrapper's tag is wrong
         _retarget_wrapper(tag)
-    if pulled:
+    if pulled and rc == 0:
         keep = {f"ghcr.io/javierbits/repobeagle:{tag}"}
         env_image = os.environ.get("BEAGLE_IMAGE")
         if env_image:
             keep.add(env_image)
-        _cleanup_old_images(keep)
+        _cleanup_old_images(keep, tag)
     if not stale:
         print(f"[repobeagle] up to date ({VERSION})" + ("; image refreshed" if pulled else ""))
     elif not installer.exists():
