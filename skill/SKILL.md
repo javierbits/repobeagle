@@ -68,6 +68,18 @@ for changed local copies. `repobeagle protect` lists clients without enabling ho
 
 ## Reading a result
 
+Console output leads with a plain-English `Summary`, `Decisive evidence`, a
+`Confidence` label derived from completeness, coverage and tool availability,
+and `What to do`. Use `--verbose` for the full check ledger and all action
+decisions; use `--json` for machine-readable reports.
+
+Targets accept explicit forms or shorthand: `owner/repo` or `github:owner/repo`
+for GitHub, `hf:owner/model` for Hugging Face, and `npm:pkg@1.0.0`,
+`pypi:pkg==1.0.0`, `docker:registry/repo:tag` or `oci:registry/repo:tag` for
+`get`. An existing local path stays local; a bare `owner/repo` that exists both
+locally and as a GitHub slug is rejected as ambiguous (use `./owner/repo` or
+`github:owner/repo`).
+
 | Result | Meaning |
 |---|---|
 | exit 0 / GREEN | findings at or below the profile threshold — advisory only. Check the requested action separately |

@@ -8,19 +8,24 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  packages: write
-  id-token: write   # keyless signing of the pushed image
 concurrency:
   group: image-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      - name: Check release tag against VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "$GITHUB_REF_NAME" = "$(cat VERSION)"
       - id: date
         run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
@@ -70,8 +75,27 @@ jobs:
           done
           exit 1
       - name: Smoke test (amd64, offline, trap fixture must be RED)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           mkdir -p /tmp/out
           docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/tests/fixtures/trap-npm:/src:ro" -v /tmp/out:/out \
-            --user 0 ghcr.io/${{ github.repository_owner }}/repobeagle:latest /src /out
+            --user 0 "ghcr.io/${GITHUB_REPOSITORY_OWNER}/repobeagle@$DIGEST" /src /out
           python3 -c "import json;d=json.load(open('/tmp/out/inner.json'));c=[f for f in d['findings'] if f['severity']=='critical'];print(len(c),'critical');assert c"
+
+  release-scan:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    permissions:
+      contents: write
+      statuses: write
+      id-token: write
+      security-events: write
+    uses: ./.github/workflows/scan.yml  # zizmor: ignore[self-repository]
+    with:
+      profile: balanced
+      fail-on-red: false
+      privacy-only: false
+      badge-branch: "repobeagle"
+      set-status: true
+      tools-ref: ${{ github.ref_name }}

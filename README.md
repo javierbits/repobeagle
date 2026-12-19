@@ -41,9 +41,11 @@ Use `./install.sh` for the Docker scanner on Linux or macOS. Light mode uses
 | Task | Command |
 | --- | --- |
 | Assess opening a checkout | `repobeagle scan . --consumer --action open` |
-| Verify a distribution in quarantine | `repobeagle get npm://is-number@7.0.0 --inventory` |
+| Scan a GitHub repo shorthand | `repobeagle scan owner/repo --json report.json` |
+| Verify a distribution in quarantine | `repobeagle get npm:is-number@7.0.0 --inventory` |
 | Preview a runner request | `repobeagle run --consumer --dry-run -- npx -y cowsay@1.6.0` |
 | Discover supported clients | `repobeagle protect` |
+| Check your scanner installation | `repobeagle doctor` |
 | Rehash local inventory | `repobeagle status --check` |
 
 An [optional action judge](REFERENCE.md#optional-action-judge) can escalate a
@@ -60,7 +62,7 @@ exposes tools agents can call. It does not intercept unrelated operations.
 
 - [Command reference](REFERENCE.md) and [security policy](SECURITY.md)
 - [Safety release notes](docs/safety-release-notes.md) and [privacy](PRIVACY.md)
-- [Local benchmark results](docs/benchmark-linux-arm64.json) and [implementation handoff](docs/product-plan.md)
+- [Local benchmark results](docs/benchmark-linux-arm64.json)
 
 ## Privacy: telemetry and trackers
 

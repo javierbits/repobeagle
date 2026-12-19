@@ -13,6 +13,14 @@ VERSION="$(tr -d '[:space:]' < "$HERE/VERSION" 2>/dev/null || true)"; VERSION="$
 IMAGE="${BEAGLE_IMAGE:-ghcr.io/javierbits/repobeagle:$VERSION}"
 PREFIX="${BEAGLE_HOME:-$HOME/.local/share/repobeagle}"
 BIN="${BEAGLE_BIN:-$HOME/.local/bin}"
+# v1.206.0 and older wrappers export the old default even while updating.
+# Only migrate a matching version pin from the wrapper for this checkout.
+if [[ "$IMAGE" =~ ^ghcr\.io/(javierbits|jvr0x)/repobeagle:v[0-9]+\.[0-9]+\.[0-9]+$ ]] &&
+   [[ -f "$BIN/repobeagle" ]] &&
+   grep -Fqx "export BEAGLE_IMAGE=\"\${BEAGLE_IMAGE:-$IMAGE}\"" "$BIN/repobeagle" &&
+   grep -Fqx "exec python3 \"$HERE/repobeagle.py\" \"\$@\"" "$BIN/repobeagle"; then
+  IMAGE="ghcr.io/javierbits/repobeagle:$VERSION"
+fi
 BUILD_LOCAL=0; LOCAL_TOOLS=0
 for a in "$@"; do case "$a" in --build-local) BUILD_LOCAL=1;; --local-tools) LOCAL_TOOLS=1;; *) echo "unknown option $a"; exit 1;; esac; done
 say(){ printf '\033[1;36m[repobeagle]\033[0m %s\n' "$*"; }
@@ -147,6 +155,7 @@ fi
 cat > "$BIN/repobeagle" <<WRAP
 #!/usr/bin/env bash
 export BEAGLE_IMAGE="\${BEAGLE_IMAGE:-$IMAGE}"
+export BEAGLE_BIN="\${BEAGLE_BIN:-$BIN}"
 export PATH="$BIN:\$PATH"
 exec python3 "$HERE/repobeagle.py" "\$@"
 WRAP
