@@ -12,6 +12,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 import urllib.error
@@ -9395,6 +9396,40 @@ def _retarget_wrapper(tag):
     return True
 
 
+def _cleanup_old_images(keep):
+    """Delete stale version-tagged repobeagle images after a successful pull; keep active refs."""
+    if not docker_available():
+        return []
+    repo = "ghcr.io/javierbits/repobeagle"
+    try:
+        listing = subprocess.run(
+            ["docker", "image", "ls", "--format", "{{.Repository}}:{{.Tag}}", repo],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return []
+    if listing.returncode != 0:
+        return []
+    removed = []
+    for ref in dict.fromkeys(line.strip() for line in listing.stdout.splitlines()):
+        if not ref.startswith(repo + ":") or ref in keep:
+            continue
+        if _parse_ver(ref.rsplit(":", 1)[1]) is None:
+            continue
+        try:
+            rm = subprocess.run(
+                ["docker", "image", "rm", ref], capture_output=True, text=True, timeout=60
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if rm.returncode == 0:
+            removed.append(ref)
+            print(f"[repobeagle] removed old image {ref}")
+    return removed
+
+
 def _disk_version(repo):
     try:
         return (repo / "VERSION").read_text(encoding="utf-8").strip().lstrip("v")
@@ -9429,6 +9464,12 @@ def cmd_update(a):
     if (stale and (disk is None or disk < new)) or image_problem():
         # stale/unreadable checkout, stale handle, or the wrapper's tag is wrong
         _retarget_wrapper(tag)
+    if pulled:
+        keep = {f"ghcr.io/javierbits/repobeagle:{tag}"}
+        env_image = os.environ.get("BEAGLE_IMAGE")
+        if env_image:
+            keep.add(env_image)
+        _cleanup_old_images(keep)
     if not stale:
         print(f"[repobeagle] up to date ({VERSION})" + ("; image refreshed" if pulled else ""))
     elif not installer.exists():
@@ -9442,16 +9483,157 @@ def cmd_update(a):
     return rc
 
 
+MENU_GROUPS = (
+    (
+        "Scan & assess",
+        (
+            "scan",
+            "privacy",
+            "web",
+            "head",
+            "inspect",
+            "map",
+            "get",
+            "audit",
+            "verify",
+            "release",
+            "run",
+        ),
+    ),
+    (
+        "Reports & history",
+        ("explain", "diff", "trend", "recheck", "export", "card", "compliance", "feedback"),
+    ),
+    (
+        "Inventory & receipts",
+        ("status", "inventory", "protect", "receipt", "local-watch"),
+    ),
+    (
+        "Policy & gates",
+        ("ignore", "policy", "rules", "init", "fix", "hook", "gate", "batch", "org"),
+    ),
+    (
+        "Servers & data",
+        ("serve", "app", "index", "mcp", "db"),
+    ),
+    (
+        "Setup",
+        ("update", "version"),
+    ),
+)
+
+MENU_GLOBALS = (
+    ("-h, --help", "Show this command list."),
+    ("-V, --version", "Print the installed version and container image."),
+    ("--list-personas", "Print the --as severity lenses and exit."),
+)
+
+
+def _menu_description(text):
+    text = " ".join((text or "").split())
+    if not text:
+        return ""
+    text = text[0].upper() + text[1:]
+    if text[-1] not in ".!?":
+        text += "."
+    return text
+
+
+def render_menu(ap, width=None):
+    """Grouped, aligned command list used for bare `repobeagle` and top-level `--help`."""
+    helps = {}
+    for action in ap._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for entry in action._choices_actions:
+                helps[entry.dest] = entry.help
+    sections = []
+    listed = set()
+    for title, names in MENU_GROUPS:
+        rows = [(name, helps[name]) for name in names if name in helps]
+        if rows:
+            sections.append((title, rows))
+            listed.update(name for name, _ in rows)
+    rest = [(name, helps[name]) for name in helps if name not in listed]
+    if rest:
+        sections.append(("Other", rest))
+    col = max(
+        [len(name) for _, rows in sections for name, _ in rows]
+        + [len(name) for name, _ in MENU_GLOBALS]
+    )
+    indent = 2
+    desc_col = indent + col + 2
+    if width is None:
+        width = shutil.get_terminal_size((100, 24)).columns
+    wrap = max(28, min(width - desc_col, 78))
+    C = (
+        (lambda code, s: f"\033[{code}m{s}\033[0m")
+        if color_enabled(sys.stdout)
+        else (lambda code, s: s)
+    )
+    header = textwrap.wrap(
+        f"RepoBeagle {RELEASE} — static safety gate for untrusted repos (never executes repo code)",
+        width=max(width, 40),
+    )
+    out = [C("1", line) for line in header]
+    out += [
+        "",
+        C("1;36", "Usage"),
+        "  repobeagle <command> [options]",
+        "  repobeagle <command> --help      options for one command",
+    ]
+
+    def add_section(title, rows):
+        out.append("")
+        out.append(C("1;36", title))
+        for name, desc in rows:
+            label = C("1", f"{name:<{col}}")
+            lines = textwrap.wrap(
+                _menu_description(desc),
+                width=wrap,
+                break_long_words=False,
+                break_on_hyphens=False,
+            ) or [""]
+            out.append(f"{' ' * indent}{label}  {lines[0]}")
+            for line in lines[1:]:
+                out.append(f"{' ' * desc_col}{line}")
+
+    for title, rows in sections:
+        add_section(title, rows)
+    add_section("Global options", MENU_GLOBALS)
+    out += ["", "Run 'repobeagle <command> --help' for options and examples."]
+    return "\n".join(out) + "\n"
+
+
+class _MenuParser(argparse.ArgumentParser):
+    """Top-level parser: `--help` renders the grouped command menu, not argparse's choice blob."""
+
+    def format_help(self):
+        return render_menu(self)
+
+    def error(self, message):
+        bad = re.match(r"argument .*?: invalid choice: (.+?) \(choose from .*\)$", message)
+        if bad:
+            self.print_usage(sys.stderr)
+            self.exit(
+                2,
+                f"{self.prog}: error: unknown command {bad.group(1)}; "
+                f"run '{self.prog} --help' for the command list\n",
+            )
+        super().error(message)
+
+
 def build_parser():
     """The full CLI tree (every subcommand and flag); `main()` only parses and dispatches."""
-    ap = argparse.ArgumentParser(
+    ap = _MenuParser(
         prog="repobeagle",
         description="RepoBeagle: Static safety gate for untrusted repos (never executes repo code).",
     )
     ap.add_argument(
         "--list-personas", action="store_true", help="print the --as severity lenses and exit"
     )
-    sp = ap.add_subparsers(dest="cmd", required=True)
+    sp = ap.add_subparsers(
+        dest="cmd", required=True, metavar="<command>", parser_class=argparse.ArgumentParser
+    )
     from .product import configure
 
     configure(sp)
@@ -10266,7 +10448,7 @@ def build_parser():
     ap.add_argument(
         "-V", "--version", action="store_true", help="print the installed version and image tag"
     )
-    sp.add_parser("version")
+    sp.add_parser("version", help="print the installed RepoBeagle version")
     ru = sp.add_parser(
         "rules", help="lint .repobeagle/rules packs and run their positive/negative fixtures"
     )
@@ -10806,6 +10988,13 @@ def build_parser():
         action="store_true",
         help="only report installed/latest and exit 10 when an update exists",
     )
+    # Each subcommand's --help opens with the same sentence the menu shows.
+    for action in ap._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for entry in action._choices_actions:
+                parser = action.choices[entry.dest]
+                if parser.description is None and entry.help:
+                    parser.description = entry.help
     return ap
 
 
@@ -10830,6 +11019,9 @@ def main():
         print_personas()
         return 0
     ap = build_parser()
+    if not args:
+        ap.print_help()
+        return 0
     a = ap.parse_args()
     if hasattr(a, "product_command"):
         return a.product_command(a)
