@@ -1,5 +1,6 @@
 """Local inventory summary and opt-in guard configuration."""
 
+import hashlib
 import json
 import os
 import re
@@ -160,6 +161,18 @@ BACKUP_DIR = "backups"
 
 class ProtectError(ValueError):
     """A native protection install/status/rollback operation was refused."""
+
+
+def _safe_profile_path(profile, rel, *, base=None):
+    """Resolve a manifest-provided path and require it to stay inside the profile/base."""
+    root = (base or profile).resolve()
+    raw = Path(str(rel or ""))
+    if not str(rel or "").strip():
+        raise ProtectError("empty path in protection manifest")
+    candidate = (raw if raw.is_absolute() else root / raw).resolve()
+    if candidate != root and root not in candidate.parents:
+        raise ProtectError(f"path escapes profile: {rel}")
+    return candidate
 
 
 def _profile_root(profile):
@@ -445,9 +458,12 @@ def _install_openclaw(profile, exe, manifest):
                 f"{plugin_dir} contains unrelated files ({', '.join(sorted(unknown)[:5])}); refusing to overwrite"
             )
     plugin_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    plugin_hashes: dict[str, str] = {}
     for name, content in files.items():
         text = content if isinstance(content, str) else json.dumps(content, indent=2) + "\n"
-        _atomic_write(plugin_dir / name, text.encode("utf-8"), 0o600)
+        data = text.encode("utf-8")
+        _atomic_write(plugin_dir / name, data, 0o600)
+        plugin_hashes[name] = hashlib.sha256(data).hexdigest()
     cfg_rel = NATIVE_CONFIG_PATHS["openclaw"]
     cfg_path = profile / cfg_rel
     doc, raw = _read_json_file(cfg_path)
@@ -513,6 +529,7 @@ def _install_openclaw(profile, exe, manifest):
             if isinstance(prior_client, dict)
             else not dir_existed
         ),
+        "plugin_files": plugin_hashes,
         "openclaw": {
             "created_plugins": prior_meta.get("created_plugins", plugins_created),
             "created_load": prior_meta.get("created_load", load_created),
@@ -557,7 +574,9 @@ def install_client(profile, client, exe, manifest):
 
 
 def _restore_or_write(profile, cfg_path, doc, backup_rel, config_created):
-    backup_path = profile / MANIFEST_DIR / backup_rel if backup_rel else None
+    backup_path = (
+        _safe_profile_path(profile, backup_rel, base=profile / MANIFEST_DIR) if backup_rel else None
+    )
     if backup_path and backup_path.is_file():
         try:
             base_doc, base_raw = _read_json_file(backup_path)
@@ -580,10 +599,19 @@ def rollback_client(profile, client, entry):
     issues = []
     if client == "openclaw":
         cfg_rel = entry.get("config") or NATIVE_CONFIG_PATHS["openclaw"]
-        cfg_path = profile / cfg_rel
         plugin_rel = entry.get("plugin_dir") or OPENCLAW_PLUGIN_DIR
-        plugin_dir = profile / plugin_rel
         meta = entry.get("openclaw") if isinstance(entry.get("openclaw"), dict) else {}
+        try:
+            cfg_path = _safe_profile_path(profile, cfg_rel)
+            plugin_dir = _safe_profile_path(profile, plugin_rel)
+            backup_path = (
+                _safe_profile_path(profile, entry.get("backup"), base=profile / MANIFEST_DIR)
+                if entry.get("backup")
+                else None
+            )
+        except ProtectError as ex:
+            issues.append(str(ex))
+            return issues
         if cfg_path.exists():
             try:
                 doc, _raw = _read_json_file(cfg_path)
@@ -622,35 +650,70 @@ def rollback_client(profile, client, entry):
                         plugins["allow"] = [x for x in plugins["allow"] if x != "repobeagle"]
                     if meta.get("created_plugins") and not plugins:
                         doc.pop("plugins", None)
-                status = _restore_or_write(
-                    profile, cfg_path, doc, entry.get("backup"), entry.get("config_created")
-                )
-                if status == "restored":
-                    pass
-        if plugin_dir.exists() and plugin_dir.is_dir():
-            if entry.get("plugin_dir_created"):
-                shutil.rmtree(plugin_dir, ignore_errors=True)
-            else:
-                for name in OPENCLAW_PLUGIN_FILES:
-                    try:
-                        (plugin_dir / name).unlink()
-                    except OSError:
-                        pass
                 try:
-                    plugin_dir.rmdir()
+                    status = _restore_or_write(
+                        profile, cfg_path, doc, entry.get("backup"), entry.get("config_created")
+                    )
+                except ProtectError as ex:
+                    issues.append(str(ex))
+                else:
+                    if status == "restored":
+                        pass
+        if plugin_dir.exists():
+            if not plugin_dir.is_dir():
+                issues.append(f"{plugin_rel} is not a directory; preserved")
+            else:
+                expected_hashes: dict[str, Any] = (
+                    dict(entry["plugin_files"])
+                    if isinstance(entry.get("plugin_files"), dict)
+                    else {}
+                )
+                for name in OPENCLAW_PLUGIN_FILES:
+                    path = plugin_dir / name
+                    if not path.exists() and not path.is_symlink():
+                        continue
+                    if path.is_symlink() or not path.is_file():
+                        issues.append(f"{name}: not a regular plugin file; preserved")
+                        continue
+                    expected_hash = expected_hashes.get(name)
+                    if not isinstance(expected_hash, str) or not expected_hash:
+                        # Legacy manifest cannot prove ownership; preserve the file.
+                        continue
+                    try:
+                        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+                    except OSError as ex:
+                        issues.append(f"{name}: cannot read ({ex}); preserved")
+                        continue
+                    if actual != expected_hash:
+                        # A later user edit belongs to the user; preserve it.
+                        continue
+                    try:
+                        path.unlink()
+                    except OSError as ex:
+                        issues.append(f"{name}: cannot remove ({ex})")
+                try:
+                    if not any(plugin_dir.iterdir()):
+                        plugin_dir.rmdir()
                 except OSError:
                     pass
-        backup_rel = entry.get("backup")
-        if backup_rel:
+        if backup_path and not issues:
             try:
-                (profile / MANIFEST_DIR / backup_rel).unlink()
+                backup_path.unlink()
             except OSError:
                 pass
         return issues
     cfg_rel = entry.get("config") or NATIVE_CONFIG_PATHS.get(client)
     if not cfg_rel:
         return [f"{client}: unknown client"]
-    cfg_path = profile / cfg_rel
+    try:
+        cfg_path = _safe_profile_path(profile, cfg_rel)
+        backup_path = (
+            _safe_profile_path(profile, entry.get("backup"), base=profile / MANIFEST_DIR)
+            if entry.get("backup")
+            else None
+        )
+    except ProtectError as ex:
+        return [str(ex)]
     if cfg_path.exists():
         try:
             doc, _raw = _read_json_file(cfg_path)
@@ -659,13 +722,15 @@ def rollback_client(profile, client, entry):
         else:
             doc = {} if doc is None else doc
             _remove_our_hook(doc, client)
-            _restore_or_write(
-                profile, cfg_path, doc, entry.get("backup"), entry.get("config_created")
-            )
-    backup_rel = entry.get("backup")
-    if backup_rel:
+            try:
+                _restore_or_write(
+                    profile, cfg_path, doc, entry.get("backup"), entry.get("config_created")
+                )
+            except ProtectError as ex:
+                issues.append(str(ex))
+    if backup_path and not issues:
         try:
-            (profile / MANIFEST_DIR / backup_rel).unlink()
+            backup_path.unlink()
         except OSError:
             pass
     return issues
@@ -891,12 +956,12 @@ def _cmd_protect_rollback(args, _exe):
         issues.extend(f"{client}: {err}" for err in errs)
         if not errs:
             rolled.append(client)
-        if manifest:
-            manifest.get("clients", {}).pop(client, None)
+            if manifest:
+                manifest.get("clients", {}).pop(client, None)
     if manifest:
         if manifest.get("clients"):
             _save_manifest(profile, manifest)
-        else:
+        elif not issues:
             for name in (MANIFEST_FILE,):
                 try:
                     (profile / MANIFEST_DIR / name).unlink()
@@ -910,6 +975,10 @@ def _cmd_protect_rollback(args, _exe):
                 (profile / MANIFEST_DIR).rmdir()
             except OSError:
                 pass
+        else:
+            # Keep the manifest and backups when any rollback failed so recovery
+            # can be retried without losing the original state.
+            _save_manifest(profile, manifest)
     for client in rolled:
         print(f"rolled back {client:<9} in {profile}")
     if not rolled and not issues:

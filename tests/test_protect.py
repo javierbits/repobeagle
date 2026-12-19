@@ -238,6 +238,98 @@ with tempfile.TemporaryDirectory() as td:
         rr.returncode == 0 and not (clean / ".claude" / "settings.json").exists(),
     )
 
+    # OpenClaw rollback must preserve later user files and edits in the plugin directory.
+    preserve = td / "preserve-profile"
+    preserve.mkdir()
+    ri = run_cli(
+        ["protect", "--install", "--profile", str(preserve), "--client", "openclaw"], env=env
+    )
+    preserve_plugin = preserve / ".openclaw" / "plugins" / "repobeagle"
+    (preserve_plugin / "notes.txt").write_text("user notes\n", encoding="utf-8")
+    (preserve_plugin / "package.json").write_text('{"user":"edit"}\n', encoding="utf-8")
+    rp = run_cli(
+        ["protect", "--rollback", "--profile", str(preserve), "--client", "openclaw"], env=env
+    )
+    check(
+        "openclaw rollback preserves later user files and edits",
+        ri.returncode == 0
+        and rp.returncode == 0
+        and (preserve_plugin / "notes.txt").read_text() == "user notes\n"
+        and (preserve_plugin / "package.json").read_text() == '{"user":"edit"}\n'
+        and not (preserve_plugin / "index.mjs").exists()
+        and not (preserve_plugin / "openclaw.plugin.json").exists()
+        and preserve_plugin.is_dir(),
+        (ri.returncode, rp.returncode, rp.stderr, list(preserve_plugin.iterdir())),
+    )
+
+    # A failed rollback keeps the manifest entry and backup so it can be retried.
+    recover = td / "recover-profile"
+    recover.mkdir()
+    recover_cfg = recover / ".claude" / "settings.json"
+    recover_cfg.parent.mkdir(parents=True)
+    original_recover = json.dumps({"hooks": {"PreToolUse": []}}, indent=2) + "\n"
+    recover_cfg.write_text(original_recover, encoding="utf-8")
+    rr_install = run_cli(
+        ["protect", "--install", "--profile", str(recover), "--client", "claude"], env=env
+    )
+    manifest_path = recover / ".repobeagle-protect" / "manifest.json"
+    manifest_before = json.loads(manifest_path.read_text())
+    backup_rel = manifest_before["clients"]["claude"]["backup"]
+    backup_path = recover / ".repobeagle-protect" / backup_rel
+    recover_cfg.write_text("{broken", encoding="utf-8")
+    rr_fail = run_cli(
+        ["protect", "--rollback", "--profile", str(recover), "--client", "claude"], env=env
+    )
+    manifest_after = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+    check(
+        "failed rollback retains manifest entry and backup recovery state",
+        rr_install.returncode == 0
+        and rr_fail.returncode == 1
+        and "claude" in manifest_after.get("clients", {})
+        and backup_path.is_file()
+        and recover_cfg.read_text() == "{broken",
+        (rr_fail.returncode, rr_fail.stderr, manifest_after),
+    )
+    recover_cfg.write_text(original_recover, encoding="utf-8")
+    rr_retry = run_cli(
+        ["protect", "--rollback", "--profile", str(recover), "--client", "claude"], env=env
+    )
+    check(
+        "retry succeeds after fixing the config and removes the hook",
+        rr_retry.returncode == 0
+        and json.loads(recover_cfg.read_text()) == {}
+        and not manifest_path.exists(),
+        (rr_retry.returncode, rr_retry.stderr, recover_cfg.read_text()),
+    )
+
+    # Manifest paths must stay inside the profile; traversal is refused and state retained.
+    escape = td / "escape-profile"
+    escape.mkdir()
+    outside_cfg = td / "outside.json"
+    outside_cfg.write_text('{"keep": true}\n', encoding="utf-8")
+    outside_plugin = td / "outside-plugin"
+    outside_plugin.mkdir()
+    (outside_plugin / "keep.txt").write_text("keep\n", encoding="utf-8")
+    product._save_manifest(
+        escape,
+        {
+            "clients": {
+                "claude": {"config": "../outside.json", "backup": "../outside-backup"},
+                "openclaw": {"plugin_dir": "../outside-plugin"},
+            }
+        },
+    )
+    re_fail = run_cli(["protect", "--rollback", "--profile", str(escape)], env=env)
+    escape_manifest = json.loads((escape / ".repobeagle-protect" / "manifest.json").read_text())
+    check(
+        "rollback rejects manifest paths escaping the profile and retains state",
+        re_fail.returncode == 1
+        and outside_cfg.read_text() == '{"keep": true}\n'
+        and (outside_plugin / "keep.txt").read_text() == "keep\n"
+        and set(escape_manifest.get("clients", {})) == {"claude", "openclaw"},
+        (re_fail.returncode, re_fail.stderr, escape_manifest),
+    )
+
     # Refuse to touch invalid JSON or a missing/root profile.
     bad = td / "bad-profile"
     (bad / ".claude").mkdir(parents=True)
