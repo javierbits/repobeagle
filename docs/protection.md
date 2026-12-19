@@ -40,9 +40,10 @@ still generates the separate badge workflow.
 
 Host references include [Claude Code](https://code.claude.com/docs/en/hooks),
 [Codex](https://developers.openai.com/codex/hooks/), [Cursor](https://cursor.com/docs/hooks)
-and [OpenClaw](https://docs.openclaw.ai/plugins/hooks). Host schemas can vary.
-These generated templates have local protocol tests. Native loading and failure
-behavior still need validation on each supported client version.
+and [OpenClaw](https://docs.openclaw.ai/plugins/hooks). These generated templates
+have local protocol tests. Host schemas can vary; verify native loading, trust and
+failure behavior on each supported client version. The native installer, status
+and rollback paths have local protocol tests as well.
 
 ### Native opt-in install, status and rollback
 
@@ -93,8 +94,10 @@ printf '%s\n' '{"tool_input":{"command":"npx example"}}' | repobeagle protect --
 ```
 
 Expect a deny decision. Verify the same behavior in a disposable host profile.
-To roll back, remove the merged handlers or restore the original config, disable
-the plugin and restart the host. End the shell session to unload shell functions.
+For native installs, run `repobeagle protect --rollback --profile DIR` (add
+`--client ...` if needed) and restart the host. For manually merged templates,
+remove the handlers or restore the original config, disable the plugin and restart
+the host. End the shell session to unload shell functions.
 
 ## Package execution is experimental
 
@@ -132,6 +135,9 @@ acquisition. `repobeagle status --json` reads recorded decisions, review deadlin
 and integrity state. Add `--check` to rehash copies and components. Exit 0 means no
 outstanding inventory items, 1 means attention required and 2 means unavailable.
 Empty inventory does not imply full machine coverage. Package names and local IDs
-can be private. Use `repobeagle inventory show ID` to investigate. The existing
-`recheck` and `local-watch` commands handle signed intelligence and foreground
-monitoring. No daemon or remote notifications are enabled by status.
+can be private. Use `repobeagle inventory show ID`, `inventory history` or
+`inventory dependencies` to investigate local records. `recheck` and `local-watch`
+evaluate signed snapshots and run foreground monitoring; alerts stay local unless
+notifications are explicitly configured with `notifications_enabled: true`,
+`authorized: true`, a public HTTPS destination and an adapter. No daemon or remote
+notifications are enabled by status.

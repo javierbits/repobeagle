@@ -3,7 +3,7 @@
 [Quick start](README.md) · [Consumer decisions and integrations](docs/protection.md)
 
 ## Install (DGX Spark / any Linux, arm64 or x86_64)
-The scanners ship as a prebuilt **public** multi-arch image (no login needed), `ghcr.io/javierbits/repobeagle` (linux/amd64 + linux/arm64). It's built by `.github/workflows/image.yml` on every push to main, on `v*` release tags, weekly, and on manual dispatch. Release tags get `v1.166.0`-style and `stable` tags; main also gets `latest`, `sha-<commit>` and the ISO week (e.g. `2026-W42`). `install.sh` and `repobeagle` default to the image matching the `VERSION` file (currently `v1.206.0`).
+The scanners ship as a prebuilt **public** multi-arch image (no login needed), `ghcr.io/javierbits/repobeagle` (linux/amd64 + linux/arm64). It's built by `.github/workflows/image.yml` on every push to main, on `v*` release tags, weekly, and on manual dispatch. Release tags get `v1.166.0`-style and `stable` tags; main also gets `latest`, `sha-<commit>` and the ISO week (e.g. `2026-W42`). `install.sh` and `repobeagle` default to the image matching the `VERSION` file in the checkout; run `repobeagle --version` to see the installed CLI and image tag.
 ```bash
 git clone https://github.com/javierbits/repobeagle && cd repobeagle
 ./install.sh                   # docker pull ghcr.io/javierbits/repobeagle:<VERSION tag> + install the repobeagle wrapper
@@ -207,7 +207,12 @@ repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [
 repobeagle privacy <git-url | local-dir> [same scan options]
 repobeagle explain <report.json | RULE> [--accept RULE...] [--target green|yellow] [--write [--ignore-file FILE] [--reason TEXT]] [--json out.json]
 repobeagle supply-chain <report.json> [--json out.json]
+repobeagle qualify <report.json> [--json out.json]
+repobeagle judge-bench [--json out.json] [--live] [--url URL] [--repeats N]
 repobeagle navigate [--list] [--once] [--json out.json]
+repobeagle inventory [--db FILE] list|show ID|history [--limit N] [--artifact ID] [--since YYYY-MM-DD]|dependencies|import|forget|prune
+repobeagle recheck --all|--since YYYY-MM-DD|--id ID [--offline] [--dry-run] [--inventory-db FILE] [--json out.json]
+repobeagle local-watch [--once] [--interval S] [--jitter S] [--retries N] [--retry-delay S] [--max-cycles N] [--offline] [--dry-run] [--state-file FILE] [--notification-config FILE] [--destination URL] [--print-scheduler cron|systemd|launchd] [--json out.json]
 repobeagle diff <old.json> <new.json> [--min-severity medium] [--json out.json]
 repobeagle diff <git-url>@<refA> <git-url>@<refB> [--min-severity high] [--no-docker] [--no-osv] [--no-trust] [--timeout S] [--json out]
 repobeagle trend <github-repo | report-dir | report.json...> [--branch BRANCH] [--limit N] [--json out.json]
@@ -237,7 +242,7 @@ repobeagle map <git-url | local-dir | --report r.json> [--strict|--relaxed] [--n
 repobeagle web <http(s):// | file://> [--assets N] [--json out.json]
 repobeagle mcp [--verdict-cache DIR --verdict-key FILE]
 repobeagle scan-worker [--max-requests N]
-repobeagle protect [--out NEW_DIR | --hook CLIENT | --wizard|--install|--status|--rollback --profile DIR [--client CLIENT ...] [--json]]
+repobeagle protect [--out NEW_DIR | --hook CLIENT | (--wizard|--install|--status|--rollback) --profile DIR [--client CLIENT ...] [--json]]
 repobeagle db [--update] [dir]
 repobeagle --version | version
 repobeagle --list-personas
