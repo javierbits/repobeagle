@@ -9549,7 +9549,7 @@ def render_menu(ap, width=None):
             for entry in action._choices_actions:
                 helps[entry.dest] = entry.help
     sections = []
-    listed = set()
+    listed: set[str] = set()
     for title, names in MENU_GROUPS:
         rows = [(name, helps[name]) for name in names if name in helps]
         if rows:
@@ -10991,10 +10991,10 @@ def build_parser():
         help="only report installed/latest and exit 10 when an update exists",
     )
     # Each subcommand's --help opens with the same sentence the menu shows.
-    for action in ap._actions:
-        if isinstance(action, argparse._SubParsersAction):
-            for entry in action._choices_actions:
-                parser = action.choices[entry.dest]
+    for sub_action in ap._actions:
+        if isinstance(sub_action, argparse._SubParsersAction):
+            for entry in sub_action._choices_actions:
+                parser = sub_action.choices[entry.dest]
                 if parser.description is None and entry.help:
                     parser.description = entry.help
     return ap
