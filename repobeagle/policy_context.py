@@ -31,6 +31,7 @@ from .contracts import (
     digest_of,
     strict_loads,
 )
+from .core import VERSION
 
 POLICY_SCHEMA_VERSION = 1
 POLICY_MAX_BYTES = 1_000_000
@@ -505,7 +506,7 @@ def resolve_policy_context(
     org_required: bool | None = None,
     org_offline_grace: int | None = None,
     org_now: float | None = None,
-    org_client_version: str = "1.205.1",
+    org_client_version: str = VERSION,
     org_ruleset_version: str | None = None,
 ) -> PolicyContext:
     """Resolve trusted policy before any target configuration is read."""

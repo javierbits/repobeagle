@@ -21,6 +21,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from .core import VERSION
 from .receipts import (
     CanonicalizationError,
     LocalKeySigner,
@@ -162,7 +163,7 @@ def verify_bundle(
     now: float | None = None,
     current_sequence: int | None = None,
     current_sha256: str | None = None,
-    client_version: str = "1.205.1",
+    client_version: str = VERSION,
     ruleset_version: str | None = None,
     offline_grace_seconds: int | None = None,
 ) -> dict[str, Any]:
@@ -481,7 +482,7 @@ class OrgPolicyCache:
         project: str | None = None,
         tenant: str | None = None,
         now: float | None = None,
-        client_version: str = "1.205.1",
+        client_version: str = VERSION,
         ruleset_version: str | None = None,
         offline_grace_seconds: int | None = None,
     ) -> dict[str, Any]:
@@ -568,7 +569,7 @@ def load_org_policy(
     platform: str | None = None,
     project: str | None = None,
     now: float | None = None,
-    client_version: str = "1.205.1",
+    client_version: str = VERSION,
     ruleset_version: str | None = None,
     required: bool | None = None,
     offline_grace_seconds: int | None = None,

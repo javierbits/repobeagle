@@ -161,9 +161,9 @@ shared a displayed redacted snippet. This is not a blanket exemption for that fi
    synthetic direct acquisition, retains normal prompts and handles missing hooks.
    Test setup and removal without touching the operator's active profile. Keep MCP
    advisory and never evaluate command text supplied by a hook.
-5. The release gate is an independently reviewed diff, clean pinned CI, matching
+5. Before recommending isolated package execution, require an independently reviewed diff, clean pinned CI, matching
    worker and scanner images, native runtime and host acceptance, and rollback
-   documentation. The repository version remains v1.205.1 until a release is cut.
+   documentation. Isolated package execution remains experimental in v1.206.0.
 
 ### Verification checkpoint
 
