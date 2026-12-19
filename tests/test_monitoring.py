@@ -44,6 +44,21 @@ def run_cli(args, timeout=120):
 # --- notification adapters: validation, payload shaping, HMAC and mock delivery ---
 base_cfg = {"notifications_enabled": True, "authorized": True}
 check(
+    "notifications require explicit boolean true for both opt-ins",
+    not validate_notification_config(
+        {"notifications_enabled": "yes", "authorized": True}, "https://alerts.example.test/hook"
+    )["allowed"]
+    and not validate_notification_config(
+        {"notifications_enabled": True, "authorized": "yes"}, "https://alerts.example.test/hook"
+    )["allowed"]
+    and not validate_notification_config(
+        {"notifications_enabled": 1, "authorized": True}, "https://alerts.example.test/hook"
+    )["allowed"]
+    and not validate_notification_config(
+        {"notifications_enabled": True, "authorized": 1}, "https://alerts.example.test/hook"
+    )["allowed"],
+)
+check(
     "notifications still disabled by default and require authorization",
     not validate_notification_config(None, "https://alerts.example.test/hook")["allowed"]
     and not validate_notification_config(
@@ -146,6 +161,48 @@ check(
     and sent[0][2]["X-Repobeagle-Signature"].startswith("sha256="),
     note,
 )
+secret_dest = "https://hooks.slack.com/services/T000/B000/SECRET-TOKEN"
+redacted_note = notifications.deliver(
+    {**base_cfg, "adapter": "slack"},
+    secret_dest,
+    result,
+    now=1700000000,
+    sender=lambda dest, body, headers: 204,
+)
+check(
+    "delivery notes redact webhook paths and tokens",
+    redacted_note["sent"] is True
+    and redacted_note["destination"] == "https://hooks.slack.com/…"
+    and "SECRET-TOKEN" not in json.dumps(redacted_note),
+    redacted_note,
+)
+check(
+    "validation notes redact the destination",
+    "SECRET-TOKEN"
+    not in json.dumps(validate_notification_config({**base_cfg, "adapter": "slack"}, secret_dest)),
+)
+check(
+    "delivery errors redact raw exception messages and URLs",
+    (lambda failed: failed["sent"] is False and "SECRET-TOKEN" not in json.dumps(failed))(
+        notifications.deliver(
+            {**base_cfg, "adapter": "slack"},
+            secret_dest,
+            result,
+            now=1700000000,
+            sender=lambda *_: (_ for _ in ()).throw(
+                RuntimeError("failed posting to " + secret_dest)
+            ),
+        )
+    ),
+)
+try:
+    notifications._NoRedirectHandler().redirect_request(
+        None, None, 302, "Found", {}, "https://evil.example.test/hook"
+    )
+    redirect_refused = False
+except notifications.NotificationError:
+    redirect_refused = True
+check("notification redirects are refused", redirect_refused)
 check(
     "disabled config never calls the sender",
     notifications.deliver(

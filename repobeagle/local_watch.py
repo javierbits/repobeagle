@@ -259,7 +259,7 @@ class LocalWatch:
             except Exception as ex:
                 return {
                     "sent": False,
-                    "reason": f"notification failed: {type(ex).__name__}: {ex}",
+                    "reason": f"notification failed: {type(ex).__name__}",
                 }
         return deliver_notification(
             self.notification_config,

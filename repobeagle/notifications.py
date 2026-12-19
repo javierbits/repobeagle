@@ -30,15 +30,36 @@ class NotificationError(ValueError):
     """An external notification request is invalid or not authorized."""
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects so webhook tokens are never forwarded to another host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise NotificationError("notification redirects are refused")
+
+
+def _redact_destination(destination: str | None) -> str:
+    """Return scheme://host only; webhook paths/queries often embed secrets."""
+    if not destination:
+        return ""
+    try:
+        u = urllib.parse.urlsplit(str(destination))
+        host = u.hostname or ""
+        if u.port and u.port not in (80, 443):
+            host = f"{host}:{u.port}"
+        return f"{u.scheme}://{host}/…" if (u.path or u.query) else f"{u.scheme}://{host}"
+    except Exception:
+        return "[redacted]"
+
+
 def validate_notification_config(
     config: Mapping[str, Any] | None, destination: str | None
 ) -> dict[str, Any]:
     """Destination safeguards and explicit authorization for external notifications."""
-    if not config:
+    if not isinstance(config, Mapping) or not config:
         return {"allowed": False, "reason": "external notifications disabled by default"}
-    if not config.get("notifications_enabled"):
+    if config.get("notifications_enabled") is not True:
         return {"allowed": False, "reason": "notifications not enabled"}
-    if not config.get("authorized"):
+    if config.get("authorized") is not True:
         return {"allowed": False, "reason": "explicit notification authorization required"}
     if not destination:
         return {"allowed": False, "reason": "notification destination not configured"}
@@ -88,7 +109,7 @@ def validate_notification_config(
     return {
         "allowed": True,
         "reason": "authorized",
-        "destination": destination,
+        "destination": _redact_destination(destination),
         "adapter": adapter,
     }
 
@@ -172,7 +193,8 @@ def build_request(
 
 def _default_send(destination: str, body: bytes, headers: dict[str, str], timeout: float) -> int:
     req = urllib.request.Request(destination, data=body, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    opener = urllib.request.build_opener(_NoRedirectHandler())
+    with opener.open(req, timeout=timeout) as resp:
         return int(getattr(resp, "status", 200))
 
 
@@ -202,7 +224,7 @@ def deliver(
             "sent": 200 <= status < 300,
             "status": status,
             "adapter": adapter,
-            "destination": str(destination),
+            "destination": _redact_destination(destination),
         }
     except Exception as ex:
-        return {"sent": False, "reason": f"notification failed: {type(ex).__name__}: {ex}"}
+        return {"sent": False, "reason": f"notification failed: {type(ex).__name__}"}
