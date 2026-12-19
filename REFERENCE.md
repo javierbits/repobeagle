@@ -35,6 +35,32 @@ flowchart LR
 
 Set `BEAGLE_IMAGE` to use a different tag (e.g. `ghcr.io/javierbits/repobeagle:latest` for the newest main build).
 
+### Diagnose and update an installation
+
+Run `repobeagle doctor` to see which scanner path is usable, whether the
+configured Docker image is available and which host tools are on PATH.
+`repobeagle doctor --json` exposes the same checks to scripts. Exit 1 indicates
+a missing prerequisite, limited local coverage or a mismatched release image.
+A missing optional host tool alone does not fail a Docker installation.
+These checks query Docker and PATH without pulling images or scanning a target.
+They do not verify signatures, credentials or runtime isolation.
+
+`repobeagle update --check` checks GitHub for a published release. It exits 10
+when an upgrade is available, 0 when current and 1 when the answer is unknown.
+The last case includes GitHub rate limiting.
+
+For an installation made with `./install.sh`, run `repobeagle update`, then
+`repobeagle --version`. The updater fast-forwards the checkout and installs its
+new VERSION, even if the release lookup failed. A stale branch or missing VERSION
+cannot advance the wrapper to an incompatible image. If the wrapper still points
+to an older release after a previous update, run `./install.sh` from the updated
+checkout. Check any explicit `BEAGLE_IMAGE` override first. A successful image
+refresh can remove older version tags from the official repository. Custom images,
+newer tags and the active image are excluded from cleanup.
+
+For pipx, pip or standalone binaries, update the package or replace the binary
+through the original installation method.
+
 ### Light mode (pipx / pip, no Docker) — Linux and macOS
 The image stays the recommended, hardened path. For hosts that cannot run Docker (CI runners, macOS laptops, airgapped analysis boxes) the scanner is also a normal Python package (stdlib only):
 
@@ -211,6 +237,7 @@ repobeagle mcp
 repobeagle db [--update] [dir]
 repobeagle --version | version
 repobeagle --list-personas
+repobeagle doctor [--json]
 repobeagle update [--check]
 ```
 `repobeagle explain` takes a report produced by `scan --json` and prints the threshold arithmetic behind its verdict — which profile threshold was met, the margin to the next tier, and the largest rule contributors. It never re-scans and touches no network, so it works on a report someone shared with you.

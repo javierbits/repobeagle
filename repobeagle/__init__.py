@@ -55,7 +55,6 @@ from .cli import (
     _pull_image,
     _repo_slug,
     _repo_url,
-    _retarget_wrapper,
     _trend_count,
     _trend_entry,
     _trend_get,

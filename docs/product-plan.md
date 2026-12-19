@@ -195,3 +195,30 @@ privacy and rescan checks. Before recommending a particular model, compare
 judged and unjudged reports on labelled held-out examples with a pinned model.
 Track additional correct blocks, erroneous blocks, invalid responses and
 latency per action. The loopback protocol tests do not establish model accuracy.
+
+### Follow-up 1 · Update reliability and diagnostics
+
+The v1.206.0 installer could export the previous image tag into its own upgrade.
+The fix belongs in both the CLI and install.sh because the first upgrade runs
+the old CLI against a newly pulled installer. Keep the compatibility test in
+tests/test_update.py until those wrappers are retired. A versioned wrapper
+must match the checkout before the installer migrates its pin. If Git cannot
+fast-forward, resolve the checkout first. For an older installation that has
+already updated the checkout, rerun ./install.sh and compare both version lines.
+
+Verification sequence for the next maintainer
+
+1. Run python3 tests/test_update.py, python3 tests/test_privacy.py and the
+   offline suite. Run doctor with and without Docker, and inspect its JSON.
+2. In a disposable checkout, start from v1.206.0 with a private BEAGLE_BIN
+   and BEAGLE_HOME. Test the old wrapper against the next release. Check that
+   the new CLI and image versions agree. Confirm the original Docker image
+   remains available on failure. Use a disposable daemon for cleanup checks.
+3. Main's self-scan now resolves the published toolchain tag. The tag scan
+   depends on image build, signature and smoke test by digest. During release,
+   confirm the main scan uses an existing release and the tag scan runs only
+   after the new image succeeds. Verify the signed report, binaries and Docker
+   image before marking a draft as latest.
+4. The next CLI milestone is shorthand targets. Keep explicit scan commands
+   stable and require identical requested actions, findings and exit codes.
+   Include ambiguous local paths, private repositories and registry references.

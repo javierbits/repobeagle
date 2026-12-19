@@ -9369,31 +9369,9 @@ def update_available(force=False):
 def _pull_image(tag):
     if not tag:
         return False
-    if not docker_available():
-        print("[repobeagle] docker unavailable: skipped image pull")
-        return False
     ref = f"ghcr.io/javierbits/repobeagle:{tag}"
     print(f"[repobeagle] pulling {ref}")
     return subprocess.call(["docker", "pull", ref]) == 0
-
-
-def _retarget_wrapper(tag):
-    """Point an installed wrapper at another image tag (only its default; BEAGLE_IMAGE still wins)."""
-    wrapper = Path(os.environ.get("BEAGLE_BIN", os.path.expanduser("~/.local/bin"))) / "repobeagle"
-    try:
-        text = wrapper.read_text(encoding="utf-8")
-    except OSError:
-        return False
-    line = f'export BEAGLE_IMAGE="${{BEAGLE_IMAGE:-ghcr.io/javierbits/repobeagle:{tag}}}"'
-    new = re.sub(r"(?m)^export BEAGLE_IMAGE=.*$", lambda m: line, text)
-    if new == text:
-        return False
-    try:
-        wrapper.write_text(new, encoding="utf-8")
-    except OSError:
-        return False
-    print(f"[repobeagle] wrapper default image set to {tag}")
-    return True
 
 
 def _cleanup_old_images(keep, target):
@@ -9435,54 +9413,153 @@ def _cleanup_old_images(keep, target):
 def _disk_version(repo):
     try:
         return (repo / "VERSION").read_text(encoding="utf-8").strip().lstrip("v")
-    except OSError:
+    except (OSError, UnicodeError):
         return ""
+
+
+def _managed_image(image):
+    """Recognize version tags written by install.sh, including legacy wrappers."""
+    return bool(
+        re.fullmatch(r"ghcr\.io/(?:javierbits|jvr0x)/repobeagle:v[0-9]+\.[0-9]+\.[0-9]+", image)
+    )
+
+
+def _wrapper_pin(repo, image):
+    if not _managed_image(image):
+        return False
+    wrapper = Path(os.environ.get("BEAGLE_BIN", os.path.expanduser("~/.local/bin"))) / "repobeagle"
+    try:
+        with wrapper.open(encoding="utf-8") as handle:
+            lines = handle.read(8192).splitlines()
+    except (OSError, UnicodeError):
+        return False
+    return (
+        f'export BEAGLE_IMAGE="${{BEAGLE_IMAGE:-{image}}}"' in lines
+        and f'exec python3 "{repo}/repobeagle.py" "$@"' in lines
+    )
 
 
 def cmd_update(a):
     repo = Path(__file__).resolve().parent.parent
     try:
         latest = latest_release()
+        new = _parse_ver(latest)
     except Exception:
-        latest = ""
+        latest, new = "", None
+    cur = _parse_ver(VERSION)
     if a.check:
         print(f"installed: {VERSION}")
-        print(f"latest:    {latest or 'unknown'}")
-        new = _parse_ver(latest)
-        return 10 if new and _parse_ver(VERSION) and new > _parse_ver(VERSION) else 0
-    new, cur = _parse_ver(latest), _parse_ver(VERSION)
-    stale = bool(new and cur and new > cur)
-    rc = 0
-    if (repo / ".git").exists() and shutil.which("git"):
-        print(f"[repobeagle] pulling {repo}")
-        subprocess.call(["git", "-C", str(repo), "pull", "--ff-only"])
+        print(f"latest:    {latest if new else 'unknown'}")
+        if not new or not cur:
+            return 1
+        return 10 if new > cur else 0
+    if not new:
+        print(
+            "[repobeagle] release lookup unavailable. Checking the local checkout.", file=sys.stderr
+        )
     installer = repo / "install.sh"
-    if stale and installer.exists():
-        print(f"[repobeagle] installing {latest}")
-        rc = subprocess.call(["bash", str(installer)])
-    tag = latest or RELEASE
-    pulled = _pull_image(tag)
-    disk = _parse_ver(_disk_version(repo))
-    if (stale and (disk is None or disk < new)) or image_problem():
-        # stale/unreadable checkout, stale handle, or the wrapper's tag is wrong
-        _retarget_wrapper(tag)
-    if pulled and rc == 0:
-        keep = {f"ghcr.io/javierbits/repobeagle:{tag}"}
-        env_image = os.environ.get("BEAGLE_IMAGE")
-        if env_image:
-            keep.add(env_image)
-        _cleanup_old_images(keep, tag)
-    if not stale:
-        print(f"[repobeagle] up to date ({VERSION})" + ("; image refreshed" if pulled else ""))
-    elif not installer.exists():
+    if (repo / ".git").exists() and installer.is_file():
+        if not shutil.which("git"):
+            print("[repobeagle] git is required to update this checkout", file=sys.stderr)
+            return 1
+        print(f"[repobeagle] pulling {repo}")
+        rc = subprocess.call(["git", "-C", str(repo), "pull", "--ff-only"])
+        if rc:
+            print("[repobeagle] git pull failed. The wrapper was left unchanged.", file=sys.stderr)
+            return rc
+    disk_version = _disk_version(repo)
+    disk = _parse_ver(disk_version)
+    stale = bool(new and cur and new > cur)
+    if installer.is_file():
+        if not disk or not cur or disk < cur or (new and disk < new):
+            print(
+                "[repobeagle] checkout is missing a current VERSION. Check your branch before reinstalling.",
+                file=sys.stderr,
+            )
+            return 1
+        tag = f"v{disk_version}"
+        inherited = os.environ.get("BEAGLE_IMAGE", "")
+        managed = _wrapper_pin(repo, inherited)
+        if disk > cur or (managed and image_problem()):
+            # A generated wrapper exports its default into the child process.
+            # Let install.sh read the new VERSION instead of baking the old tag back in.
+            env = os.environ.copy()
+            if managed:
+                env.pop("BEAGLE_IMAGE", None)
+            print(f"[repobeagle] installing {tag}")
+            rc = subprocess.call(["bash", str(installer)], env=env)
+            if rc:
+                print(
+                    "[repobeagle] installation failed. Retry ./install.sh from the checkout.",
+                    file=sys.stderr,
+                )
+                return rc
+            if (not inherited or managed) and docker_available():
+                _cleanup_old_images({inherited, f"ghcr.io/javierbits/repobeagle:{tag}"}, tag)
+            print(
+                f"[repobeagle] installed {tag}. Run repobeagle --version to confirm the active image."
+            )
+            return 0
+    elif stale:
         print(
-            f"[repobeagle] code is still {VERSION}; run ./install.sh in your checkout to update the CLI"
+            f"[repobeagle] {latest} is available. Upgrade with your package manager or download the new binary.",
+            file=sys.stderr,
         )
-    if os.environ.get("BEAGLE_IMAGE"):
-        print(
-            f"[repobeagle] note: BEAGLE_IMAGE={os.environ['BEAGLE_IMAGE']} overrides the wrapper default"
+        return 1
+    if not new:
+        return 1
+    if IMAGE == f"ghcr.io/javierbits/repobeagle:{RELEASE}" and docker_available():
+        if not _pull_image(RELEASE):
+            print("[repobeagle] image refresh failed", file=sys.stderr)
+            return 1
+        _cleanup_old_images({IMAGE, f"ghcr.io/javierbits/repobeagle:{RELEASE}"}, RELEASE)
+    print(f"[repobeagle] up to date ({VERSION})")
+    return 0
+
+
+def cmd_doctor(a):
+    """Inspect local prerequisites without updating, installing or running a scan."""
+    docker = docker_available()
+    ready = docker and docker_ok()
+    tools = {
+        name: bool(shutil.which(name))
+        for name in ("git", "semgrep", "guarddog", "bandit", "gitleaks", "osv-scanner", "cosign")
+    }
+    issues = []
+    if _managed_image(IMAGE) and image_problem():
+        issues.append(
+            "The wrapper image differs from the CLI. Run ./install.sh from the updated checkout."
         )
-    return rc
+    if docker and not ready:
+        issues.append(
+            "Docker is reachable but the configured scanner image is missing. Pull it or run ./install.sh."
+        )
+    if not ready:
+        missing = [tool for tool in ("semgrep", "guarddog", "bandit") if not tools[tool]]
+        if missing:
+            issues.append("Local scan coverage is limited. Missing tools: " + ", ".join(missing))
+    if not tools["git"]:
+        issues.append("Install git to scan remote repositories.")
+    data = {
+        "version": VERSION,
+        "mode": "docker" if ready else "local",
+        "docker_available": docker,
+        "image_available": ready,
+        "image": IMAGE if _managed_image(IMAGE) else "custom",
+        "host_tools": tools,
+        "issues": issues,
+    }
+    if a.json:
+        print(json.dumps(data, indent=2))
+    else:
+        print(f"RepoBeagle {VERSION} · {data['mode']} scans")
+        print(f"  Docker daemon    {'available' if docker else 'unavailable'}")
+        print(f"  Scanner image    {data['image']} ({'available' if ready else 'unavailable'})")
+        print("  Host tools       " + (", ".join(k for k, v in tools.items() if v) or "none"))
+        print("  Missing on host  " + (", ".join(k for k, v in tools.items() if not v) or "none"))
+        for issue in issues:
+            print(f"  ! {issue}")
+    return int(bool(issues))
 
 
 MENU_GROUPS = (
@@ -9520,7 +9597,7 @@ MENU_GROUPS = (
     ),
     (
         "Setup",
-        ("update", "version"),
+        ("doctor", "update", "version"),
     ),
 )
 
@@ -10984,11 +11061,13 @@ def build_parser():
     fb.add_argument(
         "--no-open", action="store_true", help="only print the URL; do not launch a browser"
     )
+    doctor = sp.add_parser("doctor", help="check local installation, scanner image and host tools")
+    doctor.add_argument("--json", action="store_true", help="print machine-readable diagnostics")
     up = sp.add_parser("update", help="pull the latest release and reinstall")
     up.add_argument(
         "--check",
         action="store_true",
-        help="only report installed/latest and exit 10 when an update exists",
+        help="report installed/latest (exit 10 for an update, 1 if unknown)",
     )
     # Each subcommand's --help opens with the same sentence the menu shows.
     for sub_action in ap._actions:
@@ -11098,6 +11177,8 @@ def main():
         return cmd_web(a)
     if a.cmd == "db":
         return cmd_db(a)
+    if a.cmd == "doctor":
+        return cmd_doctor(a)
     if a.cmd == "update":
         return cmd_update(a)
     if a.cmd == "version":
