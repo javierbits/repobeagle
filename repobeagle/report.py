@@ -96,6 +96,196 @@ def _decision_heading(meta):
     return f"{action.upper()} · {_outcome_label(dec.get('outcome'))}{mode}"
 
 
+def _plain_evidence_id(f, index):
+    if isinstance(f, dict) and f.get("evidence_id"):
+        return str(f["evidence_id"])
+    return f"{_rule_of(f)}@{f.get('file', '?')}:{f.get('line', 0)}#{index}"
+
+
+def _plain_decisive(meta, findings, decision, limit=3):
+    """Human-readable decisive evidence: matched ids first, then the highest-severity findings."""
+    active = [f for f in findings if isinstance(f, dict) and not f.get("suppressed")]
+    by_id: dict[str, dict[str, Any]] = {}
+    for idx, f in enumerate(active):
+        by_id[_plain_evidence_id(f, idx)] = f
+    chosen: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for eid in decision.get("decisive_evidence_ids") or []:
+        found = by_id.get(str(eid))
+        if found is not None and id(found) not in seen:
+            chosen.append(found)
+            seen.add(id(found))
+    if not chosen:
+        ranked = sorted(
+            active,
+            key=lambda f: (
+                -SEV_ORDER.get(str(f.get("severity")), -1),
+                str(f.get("file") or ""),
+                int(f.get("line") or 0),
+                str(f.get("title") or ""),
+            ),
+        )
+        chosen = ranked[:limit]
+    lines = []
+    for f in chosen[:limit]:
+        loc = (
+            f"{f.get('file', '?')}:{f.get('line', 0)}"
+            if f.get("line")
+            else str(f.get("file") or "?")
+        )
+        tier = f" [{f['evidence']}]" if f.get("evidence") else ""
+        lines.append(
+            f"{str(f.get('severity', '?')).upper()} {f.get('title') or _rule_of(f)} ({loc}){tier}"
+        )
+    return lines
+
+
+def _plain_confidence(meta, decision):
+    """Deterministic confidence label from completeness, coverage, tools and required evidence."""
+    level = "high"
+    reasons = []
+
+    def lower(to):
+        nonlocal level
+        order = {"low": 0, "medium": 1, "high": 2}
+        if order[to] < order[level]:
+            level = to
+
+    if meta.get("complete") is False:
+        lower("low")
+        reasons.append("scan incomplete")
+    tiers = meta.get("tiers") if isinstance(meta.get("tiers"), dict) else {}
+    if tiers.get("mode") == "fast":
+        lower("low")
+        reasons.append("fast tier (reduced scope)")
+    cov: dict[str, Any] = meta.get("coverage") if isinstance(meta.get("coverage"), dict) else {}
+    files_scanned = cov.get("files_scanned")
+    files_total = cov.get("files_total")
+    pct = cov.get("bytes_scanned_pct")
+    if files_scanned == 0:
+        lower("low")
+        reasons.append("no source files inspected")
+    elif isinstance(pct, (int, float)):
+        if pct < 75:
+            lower("low")
+        elif pct < 95:
+            lower("medium")
+        reasons.append(f"{pct}% of source bytes covered")
+    elif cov:
+        lower("medium")
+        reasons.append("coverage unavailable")
+    else:
+        lower("medium")
+        reasons.append("coverage not reported")
+    if files_scanned is not None and files_total is not None:
+        reasons.append(f"{files_scanned}/{files_total} files inspected")
+    skipped_raw = cov.get("skipped")
+    skipped: dict[str, Any] = skipped_raw if isinstance(skipped_raw, dict) else {}
+    unread = sum(int(n) for k, n in skipped.items() if isinstance(n, int) and k != "unsupported")
+    if unread:
+        lower("medium")
+        reasons.append(f"{unread} file(s) not read")
+    tools = meta.get("tools") if isinstance(meta.get("tools"), dict) else {}
+    degraded = sorted(
+        str(k) for k, v in tools.items() if isinstance(v, dict) and v.get("ok") is False
+    )
+    if degraded:
+        lower("medium")
+        reasons.append("tool(s) unavailable or failed: " + ", ".join(degraded))
+    ev = meta.get("evidence") if isinstance(meta.get("evidence"), dict) else {}
+    if ev.get("required") and not ev.get("sufficient"):
+        lower("low")
+        reasons.append(f"required evidence tier {ev['required']} not reached")
+    outcome = str((decision or {}).get("outcome") or "")
+    if outcome == "INSUFFICIENT":
+        lower("low")
+        reasons.append("required evidence missing for the requested action")
+    elif outcome == "REVIEW":
+        lower("medium")
+        reasons.append("warnings need explicit review")
+    if ev.get("strongest"):
+        reasons.append(f"strongest evidence: {ev['strongest']}")
+    if not reasons:
+        reasons.append("complete scan; tools ran normally")
+    return level, "; ".join(reasons)
+
+
+def plain_assessment(meta, findings, verdict, why, counts):
+    """Plain-English summary shared by console and HTML output; pure and deterministic."""
+    meta = meta if isinstance(meta, dict) else {}
+    findings = [f for f in (findings or []) if isinstance(f, dict)]
+    safety = safety_block({"meta": meta})
+    problem = safety_schema_problem({"meta": meta}) if safety else None
+    decision = None
+    action = ""
+    enforced = bool(safety and safety.get("enforcement") == "enforced")
+    if safety and not problem:
+        action = str(safety.get("requested_action") or "")
+        if enforced:
+            decision = dict(safety_decisions({"meta": meta})).get(action)
+    outcome = str((decision or {}).get("outcome") or "")
+    if decision and outcome in ("ALLOW", "REVIEW", "BLOCK", "INSUFFICIENT"):
+        codes = ", ".join(str(x) for x in decision.get("reason_codes") or [])
+        missing = ", ".join(str(x) for x in decision.get("missing_checks") or [])
+        if outcome == "ALLOW":
+            summary = (
+                f"Allowed to {action}: required evidence passed for this exact subject and policy."
+            )
+        elif outcome == "REVIEW":
+            summary = f"Review before you {action}: warnings need explicit acceptance for this exact subject."
+        elif outcome == "BLOCK":
+            summary = f"Do not {action}: blocking evidence or policy denied it" + (
+                f" ({codes})." if codes else "."
+            )
+        else:
+            summary = f"Cannot confirm it is safe to {action}: " + (
+                f"missing {missing}." if missing else f"{codes or 'required evidence is missing'}."
+            )
+    else:
+        label = str(verdict or "UNKNOWN")
+        if label == "RED":
+            summary = "Do not trust this target without review: critical findings were confirmed."
+        elif label == "YELLOW":
+            summary = "Review before use: warnings were found in the inspected scope."
+        elif label == "GREEN":
+            summary = "No blocking findings in the inspected scope."
+        else:
+            summary = "No verdict was produced for this target."
+        if (meta.get("coverage") or {}).get("files_scanned") == 0:
+            summary += " No source files were inspected, so this does not cover source."
+        if problem:
+            summary += f" ({problem})"
+    decisive = _plain_decisive(meta, findings, decision or {})
+    if not decisive:
+        missing = ", ".join(str(x) for x in (decision or {}).get("missing_checks") or [])
+        decisive_note = (
+            f"none recorded; missing checks: {missing}"
+            if missing
+            else "no finding matched the decisive rules"
+        )
+    else:
+        decisive_note = ""
+    confidence, confidence_reason = _plain_confidence(meta, decision)
+    remediation = str((decision or {}).get("next_step") or "")
+    if not remediation:
+        ranked = sorted(
+            [f for f in findings if not f.get("suppressed") and f.get("remediation")],
+            key=lambda f: (-SEV_ORDER.get(str(f.get("severity")), -1), str(f.get("file") or "")),
+        )
+        if ranked:
+            remediation = str(ranked[0]["remediation"])
+    if not remediation:
+        remediation = str((meta.get("safety") or {}).get("next_step") or "")
+    return {
+        "summary": summary,
+        "decisive": decisive,
+        "decisive_note": decisive_note,
+        "confidence": confidence,
+        "confidence_reason": confidence_reason,
+        "remediation": remediation,
+    }
+
+
 def _behaviour_lines(caps):
     """Bounded summaries of existing graph evidence. Never echo commands or resources."""
     explanations = caps.get("explanations") if isinstance(caps, dict) else None
@@ -344,6 +534,24 @@ def html_report(d):
     cov = meta.get("coverage")
     if isinstance(cov, dict) and cov.get("bytes_scanned_pct") is not None:
         facts.append(f"source coverage: {cov['bytes_scanned_pct']}%")
+    plain = plain_assessment(meta, fs, verdict, d.get("why"), c)
+    plain_rows = (
+        "".join(f"<li>{escape(str(line))}</li>" for line in plain["decisive"])
+        or f"<li>{escape(plain['decisive_note'])}</li>"
+    )
+    plain_html = (
+        "<section class='plain'>"
+        f"<h2>Summary</h2><p>{escape(plain['summary'])}</p>"
+        f"<p><strong>Decisive evidence</strong></p><ul>{plain_rows}</ul>"
+        f"<p><strong>Confidence:</strong> {escape(plain['confidence'])} — "
+        f"{escape(plain['confidence_reason'])}</p>"
+        + (
+            f"<p><strong>What to do:</strong> {escape(plain['remediation'])}</p>"
+            if plain["remediation"]
+            else ""
+        )
+        + "</section>"
+    )
     paths = "".join(
         f"<li><code>{escape(line)}</code></li>"
         for line in _behaviour_lines(meta.get("capabilities"))
@@ -409,6 +617,7 @@ def html_report(d):
             if safety_schema_problem(d)
             else ""
         )
+        + plain_html
         + paths_html
         + safety_html
         + (f"<h2>Notes</h2><ul>{notes}</ul>" if notes else "")
@@ -607,7 +816,6 @@ def render_report(
     print(C("1", f"\nRepoBeagle {VERSION}  |  {meta['target']}"))
     heading = _decision_heading(meta)
     if heading:
-        selected = meta["safety"]["decisions"].get(meta["safety"]["requested_action"], {})
         print(C("1", heading))
         judge = meta.get("judge")
         if isinstance(judge, dict) and judge.get("status") in (
@@ -618,8 +826,17 @@ def render_report(
             "skipped",
         ):
             print(f"  Action judge — {judge['status']}")
-        if selected.get("next_step"):
-            print(f"  Next step — {selected['next_step']}")
+    plain = plain_assessment(meta, findings, v, why, counts)
+    print(C("1", f"  Summary — {plain['summary']}"))
+    if plain["decisive"]:
+        print("  Decisive evidence:")
+        for line in plain["decisive"]:
+            print(f"    - {line}")
+    else:
+        print(f"  Decisive evidence — {plain['decisive_note']}")
+    print(f"  Confidence — {plain['confidence']}: {plain['confidence_reason']}")
+    if plain["remediation"]:
+        print(f"  What to do — {plain['remediation']}")
     if (meta.get("coverage") or {}).get("files_scanned") == 0:
         print(C("1", "  No source files inspected. Risk color alone cannot authorize use."))
     persona = (meta.get("persona") or {}).get("name")

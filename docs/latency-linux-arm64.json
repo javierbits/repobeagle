@@ -1,0 +1,130 @@
+{
+  "decisions_parity": true,
+  "machine": "aarch64",
+  "offline_flags": [
+    "--no-docker",
+    "--no-osv",
+    "--no-trust",
+    "--no-color"
+  ],
+  "platform": "Linux-7.0.0-1019-nvidia-aarch64-with-glibc2.39",
+  "python": "3.12.13",
+  "repeats": 30,
+  "results": {
+    "cached_scan": {
+      "cold": {
+        "cache": "miss",
+        "ms": 190.46
+      },
+      "verdict_match": true,
+      "warm": {
+        "max_ms": 100.01,
+        "median_ms": 84.89,
+        "min_ms": 77.97,
+        "p95_ms": 98.76,
+        "samples": 30
+      },
+      "warm_cache_states": [
+        "hit"
+      ],
+      "warm_verdicts": [
+        "GREEN"
+      ]
+    },
+    "consumer_decision": {
+      "cold_decision": {
+        "action": "install",
+        "missing_checks": [
+          "dependency-closure",
+          "static-scanners"
+        ],
+        "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "REQUIRED_CHECK_FAILED"
+        ],
+        "verdict": "RED"
+      },
+      "cold_ms": 166.02,
+      "parity": true,
+      "warm": {
+        "max_ms": 102.95,
+        "median_ms": 83.75,
+        "min_ms": 76.06,
+        "p95_ms": 98.07,
+        "samples": 30
+      },
+      "warm_cache_states": [
+        "hit"
+      ],
+      "warm_decision": {
+        "action": "install",
+        "missing_checks": [
+          "dependency-closure",
+          "static-scanners"
+        ],
+        "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "REQUIRED_CHECK_FAILED"
+        ],
+        "verdict": "RED"
+      }
+    },
+    "policy_invalidation": {
+      "allow_cache": "miss",
+      "allow_decision": {
+        "action": "execute",
+        "missing_checks": [
+          "dependency-closure",
+          "static-checks"
+        ],
+        "next_step": "Provide the missing required evidence for execute: dependency-closure, static-checks.",
+        "outcome": "INSUFFICIENT",
+        "reason_codes": [
+          "CHECK_MISSING"
+        ],
+        "verdict": "GREEN"
+      },
+      "allow_ms": 186.16,
+      "deny_cache": "miss",
+      "deny_decision": {
+        "action": "execute",
+        "missing_checks": [
+          "dependency-closure",
+          "static-checks"
+        ],
+        "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+        "outcome": "BLOCK",
+        "reason_codes": [
+          "POLICY_DENIED"
+        ],
+        "verdict": "GREEN"
+      },
+      "deny_ms": 141.21,
+      "invalidated": true
+    },
+    "scan_worker": {
+      "errors": [],
+      "per_request": {
+        "max_ms": 205.77,
+        "median_ms": 43.07,
+        "min_ms": 32.64,
+        "p95_ms": 205.77,
+        "samples": 10
+      },
+      "requests": 10,
+      "verdicts": [
+        "GREEN"
+      ]
+    },
+    "version": {
+      "max_ms": 68.76,
+      "median_ms": 55.27,
+      "min_ms": 48.46,
+      "p95_ms": 64.31,
+      "samples": 30
+    }
+  },
+  "version": "v1.206.0"
+}
