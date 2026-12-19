@@ -3002,6 +3002,7 @@ def run_agent_checks(root, deadline=None, state=None):
             context = digest_json(
                 [
                     state.get("fact_workspace") or str(Path(root).resolve()),
+                    state.get("policy_digest") or "",
                     policy,
                     workspace,
                     core.MAX_FILE,

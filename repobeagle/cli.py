@@ -24,35 +24,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
-from .acquire import (
-    AcquireError,
-    AcquireRequest,
-    AcquireResult,
-    reverify_staged_result,
-    stage_manifest,
-)
-from .acquire import promote as acquire_promote
-from .acquisition_validation import canonical_model_identity, validate_get_result
-
-# --- cross-module imports ---
-from .attest import ingest as attest_ingest
-from .attest import normalize_slug as attest_slug
-from .audit import ECOSYSTEMS as AUDIT_ECOSYSTEMS
-from .audit import cmd_audit
 from .budgets import Budget
-from .card import SOURCES as CARD_SOURCES
-from .card import cmd_card
-from .cargo_adapter import (
-    CargoRegistry,
-    cargo_manifest,
-    parse_cargo_uri,
-    prepare_cargo_vendor,
-    prepare_offline_cargo,
-    reconcile_crate,
-    render_cargo_lock,
-    resolve_cargo,
-)
-from .compliance import cmd_compliance
 from .contracts import (
     ACTION_SET,
     OUTCOME_EXIT,
@@ -132,7 +104,6 @@ from .decisions import (
     decide,
     decide_all_actions,
 )
-from .dependencies import DependencyError
 from .evidence import build_ledger
 from .fetch import (
     GITHUB_REPO_RE,
@@ -155,10 +126,7 @@ from .fetch import (
 )
 from .freshness import age_seconds, human_age, parse_max_age, stale
 from .hook import cmd_hook
-from .index import cmd_index
-from .intelligence import IntelligenceStore
 from .local_inventory import InventoryError, LocalInventory
-from .local_watch import LocalWatch, render_scheduler_setup
 from .model_sources import (
     HFProvider,
     ModelScopeProvider,
@@ -169,26 +137,6 @@ from .model_sources import (
     inspect_remote_headers,
     parse_model_uri,
 )
-from .npm_adapter import (
-    NpmRegistry,
-    npm_manifest,
-    parse_npm_uri,
-    prepare_npm_private_env,
-    prepare_offline_npm,
-    reconcile_tarball,
-    resolve_npm,
-)
-from .oci_adapter import (
-    OCIRegistry,
-    export_oci_layout,
-    fetch_attestations_and_signatures,
-    inspect_image,
-    inspect_layers,
-    oci_manifest,
-    parse_oci_uri,
-    prepare_offline_oci,
-)
-from .org import cmd_org
 from .owners import load_codeowners
 from .owners import matches as owner_matches
 from .owners import route as route_owners
@@ -199,28 +147,6 @@ from .policy_context import (
     resolve_policy_context,
     target_annotations,
 )
-from .pypi_adapter import (
-    PyPIRegistry,
-    normalize_name,
-    parse_pypi_uri,
-    prepare_offline_pypi,
-    prepare_pypi_private_env,
-    pypi_manifest,
-    reconcile_wheel,
-    resolve_pypi,
-)
-from .receipts import (
-    CanonicalizationError,
-    LocalKeySigner,
-    TrustStore,
-    build_receipt_payload,
-    canonical_json_bytes,
-    issue_receipt,
-    load_signer,
-    verify_bundle_file,
-)
-from .recheck import recheck as recheck_inventory
-from .release import cmd_release
 from .report import (
     _WORKDIRS,
     ACTIONS,
@@ -237,60 +163,12 @@ from .report import (
     sarif_report,
     sbom_report,
 )
-from .rules.agent import run_agent_checks, run_model_checks, trust_signals
-from .rules.privacy import RULESET
-from .rules.version import RULESET_HISTORY, RULESET_VERSION
-from .runners import (
-    argv_digest,
-    bind_runner,
-    environment_digest,
-    execute_bound,
-    make_lease,
-    parse_runner_invocation,
-    runtime_identity_for_argv,
-)
 from .safety_report import (
     _capabilities_list,
     attach_safety_to_report,
     build_safety_block,
     decision_table,
     render_decision_table,
-)
-from .scanners import (
-    FAST_SKIPPED_STAGES,
-    REGISTRY_TTL,
-    ScanFailure,
-    _cache_root,
-    _registry_cache_path,
-    _registry_fetch,
-    _run,
-    ai_demote,
-    ai_review,
-    ai_triage,
-    analysis_cache_key,
-    build_trace_command,
-    cache_load,
-    cache_store,
-    detect_install_commands,
-    detect_isolation_runtime,
-    env,
-    inner,
-    osv_db_info,
-    osv_db_warning,
-    run_trace,
-    scan_capabilities,
-    scan_coverage,
-    scan_json_report,
-    scan_osv,
-    scan_release_assets,
-    tool_version,
-    tree_digest,
-    verify_deps,
-)
-from .sources import (
-    SourceError,
-    manifest_from_git_resolution,
-    resolve_git_source,
 )
 from .store import Store, StoreError
 from .transport import FetchPolicy, Response, Transport
@@ -309,6 +187,47 @@ def _cmd_serve(a):
     from .service import cmd_serve
 
     return cmd_serve(a)
+
+
+def run_trace(*args, **kwargs):
+    """Lazy scanner entrypoint; tests may replace cli.run_trace directly."""
+    from .scanners import run_trace as impl
+
+    return impl(*args, **kwargs)
+
+
+def detect_isolation_runtime(*args, **kwargs):
+    """Lazy isolation probe; tests may replace cli.detect_isolation_runtime directly."""
+    from .scanners import detect_isolation_runtime as impl
+
+    return impl(*args, **kwargs)
+
+
+def _progress_reset(path):
+    if not path or path == "-":
+        return
+    try:
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("", encoding="utf-8")
+    except OSError as ex:
+        print(f"[repobeagle] progress: {ex}", file=sys.stderr)
+
+
+def _progress_event(path, event, **fields):
+    if not path:
+        return
+    record = {"event": event, **fields}
+    line = json.dumps(record, sort_keys=True)
+    try:
+        if path == "-":
+            print(line, file=sys.stderr, flush=True)
+        else:
+            with Path(path).open("a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+                fh.flush()
+    except OSError as ex:
+        print(f"[repobeagle] progress: {ex}", file=sys.stderr)
 
 
 # --- Feedback loop: prefilled, re-redacted GitHub issue ------------------------------
@@ -801,6 +720,8 @@ def _capability_sets(report):
 
 def version_review(a):
     """Scans two refs of one repository and reports only what changed; exits 1 on new findings at/above --min-severity."""
+    from .scanners import ScanFailure, scan_json_report
+
     old_target, old_ref = _ref_target(a.old)
     new_target, new_ref = _ref_target(a.new)
     if old_target != new_target:
@@ -1803,6 +1724,95 @@ def mcp_scan(a, *, server=None):
     }
 
 
+def _mcp_evaluate_contract(a, digest, action, facts, scope="read-only"):
+    """Evaluate one action, optionally reusing a signed verdict with fresh policy resolution."""
+    cache_dir = getattr(a, "verdict_cache", None)
+    key_file = getattr(a, "verdict_key", None)
+    if bool(cache_dir) != bool(key_file):
+        raise ValueError("--verdict-cache and --verdict-key must be given together")
+    if not cache_dir or not key_file:
+        return _mcp_contract(a, digest, action, facts, scope=scope)
+    cache_dir = str(cache_dir)
+    key_file = str(key_file)
+    from .contracts import digest_of
+    from .verdict_cache import (
+        SignedVerdictCache,
+        public_key_for_key_file,
+        signer_for_key_file,
+    )
+
+    try:
+        ctx = resolve_policy_context(consumer=True, **_org_policy_kwargs(a))
+    except PolicyError as ex:
+        return {
+            "decision": "INSUFFICIENT",
+            "action": action,
+            "subject_digest": digest,
+            "scope": scope,
+            "reason_codes": ["POLICY_INVALID"],
+            "policy_digest": "",
+            "remediation": f"Fix organization policy: {ex}",
+            "tenant": "default",
+            "reused": False,
+        }
+    cache = SignedVerdictCache(cache_dir)
+    public_key = public_key_for_key_file(key_file)
+    signer = signer_for_key_file(key_file)
+    scope_digest = digest_of(
+        {
+            "scope": scope,
+            "facts": facts,
+            "digest": digest,
+            "action": action,
+            "policy": ctx.digest,
+        }
+    )
+    hit = cache.get(
+        public_key=public_key,
+        subject_digest=digest,
+        policy_digest=ctx.digest,
+        action=action,
+        scope=scope,
+        scope_digest=scope_digest,
+    )
+    if hit.get("ok"):
+        dec = hit["decision"]
+        return {
+            "decision": dec.get("outcome"),
+            "action": action,
+            "subject_digest": digest,
+            "scope": scope,
+            "reason_codes": list(dec.get("reason_codes") or []),
+            "policy_digest": dec.get("policy_digest") or ctx.digest,
+            "remediation": dec.get("next_step") or "",
+            "tenant": ctx.organization or getattr(a, "org_tenant", None) or "default",
+            "hold": bool(ctx.hold_reason),
+            "reused": True,
+        }
+    decision = decide(action, {"digest": digest}, facts, ctx)
+    cache.put(
+        decision,
+        signer=signer,
+        subject_digest=digest,
+        policy_digest=ctx.digest,
+        action=action,
+        scope=scope,
+        scope_digest=scope_digest,
+    )
+    return {
+        "decision": decision.outcome,
+        "action": action,
+        "subject_digest": digest,
+        "scope": scope,
+        "reason_codes": list(decision.reason_codes),
+        "policy_digest": decision.policy_digest,
+        "remediation": decision.next_step,
+        "tenant": ctx.organization or getattr(a, "org_tenant", None) or "default",
+        "hold": bool(ctx.hold_reason),
+        "reused": False,
+    }
+
+
 def mcp_server(a):
     """JSON-RPC 2.0 over stdio (MCP): tools only, no prompts. stdlib only, never executes repo code."""
     for line in sys.stdin:
@@ -1866,7 +1876,7 @@ def mcp_server(a):
                     facts = args["facts"] if isinstance(args.get("facts"), dict) else {}
                     payload = {
                         "read_only": True,
-                        "contract": _mcp_contract(
+                        "contract": _mcp_evaluate_contract(
                             a,
                             digest,
                             action_req,
@@ -2314,6 +2324,11 @@ def head_report(
     annotations=None,
 ):
     """Metadata-only report for one target (GitHub contents API or a local dir). No clone, no scanners, no repo code."""
+    from .rules.agent import run_agent_checks
+    from .rules.privacy import RULESET
+    from .rules.version import RULESET_VERSION
+    from .scanners import scan_capabilities, scan_coverage
+
     m = GITHUB_REPO_RE.match(target)
     slug = (
         f"{m.group(1)}/{m.group(2)}"
@@ -2905,6 +2920,10 @@ def _inspect_package_runtime(staged, eco, private_env, vendor, digest):
 
 
 def _inspect_staged_distribution(eco, root_dist, result, store):
+    from .cargo_adapter import reconcile_crate
+    from .npm_adapter import reconcile_tarball
+    from .pypi_adapter import reconcile_wheel
+
     """Run the ecosystem's real structural reconciliation over verified staged bytes."""
     if result.state != "verified" or not getattr(result, "blobs", None):
         return None
@@ -3247,6 +3266,8 @@ def _model_get_facts(manifest, result, assessment, loader, store, request):
 
 
 def _get_result_from_doc(doc):
+    from .acquire import AcquireResult
+
     manifest = Manifest.from_dict(doc.get("manifest") or {})
     raw_state = doc.get("state")
     state = raw_state if isinstance(raw_state, str) and raw_state else "failed"
@@ -3318,6 +3339,48 @@ def _sanitize_staged_result(result, extra_gap=None):
 def cmd_get(a):
     """Acquire a model/package artifact to quarantine and assess requested actions."""
     import secrets
+
+    from .acquire import (
+        AcquireError,
+        AcquireRequest,
+        reverify_staged_result,
+        stage_manifest,
+    )
+    from .acquire import promote as acquire_promote
+    from .cargo_adapter import (
+        CargoRegistry,
+        cargo_manifest,
+        parse_cargo_uri,
+        resolve_cargo,
+    )
+    from .dependencies import DependencyError
+    from .npm_adapter import (
+        NpmRegistry,
+        npm_manifest,
+        parse_npm_uri,
+        resolve_npm,
+    )
+    from .oci_adapter import (
+        OCIRegistry,
+        export_oci_layout,
+        fetch_attestations_and_signatures,
+        inspect_image,
+        inspect_layers,
+        oci_manifest,
+        parse_oci_uri,
+        prepare_offline_oci,
+    )
+    from .pypi_adapter import (
+        PyPIRegistry,
+        parse_pypi_uri,
+        pypi_manifest,
+        resolve_pypi,
+    )
+    from .sources import (
+        SourceError,
+        manifest_from_git_resolution,
+        resolve_git_source,
+    )
 
     action = getattr(a, "action", None) or "download"
     if action not in ACTION_SET:
@@ -4390,6 +4453,8 @@ def _repo_url(value):
 
 def registry_repo(ecosystem, package):
     """Repository URL for a package from its registry's JSON API; cached with a TTL. Never executes the package."""
+    from .scanners import REGISTRY_TTL, _registry_cache_path, _registry_fetch
+
     cache = _registry_cache_path(ecosystem, package)
     try:
         ttl = int(os.environ.get("BEAGLE_REGISTRY_TTL", str(REGISTRY_TTL)))
@@ -4624,6 +4689,10 @@ def _model_get_argv(eco, argv, model_spec):
 
 def _verify_runner_closure(eco, resolution, offline, store):
     """Fail before preparing a partial environment, including on transitive mismatches."""
+    from .cargo_adapter import reconcile_crate
+    from .npm_adapter import reconcile_tarball
+    from .pypi_adapter import reconcile_wheel
+
     if not offline.get("ok") or offline.get("lock_digest") != resolution.digest():
         raise ValueError("unavailable or inconsistent offline dependency set")
     entries = offline.get("distributions") or []
@@ -4644,6 +4713,35 @@ def _verify_runner_closure(eco, resolution, offline, store):
 
 def _seal_runner_package(eco, argv, store, workdir, policy_ctx=None):
     """Resolve and seal a package runner's exact distribution; returns binding inputs or error."""
+    from .acquire import AcquireRequest, stage_manifest
+    from .cargo_adapter import (
+        CargoRegistry,
+        cargo_manifest,
+        parse_cargo_uri,
+        prepare_cargo_vendor,
+        prepare_offline_cargo,
+        render_cargo_lock,
+        resolve_cargo,
+    )
+    from .npm_adapter import (
+        NpmRegistry,
+        npm_manifest,
+        parse_npm_uri,
+        prepare_npm_private_env,
+        prepare_offline_npm,
+        resolve_npm,
+    )
+    from .pypi_adapter import (
+        PyPIRegistry,
+        normalize_name,
+        parse_pypi_uri,
+        prepare_offline_pypi,
+        prepare_pypi_private_env,
+        pypi_manifest,
+        resolve_pypi,
+    )
+    from .runners import parse_runner_invocation
+
     inv = parse_runner_invocation(argv)
     if inv.ambiguous or not inv.package:
         return None, inv.reason or "ambiguous invocation"
@@ -4802,6 +4900,10 @@ def _seal_runner_package(eco, argv, store, workdir, policy_ctx=None):
 
 
 def cmd_recheck(a):
+    from .intelligence import IntelligenceStore
+    from .receipts import TrustStore
+    from .recheck import recheck as recheck_inventory
+
     try:
         inv = LocalInventory(getattr(a, "inventory_db", None) or None)
     except Exception as ex:
@@ -4877,6 +4979,10 @@ def cmd_recheck(a):
 
 
 def cmd_local_watch(a):
+    from .intelligence import IntelligenceStore
+    from .local_watch import LocalWatch, render_scheduler_setup
+    from .receipts import TrustStore
+
     command = "repobeagle local-watch"
     if getattr(a, "print_scheduler", None):
         try:
@@ -5091,6 +5197,17 @@ def cmd_inventory(a):
 
 
 def cmd_receipt(a):
+    from .acquisition_validation import validate_get_result
+    from .receipts import (
+        CanonicalizationError,
+        LocalKeySigner,
+        build_receipt_payload,
+        canonical_json_bytes,
+        issue_receipt,
+        load_signer,
+        verify_bundle_file,
+    )
+
     sub = getattr(a, "receipt_cmd", None)
     if sub == "issue":
         signer = None
@@ -5731,6 +5848,8 @@ def cmd_receipt(a):
 
 
 def cmd_inspect(a):
+    from .scanners import build_trace_command, detect_install_commands
+
     """Separate isolated observation command; never runs during scan."""
     target = a.target
     result: dict[str, Any] = {
@@ -6099,6 +6218,17 @@ def _emit_run_result(a, payload):
 
 def cmd_run(a):
     """Install interceptor: scan the package behind a runner command, then run it (or refuse)."""
+    from .acquisition_validation import canonical_model_identity, validate_get_result
+    from .runners import (
+        argv_digest,
+        bind_runner,
+        environment_digest,
+        execute_bound,
+        make_lease,
+        parse_runner_invocation,
+        runtime_identity_for_argv,
+    )
+
     argv = list(a.command or [])
     if argv[:1] == ["--"]:
         argv = argv[1:]
@@ -7302,6 +7432,9 @@ def gate_report(
         if counts["GREEN"]
         else "unknown"
     )
+    from .rules.privacy import RULESET
+    from .rules.version import RULESET_VERSION
+
     new_red = [
         r["target"]
         for r in rows
@@ -7430,6 +7563,8 @@ def cmd_gate(a):
 
 def cmd_db(a):
     """Status or refresh of the local OSV database. Host-side only; the scan itself stays offline."""
+    from .scanners import _run, osv_db_info
+
     info = osv_db_info()
     if not a.update:
         print(f"OSV offline database: {info['path']}")
@@ -7722,6 +7857,29 @@ def cmd_ignore(a):
 
 
 def cmd_scan(a):
+    from .rules.agent import run_model_checks, trust_signals
+    from .rules.privacy import RULESET
+    from .rules.version import RULESET_VERSION
+    from .scanners import (
+        FAST_SKIPPED_STAGES,
+        _cache_root,
+        ai_demote,
+        ai_review,
+        ai_triage,
+        analysis_cache_key,
+        cache_load,
+        cache_store,
+        env,
+        inner,
+        osv_db_info,
+        scan_capabilities,
+        scan_osv,
+        scan_release_assets,
+        tool_version,
+        tree_digest,
+        verify_deps,
+    )
+
     print(
         banner(color_enabled(sys.stderr) and not a.no_color), file=sys.stderr
     )  # stderr keeps stdout reports clean
@@ -7760,6 +7918,14 @@ def cmd_scan(a):
             file=sys.stderr,
         )
         return 4
+    progress = getattr(a, "progress", None)
+    _progress_reset(progress)
+    _progress_event(
+        progress,
+        "start",
+        target=a.target,
+        action=requested_action if consumer else None,
+    )
     try:
         policy_ctx = resolve_policy_context(
             consumer=consumer,
@@ -7812,6 +7978,7 @@ def cmd_scan(a):
         src, how, commit = fetch_repo(
             a.target, work, getattr(a, "ref", None), getattr(a, "since", None)
         )
+        _progress_event(progress, "fetched", commit=commit, via=how)
         archive_summary = None
         try:
             archive_summary = json.loads((Path(work) / "archive.json").read_text(encoding="utf-8"))
@@ -7937,6 +8104,7 @@ def cmd_scan(a):
                         )
                         if cache_state != "disabled"
                         else None,
+                        policy_digest=policy_ctx.digest,
                         jobs=getattr(a, "jobs", 1),
                         fast=getattr(a, "fast", False),
                         secrets=getattr(a, "secrets", False),
@@ -7958,6 +8126,13 @@ def cmd_scan(a):
                         os.environ["BEAGLE_TRUSTED_SCANNER_CONFIG"] = _prev_trusted
             if cache_state == "miss" and res.get("complete", True):
                 cache_store(cache_key, res)
+        _progress_event(
+            progress,
+            "analysis",
+            state=cache_state,
+            key=cache_key[:12],
+            complete=bool(res.get("complete", True)),
+        )
         if not res.get("complete", True):
             analysis_complete = False
 
@@ -8334,6 +8509,9 @@ def cmd_scan(a):
                 "reason": "privacy-only mode keeps the findings privacy-only",
             }
         elif getattr(a, "attest", False):
+            from .attest import ingest as attest_ingest
+            from .attest import normalize_slug as attest_slug
+
             slug = attest_slug(getattr(a, "attest_repo", None) or a.target)
             if not slug:
                 notes.append(
@@ -8600,6 +8778,17 @@ def cmd_scan(a):
                 "safety decisions are advisory (use --consumer for enforcement)",
                 file=sys.stderr,
             )
+        if consumer:
+            requested_decision = safety_decisions[requested_action]
+            _progress_event(
+                progress,
+                "decision",
+                action=requested_action,
+                outcome=requested_decision.outcome,
+                reason_codes=list(requested_decision.reason_codes),
+            )
+        else:
+            _progress_event(progress, "decision", action=requested_action, outcome=None)
         render_report(
             meta,
             active,
@@ -8614,8 +8803,6 @@ def cmd_scan(a):
             group_by=getattr(a, "group_by", None),
             verbose=not consumer or getattr(a, "verbose", False) or a.all,
         )
-        if consumer:
-            requested_decision = safety_decisions[requested_action]
         report_data = {
             "version": VERSION,
             "verdict": v,
@@ -8645,6 +8832,14 @@ def cmd_scan(a):
         if a.json:
             Path(a.json).write_text(json.dumps(report_data, indent=2))
             print(f"[repobeagle] JSON written to {a.json}", file=sys.stderr)
+        _progress_event(
+            progress,
+            "report",
+            verdict=v,
+            complete=complete,
+            counts=counts,
+            seconds=meta["seconds"],
+        )
         if getattr(a, "html", None):
             Path(a.html).write_text(html_report(report_data))
             print(f"[repobeagle] HTML written to {a.html}", file=sys.stderr)
@@ -8707,6 +8902,8 @@ def cmd_scan(a):
 
 
 def _verify_rescan(a, d, slug, color):
+    from .scanners import env
+
     """Re-scans the report's pinned commit, with the report's image when recorded, and compares the normalized core.
 
     Returns an exit code (0 match, 1 failure, 3 mismatch) or None when the report has no pin.
@@ -8980,6 +9177,10 @@ def _verify_waivers(a, d, slug):
 
 def cmd_verify(a):
     """Check that a published badge report is authentic and current. Exits 0/1/2 (3 with --rescan mismatch)."""
+    from .rules.privacy import RULESET
+    from .rules.version import RULESET_HISTORY, RULESET_VERSION
+    from .scanners import osv_db_warning
+
     print(
         banner(color_enabled(sys.stderr) and not a.no_color), file=sys.stderr
     )  # stderr keeps stdout reports clean
@@ -9516,7 +9717,7 @@ MENU_GROUPS = (
     ),
     (
         "Servers & data",
-        ("serve", "app", "index", "mcp", "db"),
+        ("serve", "app", "index", "mcp", "scan-worker", "db"),
     ),
     (
         "Setup",
@@ -9663,6 +9864,11 @@ def build_parser():
         g.add_argument("--relaxed", action="store_true")
         s.add_argument("--keep", action="store_true", help="keep the temp clone")
         s.add_argument("--json", metavar="FILE")
+        s.add_argument(
+            "--progress",
+            metavar="FILE",
+            help="write newline-delimited JSON progress events to FILE ('-' for stderr)",
+        )
         s.add_argument(
             "--as",
             dest="as_persona",
@@ -10357,6 +10563,8 @@ def build_parser():
         metavar="LINE",
         help="a 'how to proceed' line; give it twice to replace both derived lines",
     )
+    from .card import SOURCES as CARD_SOURCES
+
     cd_.add_argument(
         "--source", choices=sorted(CARD_SOURCES), help="override the source parsed from the report"
     )
@@ -10396,6 +10604,27 @@ def build_parser():
         help="run an MCP server over stdio: scan_repo, verify_badge, explain_report, evaluate",
     )
     add_org_policy_args(mcp_p)
+    mcp_p.add_argument(
+        "--verdict-cache",
+        metavar="DIR",
+        help="opt-in signed verdict reuse directory for read-only evaluate calls",
+    )
+    mcp_p.add_argument(
+        "--verdict-key",
+        metavar="FILE",
+        help="Ed25519 private-key seed file used to sign and verify cached verdicts",
+    )
+    sw = sp.add_parser(
+        "scan-worker",
+        help="opt-in persistent scanner: serve scan requests over stdio with isolated forked workers",
+    )
+    sw.add_argument(
+        "--max-requests",
+        type=int,
+        default=0,
+        metavar="N",
+        help="exit after N requests (default 0 = until EOF)",
+    )
     mp = sp.add_parser(
         "map",
         help="show what a repo can touch: hosts, secret paths, subprocesses, env vars, storage, hooks",
@@ -10779,6 +11008,8 @@ def build_parser():
     ad.add_argument(
         "--root", default=".", help="project root for npm node_modules/cargo metadata (default: .)"
     )
+    from .audit import ECOSYSTEMS as AUDIT_ECOSYSTEMS
+
     ad.add_argument(
         "--ecosystem",
         action="append",
@@ -11002,6 +11233,8 @@ def build_parser():
 
 def main():
     if len(sys.argv) >= 2 and sys.argv[1] == "_inner":
+        from .scanners import inner
+
         inner(sys.argv[2], sys.argv[3])
         return 0
     # Top-level flags count only before the subcommand: `release --version 1.2.3` has its own
@@ -11041,8 +11274,12 @@ def main():
     if a.cmd == "batch":
         return cmd_batch(a)
     if a.cmd == "org":
+        from .org import cmd_org
+
         return cmd_org(a)
     if a.cmd == "audit":
+        from .audit import cmd_audit
+
         return cmd_audit(a)
     if a.cmd == "hook":
         return cmd_hook(a)
@@ -11071,6 +11308,8 @@ def main():
     if a.cmd == "explain":
         return cmd_explain(a)
     if a.cmd == "compliance":
+        from .compliance import cmd_compliance
+
         return cmd_compliance(a)
     if a.cmd == "feedback":
         return cmd_feedback(a)
@@ -11083,15 +11322,25 @@ def main():
     if a.cmd == "app":
         return _cmd_app(a)
     if a.cmd == "index":
+        from .index import cmd_index
+
         return cmd_index(a)
     if a.cmd == "release":
+        from .release import cmd_release
+
         return cmd_release(a)
     if a.cmd == "export":
         return cmd_export(a)
     if a.cmd == "card":
+        from .card import cmd_card
+
         return cmd_card(a)
     if a.cmd == "mcp":
         return mcp_server(a)
+    if a.cmd == "scan-worker":
+        from .persistent import cmd_scan_worker
+
+        return cmd_scan_worker(a)
     if a.cmd == "map":
         return cmd_map(a)
     if a.cmd == "web":

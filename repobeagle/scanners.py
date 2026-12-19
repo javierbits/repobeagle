@@ -54,8 +54,6 @@ from .evidence import (
 )
 from .fetch import WEB_UA, _local_image_digest, _web_get, docker_ok, safe_extract
 from .modelmeta import WEIGHT_EXT
-from .rules.agent import run_agent_checks
-from .rules.privacy import RULESET
 
 # ----------------------------------------------------------------------------
 # External scanners (run inside container or locally): gitleaks, semgrep, guarddog
@@ -838,7 +836,9 @@ def scanner_versions_snapshot(*, secrets=True, fast=False):
     for name in ("gitleaks", "semgrep", "guarddog", "bandit"):
         if (name == "gitleaks" and not secrets) or (fast and name in FAST_SKIPPED_SCANNERS):
             continue
-        out[name] = {"available": shutil.which(name) is not None, "version": tool_version(name)}
+        available = shutil.which(name) is not None
+        # A missing scanner is skipped, so its metadata version cannot change cached facts.
+        out[name] = {"available": available, "version": tool_version(name) if available else None}
     return out
 
 
@@ -866,15 +866,23 @@ def analysis_cache_key(
     Profile, display filters and other presentation-only choices are deliberately not
     part of the key: the cache stores raw findings and the profile re-filters them.
     """
+    from .rules.privacy import RULESET
+
     if tool_versions is None:
-        tool_versions = scanner_versions_snapshot(secrets=secrets, fast=fast)
+        # Docker scans are pinned by the image digest; host tool versions are irrelevant.
+        tool_versions = {} if use_docker else scanner_versions_snapshot(secrets=secrets, fast=fast)
+    image_part = (
+        image_digest or _local_image_digest(IMAGE) or IMAGE
+        if use_docker
+        else (image_digest or IMAGE)
+    )
     parts = {
         "v": CACHE_VERSION,
         "schema": CACHE_SCHEMA,
         "tree": commit or tree_digest(src, full=True),
         "tree_kind": "git-commit" if commit else "full-content-sha256",
         "ruleset": RULESET,
-        "image": image_digest or _local_image_digest(IMAGE) or IMAGE,
+        "image": image_part,
         "docker": bool(use_docker),
         "since": since or "",
         "tool": VERSION,
@@ -925,7 +933,16 @@ def cache_store(key, result):
     )
 
 
-def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_workspace=None):
+def inner(
+    src,
+    out,
+    deadline=None,
+    jobs=None,
+    fast=None,
+    secrets=None,
+    fact_workspace=None,
+    policy_digest="",
+):
     """Runs offline scanners + agent checks. Used inside the container or locally.
 
     `jobs` runs the external scanners concurrently (they are independent subprocesses with
@@ -936,6 +953,8 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
     `tiers`; it is never inferred from timing. `secrets` (or BEAGLE_SECRETS=1, which the
     container entry uses) additionally runs gitleaks over the tree; it is off by default.
     """
+    from .rules.agent import run_agent_checks
+
     if fast is None:
         fast = str(os.environ.get("BEAGLE_FAST", "")).strip().lower() in ("1", "true", "yes", "on")
     if secrets is None:
@@ -1186,6 +1205,7 @@ def inner(src, out, deadline=None, jobs=None, fast=None, secrets=None, fact_work
         "skipped": [],
         "use_facts": bool(fact_workspace),
         "fact_workspace": fact_workspace,
+        "policy_digest": policy_digest,
     }
     if expired():
         fs, n = [], 0
@@ -2543,6 +2563,8 @@ def _github_download(url, dest, limit):
 
 
 def scan_release_assets(slug, workdir, deadline=None):
+    from .rules.agent import run_agent_checks
+
     """(findings, meta) for the latest GitHub release's archive assets. Network; never executes them."""
     m = re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", slug)
     if not m:
