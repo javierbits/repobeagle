@@ -1,13 +1,16 @@
 """Local inventory summary and opt-in guard configuration."""
 
 import json
+import os
 import re
 import shlex
 import shutil
 import sys
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from .local_inventory import LocalInventory
 
@@ -141,6 +144,781 @@ def hook_response(host, event):
     )
 
 
+NATIVE_CLIENTS = ("claude", "codex", "cursor", "openclaw")
+NATIVE_CONFIG_PATHS = {
+    "claude": ".claude/settings.json",
+    "codex": ".codex/hooks.json",
+    "cursor": ".cursor/hooks.json",
+    "openclaw": ".openclaw/openclaw.json",
+}
+OPENCLAW_PLUGIN_DIR = ".openclaw/plugins/repobeagle"
+OPENCLAW_PLUGIN_FILES = ("index.mjs", "openclaw.plugin.json", "package.json")
+MANIFEST_DIR = ".repobeagle-protect"
+MANIFEST_FILE = "manifest.json"
+BACKUP_DIR = "backups"
+
+
+class ProtectError(ValueError):
+    """A native protection install/status/rollback operation was refused."""
+
+
+def _profile_root(profile):
+    if not profile:
+        raise ProtectError("--profile DIR is required for native install, status and rollback")
+    root = Path(profile).expanduser()
+    if not root.exists() or not root.is_dir():
+        raise ProtectError(f"profile {root} is not an existing directory")
+    resolved = root.resolve()
+    if resolved == Path(resolved.anchor):
+        raise ProtectError("refusing the filesystem root as a profile")
+    return resolved
+
+
+def _hook_command(exe, client):
+    return f"{shlex.quote(str(exe))} protect --hook {client}"
+
+
+def _is_our_handler(entry, client):
+    if not isinstance(entry, dict):
+        return False
+    command = entry.get("command")
+    if not isinstance(command, str):
+        return False
+    return re.search(rf"\bprotect\s+--hook\s+{re.escape(client)}(?:\s|$)", command) is not None
+
+
+def _find_our_hook(doc, client):
+    hooks = doc.get("hooks") if isinstance(doc, dict) else None
+    if not isinstance(hooks, dict):
+        return False, ""
+    if client in ("claude", "codex"):
+        groups = hooks.get("PreToolUse")
+        if not isinstance(groups, list):
+            return False, ""
+        for group in groups:
+            if not isinstance(group, dict) or not isinstance(group.get("hooks"), list):
+                continue
+            for handler in group["hooks"]:
+                if _is_our_handler(handler, client):
+                    return True, str(handler.get("command") or "")
+        return False, ""
+    entries = hooks.get("beforeShellExecution")
+    if not isinstance(entries, list):
+        return False, ""
+    for entry in entries:
+        if _is_our_handler(entry, client):
+            return True, str(entry.get("command") or "")
+    return False, ""
+
+
+def _merge_our_hook(doc, client, exe):
+    cmd = _hook_command(exe, client)
+    hooks = doc.get("hooks")
+    if hooks is None:
+        hooks = doc["hooks"] = {}
+    if not isinstance(hooks, dict):
+        raise ProtectError(f"{client}: hooks must be a JSON object")
+    if client in ("claude", "codex"):
+        groups = hooks.get("PreToolUse")
+        if groups is None:
+            groups = hooks["PreToolUse"] = []
+        if not isinstance(groups, list):
+            raise ProtectError(f"{client}: hooks.PreToolUse must be a JSON array")
+        replaced = False
+        kept_groups = []
+        for group in groups:
+            if not isinstance(group, dict) or not isinstance(group.get("hooks"), list):
+                kept_groups.append(group)
+                continue
+            kept_handlers = []
+            for handler in group["hooks"]:
+                if _is_our_handler(handler, client):
+                    if not replaced:
+                        updated = dict(handler)
+                        updated["type"] = "command"
+                        updated["command"] = cmd
+                        kept_handlers.append(updated)
+                        replaced = True
+                else:
+                    kept_handlers.append(handler)
+            if kept_handlers:
+                updated_group = dict(group)
+                updated_group["hooks"] = kept_handlers
+                kept_groups.append(updated_group)
+        if not replaced:
+            kept_groups.append({"matcher": "Bash", "hooks": [{"type": "command", "command": cmd}]})
+        hooks["PreToolUse"] = kept_groups
+        return doc
+    version = doc.get("version")
+    if version is not None and version != 1:
+        raise ProtectError(f"cursor: unsupported hooks.json version {version!r}")
+    doc["version"] = 1
+    entries = hooks.get("beforeShellExecution")
+    if entries is None:
+        entries = hooks["beforeShellExecution"] = []
+    if not isinstance(entries, list):
+        raise ProtectError("cursor: hooks.beforeShellExecution must be a JSON array")
+    replaced = False
+    kept = []
+    for entry in entries:
+        if _is_our_handler(entry, client):
+            if not replaced:
+                updated = dict(entry)
+                updated["command"] = cmd
+                updated["failClosed"] = True
+                kept.append(updated)
+                replaced = True
+        else:
+            kept.append(entry)
+    if not replaced:
+        kept.append({"command": cmd, "failClosed": True})
+    hooks["beforeShellExecution"] = kept
+    return doc
+
+
+def _remove_our_hook(doc, client):
+    hooks = doc.get("hooks") if isinstance(doc, dict) else None
+    if not isinstance(hooks, dict):
+        return doc
+    if client in ("claude", "codex"):
+        groups = hooks.get("PreToolUse")
+        if isinstance(groups, list):
+            kept_groups = []
+            for group in groups:
+                if not isinstance(group, dict) or not isinstance(group.get("hooks"), list):
+                    kept_groups.append(group)
+                    continue
+                kept_handlers = [h for h in group["hooks"] if not _is_our_handler(h, client)]
+                if kept_handlers:
+                    updated = dict(group)
+                    updated["hooks"] = kept_handlers
+                    kept_groups.append(updated)
+            if kept_groups:
+                hooks["PreToolUse"] = kept_groups
+            else:
+                hooks.pop("PreToolUse", None)
+    else:
+        entries = hooks.get("beforeShellExecution")
+        if isinstance(entries, list):
+            kept = [e for e in entries if not _is_our_handler(e, client)]
+            if kept:
+                hooks["beforeShellExecution"] = kept
+            else:
+                hooks.pop("beforeShellExecution", None)
+    if not hooks:
+        doc.pop("hooks", None)
+    return doc
+
+
+def _read_json_file(path):
+    if not path.exists():
+        return None, None
+    try:
+        raw = path.read_bytes()
+    except OSError as ex:
+        raise ProtectError(f"{path}: {ex}") from ex
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, ValueError) as ex:
+        raise ProtectError(
+            f"{path}: not strict JSON ({ex}); merge the template manually or fix the file first"
+        ) from ex
+    if not isinstance(doc, dict):
+        raise ProtectError(f"{path}: expected a JSON object")
+    return doc, raw
+
+
+def _atomic_write(path, data, mode=0o600):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".repobeagle-", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.chmod(tmp_name, mode)
+        os.replace(tmp_name, path)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def _write_json(path, doc, mode=0o600):
+    _atomic_write(path, (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8"), mode)
+
+
+def _manifest_path(profile):
+    return profile / MANIFEST_DIR / MANIFEST_FILE
+
+
+def _load_manifest(profile):
+    path = _manifest_path(profile)
+    if not path.exists():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(doc, dict) or doc.get("schema") != "repobeagle-protect":
+        return None
+    clients = doc.get("clients")
+    if not isinstance(clients, dict):
+        doc["clients"] = {}
+    return doc
+
+
+def _save_manifest(profile, manifest):
+    manifest["schema"] = "repobeagle-protect"
+    manifest["schema_version"] = 1
+    manifest["profile"] = str(profile)
+    root = profile / MANIFEST_DIR
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    try:
+        os.chmod(root, 0o700)
+    except OSError:
+        pass
+    backups = root / BACKUP_DIR
+    backups.mkdir(parents=True, exist_ok=True, mode=0o700)
+    _write_json(_manifest_path(profile), manifest, 0o600)
+
+
+def openclaw_plugin_files(exe):
+    return {
+        "openclaw.plugin.json": {
+            "id": "repobeagle",
+            "name": "RepoBeagle",
+            "version": "1.0.0",
+            "activation": {"onStartup": False, "onCapabilities": ["hook"]},
+            "configSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        },
+        "package.json": {
+            "name": "repobeagle-protect",
+            "version": "1.0.0",
+            "private": True,
+            "type": "module",
+            "openclaw": {"extensions": ["./index.mjs"]},
+        },
+        "index.mjs": """import {spawnSync} from "node:child_process";
+export default {id:"repobeagle",name:"RepoBeagle",register(api) {
+  api.on("before_tool_call", (event) => {
+    if (event.toolName !== "exec") return;
+    const fail = {block:true,blockReason:"RepoBeagle guard unavailable"};
+    const r = spawnSync(EXE, ["protect","--hook","openclaw"], {
+      input:JSON.stringify({command:event.params?.command}),encoding:"utf8",timeout:5000
+    });
+    if (r.status !== 0) return fail;
+    try {
+      const result = JSON.parse(r.stdout);
+      if (result.block === true) return result;
+      if (JSON.stringify(result) !== "{}") return fail;
+    } catch { return fail; }
+  });
+}};
+""".replace("EXE", json.dumps(str(exe))),
+    }
+
+
+def _install_openclaw(profile, exe, manifest):
+    plugin_rel = OPENCLAW_PLUGIN_DIR
+    plugin_dir = profile / plugin_rel
+    files = openclaw_plugin_files(exe)
+    prior_client = manifest.get("clients", {}).get("openclaw")
+    prior_meta: dict[str, Any] = {}
+    if isinstance(prior_client, dict):
+        raw_prior_meta = prior_client.get("openclaw")
+        if isinstance(raw_prior_meta, dict):
+            prior_meta = raw_prior_meta
+    dir_existed = plugin_dir.exists()
+    if dir_existed and not plugin_dir.is_dir():
+        raise ProtectError(f"{plugin_dir} exists and is not a directory")
+    if dir_existed:
+        unknown = [
+            p.name
+            for p in plugin_dir.iterdir()
+            if p.name not in OPENCLAW_PLUGIN_FILES and p.name not in (".repobeagle-",)
+        ]
+        if unknown:
+            raise ProtectError(
+                f"{plugin_dir} contains unrelated files ({', '.join(sorted(unknown)[:5])}); refusing to overwrite"
+            )
+    plugin_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    for name, content in files.items():
+        text = content if isinstance(content, str) else json.dumps(content, indent=2) + "\n"
+        _atomic_write(plugin_dir / name, text.encode("utf-8"), 0o600)
+    cfg_rel = NATIVE_CONFIG_PATHS["openclaw"]
+    cfg_path = profile / cfg_rel
+    doc, raw = _read_json_file(cfg_path)
+    config_created = doc is None
+    doc = {} if doc is None else doc
+    backup_rel = None
+    if isinstance(prior_client, dict) and prior_client.get("backup"):
+        backup_rel = prior_client["backup"]
+        config_created = bool(prior_client.get("config_created", config_created))
+    elif raw is not None:
+        backup_rel = f"{BACKUP_DIR}/openclaw__{cfg_rel.replace('/', '__')}"
+        _atomic_write(profile / MANIFEST_DIR / backup_rel, raw, 0o600)
+    plugins = doc.get("plugins")
+    plugins_created = plugins is None
+    if plugins is None:
+        plugins = doc["plugins"] = {}
+    if not isinstance(plugins, dict):
+        raise ProtectError("openclaw: plugins must be a JSON object")
+    load = plugins.get("load")
+    load_created = load is None
+    if load is None:
+        load = plugins["load"] = {}
+    if not isinstance(load, dict):
+        raise ProtectError("openclaw: plugins.load must be a JSON object")
+    paths = load.get("paths")
+    paths_created = paths is None
+    if paths is None:
+        paths = load["paths"] = []
+    if not isinstance(paths, list):
+        raise ProtectError("openclaw: plugins.load.paths must be a JSON array")
+    path_value = str(plugin_dir)
+    added_path = path_value not in paths
+    if added_path:
+        paths.append(path_value)
+    entries = plugins.get("entries")
+    entries_created = entries is None
+    if entries is None:
+        entries = plugins["entries"] = {}
+    if not isinstance(entries, dict):
+        raise ProtectError("openclaw: plugins.entries must be a JSON object")
+    prior_entry = entries.get("repobeagle")
+    entry_created = not isinstance(prior_entry, dict)
+    if isinstance(prior_entry, dict):
+        entry_copy = dict(prior_entry)
+        entry_copy["enabled"] = True
+        entries["repobeagle"] = entry_copy
+    else:
+        entries["repobeagle"] = {"enabled": True}
+    allow = plugins.get("allow")
+    added_allow = False
+    if isinstance(allow, list) and "repobeagle" not in allow:
+        allow.append("repobeagle")
+        added_allow = True
+    _write_json(cfg_path, doc, 0o600)
+    return {
+        "client": "openclaw",
+        "config": cfg_rel,
+        "config_created": config_created,
+        "backup": backup_rel,
+        "plugin_dir": plugin_rel,
+        "plugin_dir_created": (
+            bool(prior_client.get("plugin_dir_created", not dir_existed))
+            if isinstance(prior_client, dict)
+            else not dir_existed
+        ),
+        "openclaw": {
+            "created_plugins": prior_meta.get("created_plugins", plugins_created),
+            "created_load": prior_meta.get("created_load", load_created),
+            "created_paths": prior_meta.get("created_paths", paths_created),
+            "created_entries": prior_meta.get("created_entries", entries_created),
+            "created_entry": prior_meta.get("created_entry", entry_created),
+            "prior_entry": prior_meta.get(
+                "prior_entry", prior_entry if isinstance(prior_entry, dict) else None
+            ),
+            "added_path": prior_meta.get("added_path", added_path) or added_path,
+            "path_value": path_value,
+            "added_allow": prior_meta.get("added_allow", added_allow) or added_allow,
+        },
+    }
+
+
+def install_client(profile, client, exe, manifest):
+    if client == "openclaw":
+        return _install_openclaw(profile, exe, manifest)
+    cfg_rel = NATIVE_CONFIG_PATHS[client]
+    cfg_path = profile / cfg_rel
+    doc, raw = _read_json_file(cfg_path)
+    config_created = doc is None
+    doc = {} if doc is None else doc
+    backup_rel = None
+    existing = manifest.get("clients", {}).get(client)
+    if isinstance(existing, dict):
+        config_created = bool(existing.get("config_created", config_created))
+    if existing and existing.get("backup"):
+        backup_rel = existing["backup"]
+    elif raw is not None:
+        backup_rel = f"{BACKUP_DIR}/{client}__{cfg_rel.replace('/', '__')}"
+        _atomic_write(profile / MANIFEST_DIR / backup_rel, raw, 0o600)
+    _merge_our_hook(doc, client, exe)
+    _write_json(cfg_path, doc, 0o600)
+    return {
+        "client": client,
+        "config": cfg_rel,
+        "config_created": config_created,
+        "backup": backup_rel,
+    }
+
+
+def _restore_or_write(profile, cfg_path, doc, backup_rel, config_created):
+    backup_path = profile / MANIFEST_DIR / backup_rel if backup_rel else None
+    if backup_path and backup_path.is_file():
+        try:
+            base_doc, base_raw = _read_json_file(backup_path)
+        except ProtectError:
+            base_doc, base_raw = None, None
+        if base_doc is not None and doc == base_doc:
+            _atomic_write(cfg_path, base_raw, 0o600)
+            return "restored"
+    if config_created and not doc:
+        try:
+            cfg_path.unlink()
+        except OSError:
+            pass
+        return "removed"
+    _write_json(cfg_path, doc, 0o600)
+    return "updated"
+
+
+def rollback_client(profile, client, entry):
+    issues = []
+    if client == "openclaw":
+        cfg_rel = entry.get("config") or NATIVE_CONFIG_PATHS["openclaw"]
+        cfg_path = profile / cfg_rel
+        plugin_rel = entry.get("plugin_dir") or OPENCLAW_PLUGIN_DIR
+        plugin_dir = profile / plugin_rel
+        meta = entry.get("openclaw") if isinstance(entry.get("openclaw"), dict) else {}
+        if cfg_path.exists():
+            try:
+                doc, _raw = _read_json_file(cfg_path)
+            except ProtectError as ex:
+                issues.append(str(ex))
+            else:
+                doc = {} if doc is None else doc
+                plugins = doc.get("plugins") if isinstance(doc.get("plugins"), dict) else None
+                if plugins is not None:
+                    load = plugins.get("load") if isinstance(plugins.get("load"), dict) else None
+                    if load is not None and isinstance(load.get("paths"), list):
+                        value = meta.get("path_value") or str(plugin_dir)
+                        if meta.get("added_path", True):
+                            load["paths"] = [p for p in load["paths"] if p != value]
+                        if meta.get("created_paths") and not load["paths"]:
+                            load.pop("paths", None)
+                        if meta.get("created_load") and not load:
+                            plugins.pop("load", None)
+                    entries = (
+                        plugins.get("entries") if isinstance(plugins.get("entries"), dict) else None
+                    )
+                    if entries is not None:
+                        if meta.get("created_entry"):
+                            entries.pop("repobeagle", None)
+                        else:
+                            prior = meta.get("prior_entry")
+                            current = entries.get("repobeagle")
+                            if isinstance(prior, dict) and isinstance(current, dict):
+                                expected = dict(prior)
+                                expected["enabled"] = True
+                                if current == expected:
+                                    entries["repobeagle"] = prior
+                        if meta.get("created_entries") and not entries:
+                            plugins.pop("entries", None)
+                    if meta.get("added_allow") and isinstance(plugins.get("allow"), list):
+                        plugins["allow"] = [x for x in plugins["allow"] if x != "repobeagle"]
+                    if meta.get("created_plugins") and not plugins:
+                        doc.pop("plugins", None)
+                status = _restore_or_write(
+                    profile, cfg_path, doc, entry.get("backup"), entry.get("config_created")
+                )
+                if status == "restored":
+                    pass
+        if plugin_dir.exists() and plugin_dir.is_dir():
+            if entry.get("plugin_dir_created"):
+                shutil.rmtree(plugin_dir, ignore_errors=True)
+            else:
+                for name in OPENCLAW_PLUGIN_FILES:
+                    try:
+                        (plugin_dir / name).unlink()
+                    except OSError:
+                        pass
+                try:
+                    plugin_dir.rmdir()
+                except OSError:
+                    pass
+        backup_rel = entry.get("backup")
+        if backup_rel:
+            try:
+                (profile / MANIFEST_DIR / backup_rel).unlink()
+            except OSError:
+                pass
+        return issues
+    cfg_rel = entry.get("config") or NATIVE_CONFIG_PATHS.get(client)
+    if not cfg_rel:
+        return [f"{client}: unknown client"]
+    cfg_path = profile / cfg_rel
+    if cfg_path.exists():
+        try:
+            doc, _raw = _read_json_file(cfg_path)
+        except ProtectError as ex:
+            issues.append(str(ex))
+        else:
+            doc = {} if doc is None else doc
+            _remove_our_hook(doc, client)
+            _restore_or_write(
+                profile, cfg_path, doc, entry.get("backup"), entry.get("config_created")
+            )
+    backup_rel = entry.get("backup")
+    if backup_rel:
+        try:
+            (profile / MANIFEST_DIR / backup_rel).unlink()
+        except OSError:
+            pass
+    return issues
+
+
+def client_status(profile, client, exe):
+    cfg_rel = NATIVE_CONFIG_PATHS[client]
+    cfg_path = profile / cfg_rel
+    expected = _hook_command(exe, client) if exe else ""
+    result = {
+        "client": client,
+        "config": cfg_rel,
+        "config_exists": cfg_path.exists(),
+        "installed": False,
+        "needs_update": False,
+        "trust": "not_applicable",
+        "issues": [],
+    }
+    if client == "openclaw":
+        plugin_dir = profile / OPENCLAW_PLUGIN_DIR
+        files_ok = all((plugin_dir / name).is_file() for name in OPENCLAW_PLUGIN_FILES)
+        enabled = False
+        loaded = False
+        if cfg_path.exists():
+            try:
+                doc, _raw = _read_json_file(cfg_path)
+            except ProtectError as ex:
+                result["issues"].append(str(ex))
+            else:
+                plugins: dict[str, Any] = {}
+                if isinstance(doc, dict) and isinstance(doc.get("plugins"), dict):
+                    plugins = doc["plugins"]
+                entries: dict[str, Any] = (
+                    plugins["entries"] if isinstance(plugins.get("entries"), dict) else {}
+                )
+                entry = entries.get("repobeagle")
+                if isinstance(entry, dict):
+                    enabled = entry.get("enabled") is True
+                load: dict[str, Any] = (
+                    plugins["load"] if isinstance(plugins.get("load"), dict) else {}
+                )
+                paths: list[Any] = load["paths"] if isinstance(load.get("paths"), list) else []
+                loaded = str(plugin_dir) in paths or OPENCLAW_PLUGIN_DIR in [str(p) for p in paths]
+                allow = plugins.get("allow")
+                if isinstance(allow, list) and allow and "repobeagle" not in allow:
+                    result["issues"].append("openclaw plugins.allow does not include repobeagle")
+        result["installed"] = bool(files_ok and enabled and loaded and not result["issues"])
+        result["files_present"] = files_ok
+        result["enabled"] = enabled
+        result["load_path_present"] = loaded
+        if result["installed"]:
+            result["trust"] = "plugin_reload_or_restart"
+        else:
+            if not files_ok:
+                result["issues"].append("openclaw plugin files missing")
+            if not enabled:
+                result["issues"].append("openclaw plugins.entries.repobeagle.enabled is not true")
+            if not loaded:
+                result["issues"].append("openclaw plugins.load.paths does not include the plugin")
+        return result
+    if not cfg_path.exists():
+        return result
+    try:
+        doc, _raw = _read_json_file(cfg_path)
+    except ProtectError as ex:
+        result["issues"].append(str(ex))
+        return result
+    found, current = _find_our_hook(doc or {}, client)
+    result["installed"] = found
+    if found:
+        result["hook_command"] = current
+        result["needs_update"] = bool(expected and current != expected)
+        if result["needs_update"]:
+            result["issues"].append("hook command points to a different executable")
+        result["trust"] = "host_trust_review_required" if client == "codex" else "restart_required"
+    return result
+
+
+def _selected_clients(args):
+    raw = list(getattr(args, "client", None) or [])
+    if "all" in raw:
+        return list(NATIVE_CLIENTS)
+    if raw:
+        return [c for c in NATIVE_CLIENTS if c in raw]
+    return []
+
+
+def _detected_clients(profile):
+    found = []
+    for client in NATIVE_CLIENTS:
+        rel = NATIVE_CONFIG_PATHS[client]
+        if (profile / rel).exists() or (profile / rel).parent.exists():
+            found.append(client)
+    return found
+
+
+def _cmd_protect_install(args, exe):
+    try:
+        profile = _profile_root(getattr(args, "profile", None))
+    except ProtectError as ex:
+        print(f"protect: {ex}", file=sys.stderr)
+        return 2
+    if not exe:
+        print("Install the repobeagle CLI on PATH before installing native hooks.", file=sys.stderr)
+        return 1
+    exe = str(Path(exe).absolute())
+    clients = _selected_clients(args)
+    wizard = bool(getattr(args, "wizard", False))
+    if not clients:
+        clients = _detected_clients(profile) or list(NATIVE_CLIENTS)
+    if wizard and sys.stdin.isatty() and not _selected_clients(args):
+        print("Disposable/user profile:", profile)
+        for client in NATIVE_CLIENTS:
+            mark = "detected" if client in _detected_clients(profile) else "new"
+            print(f"  {client:<9} {mark:<8} {NATIVE_CONFIG_PATHS[client]}")
+        try:
+            answer = input(
+                "Install RepoBeagle hooks for these clients? [all/clients/none] "
+            ).strip()
+        except EOFError:
+            answer = ""
+        if answer.lower() in ("n", "no", "none", "q", "quit"):
+            print("No changes made.")
+            return 0
+        if answer and answer.lower() not in ("all", "y", "yes", ""):
+            wanted = {x.strip() for x in re.split(r"[,\s]+", answer) if x.strip()}
+            clients = [c for c in NATIVE_CLIENTS if c in wanted]
+            if not clients:
+                print("protect: no recognized clients selected", file=sys.stderr)
+                return 2
+    manifest = _load_manifest(profile) or {"clients": {}}
+    installed = []
+    failed = []
+    for client in clients:
+        try:
+            entry = install_client(profile, client, exe, manifest)
+        except ProtectError as ex:
+            failed.append((client, str(ex)))
+            continue
+        manifest.setdefault("clients", {})[client] = entry
+        installed.append(client)
+    if installed:
+        _save_manifest(profile, manifest)
+    for client in installed:
+        cfg = NATIVE_CONFIG_PATHS[client]
+        print(f"installed {client:<9} -> {profile / cfg}")
+    if "codex" in installed:
+        print("codex: review and trust the hook in Codex with /hooks before it runs.")
+    if "openclaw" in installed:
+        print("openclaw: reload or restart the Gateway so the local plugin is loaded.")
+    if installed:
+        print(f"Check with: repobeagle protect --status --profile {shlex.quote(str(profile))}")
+        print(f"Roll back:  repobeagle protect --rollback --profile {shlex.quote(str(profile))}")
+    for client, reason in failed:
+        print(f"protect: {client}: {reason}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def _cmd_protect_status(args, exe):
+    try:
+        profile = _profile_root(getattr(args, "profile", None))
+    except ProtectError as ex:
+        print(f"protect: {ex}", file=sys.stderr)
+        return 2
+    clients = _selected_clients(args) or list(NATIVE_CLIENTS)
+    manifest = _load_manifest(profile)
+    rows = [client_status(profile, client, exe) for client in clients]
+    issues = [f"{row['client']}: {issue}" for row in rows for issue in row["issues"]]
+    doc = {
+        "schema": "repobeagle-protect-status",
+        "schema_version": 1,
+        "profile": str(profile),
+        "manifest": bool(manifest),
+        "clients": rows,
+        "issues": issues,
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(doc, indent=2, sort_keys=True))
+    else:
+        print(f"Protection profile: {profile}")
+        for row in rows:
+            state = "installed" if row["installed"] else "not installed"
+            if row["needs_update"]:
+                state += " (needs update)"
+            print(
+                f"  {row['client']:<9} {state:<24} {row['config']}"
+                + (f" · {row['trust']}" if row["trust"] != "not_applicable" else "")
+            )
+            for issue in row["issues"]:
+                print(f"    ! {issue}")
+    installed = any(row["installed"] for row in rows)
+    return 0 if installed and not issues else 1
+
+
+def _cmd_protect_rollback(args, _exe):
+    try:
+        profile = _profile_root(getattr(args, "profile", None))
+    except ProtectError as ex:
+        print(f"protect: {ex}", file=sys.stderr)
+        return 2
+    clients = _selected_clients(args)
+    manifest = _load_manifest(profile)
+    entries = {}
+    if manifest:
+        entries = {
+            client: entry
+            for client, entry in (manifest.get("clients") or {}).items()
+            if isinstance(entry, dict)
+        }
+    if clients:
+        entries = {c: e for c, e in entries.items() if c in clients}
+    elif not entries and not clients:
+        # Without a manifest, still remove recognized hooks from known config files.
+        entries = {client: {"client": client} for client in NATIVE_CLIENTS}
+    issues: list[str] = []
+    rolled: list[str] = []
+    for client, entry in sorted(entries.items()):
+        if client not in NATIVE_CLIENTS:
+            continue
+        if not manifest and client not in _detected_clients(profile):
+            continue
+        errs = rollback_client(profile, client, entry)
+        issues.extend(f"{client}: {err}" for err in errs)
+        if not errs:
+            rolled.append(client)
+        if manifest:
+            manifest.get("clients", {}).pop(client, None)
+    if manifest:
+        if manifest.get("clients"):
+            _save_manifest(profile, manifest)
+        else:
+            for name in (MANIFEST_FILE,):
+                try:
+                    (profile / MANIFEST_DIR / name).unlink()
+                except OSError:
+                    pass
+            try:
+                (profile / MANIFEST_DIR / BACKUP_DIR).rmdir()
+            except OSError:
+                pass
+            try:
+                (profile / MANIFEST_DIR).rmdir()
+            except OSError:
+                pass
+    for client in rolled:
+        print(f"rolled back {client:<9} in {profile}")
+    if not rolled and not issues:
+        print(f"Nothing to roll back in {profile}")
+    for issue in issues:
+        print(f"protect: {issue}", file=sys.stderr)
+    return 1 if issues else 0
+
+
 GITHUB_WORKFLOW = r"""# Copy to .github/workflows/repobeagle-consumer.yml after reviewing the pinned toolchain.
 name: RepoBeagle consumer check
 on: [pull_request, workflow_dispatch]
@@ -207,9 +985,7 @@ def bundle(exe):
                 "PreToolUse": [
                     {
                         "matcher": "Bash",
-                        "hooks": [
-                            {"type": "command", "command": f"{quoted} protect --hook {name}"}
-                        ],
+                        "hooks": [{"type": "command", "command": _hook_command(exe, name)}],
                     }
                 ]
             }
@@ -217,41 +993,19 @@ def bundle(exe):
     files["cursor.json"] = {
         "version": 1,
         "hooks": {
-            "beforeShellExecution": [
-                {"command": f"{quoted} protect --hook cursor", "failClosed": True}
-            ]
+            "beforeShellExecution": [{"command": _hook_command(exe, "cursor"), "failClosed": True}]
         },
     }
     files["mcp.json"] = {"mcpServers": {"repobeagle": {"command": exe, "args": ["mcp"]}}}
     files["shell.sh"] = "".join(
         f'{cmd}() {{ {quoted} run --consumer -- {cmd} "$@"; }}\n' for cmd in ("npx", "bunx", "uvx")
     )
-    files["openclaw.plugin.json"] = {
-        "id": "repobeagle",
-        "configSchema": {"type": "object", "properties": {}, "additionalProperties": False},
-    }
-    files["index.mjs"] = """import {spawnSync} from "node:child_process";
-export default {id:"repobeagle",name:"RepoBeagle",register(api) {
-  api.on("before_tool_call", (event) => {
-    if (event.toolName !== "exec") return;
-    const fail = {block:true,blockReason:"RepoBeagle guard unavailable"};
-    const r = spawnSync(EXE, ["protect","--hook","openclaw"], {
-      input:JSON.stringify({command:event.params?.command}),encoding:"utf8",timeout:5000
-    });
-    if (r.status !== 0) return fail;
-    try {
-      const result = JSON.parse(r.stdout);
-      if (result.block === true) return result;
-      if (JSON.stringify(result) !== "{}") return fail;
-    } catch { return fail; }
-  });
-}};
-""".replace("EXE", json.dumps(exe))
+    files.update(openclaw_plugin_files(exe))
     return files
 
 
 def cmd_protect(args):
-    if args.hook:
+    if getattr(args, "hook", None):
         try:
             raw = sys.stdin.buffer.read(131073)
             event = json.loads(raw) if len(raw) <= 131072 else None
@@ -260,7 +1014,13 @@ def cmd_protect(args):
         print(json.dumps(hook_response(args.hook, event)))
         return 0
     exe = shutil.which("repobeagle")
-    if args.out:
+    if getattr(args, "wizard", False) or getattr(args, "install", False):
+        return _cmd_protect_install(args, exe)
+    if getattr(args, "status", False):
+        return _cmd_protect_status(args, exe)
+    if getattr(args, "rollback", False):
+        return _cmd_protect_rollback(args, exe)
+    if getattr(args, "out", None):
         if not exe:
             print("Install the repobeagle CLI on PATH before exporting hooks.", file=sys.stderr)
             return 1
@@ -278,7 +1038,12 @@ def cmd_protect(args):
         print(f"Exported templates to {root}. No hooks activated.")
     for name in ("claude", "codex", "cursor", "openclaw", "npx", "bunx", "uvx"):
         print(f"{name:<12} {'on PATH' if shutil.which(name) else 'not found on PATH'}")
-    print("Use protect --out NEW_DIR to export literal-command guards and advisory MCP config.")
+    print(
+        "Use protect --wizard --profile DIR or --install --profile DIR to add native hooks in a profile;"
+    )
+    print(
+        "use protect --out NEW_DIR to export templates, --status/--rollback to inspect or remove."
+    )
     print(
         "GitHub Actions can use the exported consumer workflow. See docs/protection.md for setup and limits."
     )
@@ -301,4 +1066,32 @@ def configure(sp):
         choices=("claude", "codex", "cursor", "openclaw"),
         help="read one hook event from stdin",
     )
+    mode.add_argument(
+        "--install", action="store_true", help="install native opt-in hooks into --profile DIR"
+    )
+    mode.add_argument(
+        "--wizard",
+        action="store_true",
+        help="guided native hook installation into --profile DIR",
+    )
+    mode.add_argument(
+        "--status", action="store_true", help="inspect native hooks installed in --profile DIR"
+    )
+    mode.add_argument(
+        "--rollback",
+        action="store_true",
+        help="remove RepoBeagle hooks and restore backups in --profile DIR",
+    )
+    p.add_argument(
+        "--profile",
+        metavar="DIR",
+        help="disposable or user profile root for --install/--wizard/--status/--rollback",
+    )
+    p.add_argument(
+        "--client",
+        action="append",
+        choices=("all",) + NATIVE_CLIENTS,
+        help="client(s) to target (repeatable; default: detected or all)",
+    )
+    p.add_argument("--json", action="store_true", help="machine-readable --status output")
     p.set_defaults(product_command=cmd_protect)

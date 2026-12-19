@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Native opt-in protections: wizard, status, rollback and hook protocol in disposable profiles."""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from repobeagle import product
+
+fail = 0
+
+
+def check(name, ok, detail=""):
+    global fail
+    print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""))
+    if not ok:
+        fail = 1
+
+
+def run_cli(args, *, env=None, input_text=None, timeout=120):
+    e = dict(os.environ, BEAGLE_NO_UPDATE_CHECK="1")
+    if env:
+        e.update(env)
+    return subprocess.run(
+        [sys.executable, str(ROOT / "repobeagle.py"), *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        input=input_text,
+        timeout=timeout,
+        env=e,
+    )
+
+
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    profile = td / "profile"
+    profile.mkdir()
+    fake_bin = td / "bin"
+    fake_bin.mkdir()
+    fake_exe = fake_bin / "repobeagle"
+    fake_exe.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    fake_exe.chmod(0o755)
+    env = {"PATH": str(fake_bin) + os.pathsep + os.environ.get("PATH", "")}
+
+    # Existing user configuration must be preserved and merged.
+    claude_cfg = profile / ".claude" / "settings.json"
+    claude_cfg.parent.mkdir(parents=True)
+    claude_original = {
+        "theme": "dark",
+        "hooks": {
+            "PreToolUse": [
+                {"matcher": "Bash", "hooks": [{"type": "command", "command": "/usr/bin/other"}]}
+            ]
+        },
+    }
+    claude_bytes = (json.dumps(claude_original, indent=4) + "\n").encode()
+    claude_cfg.write_bytes(claude_bytes)
+    codex_cfg = profile / ".codex" / "hooks.json"
+    codex_cfg.parent.mkdir(parents=True)
+    codex_cfg.write_text(json.dumps({"description": "mine"}), encoding="utf-8")
+    cursor_cfg = profile / ".cursor" / "hooks.json"
+    cursor_cfg.parent.mkdir(parents=True)
+    cursor_cfg.write_text(
+        json.dumps({"version": 1, "hooks": {"beforeShellExecution": [{"command": "./keep.sh"}]}}),
+        encoding="utf-8",
+    )
+    openclaw_cfg = profile / ".openclaw" / "openclaw.json"
+    openclaw_cfg.parent.mkdir(parents=True)
+    openclaw_cfg.write_text(
+        json.dumps({"plugins": {"allow": ["other"], "entries": {"other": {"enabled": True}}}}),
+        encoding="utf-8",
+    )
+
+    r = run_cli(["protect", "--wizard", "--profile", str(profile), "--client", "all"], env=env)
+    check(
+        "wizard installs all four native clients in a disposable profile",
+        r.returncode == 0
+        and all(
+            (profile / rel).exists()
+            for rel in (
+                ".claude/settings.json",
+                ".codex/hooks.json",
+                ".cursor/hooks.json",
+                ".openclaw/openclaw.json",
+            )
+        ),
+        (r.returncode, r.stdout, r.stderr),
+    )
+    check(
+        "wizard prints next steps and rollback",
+        "--rollback" in r.stdout and "codex" in r.stdout and "openclaw" in r.stdout,
+        r.stdout,
+    )
+    claude_doc = json.loads(claude_cfg.read_text())
+    pre = claude_doc["hooks"]["PreToolUse"]
+    check(
+        "claude merge preserves existing settings and hooks",
+        claude_doc["theme"] == "dark"
+        and any(
+            g.get("matcher") == "Bash" and g["hooks"][0]["command"] == "/usr/bin/other" for g in pre
+        )
+        and any(product._is_our_handler(h, "claude") for g in pre for h in g.get("hooks", [])),
+        claude_doc,
+    )
+    codex_doc = json.loads(codex_cfg.read_text())
+    check(
+        "codex merge preserves description and adds PreToolUse handler",
+        codex_doc.get("description") == "mine"
+        and any(
+            product._is_our_handler(h, "codex")
+            for g in codex_doc["hooks"]["PreToolUse"]
+            for h in g["hooks"]
+        ),
+    )
+    cursor_doc = json.loads(cursor_cfg.read_text())
+    shell_hooks = cursor_doc["hooks"]["beforeShellExecution"]
+    check(
+        "cursor merge keeps existing hook and adds fail-closed guard",
+        any(h.get("command") == "./keep.sh" for h in shell_hooks)
+        and any(
+            product._is_our_handler(h, "cursor") and h.get("failClosed") is True
+            for h in shell_hooks
+        ),
+        cursor_doc,
+    )
+    openclaw_doc = json.loads(openclaw_cfg.read_text())
+    plugin_dir = profile / ".openclaw" / "plugins" / "repobeagle"
+    plugin_manifest = json.loads((plugin_dir / "openclaw.plugin.json").read_text())
+    index_js = (plugin_dir / "index.mjs").read_text()
+    check(
+        "openclaw plugin installs files, enables the entry and preserves existing plugins",
+        (plugin_dir / "index.mjs").is_file()
+        and plugin_manifest.get("activation", {}).get("onCapabilities") == ["hook"]
+        and openclaw_doc["plugins"]["entries"]["repobeagle"]["enabled"] is True
+        and openclaw_doc["plugins"]["entries"]["other"]["enabled"] is True
+        and "other" in openclaw_doc["plugins"]["allow"]
+        and "repobeagle" in openclaw_doc["plugins"]["allow"]
+        and str(plugin_dir) in openclaw_doc["plugins"]["load"]["paths"]
+        and '["protect","--hook","openclaw"]' in index_js
+        and "eval(" not in index_js,
+        openclaw_doc,
+    )
+
+    # Idempotent reinstall: no duplicate handlers.
+    r2 = run_cli(["protect", "--install", "--profile", str(profile), "--client", "all"], env=env)
+    claude_doc2 = json.loads(claude_cfg.read_text())
+    ours = [
+        h
+        for g in claude_doc2["hooks"]["PreToolUse"]
+        for h in g.get("hooks", [])
+        if product._is_our_handler(h, "claude")
+    ]
+    check("reinstall is idempotent", r2.returncode == 0 and len(ours) == 1, ours)
+
+    # Status reports native hooks and host-specific trust requirements.
+    rs = run_cli(["protect", "--status", "--profile", str(profile), "--json"], env=env)
+    status_doc = json.loads(rs.stdout) if rs.stdout.strip().startswith("{") else {}
+    rows = {row["client"]: row for row in status_doc.get("clients", [])}
+    check(
+        "status reports all installed clients with trust notes",
+        rs.returncode == 0
+        and set(rows) == {"claude", "codex", "cursor", "openclaw"}
+        and all(row["installed"] for row in rows.values())
+        and rows["codex"]["trust"] == "host_trust_review_required"
+        and rows["claude"]["trust"] == "restart_required"
+        and rows["openclaw"]["trust"] == "plugin_reload_or_restart",
+        (rs.returncode, status_doc),
+    )
+    rs_text = run_cli(["protect", "--status", "--profile", str(profile)], env=env)
+    check(
+        "status text shows profile and installed state",
+        rs_text.returncode == 0
+        and "Protection profile:" in rs_text.stdout
+        and "installed" in rs_text.stdout,
+    )
+
+    # A later user edit survives rollback; untouched files restore byte-for-byte.
+    cursor_after = json.loads(cursor_cfg.read_text())
+    cursor_after["hooks"]["afterFileEdit"] = [{"command": "./format.sh"}]
+    cursor_cfg.write_text(json.dumps(cursor_after), encoding="utf-8")
+    rb = run_cli(["protect", "--rollback", "--profile", str(profile)], env=env)
+    check("rollback exits 0", rb.returncode == 0, (rb.returncode, rb.stderr))
+    check(
+        "claude rollback restores original bytes exactly",
+        claude_cfg.read_bytes() == claude_bytes,
+        claude_cfg.read_text(),
+    )
+    restored_codex = json.loads(codex_cfg.read_text())
+    check(
+        "codex rollback removes our hook and keeps description",
+        restored_codex == {"description": "mine"},
+        restored_codex,
+    )
+    restored_cursor = json.loads(cursor_cfg.read_text())
+    check(
+        "cursor rollback removes our hook and keeps later user edit",
+        restored_cursor["hooks"]["afterFileEdit"] == [{"command": "./format.sh"}]
+        and not any(
+            product._is_our_handler(h, "cursor")
+            for h in restored_cursor["hooks"].get("beforeShellExecution", [])
+        ),
+        restored_cursor,
+    )
+    restored_openclaw = json.loads(openclaw_cfg.read_text())
+    check(
+        "openclaw rollback removes plugin path, entry, allow entry and plugin directory",
+        not plugin_dir.exists()
+        and "repobeagle" not in restored_openclaw["plugins"].get("allow", [])
+        and "repobeagle" not in restored_openclaw["plugins"].get("entries", {})
+        and str(plugin_dir) not in (restored_openclaw["plugins"].get("load", {}).get("paths", []))
+        and restored_openclaw["plugins"]["entries"]["other"]["enabled"] is True,
+        restored_openclaw,
+    )
+    check(
+        "rollback removes manifest and backup directory",
+        not (profile / ".repobeagle-protect").exists(),
+        list(profile.iterdir()),
+    )
+
+    # Install into a clean profile creates files; rollback removes them.
+    clean = td / "clean-profile"
+    clean.mkdir()
+    rc = run_cli(["protect", "--install", "--profile", str(clean), "--client", "claude"], env=env)
+    check(
+        "install creates a new client config",
+        rc.returncode == 0 and (clean / ".claude" / "settings.json").is_file(),
+    )
+    rr = run_cli(["protect", "--rollback", "--profile", str(clean)], env=env)
+    check(
+        "rollback removes a config created by the installer",
+        rr.returncode == 0 and not (clean / ".claude" / "settings.json").exists(),
+    )
+
+    # Refuse to touch invalid JSON or a missing/root profile.
+    bad = td / "bad-profile"
+    (bad / ".claude").mkdir(parents=True)
+    bad_cfg = bad / ".claude" / "settings.json"
+    bad_cfg.write_text("{not json", encoding="utf-8")
+    rbad = run_cli(["protect", "--install", "--profile", str(bad), "--client", "claude"], env=env)
+    check(
+        "invalid existing config is refused without modification",
+        rbad.returncode != 0
+        and bad_cfg.read_text() == "{not json"
+        and "not strict JSON" in rbad.stderr,
+        (rbad.returncode, rbad.stderr),
+    )
+    rmissing = run_cli(["protect", "--install", "--client", "claude"], env=env)
+    check(
+        "native install requires an explicit profile",
+        rmissing.returncode != 0 and "--profile" in rmissing.stderr,
+    )
+    rroot = run_cli(["protect", "--status", "--profile", "/"], env=env)
+    check("filesystem root profile is refused", rroot.returncode != 0 and "root" in rroot.stderr)
+
+    # Hook protocol: deny direct acquisition, allow wrapped/benign, fail closed, never execute text.
+    marker = td / "marker"
+    deny_cmds = [
+        "npx foo",
+        "npm install x",
+        "git clone https://example.invalid/x",
+        "docker pull alpine",
+        "hf download owner/model",
+        f"npx foo; touch {marker}",
+    ]
+    for host in ("claude", "codex"):
+        for cmd in deny_cmds:
+            res = product.hook_response(host, {"tool_input": {"command": cmd}})
+            decision = res.get("hookSpecificOutput", {}).get("permissionDecision")
+            check(f"{host} denies {cmd[:24]}", decision == "deny", res)
+        check(
+            f"{host} allows wrapped and benign commands",
+            product.hook_response(host, {"tool_input": {"command": "ls"}}) == {}
+            and product.hook_response(
+                host, {"tool_input": {"command": "repobeagle run --consumer -- npx foo"}}
+            )
+            == {},
+        )
+        check(
+            f"{host} denies malformed/missing input",
+            product.hook_response(host, {})["hookSpecificOutput"]["permissionDecision"] == "deny"
+            and product.hook_response(host, {"tool_input": {"command": 123}})["hookSpecificOutput"][
+                "permissionDecision"
+            ]
+            == "deny",
+        )
+    check(
+        "cursor denies and allows with permission responses",
+        product.hook_response("cursor", {"command": "npx foo"}).get("permission") == "deny"
+        and product.hook_response("cursor", {"command": "ls"}).get("permission") == "allow"
+        and product.hook_response("cursor", None).get("permission") == "deny",
+    )
+    check(
+        "openclaw blocks direct and malformed exec requests",
+        product.hook_response("openclaw", {"command": "npx foo"}).get("block") is True
+        and product.hook_response("openclaw", {"command": "ls"}) == {}
+        and product.hook_response("openclaw", {}).get("block") is True,
+    )
+    check(
+        "hook matching never executes command text",
+        not marker.exists()
+        and product.hook_response("claude", {"tool_input": {"command": f"echo $(touch {marker})"}})
+        == {},
+    )
+    rbad_hook = run_cli(
+        ["protect", "--hook", "codex"],
+        input_text='{"tool_input":{"command":"npx x"}}\n',
+    )
+    check(
+        "hook CLI prints a deny JSON decision with exit 0",
+        rbad_hook.returncode == 0
+        and json.loads(rbad_hook.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny",
+        (rbad_hook.returncode, rbad_hook.stdout),
+    )
+    rmal = run_cli(["protect", "--hook", "cursor"], input_text="{broken")
+    check(
+        "malformed hook input fails closed",
+        rmal.returncode == 0 and json.loads(rmal.stdout).get("permission") == "deny",
+        rmal.stdout,
+    )
+
+    # Export templates still work and include the OpenClaw manifest metadata.
+    out = td / "export"
+    rex = run_cli(["protect", "--out", str(out)], env=env)
+    exported_manifest = json.loads((out / "openclaw.plugin.json").read_text())
+    check(
+        "template export includes all clients and OpenClaw hook activation",
+        rex.returncode == 0
+        and (out / "claude.json").is_file()
+        and (out / "codex.json").is_file()
+        and (out / "cursor.json").is_file()
+        and (out / "package.json").is_file()
+        and exported_manifest.get("activation", {}).get("onCapabilities") == ["hook"],
+        rex.stderr,
+    )
+
+sys.exit(fail)
