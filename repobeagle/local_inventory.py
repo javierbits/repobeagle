@@ -1612,6 +1612,159 @@ class LocalInventory:
         finally:
             conn.close()
 
+    def dependency_edges(self) -> list[dict[str, Any]]:
+        """Registered dependency edges without local file paths."""
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                """SELECT d.id, d.artifact_id, d.name, d.ecosystem, d.constraint_expr, d.kind,
+                          d.digest AS dependency_digest, a.digest AS parent_digest,
+                          a.package_name, a.package_version
+                   FROM dependencies d JOIN artifact_versions a ON a.id = d.artifact_id
+                   ORDER BY d.artifact_id, d.id"""
+            ).fetchall()
+        finally:
+            conn.close()
+        return [dict(r) for r in rows]
+
+    def dependency_monitor(self) -> dict[str, Any]:
+        """Stable digest and summary of registered dependency edges for change monitoring."""
+        edges = self.dependency_edges()
+        canonical = json.dumps(edges, sort_keys=True, separators=(",", ":"))
+        ecosystems: dict[str, int] = {}
+        for edge in edges:
+            key = str(edge.get("ecosystem") or "unknown")
+            ecosystems[key] = ecosystems.get(key, 0) + 1
+        return {
+            "schema": "repobeagle-dependency-monitor",
+            "schema_version": 1,
+            "digest": "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+            "count": len(edges),
+            "ecosystems": dict(sorted(ecosystems.items())),
+            "edges": edges[:500],
+            "truncated": len(edges) > 500,
+        }
+
+    def history(
+        self,
+        *,
+        limit: int = 100,
+        since: float | None = None,
+        artifact_id: int | None = None,
+    ) -> list[dict[str, Any]]:
+        """Local timeline of reassessments, jobs and location moves (newest first)."""
+        limit = max(1, min(int(limit), 1000))
+        conn = self._connect()
+        events: list[dict[str, Any]] = []
+        try:
+            clauses = []
+            params: list[Any] = []
+            if artifact_id is not None:
+                clauses.append("r.artifact_id=?")
+                params.append(int(artifact_id))
+            if since is not None:
+                clauses.append("r.assessed_at>=?")
+                params.append(float(since))
+            where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+            rows = conn.execute(
+                """SELECT r.*, a.digest AS artifact_digest, a.package_name, a.package_version
+                   FROM reassessments r JOIN artifact_versions a ON a.id = r.artifact_id"""
+                + where
+                + " ORDER BY r.id",
+                params,
+            ).fetchall()
+            for row in rows:
+                try:
+                    details = json.loads(row["details_json"] or "{}")
+                except ValueError:
+                    details = {}
+                events.append(
+                    {
+                        "kind": "reassessment",
+                        "id": row["id"],
+                        "at": row["assessed_at"],
+                        "artifact_id": row["artifact_id"],
+                        "digest": row["artifact_digest"],
+                        "package_name": row["package_name"],
+                        "package_version": row["package_version"],
+                        "old_action": row["old_action"],
+                        "new_action": row["new_action"],
+                        "reason": row["reason"],
+                        "reason_codes": details.get("reason_codes") or [],
+                        "remediation": details.get("remediation") or "",
+                        "policy_version": row["policy_version"],
+                        "ruleset_version": row["ruleset_version"],
+                        "snapshot_id": row["snapshot_id"],
+                        "alert_key": row["alert_key"],
+                    }
+                )
+            jclauses = []
+            jparams: list[Any] = []
+            if artifact_id is not None:
+                jclauses.append("j.artifact_id=?")
+                jparams.append(int(artifact_id))
+            if since is not None:
+                jclauses.append("COALESCE(j.finished_at, j.started_at)>=?")
+                jparams.append(float(since))
+            jwhere = (" WHERE " + " AND ".join(jclauses)) if jclauses else ""
+            for row in conn.execute(
+                "SELECT j.* FROM jobs j" + jwhere + " ORDER BY j.id", jparams
+            ).fetchall():
+                try:
+                    details = json.loads(row["details_json"] or "{}")
+                except ValueError:
+                    details = {}
+                events.append(
+                    {
+                        "kind": "job",
+                        "id": row["id"],
+                        "at": row["finished_at"]
+                        if row["finished_at"] is not None
+                        else row["started_at"],
+                        "artifact_id": row["artifact_id"],
+                        "job_kind": row["kind"],
+                        "status": row["status"],
+                        "details": details,
+                    }
+                )
+            lclauses = []
+            lparams: list[Any] = []
+            if artifact_id is not None:
+                lclauses.append("l.artifact_id=?")
+                lparams.append(int(artifact_id))
+            if since is not None:
+                lclauses.append("h.moved_at>=?")
+                lparams.append(float(since))
+            lwhere = (" WHERE " + " AND ".join(lclauses)) if lclauses else ""
+            for row in conn.execute(
+                """SELECT h.id, l.artifact_id, h.old_path, h.new_path, h.moved_at
+                   FROM location_history h JOIN locations l ON l.id = h.location_id"""
+                + lwhere
+                + " ORDER BY h.id",
+                lparams,
+            ).fetchall():
+                events.append(
+                    {
+                        "kind": "location_moved",
+                        "id": row["id"],
+                        "at": row["moved_at"],
+                        "artifact_id": row["artifact_id"],
+                        "old_path": row["old_path"],
+                        "new_path": row["new_path"],
+                    }
+                )
+        finally:
+            conn.close()
+        events.sort(
+            key=lambda e: (
+                float(e.get("at") or 0),
+                str(e.get("kind") or ""),
+                int(e.get("id") or 0),
+            ),
+            reverse=True,
+        )
+        return events[:limit]
+
     def list_artifacts(
         self,
         *,

@@ -799,6 +799,128 @@ def _capability_sets(report):
     return out
 
 
+def _security_counts(report):
+    counts = report.get("counts") if isinstance(report.get("counts"), dict) else {}
+    out = {}
+    for key in ("critical", "high", "medium", "low"):
+        value = counts.get(key)
+        out[key] = (
+            int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+        )
+    return out
+
+
+def _dependency_signals(report):
+    values = set()
+    available = False
+    for item in _active_findings(report):
+        path = item.get("dependency_path")
+        if isinstance(path, list) and path:
+            available = True
+            values.add(str(path[-1]))
+        elif item.get("dependency_note"):
+            available = True
+            values.add(str(item["dependency_note"]))
+    return values, available
+
+
+def _security_diff(old, new):
+    old_counts, new_counts = _security_counts(old), _security_counts(new)
+    delta = {key: new_counts[key] - old_counts[key] for key in old_counts}
+    rank = {"GREEN": 0, "YELLOW": 1, "RED": 2}
+    old_verdict = str(old.get("verdict") or "")
+    new_verdict = str(new.get("verdict") or "")
+    regressed = (
+        old_verdict in rank and new_verdict in rank and rank[new_verdict] > rank[old_verdict]
+    )
+    improved = old_verdict in rank and new_verdict in rank and rank[new_verdict] < rank[old_verdict]
+    old_caps, new_caps = _capability_sets(old), _capability_sets(new)
+    caps_added: dict[str, list[dict]] = {}
+    caps_removed: dict[str, list[dict]] = {}
+    for section in sorted(set(old_caps) | set(new_caps)):
+        before = old_caps.get(section) or {}
+        after = new_caps.get(section) or {}
+        added_values = sorted(set(after) - set(before))
+        removed_values = sorted(set(before) - set(after))
+        if added_values:
+            caps_added[section] = [
+                {
+                    "value": value,
+                    "file": after[value].get("file"),
+                    "line": after[value].get("line"),
+                }
+                for value in added_values
+            ]
+        if removed_values:
+            caps_removed[section] = [
+                {
+                    "value": value,
+                    "file": before[value].get("file"),
+                    "line": before[value].get("line"),
+                }
+                for value in removed_values
+            ]
+    old_deps, old_available = _dependency_signals(old)
+    new_deps, new_available = _dependency_signals(new)
+    dep_available = old_available or new_available
+    deps_added = sorted(new_deps - old_deps) if dep_available else []
+    deps_removed = sorted(old_deps - new_deps) if dep_available else []
+    meaningful = bool(
+        regressed or delta["critical"] > 0 or delta["high"] > 0 or caps_added or deps_added
+    )
+    return {
+        "verdict": {
+            "old": old_verdict,
+            "new": new_verdict,
+            "regressed": regressed,
+            "improved": improved,
+        },
+        "counts": {"old": old_counts, "new": new_counts, "delta": delta},
+        "capabilities": {"added": caps_added, "removed": caps_removed},
+        "dependencies": {
+            "available": dep_available,
+            "added": deps_added,
+            "removed": deps_removed,
+        },
+        "meaningful": meaningful,
+    }
+
+
+def _print_security_diff(security, C, sc):
+    verdict = security.get("verdict") or {}
+    if verdict.get("regressed") or verdict.get("improved"):
+        label = "regressed" if verdict.get("regressed") else "improved"
+        print(f"security: verdict {verdict.get('old')} -> {verdict.get('new')} ({label})")
+    delta = (security.get("counts") or {}).get("delta") or {}
+    nonzero = [
+        f"{key} {delta[key]:+d}" for key in ("critical", "high", "medium", "low") if delta.get(key)
+    ]
+    if nonzero:
+        print("security: counts " + ", ".join(nonzero))
+    for label, caps in (
+        ("new", security.get("capabilities", {}).get("added") or {}),
+        ("removed", security.get("capabilities", {}).get("removed") or {}),
+    ):
+        for section, entries in caps.items():
+            for entry in entries[:20]:
+                loc = (
+                    f"{entry.get('file')}:{entry.get('line')}"
+                    if entry.get("line")
+                    else str(entry.get("file") or "?")
+                )
+                print(f"security: {label} capability {section}: {entry.get('value')}  [{loc}]")
+    deps = security.get("dependencies") or {}
+    if deps.get("available"):
+        for label, values in (
+            ("new", deps.get("added") or []),
+            ("removed", deps.get("removed") or []),
+        ):
+            for value in values[:20]:
+                print(f"security: {label} dependency {value}")
+    if security.get("meaningful") is False:
+        print("security: no regression detected")
+
+
 def version_review(a):
     """Scans two refs of one repository and reports only what changed; exits 1 on new findings at/above --min-severity."""
     old_target, old_ref = _ref_target(a.old)
@@ -877,6 +999,7 @@ def version_review(a):
     gated = [
         f for f in added if SEV_ORDER.get(str(f.get("severity")), 0) >= SEV_ORDER[a.min_severity]
     ]
+    security = _security_diff(old, new)
     old_caps, new_caps = _capability_sets(old), _capability_sets(new)
     caps_added: dict[str, list[dict]] = {}
     caps_removed: dict[str, list[dict]] = {}
@@ -933,6 +1056,7 @@ def version_review(a):
                     f"  capability {label} {section}: {entry['value']}  "
                     f"[{entry.get('file')}:{entry.get('line')}]"
                 )
+    _print_security_diff(security, C, sc)
     if not (added or removed or changed or moved or caps_added or caps_removed):
         print("no changes between the refs")
     if a.json:
@@ -963,6 +1087,7 @@ def version_review(a):
                     "changed": changed,
                     "moved": moved,
                     "capabilities": {"added": caps_added, "removed": caps_removed},
+                    "security": security,
                     "gate": {"min_severity": a.min_severity, "added": len(gated)},
                 },
                 indent=2,
@@ -1008,6 +1133,7 @@ def cmd_diff(a):
             file=sys.stderr,
         )
     gated, added, removed, old_n, new_n = gate_findings(old, new, a.min_severity)
+    security = _security_diff(old, new)
     C = (
         (lambda code, s: f"\033[{code}m{s}\033[0m")
         if (color_enabled() and not a.no_color)
@@ -1033,6 +1159,7 @@ def cmd_diff(a):
             )
         if len(items) > 50:
             print(f"  {label:<7} ... {len(items) - 50} more")
+    _print_security_diff(security, C, sc)
     if a.json:
         Path(a.json).write_text(
             json.dumps(
@@ -1051,6 +1178,7 @@ def cmd_diff(a):
                     },
                     "added": added,
                     "removed": removed,
+                    "security": security,
                     "gate": {"min_severity": a.min_severity, "added": len(gated)},
                 },
                 indent=2,
@@ -5031,6 +5159,42 @@ def cmd_inventory(a):
             Path(a.json).write_text(text, encoding="utf-8")
         print(text)
         return 0
+    if sub == "history":
+        since = None
+        if getattr(a, "since", None):
+            try:
+                since = (
+                    datetime.strptime(a.since, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+                )
+            except ValueError:
+                print("inventory history: --since must be YYYY-MM-DD", file=sys.stderr)
+                return 1
+        artifact_id = None
+        if getattr(a, "artifact", None):
+            try:
+                artifact_id = int(a.artifact)
+            except ValueError:
+                print("inventory history: --artifact must be an integer id", file=sys.stderr)
+                return 1
+        events = inv.history(
+            limit=int(getattr(a, "limit", 100) or 100),
+            since=since,
+            artifact_id=artifact_id,
+        )
+        doc = {"schema": "repobeagle-inventory-history", "schema_version": 1, "events": events}
+        text = json.dumps(doc, indent=2, sort_keys=True)
+        if getattr(a, "json", None):
+            Path(a.json).write_text(text, encoding="utf-8")
+        if not getattr(a, "json", None) or not getattr(a, "quiet", False):
+            print(text)
+        return 0
+    if sub == "dependencies":
+        monitor = inv.dependency_monitor()
+        text = json.dumps(monitor, indent=2, sort_keys=True)
+        if getattr(a, "json", None):
+            Path(a.json).write_text(text, encoding="utf-8")
+        print(text)
+        return 0
     if sub == "import":
         imported = []
         for path in a.paths:
@@ -5086,7 +5250,10 @@ def cmd_inventory(a):
             Path(a.json).write_text(json.dumps(res, indent=2, sort_keys=True), encoding="utf-8")
         print(json.dumps(res, indent=2, sort_keys=True))
         return 0
-    print("inventory: use list, show, import, forget or prune", file=sys.stderr)
+    print(
+        "inventory: use list, show, history, dependencies, import, forget or prune",
+        file=sys.stderr,
+    )
     return 1
 
 
@@ -10594,7 +10761,8 @@ def build_parser():
     )
     lwp.add_argument("--json", metavar="FILE")
     invp = sp.add_parser(
-        "inventory", help="private local inventory: list, show, import, forget and prune"
+        "inventory",
+        help="private local inventory: list, show, history, dependencies, import, forget and prune",
     )
     invp.add_argument(
         "--db", metavar="FILE", help="inventory SQLite path (default: private state directory)"
@@ -10616,6 +10784,15 @@ def build_parser():
     ish = invsub.add_parser("show", help="show one artifact by id or digest")
     ish.add_argument("artifact")
     ish.add_argument("--json", metavar="FILE")
+    ihi = invsub.add_parser("history", help="local timeline of reassessments, jobs and moves")
+    ihi.add_argument("--limit", type=int, default=100, metavar="N")
+    ihi.add_argument("--artifact", metavar="ID")
+    ihi.add_argument("--since", metavar="YYYY-MM-DD")
+    ihi.add_argument("--json", metavar="FILE")
+    idep = invsub.add_parser(
+        "dependencies", help="registered dependency edges and monitoring digest"
+    )
+    idep.add_argument("--json", metavar="FILE")
     iim = invsub.add_parser(
         "import", help="explicitly import selected existing local files (no home crawl)"
     )

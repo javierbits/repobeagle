@@ -50,12 +50,23 @@ def status(inv, refresh=False):
                     "reasons": reasons,
                 }
             )
+    dependencies = {"count": 0, "ecosystems": {}}
+    if hasattr(inv, "dependency_monitor"):
+        try:
+            monitor = inv.dependency_monitor()
+            dependencies = {
+                "count": int(monitor.get("count") or 0),
+                "ecosystems": dict(monitor.get("ecosystems") or {}),
+            }
+        except Exception:
+            pass
     return {
         "schema_version": 1,
         "total": len(artifacts),
         "refreshed": refresh,
         "ecosystems": dict(Counter(a["ecosystem"] or "unknown" for a in artifacts)),
         "decisions": dict(Counter(a["current_action"] for a in artifacts)),
+        "dependencies": dependencies,
         "attention": sorted(
             attention,
             key=lambda row: {"BLOCK": 0, "INSUFFICIENT": 1, "REVIEW": 2}.get(row["outcome"], 3),
@@ -84,6 +95,12 @@ def cmd_status(args):
             if doc[group]:
                 counts = " · ".join(f"{k!a} {n}" for k, n in sorted(doc[group].items()))
                 print(f"{group.title()} · {counts}")
+        if doc.get("dependencies", {}).get("count"):
+            deps = doc["dependencies"]
+            counts = " · ".join(
+                f"{k!a} {n}" for k, n in sorted((deps.get("ecosystems") or {}).items())
+            )
+            print(f"Dependencies · {deps['count']}" + (f" · {counts}" if counts else ""))
         for item in doc["attention"]:
             print(
                 f"  #{item['id']} {item['name']!a} {item['version'] or ''!a} · {item['action']!a} · {', '.join(item['reasons'])!a}\n"

@@ -10,19 +10,20 @@ an allowed destination with destination safeguards, and explicit authorization.
 
 from __future__ import annotations
 
-import ipaddress
 import json
 import os
 import random
 import tempfile
 import time
-import urllib.parse
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
 from .intelligence import IntelligenceStore
 from .local_inventory import LocalInventory
+from .notifications import build_alert_payload
+from .notifications import deliver as deliver_notification
+from .notifications import validate_notification_config as _validate_notification_config
 from .recheck import recheck as default_recheck
 
 STATE_SCHEMA = "repobeagle-local-watch-state"
@@ -84,41 +85,7 @@ def validate_notification_config(
     config: Mapping[str, Any] | None, destination: str | None
 ) -> dict[str, Any]:
     """Destination safeguards and explicit authorization for external notifications."""
-    if not config:
-        return {"allowed": False, "reason": "external notifications disabled by default"}
-    if not config.get("notifications_enabled"):
-        return {"allowed": False, "reason": "notifications not enabled"}
-    if not config.get("authorized"):
-        return {"allowed": False, "reason": "explicit notification authorization required"}
-    if not destination:
-        return {"allowed": False, "reason": "notification destination not configured"}
-    try:
-        u = urllib.parse.urlsplit(str(destination))
-    except Exception:
-        return {"allowed": False, "reason": "invalid notification destination"}
-    if u.scheme != "https" or not u.hostname or u.username or u.password:
-        return {
-            "allowed": False,
-            "reason": "notification destination must be https without credentials",
-        }
-    host = u.hostname.lower()
-    if host in ("localhost",) or host.endswith(".localhost"):
-        return {"allowed": False, "reason": "notification destination must not be loopback"}
-    try:
-        ip = ipaddress.ip_address(host)
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-            return {"allowed": False, "reason": "notification destination must be a public address"}
-    except ValueError:
-        pass
-    allowed = config.get("allowed_destinations")
-    if allowed:
-        origins = {str(urllib.parse.urlsplit(str(d)).netloc.lower()) for d in allowed if d}
-        if u.netloc.lower() not in origins:
-            return {
-                "allowed": False,
-                "reason": "notification destination not in allowed_destinations",
-            }
-    return {"allowed": True, "reason": "authorized", "destination": destination}
+    return _validate_notification_config(config, destination)
 
 
 def _wait(seconds: float, stop_event: Any) -> bool:
@@ -176,7 +143,7 @@ class LocalWatch:
         self.clock = clock or time.time
         self.sleep = sleep or _wait
         self.recheck_fn = recheck_fn or default_recheck
-        self.sender = sender or self._default_send
+        self.sender = sender
 
     def _default_send(self, destination: str, payload: dict[str, Any]) -> int:
         import urllib.request
@@ -284,17 +251,57 @@ class LocalWatch:
                 "reason": "dry-run does not send notifications",
                 "would_send": True,
             }
-        payload = {
-            "schema": "repobeagle-local-watch-alert",
-            "schema_version": 1,
-            "alerts": alerts,
-            "generated_at": self.clock(),
-        }
+        if self.sender is not None:
+            payload = build_alert_payload(result, self.clock())
+            try:
+                status = self.sender(str(self.destination), payload)
+                return {"sent": 200 <= int(status) < 300, "status": int(status)}
+            except Exception as ex:
+                return {
+                    "sent": False,
+                    "reason": f"notification failed: {type(ex).__name__}: {ex}",
+                }
+        return deliver_notification(
+            self.notification_config,
+            self.destination,
+            result,
+            now=self.clock(),
+            timeout=10.0,
+        )
+
+    def _dependency_change(self, state: dict[str, Any]) -> dict[str, Any] | None:
+        inv = self.inventory
+        if inv is None or not hasattr(inv, "dependency_monitor"):
+            return None
         try:
-            status = self.sender(str(self.destination), payload)
-            return {"sent": 200 <= int(status) < 300, "status": int(status)}
-        except Exception as ex:
-            return {"sent": False, "reason": f"notification failed: {type(ex).__name__}: {ex}"}
+            monitor = inv.dependency_monitor()
+        except Exception:
+            return None
+        digest = str(monitor.get("digest") or "")
+        edges: list[Any] = monitor["edges"] if isinstance(monitor.get("edges"), list) else []
+        previous_digest = state.get("dependency_digest")
+        previous_edges: list[Any] = (
+            state["dependency_edges"] if isinstance(state.get("dependency_edges"), list) else []
+        )
+        change = None
+        if previous_digest and digest and previous_digest != digest:
+            before = {json.dumps(e, sort_keys=True) for e in previous_edges if isinstance(e, dict)}
+            after = {json.dumps(e, sort_keys=True) for e in edges if isinstance(e, dict)}
+            added = sorted(after - before)
+            removed = sorted(before - after)
+            change = {
+                "kind": "dependency_change",
+                "old_digest": previous_digest,
+                "new_digest": digest,
+                "added": [json.loads(x) for x in added[:20]],
+                "removed": [json.loads(x) for x in removed[:20]],
+                "added_total": len(added),
+                "removed_total": len(removed),
+                "reason": "registered dependency set changed",
+            }
+        state["dependency_digest"] = digest
+        state["dependency_edges"] = [e for e in edges[:500] if isinstance(e, dict)]
+        return change
 
     def run(
         self,
@@ -341,7 +348,14 @@ class LocalWatch:
             state["last_attempts"] = cycle["attempts"]
             if cycle["ok"]:
                 state["consecutive_failures"] = 0
-                result = cycle["result"] or {}
+                result = dict(cycle["result"] or {})
+                dependency_change = self._dependency_change(state)
+                if dependency_change:
+                    result["dependency_change"] = dependency_change
+                    result["alerts"] = list(result.get("alerts") or []) + [dependency_change]
+                    result["alerts_created"] = int(result.get("alerts_created") or 0) + 1
+                    cycle["result"] = result
+                state["last_dependency_change"] = bool(dependency_change)
                 state["last_alerts"] = len(result.get("alerts") or [])
                 state["alerts_created_total"] = int(state.get("alerts_created_total", 0)) + int(
                     result.get("alerts_created") or 0
@@ -351,9 +365,28 @@ class LocalWatch:
                 if note.get("sent") or note.get("reason") not in (None, "no new alerts"):
                     notifications.append(note)
                 state["last_notification"] = note
+                history_entry = {
+                    "at": now,
+                    "status": "ok",
+                    "alerts": len(result.get("alerts") or []),
+                    "alerts_created": int(result.get("alerts_created") or 0),
+                    "dependency_changed": bool(dependency_change),
+                    "error": None,
+                }
             else:
                 state["consecutive_failures"] = int(state.get("consecutive_failures", 0)) + 1
                 state["last_result_error"] = cycle["error"]
+                history_entry = {
+                    "at": now,
+                    "status": "error",
+                    "alerts": 0,
+                    "alerts_created": 0,
+                    "dependency_changed": False,
+                    "error": str(cycle["error"] or "")[:300],
+                }
+            history: list[Any] = state["history"] if isinstance(state.get("history"), list) else []
+            history.append(history_entry)
+            state["history"] = history[-50:]
             state["next_run_at"] = self._next_run(now)
             self.save_state(state)
             cycles += 1

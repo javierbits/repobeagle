@@ -155,6 +155,7 @@ python3 tests/test_policy_context.py || fail=1
 python3 tests/test_decisions.py || fail=1
 python3 tests/test_safety_surfaces.py || fail=1
 python3 tests/test_product.py || fail=1
+python3 tests/test_monitoring.py || fail=1
 python3 tests/test_judge.py || fail=1
 python3 tests/test_telemetry_parity.py || fail=1
 python3 tests/test_inventory.py || fail=1
