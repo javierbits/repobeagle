@@ -83,6 +83,14 @@ is untrusted text, capped at 64 KiB by the worker. Never pass secrets as argumen
 A timeout or missing worker result means execution is unconfirmed. Do not retry
 automatically. Review the worker and confirm cleanup before enabling this in production.
 
+## Browser extension (gated)
+
+The optional extension in `extension/` is a local-report opener, not a scanner.
+It has no content scripts, background worker or host permissions and cannot read
+pages, cookies or history. It accepts only explicit loopback URLs and opens them
+after a click; remote report URLs and automatic page scanning stay gated. Load it
+unpacked only if you want that shortcut; see `extension/README.md`.
+
 ## Local history
 
 Use `repobeagle get npm://is-number@7.0.0 --inventory` to record a verified

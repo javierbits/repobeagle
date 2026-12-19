@@ -97,6 +97,7 @@ from .core import (
     evidence_consistent,
     evidence_counts,
     evidence_strength,
+    explain_document,
     explain_report,
     finding,
     gate_findings,
@@ -293,6 +294,7 @@ from .sources import (
     resolve_git_source,
 )
 from .store import Store, StoreError
+from .supply_chain import summarize_report
 from .transport import FetchPolicy, Response, Transport
 
 
@@ -536,9 +538,109 @@ def explain_rule_id(rule):
     return 0
 
 
+def cmd_supply_chain(a):
+    """Summarize supply-chain intelligence from a stored scan report (pure; no re-scan)."""
+    try:
+        doc = json.loads(Path(a.report).read_text(encoding="utf-8"))
+    except OSError as ex:
+        print(f"supply-chain: cannot read {a.report}: {ex}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as ex:
+        print(f"supply-chain: {a.report} is not valid JSON: {ex}", file=sys.stderr)
+        return 2
+    try:
+        summary = summarize_report(doc)
+    except ValueError as ex:
+        print(f"supply-chain: {ex}", file=sys.stderr)
+        return 2
+    if getattr(a, "json", None):
+        Path(a.json).write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        print(f"[repobeagle] supply-chain JSON written to {a.json}", file=sys.stderr)
+    counts = summary["counts"]
+    severities = " · ".join(f"{k} {v}" for k, v in counts["by_severity"].items()) or "none"
+    print(
+        f"supply chain: risk {summary['risk']} · {counts['total']} finding(s) ({severities}) "
+        f"· report verdict {summary.get('verdict') or '?'}"
+    )
+    categories = " · ".join(f"{k} {v}" for k, v in counts["by_category"].items() if v)
+    if categories:
+        print("categories: " + categories)
+    provenance = summary["provenance"]
+    print(
+        "provenance: "
+        + (
+            f"{len(provenance['sources'])} source(s): {', '.join(provenance['sources'])}"
+            + (" (stale)" if provenance["stale"] else "")
+            if provenance["available"]
+            else "none recorded (run scan --attest)"
+        )
+    )
+    vulns = summary["vulnerabilities"]
+    print(
+        f"vulnerabilities: {vulns['count']} finding(s)"
+        + (" (offline OSV database)" if vulns["offline_vulnerabilities"] else "")
+    )
+    deps = summary["dependencies"]
+    print(
+        f"dependencies: {deps['count']} manifest(s)"
+        + (
+            " · resolved graph present"
+            if deps["resolved_graph"]
+            else " · graph not resolved in report"
+        )
+    )
+    coverage = summary["coverage"]
+    print(
+        f"coverage: complete={str(coverage['complete']).lower()} scope={coverage['scope']} "
+        f"partial={str(coverage['partial']).lower()}"
+    )
+    if summary["decision"].get("outcome"):
+        print(
+            "decision: "
+            + str(summary["decision"]["outcome"])
+            + (
+                f" — {summary['decision']['next_step']}"
+                if summary["decision"].get("next_step")
+                else ""
+            )
+        )
+    for f in summary["top_findings"][:8]:
+        rem = f" — {f['remediation']}" if f.get("remediation") else ""
+        print(f"  [{f['severity']}] {f['rule']} {f['file']}:{f['line']}{rem}")
+    if summary["recommendations"]:
+        print("recommendations:")
+        for rec in summary["recommendations"][:6]:
+            print(f"  - {rec}")
+    return 0
+
+
 def cmd_explain(a):
     """Explains a stored report's verdict, or a rule id with its corpus examples. No scan, no network."""
     if not Path(a.report).is_file():
+        if getattr(a, "json", None):
+            from .rules.registry import RULES
+
+            meta = RULES.get(a.report)
+            if a.report not in set(RULES) | set(known_rule_ids()):
+                print(f"explain: unknown rule id {a.report!r}", file=sys.stderr)
+                return 2
+            Path(a.json).write_text(
+                json.dumps(
+                    {
+                        "schema": "repobeagle-rule-explanation",
+                        "schema_version": 1,
+                        "rule": a.report,
+                        "severity": meta.severity if meta else None,
+                        "meaning": meta.meaning if meta else None,
+                        "remediation": remediation_for(
+                            {"rule": a.report, "title": a.report, "file": "", "line": 0}
+                        ),
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            print(f"[repobeagle] explain JSON written to {a.json}", file=sys.stderr)
         return explain_rule_id(a.report)
     if getattr(a, "write", False) and not (
         getattr(a, "accept", None) or getattr(a, "target", None)
@@ -556,6 +658,17 @@ def cmd_explain(a):
     if not isinstance(d, dict):
         print("explain: report root is not an object", file=sys.stderr)
         return 1
+    if getattr(a, "json", None):
+        document = explain_document(
+            d,
+            accept=getattr(a, "accept", None) or (),
+            target=getattr(a, "target", None),
+        )
+        if document is None:
+            print("explain: no known profile in the report", file=sys.stderr)
+            return 1
+        Path(a.json).write_text(json.dumps(document, indent=2), encoding="utf-8")
+        print(f"[repobeagle] explain JSON written to {a.json}", file=sys.stderr)
     return explain_report(
         d,
         accept=getattr(a, "accept", None) or (),
@@ -615,6 +728,12 @@ def cmd_fix(a):
             file=sys.stderr,
         )
         return 1
+    patch_path = getattr(a, "patch", None)
+    if patch_path:
+        parent = Path(patch_path).parent
+        if not parent.is_dir():
+            print(f"fix: patch directory does not exist: {parent}", file=sys.stderr)
+            return 1
     pins = load_action_pins(a.pins) if a.pins else {}
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as fh:
         report_path = Path(fh.name)
@@ -650,6 +769,7 @@ def cmd_fix(a):
     for f in findings:
         by_file.setdefault(str(f.get("file") or ""), []).append(f)
     fixed, skipped, changed_files, diffs = [], [], [], []
+    pending: list[tuple[Path, str]] = []
     for relpath, fs in sorted(by_file.items()):
         p = Path(target) / relpath
         try:
@@ -736,15 +856,47 @@ def cmd_fix(a):
             )
             diffs.append(diff)
             changed_files.append(relpath)
-            if not a.dry_run:
+            pending.append((p, updated))
+    patch_text = "".join(diffs)
+    if patch_path:
+        try:
+            Path(patch_path).write_text(patch_text, encoding="utf-8")
+        except OSError as ex:
+            print(f"fix: cannot write patch {patch_path}: {ex}", file=sys.stderr)
+            return 1
+    if not a.dry_run:
+        for p, updated in pending:
+            try:
                 p.write_text(updated, encoding="utf-8")
+            except OSError as ex:
+                print(f"fix: cannot write {p}: {ex}", file=sys.stderr)
+                return 1
     for diff in diffs:
         sys.stdout.write(diff)
+    suggestions = []
+    for f in _active_findings(report):
+        rule = _rule_of(f)
+        if rule in FIX_RULES:
+            continue
+        rem = str(f.get("remediation") or remediation_for(f) or "").strip()
+        if not rem:
+            continue
+        suggestions.append(
+            {
+                "rule": rule,
+                "severity": f.get("severity"),
+                "file": f.get("file"),
+                "line": f.get("line"),
+                "remediation": rem,
+            }
+        )
     out = {
         "dry_run": bool(a.dry_run),
+        "patch": str(patch_path) if patch_path else None,
         "changed_files": changed_files,
         "fixed": fixed,
         "skipped": skipped,
+        "suggested": suggestions[:50],
     }
     if a.json:
         Path(a.json).write_text(json.dumps(out, indent=2))
@@ -754,6 +906,12 @@ def cmd_fix(a):
         f"{verb} {len(fixed)} issue(s) in {len(changed_files)} file(s)"
         + (f"; skipped {len(skipped)} (see --json)" if skipped else "")
     )
+    if patch_path:
+        print(f"reviewable patch written to {patch_path}")
+    if suggestions:
+        print(
+            f"reviewable suggestions for {len(suggestions)} non-mechanical finding(s) (see --json)"
+        )
     return 0
 
 
@@ -9485,6 +9643,109 @@ def cmd_update(a):
     return rc
 
 
+def navigation_items(ap):
+    """Ordered command families for the safe interactive navigator (help only, no execution)."""
+    helps = {}
+    for action in ap._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for entry in action._choices_actions:
+                helps[entry.dest] = entry.help
+    preferred = (
+        "scan",
+        "privacy",
+        "inspect",
+        "explain",
+        "fix",
+        "diff",
+        "run",
+        "get",
+        "inventory",
+        "status",
+        "recheck",
+        "local-watch",
+        "receipt",
+        "policy",
+        "hook",
+        "update",
+    )
+    items = [
+        {"name": name, "summary": _menu_description(helps[name])}
+        for name in preferred
+        if name in helps
+    ]
+    items += [
+        {"name": name, "summary": _menu_description(helps[name])}
+        for name in sorted(helps)
+        if name not in preferred and name != "navigate"
+    ]
+    items += [
+        {"name": "help", "summary": "Show the grouped command menu."},
+        {"name": "quit", "summary": "Exit navigation."},
+    ]
+    return items
+
+
+def cmd_navigate(a):
+    """Interactive terminal navigation over command help. Never executes a command or edits files."""
+    ap = build_parser()
+    items = navigation_items(ap)
+    sub = next(
+        (action for action in ap._actions if isinstance(action, argparse._SubParsersAction)), None
+    )
+    choices = sub.choices if sub is not None else {}
+    if getattr(a, "json", None):
+        Path(a.json).write_text(
+            json.dumps(
+                {"schema": "repobeagle-navigation", "schema_version": 1, "items": items},
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"[repobeagle] navigation JSON written to {a.json}", file=sys.stderr)
+    if getattr(a, "list", False):
+        for index, item in enumerate(items, 1):
+            print(f"{index:2}. {item['name']:<14} {item['summary']}")
+        return 0
+    interactive = sys.stdin.isatty()
+    while True:
+        if interactive:
+            print("\nRepoBeagle navigation")
+            for index, item in enumerate(items, 1):
+                print(f"{index:2}. {item['name']:<14} {item['summary']}")
+            print("Select a number or command name (q to quit): ", end="", flush=True)
+        line = sys.stdin.readline()
+        if not line:
+            return 0
+        choice = line.strip().lower()
+        if not choice:
+            continue
+        if choice in ("q", "quit", "exit"):
+            return 0
+        if choice in ("h", "help", "?"):
+            print(render_menu(ap), end="")
+            if getattr(a, "once", False):
+                return 0
+            continue
+        selected = None
+        if choice.isdigit():
+            index = int(choice)
+            if 1 <= index <= len(items):
+                selected = items[index - 1]["name"]
+        elif choice in choices:
+            selected = choice
+        if not selected:
+            print(f"Unknown choice {line.strip()!r}; try a number, 'help' or 'q'.", file=sys.stderr)
+            continue
+        if selected == "quit":
+            return 0
+        if selected == "help":
+            print(render_menu(ap), end="")
+        else:
+            choices[selected].print_help()
+        if getattr(a, "once", False):
+            return 0
+
+
 MENU_GROUPS = (
     (
         "Scan & assess",
@@ -9504,7 +9765,17 @@ MENU_GROUPS = (
     ),
     (
         "Reports & history",
-        ("explain", "diff", "trend", "recheck", "export", "card", "compliance", "feedback"),
+        (
+            "explain",
+            "supply-chain",
+            "diff",
+            "trend",
+            "recheck",
+            "export",
+            "card",
+            "compliance",
+            "feedback",
+        ),
     ),
     (
         "Inventory & receipts",
@@ -9520,7 +9791,7 @@ MENU_GROUPS = (
     ),
     (
         "Setup",
-        ("update", "version"),
+        ("navigate", "update", "version"),
     ),
 )
 
@@ -10068,8 +10339,19 @@ def build_parser():
     fx.add_argument(
         "--no-network", action="store_true", help="only use --pins; never call the GitHub API"
     )
+    fx.add_argument(
+        "--patch",
+        metavar="FILE",
+        help="write the reviewable unified diff to FILE (with --dry-run the checkout stays untouched)",
+    )
     fx.add_argument("--json", metavar="FILE")
     fx.add_argument("--no-color", action="store_true")
+    sc = sp.add_parser(
+        "supply-chain",
+        help="summarize supply-chain intelligence from a stored scan report (provenance, OSV, dependencies)",
+    )
+    sc.add_argument("report", help="report JSON produced by scan --json")
+    sc.add_argument("--json", metavar="FILE", help="write the supply-chain summary as JSON")
     ex = sp.add_parser(
         "explain", help="explain how a stored report's verdict follows from its profile thresholds"
     )
@@ -10103,6 +10385,11 @@ def build_parser():
         "--reason",
         default="reviewed with repobeagle explain --write",
         help="reason comment stored by --write",
+    )
+    ex.add_argument(
+        "--json",
+        metavar="FILE",
+        help="write the structured explanation (verdict, evidence, coverage, remediation) as JSON",
     )
     df = sp.add_parser(
         "diff",
@@ -10450,6 +10737,13 @@ def build_parser():
     ap.add_argument(
         "-V", "--version", action="store_true", help="print the installed version and image tag"
     )
+    nv = sp.add_parser(
+        "navigate",
+        help="interactive terminal navigation over command help (never executes a command)",
+    )
+    nv.add_argument("--list", action="store_true", help="print the numbered command list and exit")
+    nv.add_argument("--once", action="store_true", help="show one selection's help and exit")
+    nv.add_argument("--json", metavar="FILE", help="write the navigation entries as JSON")
     sp.add_parser("version", help="print the installed RepoBeagle version")
     ru = sp.add_parser(
         "rules", help="lint .repobeagle/rules packs and run their positive/negative fixtures"
@@ -11070,6 +11364,10 @@ def main():
         return cmd_fix(a)
     if a.cmd == "explain":
         return cmd_explain(a)
+    if a.cmd == "supply-chain":
+        return cmd_supply_chain(a)
+    if a.cmd == "navigate":
+        return cmd_navigate(a)
     if a.cmd == "compliance":
         return cmd_compliance(a)
     if a.cmd == "feedback":

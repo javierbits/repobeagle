@@ -2202,6 +2202,183 @@ def write_suppressions(path, rules, reason=""):
     return len(add), len(rules) - len(add)
 
 
+def explain_document(d, accept=(), target=None):
+    """Structured explanation of a stored report: verdict, margin, evidence, coverage and remediation.
+
+    Pure: reads only the supplied report dict and never re-scans or executes anything.
+    Returns None when the report does not name a known profile.
+    """
+    meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
+    prof_name = meta.get("profile")
+    if prof_name not in PROFILES:
+        return None
+    findings = [
+        f for f in d.get("findings") or [] if isinstance(f, dict) and not f.get("suppressed")
+    ]
+    counts = d.get("counts")
+    if not isinstance(counts, dict) or not counts:
+        counts = {s: sum(1 for f in findings if f.get("severity") == s) for s in SEV_ORDER}
+    counts = {s: int(counts.get(s) or 0) for s in SEV_ORDER if counts.get(s)}
+    prof = PROFILES[prof_name]
+
+    def at_least(sev):
+        return sum(n for k, n in counts.items() if SEV_ORDER.get(k, 0) >= SEV_ORDER[sev])
+
+    stored = d.get("verdict")
+    rv, why, _ = verdict(findings, prof_name, d.get("ai_review"))
+    thresholds = {
+        "red": [{"severity": sev, "count": n, "present": at_least(sev)} for sev, n in prof["red"]],
+        "yellow": {"severity": prof["yellow"], "count": 1, "present": at_least(prof["yellow"])},
+    }
+    next_step = ""
+    if rv == "RED":
+        for sev, n in prof["red"]:
+            got = at_least(sev)
+            if got >= n:
+                next_step = (
+                    f"remove {got - n + 1} finding(s) at {sev}+ (at most {n - 1} may remain)"
+                )
+                break
+    elif rv == "YELLOW":
+        next_step = f"remove all {at_least(prof['yellow'])} finding(s) at {prof['yellow']}+"
+    else:
+        room = [f"{max(0, n - 1 - at_least(sev))} more {sev}+" for sev, n in prof["red"]]
+        next_step = (
+            "headroom: "
+            + ", ".join(room)
+            + f", {max(0, 1 - at_least(prof['yellow']))} more {prof['yellow']}+"
+        )
+
+    rules: dict[str, int] = {}
+    for f in findings:
+        rule = _rule_of(f)
+        rules[rule] = rules.get(rule, 0) + 1
+    contributors = [
+        {"rule": rule, "count": n}
+        for rule, n in sorted(rules.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
+    ]
+    ranked = sorted(
+        [f for f in findings if f.get("severity") in SEV_ORDER],
+        key=lambda f: (
+            -SEV_ORDER.get(str(f.get("severity")), 0),
+            _rule_of(f),
+            str(f.get("file") or ""),
+            int(f.get("line") or 0),
+        ),
+    )
+    top_findings = []
+    for f in ranked[:20]:
+        rule = _rule_of(f)
+        ids = f.get("evidence_ids")
+        top_findings.append(
+            {
+                "rule": rule,
+                "severity": f.get("severity"),
+                "file": f.get("file"),
+                "line": f.get("line"),
+                "title": f.get("title"),
+                "meaning": f.get("meaning") or "",
+                "remediation": f.get("remediation") or remediation_for(f) or "",
+                "evidence_ids": [str(x) for x in ids] if isinstance(ids, list) else [],
+            }
+        )
+
+    decision: dict[str, Any] = dict(d["decision"]) if isinstance(d.get("decision"), dict) else {}
+    scope: dict[str, Any] = dict(meta["scope"]) if isinstance(meta.get("scope"), dict) else {}
+    complete = meta.get("complete") is True
+    partial = scope.get("partial") is True or str(scope.get("mode") or "full") not in (
+        "full",
+        "privacy-excluded",
+    )
+    raw_missing = decision.get("missing_checks")
+    missing_checks = [str(x) for x in raw_missing] if isinstance(raw_missing, list) else []
+    outcome = str(decision.get("outcome") or "")
+    if outcome == "ALLOW" and complete and not partial and not missing_checks:
+        confidence = "high"
+    elif outcome in ("ALLOW", "BLOCK", "REVIEW") and complete and not missing_checks:
+        confidence = "medium"
+    elif outcome:
+        confidence = "low"
+    elif complete and not partial:
+        confidence = "medium"
+    else:
+        confidence = "low"
+    coverage = {
+        "complete": complete,
+        "scope": str(scope.get("mode") or "unknown"),
+        "partial": partial,
+        "missing_checks": missing_checks,
+        "suppressed": len(d.get("suppressed") or [])
+        if isinstance(d.get("suppressed"), list)
+        else int(meta.get("suppressed") or 0),
+        "mode": meta.get("mode"),
+    }
+
+    planner: dict[str, object] = {}
+    if accept or target:
+        rank = {"GREEN": 0, "YELLOW": 1, "RED": 2}
+        fs = [f for f in findings if f.get("severity") in SEV_ORDER]
+        patterns = list(accept or [])
+        if patterns:
+            keep, dropped = planner_apply(fs, patterns)
+            matched = sorted({_explain_rule(f) for f in dropped})
+            unmatched = [
+                p for p in patterns if not any(fnmatchcase(_explain_rule(f), p) for f in dropped)
+            ]
+            after = verdict(keep, prof_name, d.get("ai_review"))[0]
+            planner["accept"] = {
+                "accepted": len(dropped),
+                "matched_rules": matched,
+                "unmatched": unmatched,
+                "verdict": after,
+                "remaining": _explain_counts(keep),
+            }
+            keep_after = keep
+        else:
+            keep_after = list(fs)
+        if target:
+            planned, remaining, v_plan = planner_plan(
+                keep_after, prof_name, d.get("ai_review"), target
+            )
+            planner["target"] = {
+                "target": str(target).upper(),
+                "plan": [{"rule": r, "findings": len(g)} for r, g in planned],
+                "verdict": v_plan,
+                "reached": rank[v_plan] <= rank[str(target).upper()],
+                "remaining": _explain_counts(remaining),
+            }
+
+    return {
+        "schema": "repobeagle-explanation",
+        "schema_version": 1,
+        "report_version": d.get("version"),
+        "profile": prof_name,
+        "verdict": {
+            "stored": stored,
+            "recomputed": rv,
+            "reason": why,
+            "consistent": (not stored) or stored == rv,
+        },
+        "counts": counts,
+        "thresholds": thresholds,
+        "next_step": next_step,
+        "decision": {
+            "outcome": outcome or None,
+            "action": decision.get("action"),
+            "missing_checks": missing_checks,
+            "decisive_evidence_ids": [str(x) for x in (decision.get("decisive_evidence_ids") or [])]
+            if isinstance(decision.get("decisive_evidence_ids"), list)
+            else [],
+            "next_step": decision.get("next_step"),
+        },
+        "confidence": confidence,
+        "coverage": coverage,
+        "contributors": contributors,
+        "findings": top_findings,
+        "planner": planner,
+    }
+
+
 def explain_report(d, accept=(), target=None, write=False, ignore_file=None, reason=""):
     """Explains a stored report's verdict from its counts and profile, including the margin. Pure: never re-scans."""
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
@@ -2238,6 +2415,26 @@ def explain_report(d, accept=(), target=None, write=False, ignore_file=None, rea
     ysev, ygot = prof["yellow"], at_least(prof["yellow"])
     print(f"  YELLOW {ysev}+ >= 1: {ygot} present {'(met)' if ygot else '(not met)'}")
     print(f"decision: {rv}" + (f" ({why})" if why else ""))
+    doc = explain_document(d, accept=accept, target=target)
+    if doc:
+        cov = doc["coverage"]
+        print(
+            f"confidence: {doc['confidence']}  |  coverage: complete={str(cov['complete']).lower()} "
+            f"scope={cov['scope']} missing_checks={len(cov['missing_checks'])}"
+        )
+        evidence_ids = doc["decision"]["decisive_evidence_ids"]
+        if evidence_ids:
+            print("decisive evidence: " + ", ".join(evidence_ids[:12]))
+        if doc["decision"]["outcome"]:
+            print(
+                "consumer decision: "
+                + str(doc["decision"]["outcome"])
+                + (f" ({doc['decision']['action']})" if doc["decision"]["action"] else "")
+                + (f" — {doc['decision']['next_step']}" if doc["decision"]["next_step"] else "")
+            )
+        for f in doc["findings"][:5]:
+            rem = f" — fix: {f['remediation']}" if f["remediation"] else ""
+            print(f"  [{f['severity']}] {f['rule']} {f['file']}:{f['line']}{rem}")
     if rv == "RED":
         for sev, n in prof["red"]:
             got = at_least(sev)

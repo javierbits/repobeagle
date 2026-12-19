@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RepoBeagle</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <h1>RepoBeagle</h1>
+      <p class="note">
+        Opens a local RepoBeagle report you already started. It never scans pages, injects
+        scripts or reads browser data.
+      </p>
+      <label for="url">Local report URL</label>
+      <input id="url" type="url" value="http://127.0.0.1:8787/" spellcheck="false" autocomplete="off">
+      <button id="open" type="button">Open local report</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
