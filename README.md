@@ -79,18 +79,22 @@ python3 -m repobeagle qualify report.json --json qualification.json
 
 On these fixtures, the first scan exits 2, the second exits 1, `diff` exits 1 (added findings), and `qualify` exits 1 (unqualified); `explain` and `supply-chain` exit 0.
 
-- Shorthand: `owner/repo`, `github:owner/repo`, GitHub URLs, `hf:owner/model`, `npm:pkg@version`, `pypi:pkg==version`, and `docker:...`/`oci:...` for `get`. Existing local paths stay local; a local `owner/repo` is ambiguous (use `./owner/repo` or `github:owner/repo`); option-like targets, control characters and traversal segments are rejected. See [target shorthand](REFERENCE.md#target-shorthand-and-plain-english-output).
-- Plain output leads with `Summary`, `Decisive evidence`, `Confidence` and `What to do`; `--verbose` shows the ledger/action decisions, `--json FILE` keeps all findings, and `--progress FILE` writes NDJSON events (`start`, `fetched`, `analysis`, `decision`, `report`; `-` for stderr) and resets each scan.
-- `explain` shows thresholds, margin, contributors, confidence, coverage, decision and remediation without re-scanning; `--accept RULE...`, `--target green|yellow`, and `--write [--ignore-file FILE] [--reason TEXT]` plan/write ignore entries; `explain RULE` teaches a rule. `supply-chain` summarizes provenance, OSV/offline state, dependency manifests, coverage and decision (invalid input exits 2). `diff` matches rule + file, exits 1 on added findings at/above `--min-severity` (default `medium`), and includes the security summary in `--json`; the sample compares unrelated fixtures only to show syntax, so use snapshots of the same target for a real diff. Version review: `diff <git-url>@<refA> <git-url>@<refB> --min-severity high`.
-- `fix` rewrites only mechanical findings in a local checkout (unpinned `uses:` to a commit SHA, top-level `permissions: write-all` to `contents: read`). `repobeagle fix ./tests/fixtures/trap-gha --dry-run --no-network --patch fix.patch` shows the permissions diff without external pins and leaves the checkout untouched (only the patch file is written); it never clones or runs code. `--pins FILE` resolves action pins airgapped; scope-level writes stay manual.
-- `qualify` checks a stored `inspect`, `run`, `get` or `scan` report without re-scanning (exit 0 qualified, 1 unqualified with reasons, 2 bad input). It never upgrades claims: observation qualification requires a stronger runtime (gVisor `runsc` or Kata VM), matching full sha256 image pins, explicit `network: none`, confirmed start, execution, observation and cleanup; weaker fallback is reported and rejected. See [REFERENCE.md](REFERENCE.md).
+- Scan targets (`scan`, `privacy`, `map`, `run --repo`, `batch`): `owner/repo`, `github:owner/repo`, GitHub URLs, `hf:owner/model`, or a local path. A local `owner/repo` is ambiguous; use `./owner/repo` or `github:owner/repo`. See [target shorthand](REFERENCE.md#target-shorthand-and-plain-english-output).
+- Get targets (`get`): `npm:pkg@version`, `pypi:pkg==version`, `hf:owner/model`, `docker:registry/repo:tag`, `oci:registry/repo:tag` or `github:owner/repo`. Bare ambiguous names, option-like targets, control characters and traversal segments are rejected.
+- Output: console leads with `Summary`, `Decisive evidence`, `Confidence` and `What to do`; `--verbose` shows the full ledger, `--json FILE` keeps all findings, and `--progress FILE` writes NDJSON events (`start`, `fetched`, `analysis`, `decision`, `report`; `-` for stderr) and resets each scan.
+- `explain` shows thresholds, contributors, confidence, coverage and remediation without re-scanning; `--accept RULE...`, `--target green|yellow` and `--write` plan/write ignore entries; `explain RULE` teaches a rule. See [REFERENCE.md](REFERENCE.md).
+- `supply-chain` summarizes provenance, OSV/offline state, dependency manifests, coverage and decision (invalid input exits 2). `diff` matches rule + file and exits 1 on added findings at/above `--min-severity` (default `medium`); the sample compares unrelated fixtures to show syntax, so diff snapshots of the same target for real use. Version review: `diff <git-url>@<refA> <git-url>@<refB> --min-severity high`.
+- `fix` rewrites only mechanical findings (unpinned `uses:` to a SHA, top-level `permissions: write-all` to `contents: read`). The fixture command shows the permissions diff without external pins and leaves the checkout untouched (only the patch file is written). It never clones or runs code; `--pins FILE` resolves action pins airgapped; scope-level writes stay manual.
+- `qualify` checks a stored report without re-scanning (exit 0 qualified, 1 unqualified, 2 bad input). It never upgrades claims: observation qualification requires stronger isolation (gVisor `runsc` or Kata VM), matching full sha256 image pins, explicit `network: none`, confirmed execution/observation/cleanup, and rejects fallback. See [REFERENCE.md](REFERENCE.md) for limits.
 
 ## Operate and automate
 
-- `doctor [--json]` checks the Docker image, host tools and issues (exit 1 on issues) without pulling images, scanning or verifying signatures, credentials or isolation. `update --check` exits 10/0/1 for update/current/unknown. `navigate [--list] [--once] [--json FILE]` only shows help and never executes a command.
-- `scan-worker [--max-requests N]` serves newline-delimited JSON requests over stdio in isolated forked children with fresh policy/environment; it rejects output-writing flags and abbreviations, option-like targets and non-allowlisted `BEAGLE_*` overrides, and installs no daemon. See [REFERENCE.md](REFERENCE.md).
-- `inventory [--db FILE] list|show ID|history|dependencies|import|forget|prune` uses private local SQLite; `get ... --inventory` records acquisitions, `status --check` rehashes copies, and `forget` removes records only (never files). `recheck --all|--since|--id [--offline] [--dry-run]` evaluates signed snapshots with deduplicated alerts; `local-watch [--once]` runs a foreground loop with persisted state/history and `dependency_change` alerts (no daemon; `--print-scheduler` only prints). External notifications require boolean `true` for both `notifications_enabled` and `authorized`, a public HTTPS destination and `adapter` `webhook`/`slack`/`discord`; redirects are refused and payloads/notes redacted. See [REFERENCE.md](REFERENCE.md).
-- Native `protect`: `--out DIR` writes templates; `--install`/`--wizard`, `--status` and `--rollback` require an explicit existing `--profile DIR`, merge JSON (refusing non-JSON) and store private backups/manifest under `.repobeagle-protect/`. Rollback removes only RepoBeagle entries/files and preserves user edits and unrelated empty arrays. Hooks hold common literal shell requests, never evaluate command text, can match comments/quotes, miss dynamic/aliased/subprocess/non-shell paths and are not isolation; malformed hook input fails closed. Test: `printf '%s\n' '{"tool_input":{"command":"npx example"}}' | repobeagle protect --hook codex`. Use a disposable profile:
+- `doctor [--json]` reports Docker image, host tools and issues (exit 1 on issues) without pulling or scanning. `update --check` exits 10/0/1 for update/current/unknown; `navigate [--list] [--once] [--json FILE]` only shows help and never executes.
+- `scan-worker [--max-requests N]` serves NDJSON scan requests over stdio in isolated forked children with fresh policy/environment. It rejects output flags, option-like targets and non-allowlisted `BEAGLE_*` overrides, and installs no daemon. See [REFERENCE.md](REFERENCE.md).
+- `inventory [--db FILE] list|show ID|history|dependencies|import|forget|prune` uses private local SQLite; `get ... --inventory` records acquisitions, `status --check` rehashes copies, and `forget` removes records only. See [REFERENCE.md](REFERENCE.md).
+- `recheck --all|--since|--id [--offline] [--dry-run]` evaluates signed snapshots with deduplicated alerts. `local-watch [--once]` runs a foreground loop with persisted state/history and `dependency_change` alerts (no daemon). External notifications require boolean `true` for `notifications_enabled` and `authorized`, a public HTTPS destination and an adapter; redirects are refused and notes are redacted. See [REFERENCE.md](REFERENCE.md).
+- Native `protect`: `--out DIR` writes templates; `--install`/`--wizard`, `--status` and `--rollback` require an explicit existing `--profile DIR`, merge JSON (refusing non-JSON) and keep private backups/manifest under `.repobeagle-protect/`. Rollback removes only RepoBeagle entries/files and preserves user edits and unrelated empty arrays.
+- Hooks hold common literal shell requests without evaluating command text, can match comments/quotes, miss dynamic/aliased/subprocess/non-shell paths, and are not isolation; malformed hook input fails closed. Test: `printf '%s\n' '{"tool_input":{"command":"npx example"}}' | repobeagle protect --hook codex`. Use a disposable profile:
 
   ```bash
   profile=$(mktemp -d)
@@ -99,8 +103,9 @@ On these fixtures, the first scan exits 2, the second exits 1, `diff` exits 1 (a
   repobeagle protect --rollback --profile "$profile" --client cursor
   ```
 
-  See [protection guide](docs/protection.md) for templates, host trust steps and limits. The optional [browser extension](extension/README.md) is a gated local-loopback report opener (no page access, content scripts or network).
-- Optional action judge: `scan --consumer --judge` can only escalate REVIEW to BLOCK using scanner-owned static action/rule meanings and categories (never raw commands, paths, input, finding text or secrets); invalid or timed-out replies retain REVIEW. Configure `BEAGLE_JUDGE_URL` (optional key/model/timeout); `BEAGLE_JUDGE_FORMAT=vllm` opts into vLLM structured outputs. No model is downloaded or started. See [action judge](REFERENCE.md#optional-action-judge). `judge-bench [--json FILE] [--repeats N]` runs the balanced labeled benchmark (offline default; live only with explicit `--live` or `--url`) and reports false/missed blocks, invalid/unavailable/skipped/unsupported counts, contrast/same-action pairs and labeled latency excluding skips; offline validates plumbing, live measures synthetic-label agreement only.
+  See [protection guide](docs/protection.md) for templates, host trust steps and limits. The optional [browser extension](extension/README.md) opens only local report URLs after a click (no page access, content scripts or network).
+- Optional action judge: `scan --consumer --judge` can only escalate REVIEW to BLOCK using scanner-owned static action/rule meanings and categories, never raw commands, paths, input, finding text or secrets; invalid or timed-out replies retain REVIEW. Configure `BEAGLE_JUDGE_URL` (and optional key/model/timeout); `BEAGLE_JUDGE_FORMAT=vllm` opts into vLLM structured outputs. No model is downloaded or started. See [action judge](REFERENCE.md#optional-action-judge).
+- `judge-bench [--json FILE] [--repeats N]` runs the balanced labeled benchmark (offline default; live only with `--live` or `--url`) and reports false/missed blocks, invalid/unavailable/skipped/unsupported counts, contrast/same-action pairs and labeled latency excluding skips. Offline exercises the harness only; live measures agreement with synthetic labels. See [action judge](REFERENCE.md#optional-action-judge).
 
 ### Monitoring and worker examples
 
@@ -115,13 +120,15 @@ printf '%s\n' '{"id":1,"target":"./tests/fixtures/trap-npm","args":["--consumer"
 ### Judge examples
 
 ```bash
-BEAGLE_JUDGE_URL=http://127.0.0.1:8000/v1 BEAGLE_JUDGE_MODEL=your-model \
-  repobeagle scan ./tests/fixtures/trap-supply --consumer --action open \
+export BEAGLE_JUDGE_URL=http://127.0.0.1:8000/v1
+export BEAGLE_JUDGE_MODEL=your-model
+export BEAGLE_JUDGE_FORMAT=vllm
+repobeagle scan ./tests/fixtures/trap-supply --consumer --action open \
   --judge --no-docker --no-osv --no-trust --json report.json
-BEAGLE_JUDGE_FORMAT=vllm repobeagle judge-bench --live --json bench.json
+repobeagle judge-bench --live --json bench.json
 ```
 
-`judge-bench --live` requires `BEAGLE_JUDGE_URL`; the offline default makes no network calls.
+`BEAGLE_JUDGE_URL` and `BEAGLE_JUDGE_MODEL` apply to both commands; `BEAGLE_JUDGE_FORMAT=vllm` enables vLLM structured outputs for both (omit it for standard OpenAI-compatible endpoints). `judge-bench --live` requires the endpoint; the offline default makes no network calls.
 
 ## Use it as an agent skill
 
