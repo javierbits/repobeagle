@@ -204,7 +204,7 @@ with tempfile.TemporaryDirectory() as td:
     w_policy = td / "worker-policy.json"
     w_policy.write_text(json.dumps(policy_doc("w-deny", deny=True)), encoding="utf-8")
     worker = subprocess.Popen(
-        [sys.executable, str(ROOT / "repobeagle.py"), "scan-worker", "--max-requests", "4"],
+        [sys.executable, str(ROOT / "repobeagle.py"), "scan-worker", "--max-requests", "8"],
         cwd=ROOT,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
@@ -233,6 +233,24 @@ with tempfile.TemporaryDirectory() as td:
     w2 = worker_call({"id": "b", "target": str(target), "args": base_args})
     w3 = worker_call({"id": "c", "target": str(target), "args": ["--json", "/tmp/escape.json"]})
     w4 = worker_call({"id": "d", "target": str(target), "args": [], "env": {"PATH": "/tmp"}})
+    w5 = worker_call(
+        {
+            "id": "e",
+            "target": str(target),
+            "args": base_args,
+            "env": {"BEAGLE_POLICY_FILE": "/tmp/attacker-policy.json"},
+        }
+    )
+    w6 = worker_call({"id": "f", "target": str(target), "args": ["--j", "/tmp/escape.json"]})
+    w7 = worker_call({"id": "g", "target": "--json", "args": []})
+    w8 = worker_call(
+        {
+            "id": "h",
+            "target": str(target),
+            "args": base_args,
+            "env": {"BEAGLE_NO_UPDATE_CHECK": "1"},
+        }
+    )
     worker.stdin.close()
     worker.wait(timeout=30)
     check(
@@ -252,6 +270,17 @@ with tempfile.TemporaryDirectory() as td:
         and not w4.get("ok")
         and "BEAGLE_" in str(w4.get("error")),
         (w3.get("error"), w4.get("error")),
+    )
+    check(
+        "worker rejects arbitrary BEAGLE_* overrides, abbreviated output flags and option-like targets",
+        not w5.get("ok")
+        and "allowlist" in str(w5.get("error"))
+        and not w6.get("ok")
+        and "abbreviated output flag" in str(w6.get("error"))
+        and not w7.get("ok")
+        and "option" in str(w7.get("error"))
+        and w8.get("ok"),
+        (w5.get("error"), w6.get("error"), w7.get("error"), w8.get("error")),
     )
 
     # 5. Signed verdict reuse and rejection cases.
@@ -333,6 +362,68 @@ with tempfile.TemporaryDirectory() as td:
         now=5000,
     )
     check("verdict reuse rejects an expired record", expired.get("reason") == "expired", expired)
+    short_decision = dict(
+        decision,
+        validity={
+            "evaluated_at": "2026-01-01T00:00:00Z",
+            "not_after": "1970-01-01T00:00:30Z",
+        },
+    )
+    short_record = vc.sign_verdict(
+        short_decision,
+        signer=signer,
+        subject_digest=subject,
+        policy_digest=policy_digest,
+        action="execute",
+        scope="read-only",
+        scope_digest="sd",
+        ttl_seconds=3600,
+        now=1000,
+    )
+    decision_expired = vc.verify_verdict(
+        short_record,
+        public_key=public_key,
+        subject_digest=subject,
+        policy_digest=policy_digest,
+        action="execute",
+        scope="read-only",
+        scope_digest="sd",
+        now=1001,
+    )
+    check(
+        "decision validity.not_after bounds reuse even when record TTL is later",
+        decision_expired.get("reason") == "expired"
+        and decision_expired.get("expired_by") == "decision",
+        decision_expired,
+    )
+    malformed_validity = dict(
+        decision, validity={"evaluated_at": "2026-01-01T00:00:00Z", "not_after": "not-a-date"}
+    )
+    malformed_record = vc.sign_verdict(
+        malformed_validity,
+        signer=signer,
+        subject_digest=subject,
+        policy_digest=policy_digest,
+        action="execute",
+        scope="read-only",
+        scope_digest="sd",
+        ttl_seconds=3600,
+        now=1000,
+    )
+    check(
+        "malformed decision validity.not_after is rejected",
+        vc.verify_verdict(
+            malformed_record,
+            public_key=public_key,
+            subject_digest=subject,
+            policy_digest=policy_digest,
+            action="execute",
+            scope="read-only",
+            scope_digest="sd",
+            now=1001,
+        ).get("reason")
+        == "validity_invalid",
+    )
     tampered = json.loads(record_path.read_text(encoding="utf-8"))
     tampered["payload"]["decision"]["outcome"] = "REVIEW"
     record_path.write_text(json.dumps(tampered), encoding="utf-8")

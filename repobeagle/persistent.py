@@ -30,7 +30,32 @@ FORBIDDEN_ARGS = (
     "--keep",
     "--release-assets",
 )
-ENV_KEY_PREFIX = "BEAGLE_"
+# Only non-privileged operational overrides may cross the worker request boundary.
+# Policy, credentials, endpoints, state roots, images and judge settings stay
+# controlled by the parent environment/CLI and are never request-overridable.
+ALLOWED_ENV_KEYS = frozenset(
+    {
+        "BEAGLE_NO_UPDATE_CHECK",
+        "BEAGLE_FAST",
+        "BEAGLE_SECRETS",
+        "BEAGLE_JOBS",
+        "BEAGLE_MEMORY",
+        "BEAGLE_TRACE_TIMEOUT",
+        "BEAGLE_FILE_SECONDS",
+        "BEAGLE_MODEL_HEADERS",
+        "BEAGLE_MODEL_HEADER_MAX_FILES",
+        "BEAGLE_MODEL_HEADER_MAX_BYTES",
+        "BEAGLE_GGUF_HEADERS",
+        "BEAGLE_GGUF_MAX_BYTES",
+        "BEAGLE_GGUF_MAX_FILES",
+        "BEAGLE_ARCHIVE_MAX_ENTRIES",
+        "BEAGLE_ARCHIVE_MAX_ENTRY_BYTES",
+        "BEAGLE_ARCHIVE_MAX_TOTAL_BYTES",
+        "BEAGLE_AI_TRIAGE_MAX",
+        "BEAGLE_DB_MAX_AGE_DAYS",
+        "BEAGLE_DB_TIMEOUT",
+    }
+)
 
 
 class RequestError(ValueError):
@@ -41,14 +66,17 @@ def _validate_request(raw: Any) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise RequestError("request must be a JSON object")
     req_id = raw.get("id")
-    if req_id is not None and not isinstance(req_id, (str, int)):
+    if req_id is not None and (isinstance(req_id, bool) or not isinstance(req_id, (str, int))):
         raise RequestError("id must be a string or integer")
     target = raw.get("target")
     if not isinstance(target, str) or not target.strip():
         raise RequestError("target is required")
+    target = target.strip()
     if len(target) > 4096 or any(ord(ch) < 32 or ord(ch) == 127 for ch in target):
         raise RequestError("target is too long or contains control characters")
-    args = raw.get("args") or []
+    if target.startswith("-"):
+        raise RequestError("target must not look like an option")
+    args = raw.get("args", [])
     if not isinstance(args, list) or len(args) > 64:
         raise RequestError("args must be a list of at most 64 strings")
     clean_args: list[str] = []
@@ -58,16 +86,23 @@ def _validate_request(raw: Any) -> dict[str, Any]:
         if any(ord(ch) < 32 or ord(ch) == 127 for ch in item):
             raise RequestError("args must not contain control characters")
         name = item.split("=", 1)[0]
-        if name in FORBIDDEN_ARGS or item == "--":
+        if item == "--" or name in FORBIDDEN_ARGS:
             raise RequestError(f"arg {name!r} is not allowed in scan-worker requests")
+        if name.startswith("--") and any(flag.startswith(name) for flag in FORBIDDEN_ARGS):
+            raise RequestError(
+                f"abbreviated output flag {name!r} is not allowed in scan-worker requests"
+            )
         clean_args.append(item)
-    env = raw.get("env") or {}
+    env = raw.get("env", {})
     if not isinstance(env, dict) or len(env) > 32:
         raise RequestError("env must be an object of at most 32 string values")
     clean_env: dict[str, str] = {}
     for key, value in env.items():
-        if not isinstance(key, str) or not key.startswith(ENV_KEY_PREFIX):
-            raise RequestError("env keys must start with BEAGLE_")
+        if not isinstance(key, str) or key not in ALLOWED_ENV_KEYS:
+            raise RequestError(
+                "env key is not in the scan-worker allowlist (BEAGLE_NO_UPDATE_CHECK, "
+                "BEAGLE_FAST, BEAGLE_SECRETS, BEAGLE_JOBS, ...)"
+            )
         if not isinstance(value, str) or len(value) > 8192 or "\x00" in value:
             raise RequestError("env values must be strings up to 8192 characters")
         clean_env[key] = value
@@ -78,7 +113,7 @@ def _validate_request(raw: Any) -> dict[str, Any]:
         raise RequestError("timeout_seconds must be between 1 and 1800")
     return {
         "id": req_id,
-        "target": target.strip(),
+        "target": target,
         "args": clean_args,
         "env": clean_env,
         "timeout_seconds": float(timeout),

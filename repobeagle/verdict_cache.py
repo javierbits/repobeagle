@@ -15,6 +15,7 @@ import json
 import os
 import time
 from collections.abc import Mapping
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,27 @@ OUTCOMES = ("ALLOW", "REVIEW", "BLOCK", "INSUFFICIENT")
 
 class VerdictError(ValueError):
     """Invalid verdict record or key material."""
+
+
+def _decision_not_after(decision: Mapping[str, Any]) -> tuple[bool, float | None]:
+    """Parse decision.validity.not_after as an epoch timestamp; reject malformed values."""
+    validity = decision.get("validity")
+    if not isinstance(validity, Mapping):
+        return True, None
+    raw = validity.get("not_after")
+    if raw is None or raw == "":
+        return True, None
+    if isinstance(raw, bool) or not isinstance(raw, (int, float, str)):
+        return False, None
+    if isinstance(raw, (int, float)):
+        return True, float(raw)
+    try:
+        parsed = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return False, None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return True, parsed.timestamp()
 
 
 def _decision_dict(decision: Any) -> dict[str, Any]:
@@ -179,6 +201,11 @@ def verify_verdict(
         return {"ok": False, "reason": "decision_outcome_invalid"}
     if require_enforced and decision.get("enforcement") != "enforced":
         return {"ok": False, "reason": "not_enforced"}
+    valid_expiry, decision_not_after = _decision_not_after(decision)
+    if not valid_expiry:
+        return {"ok": False, "reason": "validity_invalid"}
+    if decision_not_after is not None and clock >= decision_not_after:
+        return {"ok": False, "reason": "expired", "expired_by": "decision"}
     return {
         "ok": True,
         "reason": "verified",
