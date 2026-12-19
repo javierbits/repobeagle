@@ -173,6 +173,65 @@ from .safety_report import (
 from .store import Store, StoreError
 from .transport import FetchPolicy, Response, Transport
 
+# Lazily resolve names that were module-level re-exports before the startup
+# import split. Attribute access keeps working without paying for every
+# adapter at CLI import time.
+_CLI_LAZY_MODULES = (
+    "acquire",
+    "acquisition_validation",
+    "attest",
+    "audit",
+    "card",
+    "cargo_adapter",
+    "compliance",
+    "dependencies",
+    "index",
+    "intelligence",
+    "local_watch",
+    "npm_adapter",
+    "oci_adapter",
+    "org",
+    "pypi_adapter",
+    "receipts",
+    "recheck",
+    "release",
+    "rules.agent",
+    "rules.privacy",
+    "rules.version",
+    "runners",
+    "scanners",
+    "sources",
+)
+_CLI_LAZY_ALIASES = {
+    "acquire_promote": ("acquire", "promote"),
+    "attest_ingest": ("attest", "ingest"),
+    "attest_slug": ("attest", "normalize_slug"),
+    "AUDIT_ECOSYSTEMS": ("audit", "ECOSYSTEMS"),
+    "CARD_SOURCES": ("card", "SOURCES"),
+    "SAFETY_ACTIONS": ("contracts", "ACTIONS"),
+    "recheck_inventory": ("recheck", "recheck"),
+}
+
+
+def __getattr__(name):
+    import importlib
+
+    if name.startswith("__"):
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    package = __package__ or __name__.rsplit(".", 1)[0]
+    if name in _CLI_LAZY_ALIASES:
+        module_name, attr = _CLI_LAZY_ALIASES[name]
+        value = getattr(importlib.import_module(f".{module_name}", package), attr)
+        globals()[name] = value
+        return value
+    for module_name in reversed(_CLI_LAZY_MODULES):
+        module = importlib.import_module(f".{module_name}", package)
+        if hasattr(module, name):
+            value = getattr(module, name)
+            globals()[name] = value
+            return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 # --- Lazy subcommand modules: `scan` must not pay for the HTTP server imports --------------
 def _cmd_app(a):

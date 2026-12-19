@@ -126,12 +126,28 @@ with tempfile.TemporaryDirectory() as td:
     fresh_download, rf = scan_json(
         trap, td / "cache3", "--consumer", "--action", "download", "--no-cache"
     )
+
+    def decision_without_clock(decision):
+        doc = json.loads(json.dumps(decision or {}))
+        validity = doc.get("validity")
+        stamp = None
+        if isinstance(validity, dict):
+            stamp = validity.pop("evaluated_at", None)
+            if not validity:
+                doc.pop("validity", None)
+        return doc, stamp
+
+    cached_decision, cached_stamp = decision_without_clock(a_download.get("decision"))
+    fresh_decision, fresh_stamp = decision_without_clock(fresh_download.get("decision"))
     check(
         "cached action change is a hit and matches the fresh decision",
         a_download.get("meta", {}).get("cache") == "hit"
-        and a_download.get("decision") == fresh_download.get("decision")
-        and a_download.get("decision", {}).get("action") == "download"
-        and rb.returncode == rf.returncode,
+        and cached_decision == fresh_decision
+        and cached_decision.get("action") == "download"
+        and a_install.get("decision", {}).get("action") == "install"
+        and rb.returncode == rf.returncode
+        and bool(cached_stamp)
+        and bool(fresh_stamp),
         (a_install.get("decision"), a_download.get("decision"), fresh_download.get("decision")),
     )
 
