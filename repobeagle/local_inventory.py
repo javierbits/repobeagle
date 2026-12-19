@@ -1587,6 +1587,31 @@ class LocalInventory:
         finally:
             conn.close()
 
+    def status_rows(self) -> list[dict[str, Any]]:
+        """One consistent inventory view with no file paths, source URLs or raw findings."""
+        conn = self._connect()
+        try:
+            conn.execute("BEGIN")
+            records = {
+                row["id"]: dict(row, states=set(), codes=set())
+                for row in conn.execute(
+                    """SELECT id, digest, ecosystem, package_name, package_version, current_action,
+                   requested_action, next_review_at FROM artifact_versions ORDER BY id"""
+                )
+            }
+            for row in conn.execute(
+                """SELECT artifact_id, status FROM locations
+                   UNION ALL SELECT artifact_id, status FROM components"""
+            ):
+                records[row["artifact_id"]]["states"].add(row["status"])
+            for row in conn.execute(
+                "SELECT artifact_id,code FROM restrictions WHERE status='active'"
+            ):
+                records[row["artifact_id"]]["codes"].add(row["code"] or "restriction_unresolved")
+            return list(records.values())
+        finally:
+            conn.close()
+
     def list_artifacts(
         self,
         *,

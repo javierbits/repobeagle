@@ -249,10 +249,10 @@ from .runners import (
     runtime_identity_for_argv,
 )
 from .safety_report import (
+    _capabilities_list,
     attach_safety_to_report,
     build_safety_block,
     decision_table,
-    decision_text_lines,
     render_decision_table,
 )
 from .scanners import (
@@ -1574,6 +1574,11 @@ MCP_TOOLS = [
                     "type": "string",
                     "description": "git URL (https/ssh) or existing local directory",
                 },
+                "action": {
+                    "type": "string",
+                    "enum": list(SAFETY_ACTIONS),
+                    "description": "Evaluate this action under consumer policy. The MCP call does not execute it.",
+                },
                 "profile": {
                     "type": "string",
                     "enum": ["strict", "balanced", "relaxed"],
@@ -1688,7 +1693,7 @@ def _mcp_workdir():
     return Path(tempfile.mkdtemp(prefix="scan-", dir=base))
 
 
-def mcp_scan(a):
+def mcp_scan(a, *, server=None):
     target = a.get("target")
     if not isinstance(target, str) or not target:
         raise ValueError("target is required")
@@ -1717,9 +1722,18 @@ def mcp_scan(a):
     if a.get("action"):
         if str(a["action"]) not in ACTION_SET:
             raise ValueError(f"action must be one of {sorted(ACTION_SET)}")
-        args += ["--action", str(a["action"])]
+        args += ["--consumer", "--action", str(a["action"])]
     try:
-        r = _mcp_exec(args, timeout=timeout)
+        if server is None:
+            r = _mcp_exec(args, timeout=timeout)
+        else:
+            r = subprocess.run(
+                entry_command() + args,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                env={**os.environ, **_org_policy_env(server)},
+            )
     except subprocess.TimeoutExpired:
         raise RuntimeError(
             f"scan exceeded timeout_seconds={timeout}; the process was killed. "
@@ -1750,7 +1764,18 @@ def mcp_scan(a):
                     "missing_checks": dec.get("missing_checks") or [],
                 }
     requested_dec = decisions.get(requested) if requested else None
+    if a.get("action") and (
+        requested != a["action"]
+        or not requested_dec
+        or not safety
+        or safety.get("enforcement") != "enforced"
+    ):
+        raise RuntimeError("consumer decision unavailable")
+    policy = (safety or {}).get("policy") or {}
     return {
+        "policy_digest": policy.get("digest"),
+        "tenant": policy.get("organization") or "default",
+        "hold": bool(policy.get("hold_reason")),
         "target": target,
         "verdict": d.get("verdict"),
         "counts": d.get("counts"),
@@ -1811,33 +1836,25 @@ def mcp_server(a):
                 if name == "scan_repo":
                     if len(json.dumps(args)) > 64 * 1024:
                         raise ValueError("arguments exceed the 64 KiB MCP limit")
-                    payload = mcp_scan(args)
-                    rep_digest = (
-                        "sha256:"
-                        + hashlib.sha256(
-                            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
-                        ).hexdigest()
-                    )
-                    meta = payload["meta"] if isinstance(payload.get("meta"), dict) else {}
-                    action_req = (
-                        args.get("action") if args.get("action") in ACTION_SET else "download"
-                    )
-                    facts = {
-                        "findings": payload.get("findings") or [],
-                        "risk_verdict": payload.get("verdict"),
-                        "profile": args.get("profile") or "balanced",
-                        "scope": meta.get("scope") or {"mode": "full"},
-                        "complete": meta.get("complete", True),
-                        "policy_invalid": bool(
-                            (payload.get("meta") or {})
-                            .get("safety", {})
-                            .get("policy", {})
-                            .get("hold_reason")
-                        ),
+                    if "action" in args and (
+                        not isinstance(args["action"], str) or args["action"] not in ACTION_SET
+                    ):
+                        raise ValueError("invalid action")
+                    payload = mcp_scan({**args, "action": args.get("action", "execute")}, server=a)
+                    # Preserve the scanner's full evidence and exact subject. The displayed
+                    # top findings are truncated and cannot support an independent verdict.
+                    chosen = payload["decision"]
+                    payload["contract"] = {
+                        "decision": chosen["outcome"],
+                        "action": payload["requested_action"],
+                        "subject_digest": payload["subject_digest"],
+                        "scope": str(payload["scope"] or "full"),
+                        "reason_codes": chosen["reason_codes"],
+                        "policy_digest": payload["policy_digest"],
+                        "remediation": chosen["next_step"],
+                        "tenant": payload["tenant"],
+                        "hold": payload["hold"],
                     }
-                    payload["contract"] = _mcp_contract(
-                        a, rep_digest, action_req, facts, scope=str(meta.get("scope") or "full")
-                    )
                 elif name == "evaluate":
                     digest = args.get("digest")
                     action_req = args.get("action")
@@ -2536,7 +2553,9 @@ def head_report(
             "findings": active + suppressed,
             "raw_findings_count": raw_count,
             "notes": notes,
-            "recommended_actions": ACTIONS[v],
+            "recommended_actions": [safety_decisions[requested_action].next_step]
+            if consumer and policy_ctx is not None
+            else ACTIONS[v],
         }
         if consumer and policy_ctx is not None:
             attach_safety_to_report(
@@ -2681,20 +2700,10 @@ def _record_event(result, kind, ok, details=None):
     events.append({"kind": kind, "ok": bool(ok), "details": details or {}})
 
 
-def _record_runner_binding(result, binding, digest, action, environment_digest=""):
+def _record_runner_binding(result, binding, digest, action, environment_digest="", snapshot=None):
     argv = list(binding.get("argv") or [])
-    runtime_identity = ""
-    if argv:
-        exe = str(argv[0])
-        resolved = exe if os.path.isabs(exe) else (shutil.which(exe) or "")
-        if resolved:
-            try:
-                rp = Path(resolved).resolve()
-                st = rp.stat()
-                if rp.is_file():
-                    runtime_identity = f"{rp}:{st.st_size}:{st.st_mtime_ns}"
-            except OSError:
-                runtime_identity = ""
+    # Only the worker identified by this image and transfer digest can consume the snapshot.
+    runtime_identity = f"{snapshot.runtime}:{snapshot.image}:{snapshot.digest}" if snapshot else ""
     ok = bool(
         binding.get("allowed")
         and binding.get("supported")
@@ -2730,11 +2739,14 @@ def _inspect_package_runtime(staged, eco, private_env, vendor, digest):
 
     roots: list[Path] = []
     if isinstance(private_env, dict):
-        for d in private_env.get("distributions") or []:
-            if isinstance(d, dict) and d.get("path"):
-                roots.append(Path(str(d["path"])))
         if private_env.get("site_dir"):
-            roots.append(Path(str(private_env["site_dir"])))
+            site = Path(private_env["site_dir"])
+            # Prepared packages have one private root, including generated launchers.
+            roots.append(site.parent if site.name == "site" and site.is_dir() else site)
+        else:
+            for d in private_env.get("distributions") or []:
+                if isinstance(d, dict) and d.get("path"):
+                    roots.append(Path(str(d["path"])))
         if private_env.get("vendor_dir"):
             roots.append(Path(str(private_env["vendor_dir"])))
     if isinstance(vendor, dict):
@@ -4609,6 +4621,26 @@ def _model_get_argv(eco, argv, model_spec):
     return get_argv, None
 
 
+def _verify_runner_closure(eco, resolution, offline, store):
+    """Fail before preparing a partial environment, including on transitive mismatches."""
+    if not offline.get("ok") or offline.get("lock_digest") != resolution.digest():
+        raise ValueError("unavailable or inconsistent offline dependency set")
+    entries = offline.get("distributions") or []
+    if not entries or len(entries) != len(resolution.distributions):
+        raise ValueError("incomplete distribution set")
+    reconcile = {"npm": reconcile_tarball, "pypi": reconcile_wheel, "cargo": reconcile_crate}[eco]
+    for dist, entry in zip(resolution.distributions, entries, strict=True):
+        if not dist.digest or (dist.name, dist.version, dist.digest) != (
+            entry.get("name"),
+            entry.get("version"),
+            entry.get("digest"),
+        ):
+            raise ValueError("offline distribution identity mismatch")
+        rec = store.verify_blob(dist.digest)
+        if rec.digest != dist.digest or not reconcile(dist, store.blob_path(dist.digest)).get("ok"):
+            raise ValueError(f"{eco} distribution integrity or metadata mismatch")
+
+
 def _seal_runner_package(eco, argv, store, workdir, policy_ctx=None):
     """Resolve and seal a package runner's exact distribution; returns binding inputs or error."""
     inv = parse_runner_invocation(argv)
@@ -4649,6 +4681,7 @@ def _seal_runner_package(eco, argv, store, workdir, policy_ctx=None):
             digest = root_dist.digest
             _inspect_staged_distribution("npm", root_dist, staged, store)
             offline = prepare_offline_npm(result, store, transport, budget=budget)
+            _verify_runner_closure("npm", result, offline, store)
             private = prepare_npm_private_env(offline, Path(workdir) / "npm-private", store)
             _record_offline_consumption(
                 staged, bool(private.get("ok")), {"ecosystem": "npm", "artifact_digest": digest}
@@ -4699,6 +4732,7 @@ def _seal_runner_package(eco, argv, store, workdir, policy_ctx=None):
             digest = root_dist.digest
             _inspect_staged_distribution("pypi", root_dist, staged, store)
             offline = prepare_offline_pypi(result, store, transport, budget=budget)
+            _verify_runner_closure("pypi", result, offline, store)
             private = prepare_pypi_private_env(offline, Path(workdir) / "pypi-private", store)
             _record_offline_consumption(
                 staged, bool(private.get("ok")), {"ecosystem": "pypi", "artifact_digest": digest}
@@ -4742,6 +4776,7 @@ def _seal_runner_package(eco, argv, store, workdir, policy_ctx=None):
             digest = root_dist.digest
             _inspect_staged_distribution("cargo", root_dist, staged, store)
             offline = prepare_offline_cargo(result, store, transport, budget=budget)
+            _verify_runner_closure("cargo", result, offline, store)
             vendor = prepare_cargo_vendor(offline, store, Path(workdir) / "cargo-vendor")
             _record_offline_consumption(
                 staged,
@@ -5882,7 +5917,10 @@ def _last_event_details(staged, kind, digest="", require_digest=True):
 def _runner_decision_facts(sealed, binding, doc):
     staged = sealed.get("staged")
     manifest = sealed.get("manifest")
-    digest = str(sealed.get("digest") or "")
+    digest = str(
+        sealed.get("digest")
+        or (staged.blobs[0].get("digest") if getattr(staged, "blobs", None) else "")
+    )
     inspection_event, _ = _last_event_details(staged, "inspection", digest)
     offline_event, offline_details = _last_event_details(
         staged, "offline_consumption", digest, require_digest=False
@@ -5913,17 +5951,20 @@ def _runner_decision_facts(sealed, binding, doc):
     offline_digest_ok = bool(
         offline_event
         and offline_event.get("ok")
-        and (
-            not offline_details.get("artifact_digest")
-            or not digest
-            or str(offline_details.get("artifact_digest")) == digest
-        )
+        and (digest and str(offline_details.get("artifact_digest")) == digest)
     )
     package_findings: list[dict[str, Any]] = []
     for e, details in ((static_event, static_details), (capability_event, capability_details)):
         if e and e.get("ok") and isinstance(details.get("findings"), list):
             package_findings.extend(f for f in details["findings"] if isinstance(f, dict))
     facts = _run_scan_facts(doc, checks={}, action="execute")
+    scan_meta = doc.get("meta") or {}
+    facts["capabilities"] = sorted(
+        set(_capabilities_list(scan_meta.get("capabilities")))
+        | {str(c) for c in capability_details.get("capabilities") or []}
+    )
+    if (doc.get("decision") or {}).get("outcome") == "BLOCK":
+        facts["prohibited"] = True
     if package_findings:
         facts["findings"] = list(facts.get("findings") or []) + package_findings
     bound = bool(binding.get("supported") and binding.get("argv") and not binding.get("advisory"))
@@ -6085,6 +6126,22 @@ def cmd_run(a):
         _emit_run_result(a, payload)
         return 4
     inv_initial = parse_runner_invocation(argv)
+    isolated = getattr(a, "isolated", False)
+    if isolated and (
+        not getattr(a, "consumer", False)
+        or a.force
+        or a.repo
+        or a.no_docker
+        or getattr(a, "fast", False)
+        or getattr(a, "ai_demote", False)
+        or inv_initial.manager not in ("npx", "uvx", "pipx")
+        or not re.fullmatch(r"[0-9]+(?:[.][0-9]+){2}", inv_initial.version or "")
+    ):
+        print(
+            "run: --isolated requires --consumer and an exact npx, uvx or pipx version without overrides",
+            file=sys.stderr,
+        )
+        return 3
     if inv_initial.is_model:
         eco = inv_initial.ecosystem
         if eco == "huggingface":
@@ -6547,8 +6604,20 @@ def cmd_run(a):
             store = Store()
             sealed, err = _seal_runner_package(eco, argv, store, seal_td, policy_ctx=run_policy_ctx)
             if sealed is None:
-                print(f"run: refusing to execute floating {eco} runner: {err}", file=sys.stderr)
-                return 1
+                _emit_run_result(
+                    a,
+                    {
+                        "schema": "run-result",
+                        "schema_version": 1,
+                        "status": "refused",
+                        "executed": False,
+                        "would_execute": False,
+                        "action": "execute",
+                        "reason_codes": ["SEALING_FAILED"],
+                        "reason": f"refusing to execute floating {eco} runner: {err}",
+                    },
+                )
+                return 3 if getattr(a, "consumer", False) else 1
             digest = sealed.get("digest") or ""
             pre_binding = bind_runner(
                 argv,
@@ -6562,11 +6631,39 @@ def cmd_run(a):
             )
             _, env_details = _last_event_details(sealed.get("staged"), "static_scan", digest)
             env_digest = str(env_details.get("environment_digest") or "")
-            _record_runner_binding(sealed.get("staged"), pre_binding, digest, "execute", env_digest)
+            from . import isolated_run
+
+            snapshot = None
+            reason = "isolated execution requires --consumer --isolated and a supported package"
+            if (
+                isolated
+                and (doc.get("meta") or {}).get("mode") != "docker (--network none, read-only)"
+            ):
+                reason = "isolated execution requires the Docker scanner"
+            elif isolated and (
+                (doc.get("meta") or {}).get("complete") is not True
+                or (doc.get("decision") or {}).get("policy_digest") != run_policy_ctx.digest
+                or (doc.get("decision") or {}).get("action") != "execute"
+                or ((doc.get("meta") or {}).get("safety") or {}).get("enforcement") != "enforced"
+            ):
+                reason = "incomplete scan or consumer policy mismatch"
+            elif isolated:
+                try:
+                    snapshot = isolated_run.prepare(
+                        eco, sealed, pre_binding, detect_isolation_runtime(), env_digest
+                    )
+                except (KeyError, ValueError, OSError, TypeError, IndexError) as exc:
+                    reason = str(exc)
+            _record_runner_binding(
+                sealed.get("staged"), pre_binding, digest, "execute", env_digest, snapshot
+            )
+            facts = _runner_decision_facts(sealed, pre_binding, doc)
+            if snapshot is None:
+                facts["checks"]["constrained-handoff"] = _run_chk(False, reason)
             decision = decide(
                 "execute",
                 {"digest": digest},
-                _runner_decision_facts(sealed, pre_binding, doc),
+                facts,
                 run_policy_ctx,
                 None,
             )
@@ -6585,6 +6682,7 @@ def cmd_run(a):
                     "decision": decision_doc,
                     "offered_files": pre_binding.get("offered_files") or [],
                     "reason": f"refusing to execute floating runner: execute decision {decision.outcome}",
+                    "handoff_gap": reason if snapshot is None else None,
                     "reason_codes": list(decision.reason_codes),
                     "policy_digest": policy_digest,
                     "forced": bool(a.force),
@@ -6599,99 +6697,38 @@ def cmd_run(a):
                             file=sys.stderr,
                         )
                 return decision.exit_code() if getattr(a, "consumer", False) else 1
-            revocation = _managed_launch_revocation(digest, "execute")
-            if revocation:
-                payload = {
-                    "schema": "run-result",
-                    "schema_version": 1,
-                    "status": "refused",
-                    "executed": False,
-                    "would_execute": False,
-                    "action": "execute",
-                    "argv": argv,
-                    "digest": digest,
-                    "decision": decision_doc,
-                    "reason": revocation,
-                    "reason_codes": ["STALE_EVIDENCE"],
-                    "policy_digest": policy_digest,
-                }
-                _emit_run_result(a, payload)
-                return OUTCOME_EXIT["INSUFFICIENT"] if getattr(a, "consumer", False) else 1
-            isolation_info = detect_isolation_runtime()
-            if not isolation_info.get("supported"):
-                payload = {
-                    "schema": "run-result",
-                    "schema_version": 1,
-                    "status": "refused",
-                    "executed": False,
-                    "would_execute": False,
-                    "action": "execute",
-                    "argv": argv,
-                    "digest": digest,
-                    "decision": decision_doc,
-                    "offered_files": pre_binding.get("offered_files") or [],
-                    "reason": "no supported isolated execution runtime; verified artifacts are offered instead: "
-                    + str(isolation_info.get("reason") or ""),
-                    "reason_codes": ["ISOLATION_UNAVAILABLE"],
-                    "policy_digest": policy_digest,
-                }
-                _emit_run_result(a, payload)
-                for f in payload["offered_files"]:
-                    if not getattr(a, "consumer", False):
-                        print(
-                            f"run: verified file available: {f.get('name')}@{f.get('version')} {f.get('digest')} {f.get('path')}",
-                            file=sys.stderr,
-                        )
-                return OUTCOME_EXIT["INSUFFICIENT"] if getattr(a, "consumer", False) else 1
-            if not pre_binding.get("allowed") or not pre_binding.get("supported"):
-                payload = {
-                    "schema": "run-result",
-                    "schema_version": 1,
-                    "status": "refused",
-                    "executed": False,
-                    "would_execute": False,
-                    "action": "execute",
-                    "argv": argv,
-                    "digest": digest,
-                    "decision": decision_doc,
-                    "offered_files": pre_binding.get("offered_files") or [],
-                    "reason": f"refusing to execute floating runner: {pre_binding.get('reason')}",
-                    "reason_codes": ["BINDING_UNAVAILABLE"],
-                    "policy_digest": policy_digest,
-                }
-                _emit_run_result(a, payload)
-                for f in payload["offered_files"]:
-                    if not getattr(a, "consumer", False):
-                        print(
-                            f"run: verified file available: {f.get('name')}@{f.get('version')} {f.get('digest')} {f.get('path')}",
-                            file=sys.stderr,
-                        )
-                return decision.exit_code() if getattr(a, "consumer", False) else 1
-            # This build path cannot mount the prepared private environment into the isolated
-            # runtime and verify its identity there. Refuse host execution and offer the files.
             payload = {
                 "schema": "run-result",
                 "schema_version": 1,
-                "status": "refused",
-                "executed": False,
-                "would_execute": False,
                 "action": "execute",
-                "argv": argv,
                 "digest": digest,
                 "decision": decision_doc,
-                "offered_files": pre_binding.get("offered_files") or [],
-                "reason": "isolated execution handoff for prepared package environments is not available in this build path; verified artifacts are offered instead",
-                "reason_codes": ["ISOLATION_UNAVAILABLE"],
                 "policy_digest": policy_digest,
+                "argv": argv,
+                "executed": False,
+                "status": "refused",
             }
-            _emit_run_result(a, payload)
-            for f in payload["offered_files"]:
-                if not getattr(a, "consumer", False):
-                    print(
-                        f"run: verified file available: {f.get('name')}@{f.get('version')} {f.get('digest')} {f.get('path')}",
-                        file=sys.stderr,
-                    )
-            return OUTCOME_EXIT["INSUFFICIENT"] if getattr(a, "consumer", False) else 1
+            if snapshot is None or not isolated:
+                _emit_run_result(
+                    a, {**payload, "reason": reason, "reason_codes": ["ISOLATION_UNAVAILABLE"]}
+                )
+                return 3
+            try:
+                result = isolated_run.launch(snapshot, decision, _managed_launch_revocation)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                _emit_run_result(
+                    a,
+                    {
+                        **payload,
+                        "status": "unconfirmed",
+                        "executed": None,
+                        "reason": f"isolated execution unconfirmed ({type(exc).__name__})",
+                        "reason_codes": ["HANDOFF_UNCONFIRMED"],
+                    },
+                )
+                return 3
+            _emit_run_result(a, {**payload, **result, "status": "completed", "executed": True})
+            return result["exit_code"]
     if getattr(a, "consumer", False):
         meta_doc = doc["meta"] if isinstance(doc.get("meta"), dict) else {}
         subject = (
@@ -8548,16 +8585,10 @@ def cmd_scan(a):
             10**6 if a.all else 40,
             getattr(a, "min_severity", "info"),
             group_by=getattr(a, "group_by", None),
+            verbose=not consumer or getattr(a, "verbose", False) or a.all,
         )
         if consumer:
             requested_decision = safety_decisions[requested_action]
-            print(
-                "\nAction decisions "
-                f"(requested: {requested_action} -> {requested_decision.outcome}):"
-            )
-            for line in decision_text_lines(safety_decisions, requested_action):
-                print(line)
-            print(f"  next step: {requested_decision.next_step}")
         report_data = {
             "version": VERSION,
             "verdict": v,
@@ -8569,7 +8600,7 @@ def cmd_scan(a):
             "findings": active + suppressed,
             "raw_findings_count": raw_count,
             "notes": notes,
-            "recommended_actions": ACTIONS[v],
+            "recommended_actions": [requested_decision.next_step] if consumer else ACTIONS[v],
         }
         if consumer:
             attach_safety_to_report(
@@ -9386,9 +9417,17 @@ def build_parser():
         "--list-personas", action="store_true", help="print the --as severity lenses and exit"
     )
     sp = ap.add_subparsers(dest="cmd", required=True)
+    from .product import configure
+
+    configure(sp)
 
     def add_scan_args(s, privacy_modes=True):
         s.add_argument("target")
+        s.add_argument(
+            "--verbose",
+            action="store_true",
+            help="show the full check ledger and all action decisions",
+        )
         s.add_argument(
             "--ref",
             metavar="REV",
@@ -10024,6 +10063,11 @@ def build_parser():
     )
     add_org_policy_args(ix)
     ix.add_argument("entries", nargs="*", help="owner/repo or existing directory entries")
+    ix.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="render existing results offline without scanning or signing",
+    )
     ix.add_argument("--repos", metavar="FILE", help="file with one entry per line ('#' comments)")
     ix.add_argument(
         "--out", default="public", metavar="DIR", help="output directory for the Pages artifact"
@@ -10218,6 +10262,11 @@ def build_parser():
     rn.add_argument("--no-docker", action="store_true")
     rn.add_argument("--no-osv", action="store_true")
     rn.add_argument("--offline-vulnerabilities", action="store_true")
+    rn.add_argument(
+        "--isolated",
+        action="store_true",
+        help="opt into a pinned offline worker for a single text-only npm or Python distribution (requires --consumer)",
+    )
     rn.add_argument("--no-trust", action="store_true")
     rn.add_argument("--no-redact", action="store_true")
     rn.add_argument("--no-cache", action="store_true")
@@ -10742,6 +10791,8 @@ def main():
         return 0
     ap = build_parser()
     a = ap.parse_args()
+    if hasattr(a, "product_command"):
+        return a.product_command(a)
     if a.cmd == "privacy":
         a.privacy_only, a.no_privacy = True, False
         return cmd_scan(a)

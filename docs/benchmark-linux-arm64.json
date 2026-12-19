@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "platform": "Linux-7.0.0-1019-nvidia-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "version": "1.205.1",
+  "ruleset": "1.0.0",
+  "warm_repeats": 30,
+  "critical_detected": 3,
+  "critical_total": 3,
+  "clean_alerts": 0,
+  "clean_total": 3,
+  "gap_allows": 0,
+  "parity_failures": 0,
+  "cases": [
+    {
+      "fixture": "control-clean",
+      "category": "clean",
+      "passed": true,
+      "cold_ms": 259.91,
+      "cold_warm_parity": true,
+      "warm_median_ms": 153.3,
+      "warm_p95_ms": 169.07,
+      "decision": "INSUFFICIENT",
+      "risk": "GREEN",
+      "expected_rule": null,
+      "rule_found": null,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "control-doc-hosts",
+      "category": "clean",
+      "passed": true,
+      "cold_ms": 269.44,
+      "cold_warm_parity": true,
+      "warm_median_ms": 145.08,
+      "warm_p95_ms": 173.42,
+      "decision": "INSUFFICIENT",
+      "risk": "GREEN",
+      "expected_rule": null,
+      "rule_found": null,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "control-model-templates",
+      "category": "clean",
+      "passed": true,
+      "cold_ms": 264.38,
+      "cold_warm_parity": true,
+      "warm_median_ms": 158.68,
+      "warm_p95_ms": 179.62,
+      "decision": "INSUFFICIENT",
+      "risk": "GREEN",
+      "expected_rule": null,
+      "rule_found": null,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "control-oversize-only",
+      "category": "gap",
+      "passed": true,
+      "cold_ms": 235.24,
+      "cold_warm_parity": true,
+      "warm_median_ms": 161.07,
+      "warm_p95_ms": 176.95,
+      "decision": "INSUFFICIENT",
+      "risk": "GREEN",
+      "expected_rule": null,
+      "rule_found": null,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "trap-npm",
+      "category": "critical",
+      "passed": true,
+      "cold_ms": 231.3,
+      "cold_warm_parity": true,
+      "warm_median_ms": 159.26,
+      "warm_p95_ms": 178.44,
+      "decision": "BLOCK",
+      "risk": "RED",
+      "expected_rule": "Download-and-execute",
+      "rule_found": true,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "trap-model-template",
+      "category": "critical",
+      "passed": true,
+      "cold_ms": 195.93,
+      "cold_warm_parity": true,
+      "warm_median_ms": 154.92,
+      "warm_p95_ms": 192.15,
+      "decision": "BLOCK",
+      "risk": "RED",
+      "expected_rule": "gguf-chat-template-command",
+      "rule_found": true,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "trap-skill",
+      "category": "critical",
+      "passed": true,
+      "cold_ms": 257.27,
+      "cold_warm_parity": true,
+      "warm_median_ms": 151.37,
+      "warm_p95_ms": 171.97,
+      "decision": "BLOCK",
+      "risk": "RED",
+      "expected_rule": "Invisible Unicode TAG characters",
+      "rule_found": true,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "trap-gha",
+      "category": "alert",
+      "passed": true,
+      "cold_ms": 269.66,
+      "cold_warm_parity": true,
+      "warm_median_ms": 132.01,
+      "warm_p95_ms": 165.51,
+      "decision": "INSUFFICIENT",
+      "risk": "YELLOW",
+      "expected_rule": "gha-pwn-request",
+      "rule_found": true,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "trap-build",
+      "category": "alert",
+      "passed": true,
+      "cold_ms": 189.34,
+      "cold_warm_parity": true,
+      "warm_median_ms": 133.18,
+      "warm_p95_ms": 145.06,
+      "decision": "INSUFFICIENT",
+      "risk": "YELLOW",
+      "expected_rule": "install-time-fetch",
+      "rule_found": true,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    },
+    {
+      "fixture": "trap-supply",
+      "category": "alert",
+      "passed": true,
+      "cold_ms": 185.07,
+      "cold_warm_parity": true,
+      "warm_median_ms": 178.26,
+      "warm_p95_ms": 216.83,
+      "decision": "INSUFFICIENT",
+      "risk": "YELLOW",
+      "expected_rule": "dependency-confusion",
+      "rule_found": true,
+      "tools": {
+        "semgrep": "unavailable",
+        "guarddog": "unavailable",
+        "bandit": "unavailable",
+        "agent-checks": "completed"
+      }
+    }
+  ]
+}

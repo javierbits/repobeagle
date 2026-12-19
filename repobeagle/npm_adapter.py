@@ -540,6 +540,8 @@ def prepare_npm_private_env(
         blob = store.blob_path(digest)
         if not blob.is_file():
             continue
+        if not re.fullmatch(r"(?:@[A-Za-z0-9._-]+/)?[A-Za-z0-9_-][A-Za-z0-9._-]*", name):
+            raise ValueError("invalid private npm package name")
         pkg_dir = modules / name
         pkg_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         try:
@@ -570,13 +572,17 @@ def prepare_npm_private_env(
             meta = json.loads(manifest.read_text(encoding="utf-8"))
             b = meta.get("bin")
             if isinstance(b, str):
-                target = pkg_dir / b.lstrip("./")
+                target = pkg_dir / b
+                if not target.resolve().is_relative_to(pkg_dir.resolve()):
+                    raise ValueError("npm bin outside package")
                 if target.is_file():
                     bins[str(meta.get("name") or name)] = str(target)
                     bin_path = str(target)
             elif isinstance(b, dict):
                 for bname, bpath in b.items():
-                    target = pkg_dir / str(bpath).lstrip("./")
+                    target = pkg_dir / str(bpath)
+                    if not target.resolve().is_relative_to(pkg_dir.resolve()):
+                        raise ValueError("npm bin outside package")
                     if target.is_file():
                         bins[str(bname)] = str(target)
                         bin_path = bin_path or str(target)

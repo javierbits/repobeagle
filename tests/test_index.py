@@ -121,6 +121,23 @@ with tempfile.TemporaryDirectory() as td:
         and len(result_files(out1)) == 3,
         json.dumps(doc3)[:300],
     )
+    original = {f: f.read_bytes() for f in result_files(out1)}
+    (out1 / "catalog.json").unlink()
+    rebuild = run("--out", out1, "--rebuild")
+    revisions = json.loads((out1 / "catalog.json").read_bytes())["revisions"]
+    check(
+        "offline rebuild preserves exact report bytes and produces a page per revision",
+        rebuild.returncode == 0
+        and len(revisions) == 3
+        and sum(r["latest"] for r in revisions) == 2
+        and all((out1 / r["page"]).is_file() and (out1 / r["report"]).is_file() for r in revisions)
+        and all(f.read_bytes() == b for f, b in original.items()),
+    )
+    check(
+        "offline rebuild rejects signing or scan arguments",
+        run("--rebuild", "--out", out1, "--sign").returncode == 1
+        and run("--rebuild", "--out", out1, clean).returncode == 1,
+    )
     index3 = (out1 / "index.html").read_text(encoding="utf-8")
     check(
         "the index points at the newest report for the changed repository",

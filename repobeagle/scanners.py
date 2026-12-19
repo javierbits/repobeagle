@@ -172,6 +172,34 @@ def _trusted_gitleaks_config(out):
     return cfg
 
 
+def _import_example(src, name, hit):
+    """Recognize only single-line Python doctest imports with no literal or comment."""
+    if hit.get("RuleID") != "generic-api-key" or not name.endswith(".py"):
+        return False
+    line = hit.get("StartLine")
+    if not isinstance(line, int) or line <= 0 or line != hit.get("EndLine"):
+        return False
+    path = Path(src) / name
+    try:
+        if not path.resolve().is_relative_to(Path(src).resolve()) or not path.is_file():
+            return False
+        if path.stat().st_size > 1024 * 1024:
+            return False
+        with path.open("rb") as stream:
+            for i, raw in enumerate(stream, 1):
+                if i == line:
+                    return bool(
+                        re.fullmatch(
+                            rb"[ \t]*>>>[ \t]+from[ \t]+[A-Za-z_][.\w]*[ \t]+import[ \t]+"
+                            rb"[A-Za-z_]\w*(?:[ \t]*,[ \t]*[A-Za-z_]\w*)+[ \t\r\n]*",
+                            raw,
+                        )
+                    )
+    except (OSError, RuntimeError, ValueError):
+        pass
+    return False
+
+
 def scan_gitleaks(src, out):
     rp = Path(out) / "gitleaks.json"
     limits = _gitleaks_limits(src)
@@ -218,6 +246,19 @@ def scan_gitleaks(src, out):
             r"(?i)(^|/)(tests?|spec|fixtures?|examples?|docs?|testdata|__tests__)/|\.md$|example|sample|dummy|fake",
             f,
         )
+        if _import_example(src, f, d):
+            fs.append(
+                finding(
+                    "gitleaks",
+                    "info",
+                    f,
+                    d["StartLine"],
+                    "Python import example: generic-api-key match",
+                    "",
+                    "Low confidence. The match contains only imported identifiers in a Python example.",
+                )
+            )
+            continue
         fs.append(
             finding(
                 "gitleaks",
@@ -739,7 +780,7 @@ def scan_coverage(root):
 
 
 # --- Content-addressed analysis cache -------------------------------------------------
-CACHE_VERSION = 2
+CACHE_VERSION = 3
 CACHE_SCHEMA = 2
 
 
@@ -791,10 +832,12 @@ def range_digest(root, ranges):
     return "ranges:" + h.hexdigest()
 
 
-def scanner_versions_snapshot():
+def scanner_versions_snapshot(*, secrets=True, fast=False):
     """Availability and versions of the external scanners that can change cached facts."""
     out = {}
     for name in ("gitleaks", "semgrep", "guarddog", "bandit"):
+        if (name == "gitleaks" and not secrets) or (fast and name in FAST_SKIPPED_SCANNERS):
+            continue
         out[name] = {"available": shutil.which(name) is not None, "version": tool_version(name)}
     return out
 
@@ -824,7 +867,7 @@ def analysis_cache_key(
     part of the key: the cache stores raw findings and the profile re-filters them.
     """
     if tool_versions is None:
-        tool_versions = scanner_versions_snapshot()
+        tool_versions = scanner_versions_snapshot(secrets=secrets, fast=fast)
     parts = {
         "v": CACHE_VERSION,
         "schema": CACHE_SCHEMA,

@@ -53,6 +53,66 @@ class PublicAcquisition(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("BEAGLE_LIVE_ISOLATION") == "1", "isolated worker opt-in")
 class IsolatedWorker(unittest.TestCase):
+    def test_isolated_package_protocol(self):
+        """Use only the two literal, inert stubs below. No registry or project code."""
+        import hashlib
+        from types import SimpleNamespace
+
+        sys.path.insert(0, str(ROOT))
+        from repobeagle import cli, isolated_run
+        from repobeagle.scanners import detect_isolation_runtime
+
+        iso = detect_isolation_runtime()
+        if not iso["supported"]:
+            self.skipTest(iso["reason"])
+        for ecosystem, source in (
+            ("npm", b"console.log(process.argv[2])"),
+            ("pypi", b"import sys;print(sys.argv[1])"),
+        ):
+            with self.subTest(ecosystem=ecosystem), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                site = root / "site"
+                site.mkdir()
+                entry = (
+                    (site / "node_modules" / "demo" / "main.js")
+                    if ecosystem == "npm"
+                    else root / "bin" / "demo"
+                )
+                entry.parent.mkdir(parents=True)
+                entry.write_bytes(source)
+                digest = "sha256:" + hashlib.sha256(source).hexdigest()
+                bins = {"demo": str(entry)}
+                private = {
+                    "site_dir": str(site),
+                    "bins": bins,
+                    "distributions": [{"digest": digest, "bins": bins}],
+                }
+                sealed = {"digest": digest, "private_env": private, "offline_set": private}
+                binding = {
+                    "argv": [
+                        "node" if ecosystem == "npm" else "python3",
+                        str(entry),
+                        "worker test",
+                    ],
+                    "supported": True,
+                    "allowed": True,
+                }
+                evidence = cli._inspect_package_runtime(
+                    SimpleNamespace(events=[]), ecosystem, private, None, digest
+                )
+                snap = isolated_run.prepare(
+                    ecosystem, sealed, binding, iso, evidence["environment_digest"]
+                )
+                decision = SimpleNamespace(
+                    outcome="ALLOW",
+                    subject_digest=digest,
+                    action="execute",
+                    policy_digest="fixture",
+                )
+                result = isolated_run.launch(snap, decision, lambda *_: "")
+                self.assertEqual(result["exit_code"], 0)
+                self.assertEqual(result["output"], "worker test\n")
+
     def test_worker(self):
         sys.path.insert(0, str(ROOT))
         from repobeagle.scanners import detect_isolation_runtime, run_trace

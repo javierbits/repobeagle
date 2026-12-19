@@ -66,6 +66,7 @@ async def interop():
                     "target": str(ROOT / "tests/fixtures/trap-npm"),
                     "network": False,
                     "timeout_seconds": 120,
+                    "action": "install",
                 },
             )
             payload = json.loads(res.content[0].text) if not res.is_error and res.content else {}
@@ -74,6 +75,12 @@ async def interop():
                 payload.get("verdict") == "RED"
                 and (payload.get("counts") or {}).get("critical", 0) >= 2
                 and payload.get("findings_total", 0) >= 3,
+            )
+            check(
+                "SDK contract preserves action, digest and decision",
+                payload["contract"]["action"] == "install"
+                and payload["contract"]["subject_digest"] == payload["subject_digest"]
+                and payload["contract"]["decision"] == payload["decision"]["outcome"] == "BLOCK",
             )
             report = payload.get("report")
             explained = await session.call_tool("explain_report", {"report": report or ""})

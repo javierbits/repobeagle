@@ -635,7 +635,7 @@ def _command_events(command: str, line: int = 1) -> list[dict[str, Any]]:
     """Capabilities from a shell/runner command string."""
     events = _capability_events(command, "shell")
     for e in events:
-        e.setdefault("line", line)
+        e["line"] = line + int(e.get("line", 1)) - 1
     return events
 
 

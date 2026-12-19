@@ -769,6 +769,12 @@ def prepare_pypi_private_env(
                         elif "=" in line and section == "console_scripts":
                             name, _, entry_target = line.partition("=")
                             mod, _, fn = entry_target.strip().partition(":")
+                            if (
+                                not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", name.strip())
+                                or not re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*", mod)
+                                or not re.fullmatch(r"[A-Za-z_]\w*", fn)
+                            ):
+                                raise ValueError("unsupported console entry point")
                             binpath = dest / "bin" / name.strip()
                             binpath.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
                             binpath.write_text(

@@ -76,6 +76,66 @@ def safety_schema_problem(d):
     return None
 
 
+def _decision_heading(meta):
+    safety = safety_block({"meta": meta})
+    if not safety or safety_schema_problem({"meta": meta}):
+        return ""
+    action = safety.get("requested_action")
+    if action not in (
+        "download",
+        "extract",
+        "open",
+        "install",
+        "load",
+        "execute",
+        "inspect-isolated",
+    ):
+        return ""
+    dec = dict(safety_decisions({"meta": meta})).get(action, {})
+    mode = "" if safety.get("enforcement") == "enforced" else " (advisory)"
+    return f"{action.upper()} · {_outcome_label(dec.get('outcome'))}{mode}"
+
+
+def _behaviour_lines(caps):
+    """Bounded summaries of existing graph evidence. Never echo commands or resources."""
+    explanations = caps.get("explanations") if isinstance(caps, dict) else None
+    if not isinstance(explanations, dict):
+        return
+    seen = set()
+    for kind, paths in explanations.items():
+        if not isinstance(paths, list):
+            continue
+        for path in paths[:10]:
+            if not isinstance(path, dict) or not isinstance(path.get("path"), list):
+                continue
+            steps = []
+            strengths = []
+            for part in path["path"][1:9]:
+                if not isinstance(part, dict) or not isinstance(part.get("edge"), dict):
+                    break
+                edge = part["edge"]
+                span = edge["span"] if isinstance(edge.get("span"), dict) else {}
+                strengths.append(str(edge.get("confidence") or "unknown"))
+                if edge.get("scope") in ("doc", "test"):
+                    break
+                loc = f"{span.get('file', '?')}:{span.get('line', '?')}"
+                steps.append(f"{loc} {edge.get('type', kind)} [{edge.get('evidence', '?')}]")
+            else:
+                if steps:
+                    line = " → ".join(steps)
+                    if len(path["path"]) > 9:
+                        line += " → …"
+                    if all(s in ("low", "medium", "high") for s in strengths):
+                        weakest = min(strengths, key=("low", "medium", "high").index)
+                        line += f" · {weakest} confidence"
+                    line = "".join(c if c.isprintable() else "?" for c in line)[:480]
+                    if line not in seen:
+                        yield line
+                        seen.add(line)
+                        if len(seen) == 6:
+                            return
+
+
 def _suppression_label(f):
     """Where a finding was accepted, why, and (for a policy waiver) who signed it."""
     sup = f.get("suppression") if isinstance(f.get("suppression"), dict) else {}
@@ -198,6 +258,8 @@ def markdown_report(d):
         f"{c.get('critical', 0)} critical / {c.get('high', 0)} high / {c.get('medium', 0)} medium / {c.get('low', 0)} low",
         "",
     ]
+    if heading := _decision_heading(meta):
+        out[0] = f"## RepoBeagle: {heading} · risk {verdict_label}"
     problem = safety_schema_problem(d)
     if problem:
         out += [f"> {problem}", ""]
@@ -279,8 +341,16 @@ def html_report(d):
         facts.append(
             "scope: " + ", ".join(f"{k} {v}" for k, v in sc.items() if not isinstance(v, list))
         )
+    cov = meta.get("coverage")
+    if isinstance(cov, dict) and cov.get("bytes_scanned_pct") is not None:
+        facts.append(f"source coverage: {cov['bytes_scanned_pct']}%")
+    paths = "".join(
+        f"<li><code>{escape(line)}</code></li>"
+        for line in _behaviour_lines(meta.get("capabilities"))
+    )
+    paths_html = "<h2>Behaviour paths</h2><ul>" + paths + "</ul>" if paths else ""
     notes = "".join(f"<li>{escape(str(n))}</li>" for n in d.get("notes") or [])
-    counts = " · ".join(f"{escape(s)} {c.get(s, 0)}" for s in SEV_ORDER)
+    counts = " · ".join(f"{escape(s)} {escape(str(c.get(s, 0)))}" for s in SEV_ORDER)
     safety_rows = []
     for action, dec in safety_decisions(d):
         safety_rows.append(
@@ -330,7 +400,8 @@ def html_report(d):
         "text-transform:uppercase;letter-spacing:.04em}"
         "}"
         "</style></head><body>"
-        f"<h1>RepoBeagle: <span class='verdict'>{escape(verdict)}</span></h1>"
+        + (f"<h1>{escape(heading)}</h1>" if (heading := _decision_heading(meta)) else "")
+        + f"<h1>RepoBeagle: <span class='verdict'>{escape(verdict)}</span></h1>"
         f"<div class='facts'>{escape(' · '.join(facts))}</div>"
         f"<div class='facts'>{counts}</div>"
         + (
@@ -338,6 +409,7 @@ def html_report(d):
             if safety_schema_problem(d)
             else ""
         )
+        + paths_html
         + safety_html
         + (f"<h2>Notes</h2><ul>{notes}</ul>" if notes else "")
         + (
@@ -511,7 +583,18 @@ def banner(use_color):
 
 
 def render_report(
-    meta, findings, v, why, counts, notes, ai, use_color, maxn=40, min_sev="info", group_by=None
+    meta,
+    findings,
+    v,
+    why,
+    counts,
+    notes,
+    ai,
+    use_color,
+    maxn=40,
+    min_sev="info",
+    group_by=None,
+    verbose=True,
 ):
     C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
     vc = {"RED": "1;41;97", "YELLOW": "1;43;30", "GREEN": "1;42;30"}.get(v, "1;47;30")
@@ -522,6 +605,14 @@ def render_report(
     fast = tiers.get("mode") == "fast"
     label = f"FAST · {v}" if fast else v
     print(C("1", f"\nRepoBeagle {VERSION}  |  {meta['target']}"))
+    heading = _decision_heading(meta)
+    if heading:
+        selected = meta["safety"]["decisions"].get(meta["safety"]["requested_action"], {})
+        print(C("1", heading))
+        if selected.get("next_step"):
+            print(f"  Next step — {selected['next_step']}")
+    if (meta.get("coverage") or {}).get("files_scanned") == 0:
+        print(C("1", "  No source files inspected. Risk color alone cannot authorize use."))
     persona = (meta.get("persona") or {}).get("name")
     print(
         f"mode: {meta['mode']}   profile: {meta['profile']}"
@@ -585,6 +676,11 @@ def render_report(
                 + "  (repobeagle map for detail)",
             )
         )
+    for line in _behaviour_lines(caps):
+        print(f"  Path · {line}")
+    graph = caps.get("graph") or {}
+    if graph.get("gaps") or graph.get("error"):
+        print("  Behaviour analysis incomplete. See the graph in the JSON report.")
     cov = meta.get("coverage") or {}
     if cov:
         unread = {k: n for k, n in (cov.get("skipped") or {}).items() if n and k != "unsupported"}
@@ -642,6 +738,12 @@ def render_report(
             )
         )
 
+    if maxn == 40:
+        unique = {json.dumps(f, sort_keys=True): f for f in fs}
+        if len(unique) < len(fs):
+            print(f"  {len(fs) - len(unique)} duplicate rows grouped (use --all for every row)")
+            fs = list(unique.values())
+
     def show(f):
         loc = f"{f['file']}:{f['line']}" if f["line"] else f["file"]
         print(
@@ -692,7 +794,7 @@ def render_report(
     if len(fs) > maxn:
         print(f"  ... {len(fs) - maxn} more (use --json or --all)")
     checks = meta.get("checks")
-    if isinstance(checks, dict) and checks:
+    if verbose and isinstance(checks, dict) and checks:
         zero = [r for r, v in checks.items() if v.get("evaluated") and not v.get("hits")]
         with_hits = [r for r, v in checks.items() if v.get("evaluated") and v.get("hits")]
         not_evaluated = [r for r, v in checks.items() if not v.get("evaluated")]
@@ -714,15 +816,16 @@ def render_report(
             print(f"  {problem}")
         requested = safety.get("requested_action")
         for action, dec in safety_decisions({"meta": meta}):
+            if not verbose and action != requested:
+                continue
             mark = "*" if action == requested else " "
             outcome = _outcome_label(dec.get("outcome"))
             codes = ", ".join(str(x) for x in dec.get("reason_codes") or []) or "-"
             print(f" {mark} {action:<16} {outcome:<12} {codes}")
-            if action == requested and dec.get("next_step"):
-                print(f"     next: {dec.get('next_step')}")
-    print(C("1", "\nRecommended actions:"))
-    for a in ACTIONS.get(v, ACTIONS["GREEN"]):
-        print(f"  - {a}")
+    if not heading:
+        print(C("1", "\nRecommended actions:"))
+        for a in ACTIONS.get(v, ACTIONS["GREEN"]):
+            print(f"  - {a}")
     if notes:
         print(C("2", "\nNotes:"))
         for n in notes:
@@ -732,6 +835,8 @@ def render_report(
         + C(vc, f"  VERDICT: {label}  ")
         + f"  critical {counts['critical']}  high {counts['high']}  medium {counts['medium']}  low {counts['low']}"
     )
+    if heading:
+        print(C("1", heading))
 
 
 def fast_badge_problem(meta, badge):

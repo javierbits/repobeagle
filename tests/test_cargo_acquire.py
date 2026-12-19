@@ -100,6 +100,7 @@ deps = {
     "app@1.0.0": [
         {"crate_id": "lib", "req": "^1.0.0", "kind": "normal", "optional": False, "features": []},
         {"crate_id": "buildtool", "req": "1", "kind": "build", "optional": False, "features": []},
+        {"crate_id": "test_only", "req": "1", "kind": "dev", "optional": False},
         {
             "crate_id": "unixlib",
             "req": "^1.0.0",
@@ -215,6 +216,11 @@ check(
     "normal, build and matching target dependencies resolved",
     {"app", "lib", "buildtool", "unixlib"} <= names,
     names,
+)
+check(
+    "dev dependencies stay out of the installation graph",
+    "test_only" not in names
+    and not any(u.get("requirement", {}).get("name") == "test_only" for u in res_linux.unresolved),
 )
 check("non-matching target dependency excluded", "winapi" not in names)
 check("optional feature dependency included with feature", "extra-dep" in names, names)

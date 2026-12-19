@@ -146,7 +146,15 @@ with tempfile.TemporaryDirectory() as td:
         d0.outcome == "INSUFFICIENT" and "entry-point" in d0.missing_checks,
         d0.to_dict(),
     )
-    cli._record_inspection(staged, "npm", True, container=True, members=True, extract_plan=True)
+    cli._record_inspection(
+        staged,
+        "npm",
+        True,
+        container=True,
+        members=True,
+        extract_plan=True,
+        details={"artifact_digest": sha(b"x")},
+    )
     cli._record_offline_consumption(staged, True, {"artifact_digest": sha(b"x")})
     good_binding = {"supported": True, "argv": ["node", "/private/bin"], "advisory": False}
     d_partial = decide(

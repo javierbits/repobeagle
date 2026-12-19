@@ -71,6 +71,40 @@ def manifest_for(
     )
 
 
+for error, state, code in (
+    (transport_mod.TransportError("http_error", "HTTP 403", status=403), "failed", "http_error"),
+    (ValueError("commit mismatch"), "held", "INTEGRITY_MISMATCH"),
+):
+    with (
+        tempfile.TemporaryDirectory() as tmp,
+        patch.object(acq, "verify_archive", side_effect=error),
+    ):
+        archive = manifest_for({"archive.tar.gz": b"archive"})
+        archive.resolver = "git"
+        archive.selection["provider_archive_supported"] = True
+        result = acq.stage_manifest(
+            archive,
+            FakeTransport(
+                {f"{archive.origin}/archive.tar.gz": {"body": b"archive"}},
+                allow={"cdn.example.test"},
+            ),
+            store_mod.Store(Path(tmp) / "state"),
+            acq.AcquireRequest(
+                scheme="git",
+                origin=archive.origin,
+                target_id=archive.target_id,
+                action="download",
+                paths=[],
+                job_id="archive",
+            ),
+        )
+        check(
+            f"Git verification preserves {code} and withholds archive",
+            result.state == state and result.gaps[-1]["code"] == code and not result.blobs,
+            result.gaps,
+        )
+
+
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)
     store = store_mod.Store(td / "state")

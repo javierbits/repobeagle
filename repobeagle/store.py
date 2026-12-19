@@ -264,7 +264,7 @@ class Store:
         with file_lock(self.locks / f"{digest.partition(':')[2][:32]}.lock"):
             if dest.exists():
                 # Immutable content-addressed blob: never overwrite; verify existing bytes.
-                existing = self._hash_file(dest)
+                existing = self._hash_file(dest, digest.partition(":")[0])
                 if existing != digest:
                     raise IntegrityError(f"existing blob {digest} has mismatched bytes")
                 try:
@@ -275,7 +275,7 @@ class Store:
                 try:
                     os.link(tmp, dest)  # atomic, fails if dest exists, same filesystem
                 except FileExistsError:
-                    pass
+                    self.verify_blob(digest)
                 except OSError:
                     # Fallback: exclusive copy into destination-side staging then rename.
                     dst_staging = dest.parent / f".tmp-{secrets.token_hex(8)}"
@@ -285,12 +285,12 @@ class Store:
                             out.flush()
                             os.fsync(out.fileno())
                         os.chmod(dst_staging, 0o600)
-                        if self._hash_file(dst_staging) != digest:
+                        if self._hash_file(dst_staging, digest.partition(":")[0]) != digest:
                             raise IntegrityError("destination-side copy digest mismatch")
                         try:
                             os.link(dst_staging, dest)
                         except FileExistsError:
-                            pass
+                            self.verify_blob(digest)
                     finally:
                         try:
                             dst_staging.unlink()

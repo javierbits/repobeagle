@@ -586,7 +586,6 @@ def stage_manifest(
                     AttributeError,
                     OSError,
                     EOFError,
-                    TransportError,
                     tarfile.TarError,
                     zlib.error,
                     OverflowError,

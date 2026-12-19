@@ -196,10 +196,16 @@ class CargoRegistry(Registry):
         url = f"{self.registry}/api/v1/crates/{name}/{version}/dependencies"
         try:
             doc = self.transport.fetch_json(url, max_bytes=4 * 1024 * 1024)
-        except Exception:
-            return []
+        except Exception as exc:
+            raise DependencyError(
+                "registry_unavailable", "Cargo dependency metadata unavailable"
+            ) from exc
         deps = doc.get("dependencies") if isinstance(doc, Mapping) else None
-        return list(deps) if isinstance(deps, list) else []
+        if not isinstance(deps, list) or any(
+            not isinstance(d, Mapping) or not (d.get("crate_id") or d.get("name")) for d in deps
+        ):
+            raise DependencyError("registry_invalid", "invalid Cargo dependency metadata")
+        return list(deps)
 
     def resolve(self, req: Requirement, platform: Platform) -> Distribution | None:
         if req.source and str(req.source).startswith("git+"):
@@ -259,6 +265,9 @@ class CargoRegistry(Registry):
             if not target_applies(str(target) if target else None, platform):
                 continue
             kind = str(d.get("kind") or "normal")
+            # Test and benchmark dependencies are outside the installation graph.
+            if kind == "dev":
+                continue
             source = d.get("source")
             if isinstance(source, str) and source.startswith("git+"):
                 deps.append(
