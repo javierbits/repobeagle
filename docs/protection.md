@@ -44,6 +44,40 @@ and [OpenClaw](https://docs.openclaw.ai/plugins/hooks). Host schemas can vary.
 These generated templates have local protocol tests. Native loading and failure
 behavior still need validation on each supported client version.
 
+### Native opt-in install, status and rollback
+
+The wizard installs the same hooks natively into an explicit profile root without
+touching any other profile. Use a disposable profile first:
+
+```bash
+repobeagle protect --wizard --profile /tmp/beagle-profile --client all
+repobeagle protect --status --profile /tmp/beagle-profile --json
+repobeagle protect --rollback --profile /tmp/beagle-profile
+```
+
+`--install` is the non-interactive form of `--wizard`; `--client` is repeatable
+(`claude`, `codex`, `cursor`, `openclaw`, or `all`). A profile must already exist
+and an explicit `--profile DIR` is always required for mutation. Existing JSON is
+merged, never replaced; non-JSON (for example JSON5 comments in OpenClaw config)
+is refused and left untouched. The installer writes a private manifest and
+backups under `<profile>/.repobeagle-protect/` (0700/0600).
+
+| Client | Native path under the profile | Notes |
+| --- | --- | --- |
+| Claude Code | `.claude/settings.json` | `PreToolUse` matcher `Bash`; restart the client to load |
+| Codex | `.codex/hooks.json` | `PreToolUse` matcher `Bash`; Codex requires `/hooks` review and trust of the exact hook before it runs |
+| Cursor | `.cursor/hooks.json` | `version: 1`, `beforeShellExecution` with `failClosed: true` |
+| OpenClaw | `.openclaw/plugins/repobeagle/` plus `.openclaw/openclaw.json` | Adds the plugin load path, enables `plugins.entries.repobeagle`, and appends to a non-empty `plugins.allow`; reload or restart the Gateway |
+
+`--status` reports installed state, whether the hook points to the current
+executable, and the host-specific trust/restart step. `--rollback` removes only
+RepoBeagle's hook entries and plugin files, restores the original bytes when no
+other edits happened, and preserves later user edits. Commands wrapped as
+`repobeagle run --consumer -- <runner>` pass through so developers can use the
+supported consumer path; direct literal acquisition commands are denied. The hook
+handler reads JSON only and never executes or evaluates the hook command text.
+Malformed hook input fails closed (deny/block).
+
 The shell-event guards **hold common literal requests** such as npm install, git
 clone, docker pull and hf download. They never evaluate a shell string. They can
 also match text inside comments or quotes. Dynamic commands, aliases, alternative

@@ -30,14 +30,17 @@ def make_zip(members: dict[str, bytes]) -> bytes:
     return buf.getvalue()
 
 
-data_only = pickle.dumps({"a": 1, "b": [True, None, "x"], "c": {"nested": 3}})
+sample = {"a": 1, "b": [True, None, "x"], "c": {"nested": 3}}
+data_only = pickle.dumps(sample, protocol=4)
 res = ser.inspect_pickle_bytes(data_only)
 check(
     "valid data-only pickle classified data_only",
     res["classification"] == "data_only" and res["safe_to_load"],
     res,
 )
-check("protocol recorded", res["protocol"] == 4)
+check("protocol 4 recorded", res["protocol"] == 4)
+v5 = ser.inspect_pickle_bytes(pickle.dumps(sample, protocol=5))
+check("protocol 5 recorded", v5["protocol"] == 5 and v5["classification"] == "data_only", v5)
 check("symbol policy version recorded", res["symbol_policy_version"] == ser.SYMBOL_POLICY_VERSION)
 
 # Execution-capable globals (GLOBAL and STACK_GLOBAL)
