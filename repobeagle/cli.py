@@ -5786,7 +5786,7 @@ def cmd_inspect(a):
             "observed": qualification["observed"],
             "blocked": qualification["blocked"],
             "confidence": qualification["confidence"],
-            "isolation_fallback": False,
+            "isolation_fallback": bool(qualification.get("fallback")),
         }
         if getattr(a, "json", None):
             Path(a.json).write_text(json.dumps(doc, indent=2), encoding="utf-8")

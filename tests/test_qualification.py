@@ -69,6 +69,36 @@ def test_isolation():
     check("unpinned worker image does not qualify", not unpinned["qualified"], unpinned)
     egress = qualification.qualify_isolation({**ISO_GOOD, "network": "bridge"})
     check("bridge egress does not qualify", not egress["qualified"], egress)
+    missing_egress = qualification.qualify_isolation(
+        {k: v for k, v in ISO_GOOD.items() if k != "network"}
+    )
+    check(
+        "missing network evidence does not default to none",
+        not missing_egress["qualified"]
+        and missing_egress["checks"]["egress_denied"]["status"] == "missing"
+        and missing_egress["egress"] != "none",
+        missing_egress,
+    )
+    conflict = qualification.qualify_isolation({**ISO_GOOD, "image_digest": "sha256:" + "b" * 64})
+    check(
+        "conflicting image and image_digest values do not qualify",
+        not conflict["qualified"]
+        and conflict["checks"]["pinned_image"]["status"] == "missing"
+        and "conflict" in conflict["checks"]["pinned_image"]["reason"],
+        conflict,
+    )
+    malformed_pin = qualification.qualify_isolation(
+        {**ISO_GOOD, "image": "repo@sha256:short", "image_digest": ""}
+    )
+    check("malformed image digest does not qualify", not malformed_pin["qualified"], malformed_pin)
+    fallback_iso = qualification.qualify_isolation({**ISO_GOOD, "fallback": True})
+    check(
+        "isolation fallback is reported truthfully and rejected",
+        not fallback_iso["qualified"]
+        and fallback_iso["fallback"] is True
+        and fallback_iso["checks"]["no_weaker_fallback"]["status"] == "missing",
+        fallback_iso,
+    )
     unavailable = qualification.qualify_isolation({"supported": False, "reason": "no docker"})
     check(
         "unavailable isolation carries the reason",
@@ -137,7 +167,24 @@ def test_observation():
             "states": STATES_GOOD,
         }
     )
-    check("explicit weaker fallback is rejected", not fallback["qualified"], fallback)
+    check(
+        "explicit weaker fallback is rejected and reported truthfully",
+        not fallback["qualified"] and fallback["fallback"] is True,
+        fallback,
+    )
+    fallback_iso_obs = qualification.qualify_observation(
+        {
+            "status": "completed",
+            "executed": True,
+            "isolation": {**ISO_GOOD, "fallback": True},
+            "states": STATES_GOOD,
+        }
+    )
+    check(
+        "observation inherits a reported isolation fallback",
+        not fallback_iso_obs["qualified"] and fallback_iso_obs["fallback"] is True,
+        fallback_iso_obs,
+    )
     weak = qualification.qualify_observation(
         {
             "status": "completed",

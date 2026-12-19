@@ -45,14 +45,34 @@ def _list(value: Any) -> list[Any]:
     return list(value) if isinstance(value, list) else []
 
 
+def _pinned_image(image: str, digest: str) -> tuple[bool, str]:
+    """Require a full sha256 pin and reject conflicting image/digest values."""
+    embedded: str | None = None
+    if "@" in image:
+        name, _, suffix = image.rpartition("@")
+        if not name or "@" in name or not DIGEST_RE.fullmatch(suffix):
+            return False, "worker image digest is malformed"
+        embedded = suffix
+    field = digest.strip() if isinstance(digest, str) else ""
+    if field and not DIGEST_RE.fullmatch(field):
+        return False, "image_digest is malformed"
+    if embedded and field and embedded != field:
+        return False, "image digest conflicts with image_digest"
+    if embedded or field:
+        return True, ""
+    return False, "worker image is not pinned by sha256 digest"
+
+
 def qualify_isolation(isolation: Any) -> dict[str, Any]:
-    """Qualify the isolation boundary itself: stronger runtime, pinned image, egress denied."""
+    """Qualify the isolation boundary itself: stronger runtime, pinned image, explicit egress denied."""
     iso = dict(_as_mapping(isolation))
     runtime = str(iso.get("runtime") or "")
     image = str(iso.get("image") or "")
     digest = str(iso.get("image_digest") or "")
-    pinned = bool(PINNED_IMAGE_RE.search(image)) or bool(DIGEST_RE.fullmatch(digest))
-    egress = str(iso.get("network") or "none")
+    pinned, pin_reason = _pinned_image(image, digest)
+    raw_network = iso.get("network")
+    egress = raw_network.strip() if isinstance(raw_network, str) and raw_network.strip() else None
+    fallback = iso.get("fallback") is True
     checks = {
         "supported": _check(
             iso.get("supported") is True,
@@ -62,16 +82,13 @@ def qualify_isolation(isolation: Any) -> dict[str, Any]:
             runtime in STRONGER_RUNTIMES,
             f"runtime {runtime or 'none'!r} is not a stronger isolation runtime (gVisor/VM required)",
         ),
-        "pinned_image": _check(
-            pinned,
-            "worker image is not pinned by sha256 digest",
-        ),
+        "pinned_image": _check(pinned, pin_reason),
         "egress_denied": _check(
             egress == "none",
-            f"network policy is {egress!r}, expected 'none'",
+            f"network policy is {egress!r}; explicit 'none' egress evidence is required",
         ),
         "no_weaker_fallback": _check(
-            iso.get("fallback") is not True,
+            not fallback,
             "a weaker isolation fallback is never permitted",
         ),
     }
@@ -83,7 +100,7 @@ def qualify_isolation(isolation: Any) -> dict[str, Any]:
         "runtime": runtime or None,
         "image": image or None,
         "egress": egress,
-        "fallback": False,
+        "fallback": fallback,
         "checks": checks,
         "reasons": reasons,
     }
@@ -98,6 +115,7 @@ def qualify_observation(result: Any) -> dict[str, Any]:
     doc = dict(_as_mapping(result))
     states = _mapping(doc.get("states"))
     isolation = qualify_isolation(doc.get("isolation") or doc.get("runtime") or {})
+    fallback = doc.get("fallback") is True or bool(isolation.get("fallback"))
     status = str(doc.get("status") or "")
     evidence = _mapping(doc.get("evidence"))
     blocked = _mapping(doc.get("blocked_attempts"))
@@ -138,7 +156,7 @@ def qualify_observation(result: Any) -> dict[str, Any]:
             cleanup_verified, "disposable environment cleanup was not independently verified"
         ),
         "no_weaker_fallback": _check(
-            doc.get("fallback") is not True,
+            not fallback,
             "a weaker isolation fallback is never permitted",
         ),
     }
@@ -159,7 +177,7 @@ def qualify_observation(result: Any) -> dict[str, Any]:
         "boundary": isolation["boundary"],
         "runtime": isolation["runtime"],
         "image": isolation["image"],
-        "fallback": False,
+        "fallback": fallback,
         "executed": target_executed,
         "observed": observed,
         "blocked": {"network": [str(x)[:300] for x in blocked_net[:50]]},
