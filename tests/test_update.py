@@ -66,7 +66,7 @@ class Update(unittest.TestCase):
         self.assertEqual((self.root / "installed").read_text(), "unset")
         self.assertEqual(os.environ["BEAGLE_IMAGE"], self.image)
         cli._cleanup_old_images.assert_called_once_with(
-            {self.image, "ghcr.io/javierbits/repobeagle:v1.206.0"}, "v1.206.0"
+            {"ghcr.io/javierbits/repobeagle:v1.206.0"}, "v1.206.0"
         )
 
     def test_api_unavailable(self):
@@ -149,6 +149,10 @@ class Update(unittest.TestCase):
             for configured, expected in (
                 (old, "ghcr.io/javierbits/repobeagle:v1.206.0"),
                 ("example.org/custom:v5", "example.org/custom:v5"),
+                (
+                    "ghcr.io/javierbits/repobeagle:v1.204.0",
+                    "ghcr.io/javierbits/repobeagle:v1.204.0",
+                ),
             ):
                 subprocess.run(
                     ["bash", str(script)],

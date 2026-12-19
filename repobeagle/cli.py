@@ -9495,7 +9495,8 @@ def cmd_update(a):
                 )
                 return rc
             if (not inherited or managed) and docker_available():
-                _cleanup_old_images({inherited, f"ghcr.io/javierbits/repobeagle:{tag}"}, tag)
+                # install.sh migrated a wrapper pin, so the old managed tag is no longer active.
+                _cleanup_old_images({f"ghcr.io/javierbits/repobeagle:{tag}"}, tag)
             print(
                 f"[repobeagle] installed {tag}. Run repobeagle --version to confirm the active image."
             )
@@ -9528,7 +9529,8 @@ def cmd_doctor(a):
     issues = []
     if _managed_image(IMAGE) and image_problem():
         issues.append(
-            "The wrapper image differs from the CLI. Run ./install.sh from the updated checkout."
+            "The wrapper image differs from the CLI. Run ./install.sh from the updated checkout "
+            "or reinstall with your package manager."
         )
     if docker and not ready:
         issues.append(
