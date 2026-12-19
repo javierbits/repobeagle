@@ -35,6 +35,32 @@ flowchart LR
 
 Set `BEAGLE_IMAGE` to use a different tag (e.g. `ghcr.io/javierbits/repobeagle:latest` for the newest main build).
 
+### Diagnose and update an installation
+
+Run `repobeagle doctor` to see which scanner path is usable, whether the
+configured Docker image is available and which host tools are on PATH.
+`repobeagle doctor --json` exposes the same checks to scripts. Exit 1 indicates
+a missing prerequisite, limited local coverage or a mismatched release image.
+A missing optional host tool alone does not fail a Docker installation.
+These checks query Docker and PATH without pulling images or scanning a target.
+They do not verify signatures, credentials or runtime isolation.
+
+`repobeagle update --check` checks GitHub for a published release. It exits 10
+when an upgrade is available, 0 when current and 1 when the answer is unknown.
+The last case includes GitHub rate limiting.
+
+For an installation made with `./install.sh`, run `repobeagle update`, then
+`repobeagle --version`. The updater fast-forwards the checkout and installs its
+new VERSION, even if the release lookup failed. A stale branch or missing VERSION
+cannot advance the wrapper to an incompatible image. If the wrapper still points
+to an older release after a previous update, run `./install.sh` from the updated
+checkout. Check any explicit `BEAGLE_IMAGE` override first. A successful image
+refresh can remove older version tags from the official repository. Custom images,
+newer tags and the active image are excluded from cleanup.
+
+For pipx, pip or standalone binaries, update the package or replace the binary
+through the original installation method.
+
 ### Light mode (pipx / pip, no Docker) — Linux and macOS
 The image stays the recommended, hardened path. For hosts that cannot run Docker (CI runners, macOS laptops, airgapped analysis boxes) the scanner is also a normal Python package (stdlib only):
 
@@ -211,6 +237,7 @@ repobeagle mcp
 repobeagle db [--update] [dir]
 repobeagle --version | version
 repobeagle --list-personas
+repobeagle doctor [--json]
 repobeagle update [--check]
 ```
 
@@ -781,7 +808,7 @@ Static analysis can't prove a repo is safe.
 - **Private local inventory**: `repobeagle inventory list/show/import/forget/prune` stores shared digest fact sets, logical versions and per-copy verification in a private SQLite state database (`$XDG_STATE_HOME/repobeagle`, macOS `~/Library/Application Support/Repobeagle`). `forget` removes records only; staged blob purge requires `--purge-staged --yes` and reference checks; `--redacted` exports omit private paths.
 - **Reassessment and local watch**: `repobeagle recheck --all|--since|--id --offline --dry-run` evaluates signed intelligence snapshots with rollback protection, offline grace and deduplicated alerts; `repobeagle local-watch` is a foreground loop with `--once`, interval/jitter, bounded retries, cancellation and persisted next-run state. It never installs a daemon; scheduler snippets are opt-in (`--print-scheduler`). Default output is local; external notifications require configuration, allowlisted public HTTPS destination and explicit authorization.
 - **Organization policy bundles**: signed, versioned bundles with issuer, audience/platform/project/tenant scope, validity, minimum scanner/ruleset, approved registries, signer identities, action requirements, permitted exception issuers and maximum exception lifetime. Trust roots must live outside scanned targets; per-tenant caches track last acceptable policy, rotation/revocation/rollback and explicit freshness/offline grace; missing mandatory policy holds actions (`INSUFFICIENT`, `POLICY_MISSING`). CLI (`scan/get/head/gate/batch/org/audit/serve/app/index`), MCP read-only tools and `run` share the same decision contract; MCP `evaluate` returns decision/digest/scope/remediation and state-changing tools require independent caller authorization.
-- **Limitations**: static analysis cannot prove safety; runtime/obfuscated payloads, binary/weight tensor contents, live registries/providers, real Docker/gVisor/VM runs and external notification delivery were not exercised in this environment (deterministic fakes/fixtures were). Direct CLI actions outside RepoBeagle cannot be intercepted without opt-in wrappers. Full matrices, migration/rollback steps, storage/network/privacy details, troubleshooting and the final review packet are in [`docs/safety-release-notes.md`](docs/safety-release-notes.md).
+- **Limitations**: static analysis cannot prove safety; runtime/obfuscated payloads, binary/weight tensor contents, live registries/providers, real Docker/gVisor/VM runs and external notification delivery were not exercised in this environment (deterministic fakes/fixtures were). Direct CLI actions outside RepoBeagle cannot be intercepted without opt-in wrappers. Full matrices, migration/rollback steps, storage/network/privacy details and troubleshooting are in [`docs/safety-release-notes.md`](docs/safety-release-notes.md).
 
 ## Optional action judge
 
