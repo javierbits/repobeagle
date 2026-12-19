@@ -35,6 +35,32 @@ flowchart LR
 
 Set `BEAGLE_IMAGE` to use a different tag (e.g. `ghcr.io/javierbits/repobeagle:latest` for the newest main build).
 
+### Diagnose and update an installation
+
+Run `repobeagle doctor` to see which scanner path is usable, whether the
+configured Docker image is available and which host tools are on PATH.
+`repobeagle doctor --json` exposes the same checks to scripts. Exit 1 indicates
+a missing prerequisite, limited local coverage or a mismatched release image.
+A missing optional host tool alone does not fail a Docker installation.
+These checks query Docker and PATH without pulling images or scanning a target.
+They do not verify signatures, credentials or runtime isolation.
+
+`repobeagle update --check` checks GitHub for a published release. It exits 10
+when an upgrade is available, 0 when current and 1 when the answer is unknown.
+The last case includes GitHub rate limiting.
+
+For an installation made with `./install.sh`, run `repobeagle update`, then
+`repobeagle --version`. The updater fast-forwards the checkout and installs its
+new VERSION, even if the release lookup failed. A stale branch or missing VERSION
+cannot advance the wrapper to an incompatible image. If the wrapper still points
+to an older release after a previous update, run `./install.sh` from the updated
+checkout. Check any explicit `BEAGLE_IMAGE` override first. A successful image
+refresh can remove older version tags from the official repository. Custom images,
+newer tags and the active image are excluded from cleanup.
+
+For pipx, pip or standalone binaries, update the package or replace the binary
+through the original installation method.
+
 ### Light mode (pipx / pip, no Docker) — Linux and macOS
 The image stays the recommended, hardened path. For hosts that cannot run Docker (CI runners, macOS laptops, airgapped analysis boxes) the scanner is also a normal Python package (stdlib only):
 
@@ -207,12 +233,42 @@ repobeagle hook install [--uninstall] [--hook-file PATH] [--min-severity high] [
 repobeagle hook check [--tree DIR] [--min-severity high] [--no-docker] [--fast] [--with-network]
 repobeagle map <git-url | local-dir | --report r.json> [--strict|--relaxed] [--network]
 repobeagle web <http(s):// | file://> [--assets N] [--json out.json]
-repobeagle mcp
+repobeagle mcp [--verdict-cache DIR --verdict-key FILE]
+repobeagle scan-worker [--max-requests N]
+repobeagle protect [--out NEW_DIR | --hook CLIENT | --wizard|--install|--status|--rollback --profile DIR [--client CLIENT ...] [--json]]
 repobeagle db [--update] [dir]
 repobeagle --version | version
 repobeagle --list-personas
+repobeagle doctor [--json]
 repobeagle update [--check]
 ```
+
+### Target shorthand and plain-English output
+
+Targets may use explicit forms or the same shorthand everywhere the command
+accepts a target. Explicit forms remain unchanged.
+
+| Shorthand | Explicit equivalent | Commands |
+| --- | --- | --- |
+| `owner/repo`, `github:owner/repo`, `github.com/owner/repo` | `https://github.com/owner/repo.git` | `scan`, `privacy`, `map`, `run --repo`, `batch` |
+| `hf:owner/model`, `hf:datasets/owner/model` | `https://huggingface.co/owner/model` (scan) or `hf://owner/model` (get) | `scan`, `privacy`, `map`, `get` |
+| `npm:pkg@1.0.0` | `npm://pkg@1.0.0` | `get` |
+| `pypi:pkg==1.0.0` | `pypi://pkg==1.0.0` | `get` |
+| `docker:registry/repo:tag`, `oci:registry/repo:tag` | `oci://registry/repo:tag` (`docker:alpine:3.19` maps to `oci://docker.io/library/alpine:3.19`) | `get` |
+| `github:owner/repo`, `owner/repo`, GitHub URLs | `owner/repo` | `head`, `gate`, `verify`, `trend` |
+
+An existing local path stays local. A bare `owner/repo` that also exists as a
+local path is rejected as ambiguous: use `./owner/repo` for the local path or
+`github:owner/repo` for GitHub. `get` rejects ambiguous bare package or
+repository names and asks for an explicit prefix; `scan` rejects artifact
+prefixes and points at `get`. Option-shaped targets (`-foo`), control characters
+and traversal segments are rejected before any network or filesystem work.
+
+Console reports lead with a plain-English `Summary`, the `Decisive evidence`
+(findings or missing checks), a `Confidence` label derived from completeness,
+coverage, tool availability and required evidence, and `What to do`. Existing
+sections, `--verbose`, `--json` report keys and exit codes remain compatible.
+
 `repobeagle explain` takes a report produced by `scan --json` and prints the threshold arithmetic behind its verdict — which profile threshold was met, the margin to the next tier, and the largest rule contributors. It never re-scans and touches no network, so it works on a report someone shared with you.
 
 It also plans the decision: `--accept <rule>…` (rule ids or globs, the same matching as `.repobeagleignore`) simulates accepting them and prints the verdict after, plus the counts that remain — accepting rules must not hide the fact that findings remain, so the remaining counts are always printed. `--target green|yellow` chooses whole rules itself, each step the rule that moves the verdict closest to the target (lighter rules win ties), and stops when the target is reached. `--write` appends the accepted/planned rule ids to `.repobeagleignore` (or `--ignore-file FILE`) with a reason comment (default: `reviewed with repobeagle explain --write`), skipping ids that are already there, so the next scan suppresses them. If the AI review sets the verdict independently of the findings, the planner says the target cannot be reached that way. Example:
@@ -330,7 +386,9 @@ Acceptance on `tests/fixtures/trap-gha` (copy, pins or network): both workflow f
 `repobeagle scan --sbom sbom.json` writes a **CycloneDX 1.6** SBOM for the scanned tree, for enterprises that need an inventory next to the vulnerability report. Components come from the lockfiles already in the tree — `package-lock.json` (v1/v2/v3), `requirements.txt` (pinned `name==version`), `Cargo.lock` — as purls (`pkg:npm/lodash@4.17.21`, `pkg:pypi/flask@2.0.0`, `pkg:cargo/time@0.1.45`), with the manifest path on each component and the project itself as `metadata.component` rather than a library (capped at 5,000 components). OSV findings become `vulnerabilities` entries whose `affects[].ref` is the component purl and whose `ratings`/`recommendation` carry the advisory severity and fix; findings for packages absent from the lockfiles are skipped. The verdict, profile, ruleset, commit and severity counts are `metadata.properties` (`repobeagle:verdict`, …), and the document is deterministic (sorted components, serial derived from target+commit, no wall-clock timestamp). Limits: only those three manifest formats are read, unpinned/ranged requirements are not listed, and malformed manifests are named in `repobeagle:unparsed-manifests` instead of failing the scan. CI validates the npm/pip/cargo fixtures against the vendored official 1.6 schema (`tests/schema/bom-1.6.schema.json`, `tests/test_sbom.py`), pinned to 1.6 so schema drift cannot change the output silently.
 `--max-seconds N` is a hard analysis budget (after the tree is fetched): when it expires the scan still writes everything it has — the JSON/HTML/SBOM report and the badge — with `meta.complete: false`, a note naming the phases that were skipped or cut, and a **verdict floor of YELLOW**: a truncated scan can never look GREEN. The same applies per file: the regex parsers run under a per-file alarm (`BEAGLE_FILE_SECONDS`, default 10 s), so one pathological file is skipped and listed as a `Slow-file` finding instead of losing the report. `scan.yml` distinguishes a crash (no artifact) from an incomplete scan (artifact with `meta.complete: false` and a badge that reads e.g. `YELLOW (partial)`); exit code 1, not a traceback. The deadline is a wall-clock budget, so a report cut this way is partial by definition — the deterministic core (`normalize_findings()`/`report_fingerprint()`) only sees the findings that were produced.
 
-The offline analysis is cached by content under `$XDG_CACHE_HOME/repobeagle/results/` (0600 files): the key hashes the tree content (the commit for git targets, a file-content digest for local directories), the ruleset, the **resolved image digest**, the docker/local mode, the `--since` scope and the tool version. A repeat scan of the same inputs is a `meta.cache: hit` and serves the raw findings without re-running the scanners; the profile, privacy mode and `--no-redact` are applied *after* the read, so `--strict` on a cached balanced scan re-filters instead of rescanning. `--no-cache` ignores the cache (`meta.cache: disabled`); partial (`--max-seconds`) results are never stored, and a cache hit satisfies a budget immediately with the complete answer from identical inputs (use `--no-cache` to force a fresh timed run); host-side OSV/trust/`--verify-deps` stages are not cached and still run when enabled. The cache keeps the same raw snippets the report would show, locally and mode 0600 — nothing is published from it. Stale-cache risk is handled by keying the resolved image digest: a re-pulled tag misses.
+The offline analysis is cached by content under `$XDG_CACHE_HOME/repobeagle/results/` (0600 files): the key hashes the tree content (the commit for git targets, a file-content digest for local directories), the ruleset, the **resolved image digest**, the docker/local mode, the `--since` scope and the tool version. A repeat scan of the same inputs is a `meta.cache: hit` and serves the raw findings without re-running the scanners; the profile, privacy mode and `--no-redact` are applied *after* the read, so `--strict` on a cached balanced scan re-filters instead of rescanning. `--no-cache` ignores the cache (`meta.cache: disabled`); partial (`--max-seconds`) results are never stored, and a cache hit satisfies a budget immediately with the complete answer. Local-mode keys do not inspect a Docker image; policy digests are part of both the analysis key and the per-file fact cache context, so a policy change invalidates cached facts and never reuses an old decision. Decisions are always recomputed from raw cached findings; a cached analysis never authorizes an action by itself. A cache hit is byte-for-byte equivalent to a fresh scan from identical inputs (use `--no-cache` to force a fresh timed run); host-side OSV/trust/`--verify-deps` stages are not cached and still run when enabled. The cache keeps the same raw snippets the report would show, locally and mode 0600 — nothing is published from it. Stale-cache risk is handled by keying the resolved image digest: a re-pulled tag misses.
+
+**Startup, progress and persistent scanning.** Package and CLI imports are lazy so `--version` and cached scans avoid command-only dependencies. `scan --progress FILE` (or `--progress -` for stderr) writes newline-delimited JSON events (`start`, `fetched`, `analysis`, `decision`, `report`) and resets `FILE` at the start of each scan. `repobeagle scan-worker` is an opt-in persistent scanner over stdio: each newline-delimited request `{"id": ..., "target": ..., "args": [...], "env": {"BEAGLE_...": ...}, "timeout_seconds": ...}` runs in an isolated forked child of the warm parent, so policy files and environment overrides are read fresh per request and cannot leak between requests. Requests cannot pass output-writing flags (`--json`, `--html`, `--sbom`, `--progress`, `--keep`, `--release-assets`) or their abbreviations (`--j`, `--ht`, …), an option-like target (starting with `-`), or environment keys outside the non-privileged allowlist (`BEAGLE_NO_UPDATE_CHECK`, `BEAGLE_FAST`, `BEAGLE_SECRETS`, `BEAGLE_JOBS`, memory/header/archive/DB limits); policy, credential, endpoint, state-root, image and judge variables are never request-overridable. `repobeagle mcp --verdict-cache DIR --verdict-key FILE` signs read-only `evaluate` decisions (Ed25519, private 0600 files) and reuses one only after verifying the signature, exact subject digest, action, scope, scope digest, enforced status and expiry; policy is still resolved fresh on every request. Reuse also respects `decision.validity.not_after` (ISO timestamp or epoch seconds) even when the signed record TTL is later, and rejects malformed decision validity. `tools/bench_latency.py` measures cold/warm CLI and cached-scan latency, decision parity, policy invalidation and worker round-trip latency offline.
 
 `repobeagle batch <targets-file>` runs the full scanner for every target in a listing (one git URL, `owner/repo` or local dir per line, `#` comments, JSON accepted) and writes one report per target plus a `batch.json` summary: per-target `verdict`/`counts`, bounded concurrency (`--jobs`, default 4), and the same code path as `scan`, so each report is identical to a sequential run minus timings. A target that cannot be scanned becomes `unknown` in the summary with its error tail; the batch continues. The exit code is the worst target verdict (0 GREEN, 1 YELLOW, 2 RED, 1 when only unknown). Inside one target, `scan --jobs N` (default 4) runs the four external scanners concurrently — they are independent subprocesses with separate output files, and results are assembled in a fixed tool order, so the report does not depend on completion order; `--jobs 1` is the sequential mode. Docker daemon contention is the practical limit for large batches.
 
@@ -754,7 +812,7 @@ Static analysis can't prove a repo is safe.
 - **Private local inventory**: `repobeagle inventory list/show/history/dependencies/import/forget/prune` stores shared digest fact sets, logical versions and per-copy verification in a private SQLite state database (`$XDG_STATE_HOME/repobeagle`, macOS `~/Library/Application Support/Repobeagle`). `history` returns a local timeline of reassessments, jobs and location moves (newest first; `--artifact`, `--since`, `--limit`); `dependencies` returns registered dependency edges with a stable monitoring digest. `status` summarizes dependency counts by ecosystem. `forget` removes records only; staged blob purge requires `--purge-staged --yes` and reference checks; `--redacted` exports omit private paths.
 - **Reassessment and local watch**: `repobeagle recheck --all|--since|--id --offline --dry-run` evaluates signed intelligence snapshots with rollback protection, offline grace and deduplicated alerts; `repobeagle local-watch` is a foreground loop with `--once`, interval/jitter, bounded retries, cancellation and persisted next-run state. It never installs a daemon; scheduler snippets are opt-in (`--print-scheduler`). Each successful cycle records the dependency-set digest and appends a bounded local cycle history (`state.history`, last 50 entries); a changed dependency set creates a `dependency_change` alert with added/removed edges. Default output is local; external notifications require explicit boolean `true` for both `notifications_enabled` and `authorized` (truthy strings/numbers are rejected), an allowlisted public HTTPS destination and an explicit `adapter`: `webhook` (JSON body, optional HMAC-SHA256 `X-Repobeagle-Signature` with `secret`), `slack` (`hooks.slack.com` text payload) or `discord` (`discord.com/api/webhooks/...` content payload). HTTP redirects are refused; delivery notes and validation results redact destination paths/queries to `scheme://host/…` and report exception types only (never raw URLs/tokens). Outbound payloads are bounded and strip local paths; tests exercise adapters with injected mock senders and no network.
 - **Organization policy bundles**: signed, versioned bundles with issuer, audience/platform/project/tenant scope, validity, minimum scanner/ruleset, approved registries, signer identities, action requirements, permitted exception issuers and maximum exception lifetime. Trust roots must live outside scanned targets; per-tenant caches track last acceptable policy, rotation/revocation/rollback and explicit freshness/offline grace; missing mandatory policy holds actions (`INSUFFICIENT`, `POLICY_MISSING`). CLI (`scan/get/head/gate/batch/org/audit/serve/app/index`), MCP read-only tools and `run` share the same decision contract; MCP `evaluate` returns decision/digest/scope/remediation and state-changing tools require independent caller authorization.
-- **Limitations**: static analysis cannot prove safety; runtime/obfuscated payloads, binary/weight tensor contents, live registries/providers, real Docker/gVisor/VM runs and external notification delivery were not exercised in this environment (deterministic fakes/fixtures were). Direct CLI actions outside RepoBeagle cannot be intercepted without opt-in wrappers. Full matrices, migration/rollback steps, storage/network/privacy details, troubleshooting and the final review packet are in [`docs/safety-release-notes.md`](docs/safety-release-notes.md).
+- **Limitations**: static analysis cannot prove safety; runtime/obfuscated payloads, binary/weight tensor contents, live registries/providers, real Docker/gVisor/VM runs and external notification delivery were not exercised in this environment (deterministic fakes/fixtures were). Direct CLI actions outside RepoBeagle cannot be intercepted without opt-in wrappers. Full matrices, migration/rollback steps, storage/network/privacy details and troubleshooting are in [`docs/safety-release-notes.md`](docs/safety-release-notes.md).
 
 ## Optional action judge
 

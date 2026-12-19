@@ -90,12 +90,15 @@ def test_image_and_tree_keys():
         orig = rb._local_image_digest
         try:
             rb._local_image_digest = lambda image: "sha256:" + "a" * 64
-            k1 = rb.analysis_cache_key(ROOT / "tests/fixtures/gate/stub", "", False, None)
+            k1 = rb.analysis_cache_key(ROOT / "tests/fixtures/gate/stub", "", True, None)
+            local1 = rb.analysis_cache_key(ROOT / "tests/fixtures/gate/stub", "", False, None)
             rb._local_image_digest = lambda image: "sha256:" + "b" * 64
-            k2 = rb.analysis_cache_key(ROOT / "tests/fixtures/gate/stub", "", False, None)
+            k2 = rb.analysis_cache_key(ROOT / "tests/fixtures/gate/stub", "", True, None)
+            local2 = rb.analysis_cache_key(ROOT / "tests/fixtures/gate/stub", "", False, None)
         finally:
             rb._local_image_digest = orig
-        assert k1 != k2, "cache key ignores the image digest"
+        assert k1 != k2, "docker cache key ignores the image digest"
+        assert local1 == local2, "local scan key must not depend on a Docker image"
         # a changed tree must not hit
         copy = Path(td) / "tree"
         shutil.copytree(ROOT / "tests/fixtures/gate/stub", copy)

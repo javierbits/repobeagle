@@ -1567,5 +1567,5 @@ reassessment/authenticated intelligence snapshots/local foreground watch, and si
 organization policy bundles with per-tenant caches and shared decision contracts across CLI,
 gate/batch/org/audit/app/serve/index and MCP. See `docs/safety-release-notes.md` for the
 action/ecosystem/runner support matrices, storage/network/privacy reference, migration and
-rollback guide, limitations and the final review packet. No unsupported adapter is claimed
-as fully enforced; advisory-only paths and unexecuted integration tests are listed there.
+rollback guide and limitations. No unsupported adapter is claimed as fully enforced;
+advisory-only paths and unexecuted integration tests are listed there.

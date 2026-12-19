@@ -538,6 +538,12 @@ def materialize_model_headers(root, target):
 
 
 def fetch_repo(target, work, ref=None, since=None):
+    from .targets import TargetError, resolve_scan_target
+
+    try:
+        target = resolve_scan_target(str(target)).value
+    except TargetError as ex:
+        raise SystemExit(str(ex))
     dest = Path(work) / "src"
     if os.path.isfile(target):
         for flag, value in (("--ref", ref), ("--since", since)):
