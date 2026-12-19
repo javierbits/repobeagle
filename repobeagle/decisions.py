@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from .contracts import (
@@ -657,3 +658,15 @@ def apply_rule_overrides_to_findings(
 def decision_summary(decisions: Mapping[str, Decision]) -> dict[str, dict[str, Any]]:
     """Serializable sorted summary of every action decision."""
     return {a: decisions[a].to_dict() for a in sorted(decisions)}
+
+
+def apply_judge(decision: Decision, status: str) -> Decision:
+    """The optional judge can only strengthen a pending human review."""
+    if decision.outcome != "REVIEW" or status != "block":
+        return decision
+    return replace(
+        decision,
+        outcome="BLOCK",
+        reason_codes=sorted({*decision.reason_codes, "JUDGE_BLOCK"}),
+        next_step="The optional judge blocked this action. Inspect the reported rules before proceeding.",
+    )

@@ -46,6 +46,9 @@ Use `./install.sh` for the Docker scanner on Linux or macOS. Light mode uses
 | Discover supported clients | `repobeagle protect` |
 | Rehash local inventory | `repobeagle status --check` |
 
+An [optional action judge](REFERENCE.md#optional-action-judge) can escalate a
+consumer review to a block using rule counts alone. It cannot authorize an action.
+
 ## Use it as an agent skill
 
 Read [skill/SKILL.md](skill/SKILL.md), review [client setup and enforcement limits](docs/protection.md)

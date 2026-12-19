@@ -5,9 +5,16 @@ telemetry about you.
 
 ## What leaves your machine
 
-- `scan` **offline mode**: nothing. The clone and all scans happen locally; only
-  `--verify-deps` and OSV vulnerability lookups need network and are explicit
-  (OSV sends package names/versions to osv.dev).
+- For a local scan without AI, unset `BEAGLE_LLM_URL` and `REPO_GUARD_LLM_URL`
+  and omit `--judge`. Disable trust and OSV with `--no-trust --no-osv`. OSV sends
+  package names and versions to osv.dev. Dependency verification also uses the network.
+- Configuring an LLM URL enables intent review of selected source text and findings,
+  plus triage of redacted excerpts. Source text can contain sensitive data. Use a
+  trusted endpoint. A local scan can still send data when this is configured.
+- `scan --consumer --judge` replaces both AI passes. For eligible reviews it sends
+  the action and grouped rule IDs, severity levels and counts to `BEAGLE_JUDGE_URL`.
+  It excludes paths, source, snippets and target names. Reports include the configured
+  model name and submitted signals. See [AI modes](REFERENCE.md#optional-action-judge).
 - `scan` of a git URL: the repository is fetched from GitHub/your git host.
 - `trust signals`: the scanned repo's public GitHub metadata is requested from
   `api.github.com` (no account, no token) unless `--no-trust` is passed.

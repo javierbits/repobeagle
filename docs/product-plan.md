@@ -181,3 +181,17 @@ for api.github.com and withholds the archive. Offline tests distinguish that cas
 from a mismatched commit, which remains held. Repeat the public test after quota
 reset. Neither opt-in isolation test has passed on this host. Docker only offered
 runc and no approved worker digest was configured. No client profiles were changed.
+
+### Optional action judge
+
+The scan-only `--consumer --judge` extension is opt-in. See the [request and
+response contract](../REFERENCE.md#optional-action-judge). The scanner and
+decision engine run before any model request. The only possible change is
+REVIEW to BLOCK for the requested action. The existing intent and triage
+passes are skipped in this mode. No model is bundled.
+
+Run `python3 tests/test_judge.py` for the local protocol, cache, exit code,
+privacy and rescan checks. Before recommending a particular model, compare
+judged and unjudged reports on labelled held-out examples with a pinned model.
+Track additional correct blocks, erroneous blocks, invalid responses and
+latency per action. The loopback protocol tests do not establish model accuracy.

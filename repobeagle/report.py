@@ -609,6 +609,15 @@ def render_report(
     if heading:
         selected = meta["safety"]["decisions"].get(meta["safety"]["requested_action"], {})
         print(C("1", heading))
+        judge = meta.get("judge")
+        if isinstance(judge, dict) and judge.get("status") in (
+            "block",
+            "review",
+            "invalid",
+            "unavailable",
+            "skipped",
+        ):
+            print(f"  Action judge — {judge['status']}")
         if selected.get("next_step"):
             print(f"  Next step — {selected['next_step']}")
     if (meta.get("coverage") or {}).get("files_scanned") == 0:

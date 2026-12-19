@@ -173,7 +173,7 @@ The skill is a drift-guarded document: `tests/test_skill.py` extracts every docu
 ```bash
 repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [--strict|--balanced|--relaxed] [--keep] [--json out.json]
                 [--no-docker] [--no-osv] [--offline-vulnerabilities] [--verify-deps] [--all] [--min-severity info|low|medium|high|critical] [--no-color]
-                [--no-cache] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote]
+                [--no-cache] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote | --judge]
                 [--require-evidence static|manifest|dependency|api|trace]
                 [--attest [--attest-repo OWNER/REPO]] [--group-by owner] [--only-owner OWNER]
                 [--baseline old.json [--baseline-min-severity medium]] [--privacy-only | --no-privacy] [--no-redact]
@@ -595,7 +595,7 @@ Retention: the badge branch keeps every `report-<sha>.json` and per-tag copy; no
 6. **AI review** (optional): set `BEAGLE_LLM_URL` (legacy `REPO_GUARD_LLM_URL` also accepted) to an OpenAI-compatible endpoint, for example `http://spark1:8000/v1`. Optional extras are `BEAGLE_LLM_MODEL`, `BEAGLE_LLM_KEY` and `BEAGLE_LLM_TIMEOUT`.
    - It sends key files (invisible characters rendered as `<U+XXXX>`) plus the top findings, and asks for an intent judgment.
    - The model can only **raise** the verdict: malicious with confidence ≥0.6 makes it RED, and suspicious turns GREEN into YELLOW.
-   - **Per-finding triage** (T17) uses the same endpoint to classify the top actionable findings as `real`/`benign`/`uncertain` with a one-line cited reason, stored as an advisory `ai` field per finding. Only `--ai-demote` acts on it: findings classified `benign` are lowered to `info`, the signed report records `meta.ai_demoted.findings`, and `verify` rejects a report whose record and findings disagree. Without the flag the verdict is exactly the scanners' verdict.
+   - **Per-finding triage** (T17) uses the same endpoint to classify the top actionable findings as `real`/`benign`/`uncertain` with a one-line cited reason, stored as an advisory `ai` field per finding. Only `--ai-demote` acts on it: findings classified `benign` are lowered to `info`, the signed report records `meta.ai_demoted.findings`, and `verify` rejects a report whose record and findings disagree. Without the flag, triage labels alone do not change the verdict.
    - What leaves the host for triage: redacted titles/snippets plus two redacted lines of surrounding code per finding (no whole repository, no unredacted PII). Unknown model labels become `uncertain`, reasons are single-line and capped, and the reply is treated strictly as data.
    - If the variable is unset, this step is skipped cleanly. If the endpoint is unreachable, the note says so, `ai` fields are absent and the report (and verdict) is unchanged.
 7. **External attestation** (optional, host, network): `scan --attest [--attest-repo OWNER/REPO]` aggregates independent signals — OpenSSF Scorecard (`attestation-scorecard`), SLSA/provenance assets on the latest GitHub release (`attestation-slsa`) and deps.dev package data when the repo publishes a root npm/Cargo/PyPI identity (`attestation-deps`) — into `meta.attestation` and `info` findings. Every datum carries its `source`, `retrieved_at` and, when the source provides one, its own date plus `stale`/`age_days` under `BEAGLE_ATTEST_MAX_AGE_DAYS` (default 30).
@@ -755,3 +755,33 @@ Static analysis can't prove a repo is safe.
 - **Reassessment and local watch**: `repobeagle recheck --all|--since|--id --offline --dry-run` evaluates signed intelligence snapshots with rollback protection, offline grace and deduplicated alerts; `repobeagle local-watch` is a foreground loop with `--once`, interval/jitter, bounded retries, cancellation and persisted next-run state. It never installs a daemon; scheduler snippets are opt-in (`--print-scheduler`). Default output is local; external notifications require configuration, allowlisted public HTTPS destination and explicit authorization.
 - **Organization policy bundles**: signed, versioned bundles with issuer, audience/platform/project/tenant scope, validity, minimum scanner/ruleset, approved registries, signer identities, action requirements, permitted exception issuers and maximum exception lifetime. Trust roots must live outside scanned targets; per-tenant caches track last acceptable policy, rotation/revocation/rollback and explicit freshness/offline grace; missing mandatory policy holds actions (`INSUFFICIENT`, `POLICY_MISSING`). CLI (`scan/get/head/gate/batch/org/audit/serve/app/index`), MCP read-only tools and `run` share the same decision contract; MCP `evaluate` returns decision/digest/scope/remediation and state-changing tools require independent caller authorization.
 - **Limitations**: static analysis cannot prove safety; runtime/obfuscated payloads, binary/weight tensor contents, live registries/providers, real Docker/gVisor/VM runs and external notification delivery were not exercised in this environment (deterministic fakes/fixtures were). Direct CLI actions outside RepoBeagle cannot be intercepted without opt-in wrappers. Full matrices, migration/rollback steps, storage/network/privacy details, troubleshooting and the final review packet are in [`docs/safety-release-notes.md`](docs/safety-release-notes.md).
+
+## Optional action judge
+
+The [SafeAgents](https://github.com/huggingface/safeagents) judge pattern applies
+here to a single scan action. RepoBeagle does not intercept live tool calls.
+Use an OpenAI-compatible Chat Completions endpoint you control. For example, with
+a model already served locally, replace `your-model` with its configured name.
+
+```sh
+BEAGLE_JUDGE_URL=http://127.0.0.1:8000/v1 BEAGLE_JUDGE_MODEL=your-model \
+  python3 -m repobeagle scan tests/fixtures/trap-supply --consumer --action open \
+  --judge --no-osv --no-trust --no-docker --json report.json
+```
+
+- The flag replaces the two `BEAGLE_LLM_URL` passes for this scan. Without the
+  flag, setting a judge URL has no effect. `--ai-demote` cannot be combined with it.
+- Only a requested REVIEW with active low or higher signals reaches the model.
+  It gets the action and up to 32 groups of severity, registered rule ID and count.
+  Unknown IDs become `other`. This intentionally limits context. The model cannot
+  inspect code or establish whether a finding is real.
+- The only accepted answers are `{"decision":"block"}` and `{"decision":"review"}`.
+  A block adds `JUDGE_BLOCK` and exits 2. A review, timeout or invalid reply retains
+  REVIEW (normally exit 1). The risk color and other action decisions stay intact.
+  Check `meta.judge` for the original outcome, status and submitted evidence.
+  Scanner cache hits still get a fresh judgment. Verification rescans compare
+  static findings only.
+- Set `BEAGLE_JUDGE_KEY` for bearer authentication. HTTPS is required outside
+  loopback. Redirects are refused. The model defaults to `local` and the socket
+  timeout to 15 seconds (`BEAGLE_JUDGE_TIMEOUT`, 1–120). Invalid configuration
+  exits 4. No model is downloaded or started.

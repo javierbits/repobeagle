@@ -7733,6 +7733,22 @@ def cmd_scan(a):
     skipped = []
     consumer = bool(getattr(a, "consumer", False))
     maintainer = bool(getattr(a, "maintainer", False))
+    judge_config = None
+    if getattr(a, "judge", False):
+        from . import judge
+        from .decisions import apply_judge
+
+        if not consumer or getattr(a, "ai_demote", False):
+            print("scan: --judge requires --consumer and excludes --ai-demote", file=sys.stderr)
+            return 4
+        try:
+            judge_config = judge.configuration()
+        except ValueError:
+            print(
+                "scan: check BEAGLE_JUDGE_URL, BEAGLE_JUDGE_MODEL and BEAGLE_JUDGE_TIMEOUT (1-120 seconds). Use HTTPS or loopback HTTP.",
+                file=sys.stderr,
+            )
+            return 4
     if consumer and maintainer:
         print("scan: --consumer and --maintainer are mutually exclusive", file=sys.stderr)
         return 4
@@ -8290,10 +8306,10 @@ def cmd_scan(a):
                 )
                 + ")"
             )
-        ai, note = ai_review(src, active)
+        ai, note = (None, None) if judge_config else ai_review(src, active)
         if note:
             notes.append(note)
-        triage_note = ai_triage(src, active)
+        triage_note = None if judge_config else ai_triage(src, active)
         if triage_note:
             notes.append(triage_note)
         ai_demoted = 0
@@ -8564,6 +8580,16 @@ def cmd_scan(a):
         except ContractError as ex:
             print(f"scan: safety contract error: {ex}", file=sys.stderr)
             return 4
+        if judge_config:
+            original = safety_decisions[requested_action]
+            record = judge.evaluate(judge_config, original, decision_findings)
+            updated = apply_judge(original, record["status"])
+            safety_decisions[requested_action] = updated
+            safety["decisions"][requested_action] = updated.to_dict()
+            meta["judge"] = record
+            notes.append(
+                f"Action judge {record['status']} ({original.outcome} to {updated.outcome})"
+            )
         meta["safety"] = safety
         meta["policy"] = policy_ctx.to_dict()
         meta["maintainer_annotations"] = consumer_annotations if consumer else None
@@ -8626,6 +8652,8 @@ def cmd_scan(a):
             print(f"[repobeagle] CycloneDX SBOM written to {a.sbom}", file=sys.stderr)
         if a.keep:
             print(f"[repobeagle] kept clone at {src}", file=sys.stderr)
+        if judge_config and requested_decision.outcome == "BLOCK":
+            return requested_decision.exit_code()
         if required_evidence and not sufficient:
             print(
                 f"[repobeagle] insufficient evidence (strongest {strongest}, required {required_evidence}); "
@@ -8741,12 +8769,19 @@ def _verify_rescan(a, d, slug, color):
                 "  rescan:    note: the report scanned only changed files; the whole commit is rescanned here"
             )
         print(f"  rescan:    scanning {repo}@{sha[:12]} ...")
+        rescan_env = dict(os.environ, BEAGLE_IMAGE=image)
+        if "judge" in meta:
+            for name in ("BEAGLE_LLM_URL", "REPO_GUARD_LLM_URL"):
+                rescan_env.pop(name, None)
+            print(
+                "  rescan:    comparing static findings only. The optional action judge is not replayed."
+            )
         r = subprocess.run(
             args,
             capture_output=True,
             text=True,
             timeout=3600,
-            env=dict(os.environ, BEAGLE_IMAGE=image),
+            env=rescan_env,
         )
         try:
             fresh = json.loads(out.read_text(encoding="utf-8"))
@@ -9619,6 +9654,11 @@ def build_parser():
 
     s = sp.add_parser("scan", help="scan a git URL or local directory")
     add_scan_args(s)
+    s.add_argument(
+        "--judge",
+        action="store_true",
+        help="consumer only: ask BEAGLE_JUDGE_URL to escalate REVIEW to BLOCK using rule counts only. Replaces LLM review and triage.",
+    )
     add_org_policy_args(s)
     pr = sp.add_parser("privacy", help="privacy audit: report only privacy/telemetry findings")
     add_scan_args(pr, privacy_modes=False)
