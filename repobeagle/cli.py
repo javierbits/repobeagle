@@ -209,6 +209,7 @@ from .pypi_adapter import (
     reconcile_wheel,
     resolve_pypi,
 )
+from .qualification import qualify_observation, qualify_report
 from .receipts import (
     CanonicalizationError,
     LocalKeySigner,
@@ -534,6 +535,34 @@ def explain_rule_id(rule):
     else:
         print("examples: none recorded in the R7 corpus (the rule never fired there)")
     return 0
+
+
+def cmd_qualify(a):
+    """Qualify a stored inspect, run, get or scan report. Pure: no re-scan, no execution."""
+    try:
+        doc = json.loads(Path(a.report).read_text(encoding="utf-8"))
+    except OSError as ex:
+        print(f"qualify: cannot read {a.report}: {ex}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as ex:
+        print(f"qualify: {a.report} is not valid JSON: {ex}", file=sys.stderr)
+        return 2
+    if not isinstance(doc, dict):
+        print("qualify: report root is not an object", file=sys.stderr)
+        return 2
+    result = qualify_report(doc)
+    if getattr(a, "json", None):
+        Path(a.json).write_text(json.dumps(result, indent=2), encoding="utf-8")
+        print(f"[repobeagle] qualify JSON written to {a.json}", file=sys.stderr)
+    print(f"qualification: {result['status']} ({result['kind']})")
+    for name, component in (result.get("components") or {}).items():
+        print(
+            f"  {name}: {component.get('status')} "
+            f"(qualified={str(bool(component.get('qualified'))).lower()})"
+        )
+    for reason in result.get("reasons") or []:
+        print(f"  reason: {reason}")
+    return 0 if result.get("qualified") else 1
 
 
 def cmd_explain(a):
@@ -5739,15 +5768,36 @@ def cmd_inspect(a):
         "target": target,
         "isolated": bool(getattr(a, "isolated", False)),
         "executed": False,
+        "behavior": {
+            "executed": False,
+            "observed": {},
+            "blocked": {"network": []},
+            "confidence": "not_executed",
+            "isolation_fallback": False,
+        },
         "note": "An observation can increase risk; a quiet run never proves safety. Direct CLI actions outside RepoBeagle cannot be intercepted without opt-in integration.",
     }
 
     def emit(doc, rc):
+        qualification = qualify_observation(doc)
+        doc["qualification"] = qualification
+        doc["behavior"] = {
+            "executed": qualification["executed"],
+            "observed": qualification["observed"],
+            "blocked": qualification["blocked"],
+            "confidence": qualification["confidence"],
+            "isolation_fallback": False,
+        }
         if getattr(a, "json", None):
             Path(a.json).write_text(json.dumps(doc, indent=2), encoding="utf-8")
         if not getattr(a, "no_color", False):
             print(
                 f"inspect: {doc.get('status')}: {doc.get('reason') or doc.get('note') or ''}",
+                file=sys.stderr,
+            )
+            print(
+                f"qualification: {qualification['status']} (confidence {qualification['confidence']}, "
+                f"boundary {qualification['boundary']})",
                 file=sys.stderr,
             )
         return rc
@@ -6635,6 +6685,7 @@ def cmd_run(a):
             from . import isolated_run
 
             snapshot = None
+            isolation = {}
             reason = "isolated execution requires --consumer --isolated and a supported package"
             if (
                 isolated
@@ -6650,9 +6701,8 @@ def cmd_run(a):
                 reason = "incomplete scan or consumer policy mismatch"
             elif isolated:
                 try:
-                    snapshot = isolated_run.prepare(
-                        eco, sealed, pre_binding, detect_isolation_runtime(), env_digest
-                    )
+                    isolation = detect_isolation_runtime()
+                    snapshot = isolated_run.prepare(eco, sealed, pre_binding, isolation, env_digest)
                 except (KeyError, ValueError, OSError, TypeError, IndexError) as exc:
                     reason = str(exc)
             _record_runner_binding(
@@ -6710,25 +6760,45 @@ def cmd_run(a):
                 "status": "refused",
             }
             if snapshot is None or not isolated:
-                _emit_run_result(
-                    a, {**payload, "reason": reason, "reason_codes": ["ISOLATION_UNAVAILABLE"]}
-                )
+                refused = {
+                    **payload,
+                    "reason": reason,
+                    "reason_codes": ["ISOLATION_UNAVAILABLE"],
+                    "isolation": isolation,
+                }
+                refused["qualification"] = qualify_observation(refused)
+                _emit_run_result(a, refused)
                 return 3
             try:
                 result = isolated_run.launch(snapshot, decision, _managed_launch_revocation)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                _emit_run_result(
-                    a,
-                    {
-                        **payload,
-                        "status": "unconfirmed",
-                        "executed": None,
-                        "reason": f"isolated execution unconfirmed ({type(exc).__name__})",
-                        "reason_codes": ["HANDOFF_UNCONFIRMED"],
-                    },
-                )
+                unconfirmed = {
+                    **payload,
+                    "status": "unconfirmed",
+                    "executed": None,
+                    "reason": f"isolated execution unconfirmed ({type(exc).__name__})",
+                    "reason_codes": ["HANDOFF_UNCONFIRMED"],
+                    "isolation": isolation,
+                }
+                unconfirmed["qualification"] = qualify_observation(unconfirmed)
+                _emit_run_result(a, unconfirmed)
                 return 3
-            _emit_run_result(a, {**payload, **result, "status": "completed", "executed": True})
+            completed = {
+                **payload,
+                **result,
+                "status": "completed",
+                "executed": True,
+                "isolation": isolation,
+                "states": {
+                    "runtime_started": True,
+                    "instrumentation_ready": True,
+                    "target_executed": True,
+                    "observation_complete": True,
+                    "cleanup_verified": bool(result.get("cleanup_verified", False)),
+                },
+            }
+            completed["qualification"] = qualify_observation(completed)
+            _emit_run_result(a, completed)
             return result["exit_code"]
     if getattr(a, "consumer", False):
         meta_doc = doc["meta"] if isinstance(doc.get("meta"), dict) else {}
@@ -10070,6 +10140,12 @@ def build_parser():
     )
     fx.add_argument("--json", metavar="FILE")
     fx.add_argument("--no-color", action="store_true")
+    qu = sp.add_parser(
+        "qualify",
+        help="qualify a stored inspect/run/get/scan report (isolation, dependencies and coverage)",
+    )
+    qu.add_argument("report", help="report JSON produced by inspect/run/get/scan --json")
+    qu.add_argument("--json", metavar="FILE", help="write the qualification summary as JSON")
     ex = sp.add_parser(
         "explain", help="explain how a stored report's verdict follows from its profile thresholds"
     )
@@ -11068,6 +11144,8 @@ def main():
         return cmd_init(a)
     if a.cmd == "fix":
         return cmd_fix(a)
+    if a.cmd == "qualify":
+        return cmd_qualify(a)
     if a.cmd == "explain":
         return cmd_explain(a)
     if a.cmd == "compliance":
