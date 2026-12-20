@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 SCANNER = ROOT / "repobeagle.py"
@@ -17,7 +18,11 @@ FIXTURES = ROOT / "tests" / "fixtures"
 fail = 0
 
 sys.path.insert(0, str(ROOT))
+from repobeagle import index
+from repobeagle.core import VERSION
 from repobeagle.fetch import VERIFY_IDENTITY
+from repobeagle.rules.privacy import RULESET
+from repobeagle.rules.version import RULESET_VERSION
 
 
 def check(name, ok, detail=""):
@@ -143,11 +148,11 @@ if image_step:
             "#!/usr/bin/env bash\n"
             "set -euo pipefail\n"
             "printf 'docker' >> \"$CALLS_LOG\"\n"
-            "printf '\\t%s' \"$@\" >> \"$CALLS_LOG\"\n"
+            'printf \'\\t%s\' "$@" >> "$CALLS_LOG"\n'
             "printf '\\n' >> \"$CALLS_LOG\"\n"
-            "if [[ \"${1:-}\" == \"pull\" ]]; then exit \"${FAKE_PULL_RC:-0}\"; fi\n"
-            "if [[ \"${1:-}\" == \"buildx\" && \"${2:-}\" == \"imagetools\" && "
-            "\"${3:-}\" == \"inspect\" ]]; then\n"
+            'if [[ "${1:-}" == "pull" ]]; then exit "${FAKE_PULL_RC:-0}"; fi\n'
+            'if [[ "${1:-}" == "buildx" && "${2:-}" == "imagetools" && '
+            '"${3:-}" == "inspect" ]]; then\n'
             "  printf '%s\\n' \"${FAKE_DIGEST:-}\"\n"
             "  exit 0\n"
             "fi\n"
@@ -159,9 +164,9 @@ if image_step:
             "#!/usr/bin/env bash\n"
             "set -euo pipefail\n"
             "printf 'cosign' >> \"$CALLS_LOG\"\n"
-            "printf '\\t%s' \"$@\" >> \"$CALLS_LOG\"\n"
+            'printf \'\\t%s\' "$@" >> "$CALLS_LOG"\n'
             "printf '\\n' >> \"$CALLS_LOG\"\n"
-            "exit \"${FAKE_COSIGN_RC:-0}\"\n",
+            'exit "${FAKE_COSIGN_RC:-0}"\n',
             encoding="utf-8",
         )
         fake_docker.chmod(0o755)
@@ -249,6 +254,85 @@ if image_step:
             and not any(row and row[0] == "cosign" for row in call_rows),
             repr(call_rows),
         )
+
+
+def producer_report(mode, scanned_at, *, image_digest="sha256:" + "a" * 64, local=False):
+    sha = "b" * 40
+    meta = {
+        "scanned_repo": "owner/repo",
+        "scanned_sha": sha,
+        "commit": sha,
+        "ruleset": RULESET,
+        "ruleset_version": RULESET_VERSION,
+        "profile": "balanced",
+        "complete": True,
+        "scan_options": {},
+        "scanned_at": scanned_at,
+        "index": {"name": "repobeagle", "version": VERSION, "mode": mode},
+    }
+    if not local:
+        meta["image_ref"] = "ghcr.io/javierbits/repobeagle@" + image_digest
+        meta["image_digest"] = image_digest
+    return {"verdict": "GREEN", "meta": meta}
+
+
+with tempfile.TemporaryDirectory() as td:
+    tdp = Path(td)
+    report = tdp / "report.json"
+    bundle = tdp / "report.sigstore.json"
+    args = SimpleNamespace(profile="balanced", sign=False)
+    sha = "b" * 40
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    old = "2020-01-01T00:00:00Z"
+    saved_env = {
+        key: os.environ.get(key) for key in ("BEAGLE_IMAGE", "BEAGLE_INDEX_MAX_AGE_SECONDS")
+    }
+    try:
+        os.environ["BEAGLE_INDEX_MAX_AGE_SECONDS"] = str(7 * 86400)
+        os.environ.pop("BEAGLE_IMAGE", None)
+
+        def current(doc, *, local=False):
+            report.write_text(json.dumps(doc), encoding="utf-8")
+            return index._index_report_current(report, bundle, sha, local, args)
+
+        check("producer reuses a fresh GitHub report", current(producer_report("github", now)))
+        check(
+            "producer refreshes a stale GitHub report",
+            not current(producer_report("github", old)),
+        )
+        check(
+            "producer reuses a fresh Hugging Face report",
+            current(producer_report("huggingface", now)),
+        )
+        check(
+            "producer refreshes a stale Hugging Face report",
+            not current(producer_report("huggingface", old)),
+        )
+        check(
+            "producer preserves a stale ModelScope report",
+            current(producer_report("modelscope", old)),
+        )
+
+        os.environ["BEAGLE_IMAGE"] = "ghcr.io/javierbits/repobeagle@sha256:" + "c" * 64
+        check(
+            "producer refreshes when the pinned scanner image digest differs",
+            not current(producer_report("github", now)),
+        )
+        matching = producer_report("github", now, image_digest="sha256:" + "c" * 64)
+        check(
+            "producer reuses a report from the pinned scanner image digest",
+            current(matching),
+        )
+        check(
+            "producer preserves a local build without an image digest",
+            current(producer_report("local", now, local=True), local=True),
+        )
+    finally:
+        for key, value in saved_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 with tempfile.TemporaryDirectory() as td:
     tdp = Path(td)

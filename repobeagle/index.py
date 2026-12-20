@@ -231,13 +231,17 @@ def _index_report_current(report, bundle, sha, local, args):
     if not local:
         if not str(meta.get("image_ref") or ""):
             return False
-        if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(meta.get("image_digest") or "")):
+        recorded_digest = str(meta.get("image_digest") or "")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", recorded_digest):
             return False
-    # GitHub entries have dynamic host-side stages (OSV/trust): a stale signed
-    # result for an unchanged commit must refresh on scheduled builds. Model
-    # entries are static and expensive to rescan, so they keep the compatibility
-    # checks above without an age-based rescan.
-    if index_meta.get("mode") == "github":
+        pinned = re.search(r"@(sha256:[0-9a-f]{64})$", os.environ.get("BEAGLE_IMAGE", "").strip())
+        if pinned and recorded_digest.lower() != pinned.group(1):
+            return False
+    # GitHub and Hugging Face entries have dynamic host-side stages (OSV/trust):
+    # a stale signed result for an unchanged commit must refresh on scheduled
+    # builds. ModelScope entries are static and expensive to rescan, so they keep
+    # the compatibility checks above without an age-based rescan.
+    if index_meta.get("mode") in ("github", "huggingface"):
         from .index_lookup import index_max_age_seconds
 
         scanned = str(meta.get("scanned_at") or "")

@@ -531,7 +531,14 @@ with tempfile.TemporaryDirectory() as td:
     model_doc["meta"]["index"]["mode"] = "huggingface"
     report_path.write_text(json.dumps(model_doc))
     check(
-        "stale model report is not unnecessarily rescanned",
+        "stale Hugging Face report is refreshed by producer",
+        not index._index_report_current(report_path, bundle_path, "a" * 40, False, args),
+    )
+    modelscope_doc = json.loads(json.dumps(stale_doc))
+    modelscope_doc["meta"]["index"]["mode"] = "modelscope"
+    report_path.write_text(json.dumps(modelscope_doc))
+    check(
+        "stale ModelScope report is not unnecessarily rescanned",
         index._index_report_current(report_path, bundle_path, "a" * 40, False, args),
     )
     old_doc = json.loads(json.dumps(fresh_doc))
