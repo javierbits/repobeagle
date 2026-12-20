@@ -60,6 +60,35 @@ def result_files(out):
     return sorted((Path(out) / "results").glob("*/*@*.json"))
 
 
+def workflow_step_run(workflow, name):
+    """The dedented run: script of the named workflow step, or None."""
+    lines = workflow.splitlines()
+    start = next(
+        (i for i, line in enumerate(lines) if line.strip() == f"- name: {name}"),
+        None,
+    )
+    if start is None:
+        return None
+    step_indent = len(lines[start]) - len(lines[start].lstrip())
+    for i in range(start + 1, len(lines)):
+        raw = lines[i]
+        stripped = raw.strip()
+        indent = len(raw) - len(raw.lstrip())
+        if indent <= step_indent and stripped.startswith("- "):
+            break
+        if stripped != "run: |":
+            continue
+        body = []
+        for nxt in lines[i + 1 :]:
+            if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                break
+            body.append(nxt)
+        nonempty = [line for line in body if line.strip()]
+        cut = min(len(line) - len(line.lstrip()) for line in nonempty) if nonempty else 0
+        return "\n".join(line[cut:] if line.strip() else "" for line in body) + "\n"
+    return None
+
+
 signer = "https://github.com/javierbits/repobeagle/.github/workflows/index.yml@refs/heads/main"
 check("historical index publisher is trusted", re.fullmatch(VERIFY_IDENTITY, signer))
 for other in (
@@ -69,6 +98,157 @@ for other in (
     signer.replace("heads/main", "heads/topic"),
 ):
     check(f"reject unexpected signer {other}", not re.fullmatch(VERIFY_IDENTITY, other))
+
+workflow = (ROOT / ".github" / "workflows" / "index.yml").read_text(encoding="utf-8")
+installer = (ROOT / "install.sh").read_text(encoding="utf-8")
+identity_match = re.search(r"--certificate-identity-regexp\s+'([^']+)'", installer)
+issuer_match = re.search(r"--certificate-oidc-issuer\s+'([^']+)'", installer)
+check(
+    "install.sh defines the trusted release-image workflow identity and issuer",
+    identity_match is not None and issuer_match is not None,
+)
+trusted_identity = identity_match.group(1) if identity_match else ""
+trusted_issuer = issuer_match.group(1) if issuer_match else ""
+check(
+    "index workflow scans with the official release image, never an independent local build",
+    re.search(r"\bdocker build(?!x)", workflow) is None
+    and "ghcr.io/javierbits/repobeagle:" in workflow
+    and "BEAGLE_IMAGE: ${{ steps.scanner.outputs.ref }}" in workflow
+    and "repobeagle:index" not in workflow,
+)
+check(
+    "index workflow preserves restore, signing and persistence of signed history",
+    all(
+        marker in workflow
+        for marker in (
+            "Restore previous results (refresh by SHA only)",
+            "--sign",
+            "Persist results on the index branch",
+            "git push -q origin HEAD:index",
+        )
+    ),
+)
+image_step = workflow_step_run(workflow, "Verify the pinned release scanner image")
+check("index workflow has the release image verification step", image_step is not None)
+if image_step:
+    with tempfile.TemporaryDirectory() as td:
+        tdp = Path(td)
+        bin_dir = tdp / "bin"
+        bin_dir.mkdir()
+        calls = tdp / "calls.log"
+        digest_hash = "sha256:" + "a" * 64
+        digest = "ghcr.io/javierbits/repobeagle@" + digest_hash
+        fake_docker = bin_dir / "docker"
+        fake_docker.write_text(
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            "printf 'docker' >> \"$CALLS_LOG\"\n"
+            "printf '\\t%s' \"$@\" >> \"$CALLS_LOG\"\n"
+            "printf '\\n' >> \"$CALLS_LOG\"\n"
+            "if [[ \"${1:-}\" == \"pull\" ]]; then exit \"${FAKE_PULL_RC:-0}\"; fi\n"
+            "if [[ \"${1:-}\" == \"buildx\" && \"${2:-}\" == \"imagetools\" && "
+            "\"${3:-}\" == \"inspect\" ]]; then\n"
+            "  printf '%s\\n' \"${FAKE_DIGEST:-}\"\n"
+            "  exit 0\n"
+            "fi\n"
+            "exit 1\n",
+            encoding="utf-8",
+        )
+        fake_cosign = bin_dir / "cosign"
+        fake_cosign.write_text(
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            "printf 'cosign' >> \"$CALLS_LOG\"\n"
+            "printf '\\t%s' \"$@\" >> \"$CALLS_LOG\"\n"
+            "printf '\\n' >> \"$CALLS_LOG\"\n"
+            "exit \"${FAKE_COSIGN_RC:-0}\"\n",
+            encoding="utf-8",
+        )
+        fake_docker.chmod(0o755)
+        fake_cosign.chmod(0o755)
+        (tdp / "VERSION").write_text("v1.2.3\n", encoding="utf-8")
+        env = dict(
+            os.environ,
+            PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+            CALLS_LOG=str(calls),
+            FAKE_DIGEST=digest_hash,
+            GITHUB_OUTPUT=str(tdp / "output"),
+        )
+
+        def run_image_step(extra_env=None):
+            for path in (calls, tdp / "output"):
+                path.unlink(missing_ok=True)
+            run_env = dict(env, **(extra_env or {}))
+            r = subprocess.run(
+                ["bash", "-euo", "pipefail", "-c", image_step],
+                cwd=tdp,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                env=run_env,
+            )
+            call_rows = (
+                [line.split("\t") for line in calls.read_text(encoding="utf-8").splitlines()]
+                if calls.exists()
+                else []
+            )
+            output_rows = (
+                (tdp / "output").read_text(encoding="utf-8").splitlines()
+                if (tdp / "output").exists()
+                else []
+            )
+            return r, call_rows, output_rows
+
+        inspect_call = [
+            "docker",
+            "buildx",
+            "imagetools",
+            "inspect",
+            "ghcr.io/javierbits/repobeagle:v1.2.3",
+            "--format",
+            "{{.Manifest.Digest}}",
+        ]
+        verify_call = [
+            "cosign",
+            "verify",
+            digest,
+            "--certificate-identity-regexp",
+            trusted_identity,
+            "--certificate-oidc-issuer",
+            trusted_issuer,
+        ]
+        r, call_rows, output_rows = run_image_step()
+        check(
+            "index workflow verifies the exact release digest before pulling it immutably",
+            r.returncode == 0
+            and output_rows == [f"ref={digest}"]
+            and call_rows[0] == inspect_call
+            and verify_call in call_rows
+            and call_rows.index(verify_call) < call_rows.index(["docker", "pull", digest])
+            and call_rows[-1] == ["docker", "pull", digest]
+            and len(call_rows) == 3
+            and not any(row[:2] == ["docker", "build"] for row in call_rows),
+            repr(call_rows),
+        )
+        r, call_rows, output_rows = run_image_step({"FAKE_COSIGN_RC": "1"})
+        check(
+            "an unverified release image fails without fallback or an immutable pull",
+            r.returncode != 0
+            and output_rows == []
+            and ["docker", "pull", digest] not in call_rows
+            and not any(row[:2] == ["docker", "build"] for row in call_rows),
+            repr(call_rows),
+        )
+        r, call_rows, output_rows = run_image_step(
+            {"FAKE_DIGEST": "ghcr.io/javierbits/repobeagle:v1.2.3"}
+        )
+        check(
+            "a release image without a digest pin fails before signature verification",
+            r.returncode != 0
+            and output_rows == []
+            and not any(row and row[0] == "cosign" for row in call_rows),
+            repr(call_rows),
+        )
 
 with tempfile.TemporaryDirectory() as td:
     tdp = Path(td)
