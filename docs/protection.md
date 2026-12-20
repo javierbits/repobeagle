@@ -196,3 +196,14 @@ evaluate signed snapshots and run foreground monitoring; alerts stay local unles
 notifications are explicitly configured with `notifications_enabled: true`,
 `authorized: true`, a public HTTPS destination and an adapter. No daemon or remote
 notifications are enabled by status.
+
+## Grok Build support
+
+Cursor has been renamed to Grok Build desktop. RepoBeagle keeps installing
+`.cursor/hooks.json` via `--client cursor`; see
+<https://forum.cursor.com/t/grok-build-cursor-folder/179689>. In a local
+disposable Grok CLI 1.0.112 test, `grok inspect` reported `Hooks (None)` by
+default. Enabling `cursor_hook_entries = true` under `[features]` in
+`~/.grok/config.toml` detects one hook pending folder trust. That setting also
+enables other Cursor entries, so review them first. Inspect output alone cannot
+guarantee enforcement.
