@@ -161,6 +161,7 @@ python3 tests/test_targets.py || fail=1
 python3 tests/test_latency_cache.py || fail=1
 python3 tests/test_protect.py || fail=1
 python3 tests/test_protect_clients.py || fail=1
+python3 tests/test_adapter_paths.py || fail=1
 python3 tests/test_monitoring.py || fail=1
 python3 tests/test_qualification.py || fail=1
 python3 tests/test_ux_extension.py || fail=1

@@ -159,8 +159,7 @@ with tempfile.TemporaryDirectory() as td:
         "gemini merge preserves existing settings and hooks",
         gemini_doc["theme"] == "dark"
         and any(
-            g.get("matcher") == "write_file"
-            and g["hooks"][0]["command"] == "/usr/bin/gemini-other"
+            g.get("matcher") == "write_file" and g["hooks"][0]["command"] == "/usr/bin/gemini-other"
             for g in gemini_groups
         )
         and any(

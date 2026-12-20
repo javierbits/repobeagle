@@ -58,20 +58,11 @@ def write_wrapper(path):
 def node_harness(root, adapters):
     root.mkdir(parents=True, exist_ok=True)
     (root / "package.json").write_text('{"type":"module"}\n', encoding="utf-8")
-    stub = root / "node_modules" / "@opencode" / "plugin"
-    stub.mkdir(parents=True)
-    (stub / "package.json").write_text(
-        '{"name":"@opencode/plugin","type":"module","exports":"./index.mjs"}\n',
-        encoding="utf-8",
-    )
-    (stub / "index.mjs").write_text(
-        "export const Plugin = { define: (plugin) => plugin };\n", encoding="utf-8"
-    )
     for name, source in adapters.items():
         (root / name).write_text(source, encoding="utf-8")
 
 
-ADAPTER_HARNESS = r'''
+ADAPTER_HARNESS = r"""
 import assert from "node:assert/strict";
 import ompExt from "./omp.js";
 import piExt from "./pi.js";
@@ -147,9 +138,9 @@ if (mode === "") {
   }
 }
 console.log("adapter-ok");
-'''
+"""
 
-MISSING_HARNESS = r'''
+MISSING_HARNESS = r"""
 import assert from "node:assert/strict";
 import ompExt from "./missing-omp.js";
 import opencodePlugin from "./missing-opencode.js";
@@ -161,7 +152,7 @@ let handler;
 await opencodePlugin.setup({ tool: { hook: async (_name, cb) => { handler = cb; } } });
 assert.throws(() => handler({ tool: "shell", input: { command: "ls" } }), /RepoBeagle guard unavailable/);
 console.log("missing-ok");
-'''
+"""
 
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)
@@ -196,9 +187,7 @@ with tempfile.TemporaryDirectory() as td:
                 },
             )
             == {}
-            and product.hook_response(
-                host, {"tool_name": "read", "tool_input": {"path": "x"}}
-            )
+            and product.hook_response(host, {"tool_name": "read", "tool_input": {"path": "x"}})
             == {},
         )
         check(
@@ -224,9 +213,7 @@ with tempfile.TemporaryDirectory() as td:
             "gemini", {"tool_name": "run_shell_command", "tool_input": {"command": "ls"}}
         )
         == {"decision": "allow"}
-        and product.hook_response(
-            "gemini", {"tool_name": "read_file", "tool_input": {"path": "x"}}
-        )
+        and product.hook_response("gemini", {"tool_name": "read_file", "tool_input": {"path": "x"}})
         == {"decision": "allow"},
     )
     check(
@@ -241,8 +228,7 @@ with tempfile.TemporaryDirectory() as td:
         product.hook_response("generic", {"command": "git clone x"}).get("decision") == "deny"
         and product.hook_response("generic", {"tool_input": {"command": "ls"}})
         == {"decision": "allow"}
-        and product.hook_response("generic", {"input": {"command": "ls"}})
-        == {"decision": "allow"}
+        and product.hook_response("generic", {"input": {"command": "ls"}}) == {"decision": "allow"}
         and product.hook_response("generic", None).get("decision") == "deny",
     )
     marker = td / "marker"
@@ -285,9 +271,7 @@ with tempfile.TemporaryDirectory() as td:
         and json.loads(rmal.stdout).get("decision") == "deny",
         (r.stdout, rmal.stdout),
     )
-    r = run_cli(
-        ["protect", "--hook", "generic"], input_text=json.dumps({"command": "npx x"})
-    )
+    r = run_cli(["protect", "--hook", "generic"], input_text=json.dumps({"command": "npx x"}))
     rmal = run_cli(["protect", "--hook", "generic"], input_text="{broken")
     check(
         "protect --hook generic exposes the shared JSON decision interface",
@@ -324,9 +308,7 @@ with tempfile.TemporaryDirectory() as td:
     opencode_cfg.parent.mkdir(parents=True)
     opencode_cfg.write_text('{"theme":"dark"}\n', encoding="utf-8")
     (profile / ".omp" / "agent" / "extensions").mkdir(parents=True)
-    (profile / ".omp" / "agent" / "extensions" / "notes.txt").write_text(
-        "keep\n", encoding="utf-8"
-    )
+    (profile / ".omp" / "agent" / "extensions" / "notes.txt").write_text("keep\n", encoding="utf-8")
 
     install_args = ["protect", "--install", "--profile", str(profile)]
     for client in ("omp", "opencode", "pi", "gemini"):
@@ -352,8 +334,7 @@ with tempfile.TemporaryDirectory() as td:
         "gemini install preserves existing settings and hooks and targets run_shell_command",
         gemini_doc["theme"] == "dark"
         and any(
-            g.get("matcher") == "write_file"
-            and g["hooks"][0]["command"] == "/usr/bin/gemini-other"
+            g.get("matcher") == "write_file" and g["hooks"][0]["command"] == "/usr/bin/gemini-other"
             for g in gemini_groups
         )
         and any(
@@ -385,9 +366,7 @@ with tempfile.TemporaryDirectory() as td:
     argv = shlex.split(hook_command)
     deny = subprocess.run(
         argv,
-        input=json.dumps(
-            {"tool_name": "run_shell_command", "tool_input": {"command": "npx foo"}}
-        ),
+        input=json.dumps({"tool_name": "run_shell_command", "tool_input": {"command": "npx foo"}}),
         capture_output=True,
         text=True,
         timeout=30,
@@ -395,9 +374,7 @@ with tempfile.TemporaryDirectory() as td:
     )
     allow = subprocess.run(
         argv,
-        input=json.dumps(
-            {"tool_name": "run_shell_command", "tool_input": {"command": "ls"}}
-        ),
+        input=json.dumps({"tool_name": "run_shell_command", "tool_input": {"command": "ls"}}),
         capture_output=True,
         text=True,
         timeout=30,
@@ -494,9 +471,7 @@ with tempfile.TemporaryDirectory() as td:
     conflict_file = conflict / ".pi" / "agent" / "extensions" / "repobeagle.js"
     conflict_file.parent.mkdir(parents=True)
     conflict_file.write_text("// mine\n", encoding="utf-8")
-    rc = run_cli(
-        ["protect", "--install", "--profile", str(conflict), "--client", "pi"], env=env
-    )
+    rc = run_cli(["protect", "--install", "--profile", str(conflict), "--client", "pi"], env=env)
     check(
         "installer refuses to overwrite an unrelated existing adapter file",
         rc.returncode != 0
@@ -546,8 +521,7 @@ with tempfile.TemporaryDirectory() as td:
         (detect / rel).mkdir(parents=True)
     check(
         "new clients are detected from their profile roots",
-        set(product._detected_clients(detect))
-        == set(product.ADAPTER_CLIENTS) | {"gemini"},
+        set(product._detected_clients(detect)) == set(product.ADAPTER_CLIENTS) | {"gemini"},
         product._detected_clients(detect),
     )
 
@@ -596,9 +570,7 @@ with tempfile.TemporaryDirectory() as td:
         )
         check(
             "real generated OMP/Pi/OpenCode adapters allow, block and validate natively",
-            rlive.returncode == 0
-            and normal.returncode == 0
-            and "adapter-ok" in normal.stdout,
+            rlive.returncode == 0 and normal.returncode == 0 and "adapter-ok" in normal.stdout,
             (rlive.returncode, normal.returncode, normal.stdout, normal.stderr),
         )
         for mode in ("error", "malformed", "unknown"):

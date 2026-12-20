@@ -333,9 +333,7 @@ def _merge_our_hook(doc, client, exe):
                 updated_group["hooks"] = kept_handlers
                 kept_groups.append(updated_group)
         if not replaced:
-            kept_groups.append(
-                {"matcher": matcher, "hooks": [{"type": "command", "command": cmd}]}
-            )
+            kept_groups.append({"matcher": matcher, "hooks": [{"type": "command", "command": cmd}]})
         hooks[event_name] = kept_groups
         return doc
     version = doc.get("version")
