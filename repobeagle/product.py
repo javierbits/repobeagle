@@ -633,7 +633,7 @@ export default {{
   id: "repobeagle",
   async setup(ctx) {{
     await ctx.tool.hook("execute.before", (event) => {{
-      check(event.tool, event.input);
+      check(event && event.tool, event && event.input);
     }});
   }},
   async server() {{
@@ -900,7 +900,7 @@ def install_client(profile, client, exe, manifest):
     if client == "openclaw":
         return _install_openclaw(profile, exe, manifest)
     cfg_rel = NATIVE_CONFIG_PATHS[client]
-    cfg_path = _safe_profile_path(profile, cfg_rel) if client == "gemini" else profile / cfg_rel
+    cfg_path = _safe_profile_path(profile, cfg_rel)
     doc, raw = _read_json_file(cfg_path)
     config_created = doc is None
     original_doc = doc
@@ -1185,19 +1185,28 @@ def client_status(profile, client, exe):
     if client in ADAPTER_CLIENTS:
         return _adapter_status(profile, client, exe)
     cfg_rel = NATIVE_CONFIG_PATHS[client]
-    cfg_path = profile / cfg_rel
     expected = _hook_command(exe, client) if exe else ""
     result = {
         "client": client,
         "config": cfg_rel,
-        "config_exists": cfg_path.exists(),
+        "config_exists": False,
         "installed": False,
         "needs_update": False,
         "trust": "not_applicable",
         "issues": [],
     }
+    try:
+        cfg_path = _safe_profile_path(profile, cfg_rel)
+    except ProtectError as ex:
+        result["issues"].append(str(ex))
+        return result
+    result["config_exists"] = cfg_path.exists()
     if client == "openclaw":
-        plugin_dir = profile / OPENCLAW_PLUGIN_DIR
+        try:
+            plugin_dir = _safe_profile_path(profile, OPENCLAW_PLUGIN_DIR)
+        except ProtectError as ex:
+            result["issues"].append(str(ex))
+            return result
         files_ok = all((plugin_dir / name).is_file() for name in OPENCLAW_PLUGIN_FILES)
         enabled = False
         loaded = False

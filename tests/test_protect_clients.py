@@ -113,6 +113,7 @@ if (mode === "") {
   }
   assert.throws(() => handler({ tool: "shell", input: null }), /Direct acquisition held/);
   assert.throws(() => handler({ tool: null, input: {} }), /RepoBeagle guard unavailable/);
+  assert.throws(() => handler(null), /RepoBeagle guard unavailable/);
   const server = await opencodePlugin.server();
   const before = server["tool.execute.before"];
   assert.equal(typeof before, "function");

@@ -204,6 +204,44 @@ with tempfile.TemporaryDirectory() as td:
         and gemini_target.read_text(encoding="utf-8") == '{"keep": true}\n',
     )
 
+    # JSON client installers and status refuse symlink parents and leaves too.
+    for client, rel in (
+        ("claude", ".claude/settings.json"),
+        ("codex", ".codex/hooks.json"),
+        ("cursor", ".cursor/hooks.json"),
+    ):
+        parent = td / f"{client}-parent"
+        parent.mkdir()
+        outside_client = td / f"{client}-outside"
+        outside_client.mkdir()
+        (parent / rel.split("/", 1)[0]).symlink_to(outside_client, target_is_directory=True)
+        check(
+            f"{client} install refuses symlink parent",
+            raises_protect(
+                lambda p=parent, c=client: product.install_client(p, c, EXE, {"clients": {}})
+            )
+            and not (outside_client / rel.split("/", 1)[1]).exists(),
+        )
+        status = product.client_status(parent, client, EXE)
+        check(
+            f"{client} status reports symlink path",
+            not status["installed"] and any("symlink" in issue for issue in status["issues"]),
+            status,
+        )
+        leaf = td / f"{client}-leaf"
+        leaf_path = leaf / rel
+        leaf_path.parent.mkdir(parents=True)
+        target_file = td / f"{client}-target.json"
+        target_file.write_text('{"keep": true}\n', encoding="utf-8")
+        leaf_path.symlink_to(target_file)
+        check(
+            f"{client} install refuses symlink leaf",
+            raises_protect(
+                lambda p=leaf, c=client: product.install_client(p, c, EXE, {"clients": {}})
+            )
+            and target_file.read_text(encoding="utf-8") == '{"keep": true}\n',
+        )
+
     # Gemini normal install still works and preserves existing settings.
     gemini_ok = td / "gemini-ok"
     (gemini_ok / ".gemini").mkdir(parents=True)
