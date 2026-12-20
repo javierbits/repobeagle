@@ -26,7 +26,7 @@ python3 -m repobeagle scan tests/fixtures/trap-npm --consumer --action install -
 Expect exit 2; the scanner reads files without running install scripts. Actual compact output (`COLUMNS=80`):
 
 ```text
-🐕 RepoBeagle 1.206.0
+🐕 RepoBeagle 1.207.0
   tests/fixtures/trap-npm
 Provenance · live scan (not signed) · rev sha256:294acc665c67…
 ✗ BLOCK INSTALLATION
