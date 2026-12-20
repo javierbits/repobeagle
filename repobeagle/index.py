@@ -177,20 +177,25 @@ def _index_paths(out, slug, sha):
     )
 
 
+def _index_mode(target, local):
+    if local:
+        return "local"
+    host = (urllib.parse.urlsplit(str(target or "")).hostname or "").lower()
+    if host == "huggingface.co" or host.endswith(".huggingface.co"):
+        return "huggingface"
+    if host in ("modelscope.ai", "modelscope.cn") or host.endswith(
+        (".modelscope.ai", ".modelscope.cn")
+    ):
+        return "modelscope"
+    return "github"
+
+
 def _index_report(raw, slug, sha, local):
     d = json.loads(raw)
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     meta["scanned_repo"] = slug
     meta["scanned_sha"] = sha
-    host = (urllib.parse.urlsplit(str(meta.get("target") or "")).hostname or "").lower()
-    if local:
-        mode = "local"
-    elif host.endswith("huggingface.co"):
-        mode = "huggingface"
-    elif host.endswith(("modelscope.ai", "modelscope.cn")):
-        mode = "modelscope"
-    else:
-        mode = "github"
+    mode = _index_mode(meta.get("target"), local)
     meta["index"] = {
         "name": "repobeagle",
         "version": VERSION,
@@ -200,7 +205,7 @@ def _index_report(raw, slug, sha, local):
     return d, json.dumps(d, indent=2).encode()
 
 
-def _index_report_current(report, bundle, sha, local, args):
+def _index_report_current(report, bundle, sha, local, args, *, mode=None):
     """True when an existing result is reusable for this ruleset/profile and commit."""
     try:
         d = json.loads(report.read_text(encoding="utf-8"))
@@ -215,6 +220,8 @@ def _index_report_current(report, bundle, sha, local, args):
     raw_index = meta.get("index")
     index_meta: dict[str, Any] = raw_index if isinstance(raw_index, dict) else {}
     if index_meta.get("version") != VERSION:
+        return False
+    if mode is not None and index_meta.get("mode") != mode:
         return False
     if meta.get("ruleset") != RULESET or meta.get("ruleset_version") != RULESET_VERSION:
         return False
@@ -231,13 +238,17 @@ def _index_report_current(report, bundle, sha, local, args):
     if not local:
         if not str(meta.get("image_ref") or ""):
             return False
-        if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(meta.get("image_digest") or "")):
+        recorded_digest = str(meta.get("image_digest") or "")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", recorded_digest):
             return False
-    # GitHub entries have dynamic host-side stages (OSV/trust): a stale signed
-    # result for an unchanged commit must refresh on scheduled builds. Model
-    # entries are static and expensive to rescan, so they keep the compatibility
-    # checks above without an age-based rescan.
-    if index_meta.get("mode") == "github":
+        pinned = re.search(r"@(sha256:[0-9a-f]{64})$", os.environ.get("BEAGLE_IMAGE", "").strip())
+        if pinned and recorded_digest.lower() != pinned.group(1):
+            return False
+    # GitHub and Hugging Face entries have dynamic host-side stages (OSV/trust):
+    # a stale signed result for an unchanged commit must refresh on scheduled
+    # builds. ModelScope entries are static and expensive to rescan, so they keep
+    # the compatibility checks above without an age-based rescan.
+    if index_meta.get("mode") in ("github", "huggingface"):
         from .index_lookup import index_max_age_seconds
 
         scanned = str(meta.get("scanned_at") or "")
@@ -259,7 +270,7 @@ def _index_scan(entry, out, args):
     except ValueError as ex:
         return {"entry": entry, "status": "failed", "reason": str(ex)}
     report, bundle, _page = _index_paths(out, slug, sha)
-    if _index_report_current(report, bundle, sha, local, args):
+    if _index_report_current(report, bundle, sha, local, args, mode=_index_mode(target, local)):
         return {"entry": entry, "status": "skipped", "slug": slug, "sha": sha}
     try:
         raw = scan_json_report(

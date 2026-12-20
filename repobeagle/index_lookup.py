@@ -1,10 +1,10 @@
 """Read-only public index-first lookup for report-only scans.
 
 This module never authorizes an action. It only reuses a report produced by the
-official index workflow when the target is a public GitHub repository, the exact
-commit SHA is known, the report verifies with the official index signer, and every
-input that can change findings matches the local scan. Anything uncertain falls
-back to the normal live scan.
+official index workflow when the target is a public GitHub repository or a public
+non-gated Hugging Face model repository, the exact commit SHA is known, the report
+verifies with the official index signer, and every input that can change findings
+matches the local scan. Anything uncertain falls back to the normal live scan.
 """
 
 from __future__ import annotations
@@ -29,12 +29,14 @@ from .core import VERSION, _atomic_write, _cache_root
 from .fetch import VERIFY_ISSUER, _ensure_cosign, cosign_verify_blob
 from .rules.privacy import RULESET
 from .rules.version import RULESET_VERSION
-from .targets import github_slug
+from .targets import github_slug, huggingface_slug, valid_hf_model_slug
 
 INDEX_BASE_URL = "https://repobeagle.javierbits.com"
 INDEX_HOST = "repobeagle.javierbits.com"
 PROVIDER_API = "https://api.github.com"
 PROVIDER_HOST = "api.github.com"
+HF_API_BASE = "https://huggingface.co/api/models"
+HF_API_HOST = "huggingface.co"
 INDEX_IDENTITY = (
     r"^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml"
     r"@refs/(heads/main|tags/v[0-9]+\.[0-9]+\.[0-9]+)$"
@@ -85,6 +87,7 @@ class Expected:
     image_identity: Mapping[str, Any]
     scan_options: Mapping[str, Any]
     max_age_seconds: int
+    provider: str = "github"
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -94,16 +97,21 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def _index_timeout(value: float | None = None) -> float:
     if value is not None:
-        raw = value
-    else:
-        raw_text = os.environ.get("BEAGLE_INDEX_TIMEOUT", str(INDEX_DEFAULT_TIMEOUT))
+        # A caller-supplied remaining budget is clamped, never reset to the default:
+        # the provider stage may already have consumed most of the lookup timeout.
         try:
-            raw = float(raw_text)
+            raw = float(value)
         except (TypeError, ValueError):
-            raw = INDEX_DEFAULT_TIMEOUT
-    if not (0.25 <= float(raw) <= 60):
+            return INDEX_DEFAULT_TIMEOUT
+        return min(60.0, max(0.25, raw))
+    raw_text = os.environ.get("BEAGLE_INDEX_TIMEOUT", str(INDEX_DEFAULT_TIMEOUT))
+    try:
+        raw = float(raw_text)
+    except (TypeError, ValueError):
+        raw = INDEX_DEFAULT_TIMEOUT
+    if not (0.25 <= raw <= 60):
         return INDEX_DEFAULT_TIMEOUT
-    return float(raw)
+    return raw
 
 
 def index_max_age_seconds() -> int:
@@ -206,13 +214,19 @@ def _fetch_bytes(
     return body
 
 
-def _provider_json(url: str, *, timeout: float) -> Any:
+def _provider_json(
+    url: str,
+    *,
+    timeout: float,
+    allowed_host: str = PROVIDER_HOST,
+    accept: str = "application/vnd.github+json",
+) -> Any:
     body = _fetch_bytes(
         url,
         timeout=timeout,
         cap=1 << 20,
-        allowed_host=PROVIDER_HOST,
-        accept="application/vnd.github+json",
+        allowed_host=allowed_host,
+        accept=accept,
     )
     try:
         return json.loads(body.decode("utf-8"))
@@ -272,15 +286,115 @@ def confirm_public_and_resolve(
     return full_name, sha
 
 
+def _hf_visibility_problem(repo: Mapping[str, Any], requested_slug: str) -> tuple[str, str]:
+    """Return (canonical_slug, "") or ("", reason) for an anonymous HF model response."""
+    raw_id = repo.get("id")
+    raw_model_id = repo.get("modelId")
+    if raw_id is not None and not isinstance(raw_id, str):
+        return "", "provider model identity was not a string"
+    if raw_model_id is not None and not isinstance(raw_model_id, str):
+        return "", "provider model identity was not a string"
+    identity = str(raw_id or raw_model_id or "").strip()
+    if raw_id and raw_model_id and str(raw_id).casefold() != str(raw_model_id).casefold():
+        return "", "provider model identities disagree"
+    canonical = valid_hf_model_slug(identity)
+    if not canonical:
+        return "", "provider did not return a canonical model identity"
+    if canonical.casefold() != requested_slug.casefold():
+        return "", "provider model identity mismatch"
+    if repo.get("private") is not False:
+        return "", "model repository is not confirmed public"
+    if repo.get("gated") is not False:
+        return "", "model repository is gated"
+    if repo.get("disabled") is True:
+        return "", "model repository is disabled"
+    visibility = repo.get("visibility")
+    if visibility is not None and str(visibility).lower() != "public":
+        return "", "model repository visibility is not public"
+    return canonical, ""
+
+
+def _hf_sha(repo: Mapping[str, Any], requested_sha: str | None = None) -> str:
+    sha = str(repo.get("sha") or "").strip().lower()
+    if not SHA_RE.fullmatch(sha):
+        raise IndexLookupError("provider did not return a full commit SHA")
+    if requested_sha and sha != requested_sha:
+        raise IndexLookupError("provider commit SHA did not match the requested revision")
+    return sha
+
+
+def confirm_hf_public_and_resolve(
+    slug: str,
+    ref: str | None,
+    *,
+    timeout: float,
+    fetch_json: Callable[..., Any] | None = None,
+) -> tuple[str, str]:
+    """Confirm anonymous public non-gated HF model visibility, then resolve one full SHA."""
+    canonical = valid_hf_model_slug(slug)
+    if not canonical:
+        raise IndexLookupError("not a Hugging Face model repository")
+    requested_sha = None
+    if ref:
+        if not SHA_RE.fullmatch(str(ref).lower()):
+            # Never send branch/tag names or arbitrary refs to the public provider/index.
+            raise IndexLookupError("only full commit SHAs are index-eligible refs")
+        requested_sha = str(ref).lower()
+    fetch = fetch_json or (
+        lambda url, *, timeout: _provider_json(
+            url, timeout=timeout, allowed_host=HF_API_HOST, accept="application/json"
+        )
+    )
+    deadline = time.monotonic() + max(0.1, timeout)
+    owner, name = canonical.split("/", 1)
+    base = f"{HF_API_BASE}/{urllib.parse.quote(owner, safe='')}/{urllib.parse.quote(name, safe='')}"
+    repo = fetch(base, timeout=max(0.1, deadline - time.monotonic()))
+    if not isinstance(repo, Mapping):
+        raise IndexLookupError("provider model response was not an object")
+    canonical_id, problem = _hf_visibility_problem(repo, canonical)
+    if problem:
+        raise IndexLookupError(problem)
+    base_sha = str(repo.get("sha") or "").strip().lower()
+    if not SHA_RE.fullmatch(base_sha):
+        base_sha = ""
+    if requested_sha:
+        if base_sha == requested_sha:
+            sha = base_sha
+        else:
+            # A pinned full SHA may be an older revision than HEAD; confirm that
+            # exact revision through the Hub API without credentials.
+            rev_owner, rev_name = canonical_id.split("/", 1)
+            revision = fetch(
+                f"{HF_API_BASE}/{urllib.parse.quote(rev_owner, safe='')}/"
+                f"{urllib.parse.quote(rev_name, safe='')}/revision/{requested_sha}",
+                timeout=max(0.1, deadline - time.monotonic()),
+            )
+            if not isinstance(revision, Mapping):
+                raise IndexLookupError("provider revision response was not an object")
+            rev_id, problem = _hf_visibility_problem(revision, canonical)
+            if problem:
+                raise IndexLookupError(problem)
+            if rev_id.casefold() != canonical_id.casefold():
+                raise IndexLookupError("provider revision model identity mismatch")
+            sha = _hf_sha(revision, requested_sha)
+    else:
+        if not base_sha:
+            raise IndexLookupError("provider did not return a full commit SHA")
+        sha = base_sha
+    return canonical_id, sha
+
+
 def index_urls(slug: str, sha: str) -> tuple[str, str]:
     owner, name = slug.split("/", 1)
     base = f"{INDEX_BASE_URL}/results/{urllib.parse.quote(owner)}/{urllib.parse.quote(name)}@{sha}"
     return base + ".json", base + ".sigstore.json"
 
 
-def _cache_paths(slug: str, sha: str) -> tuple[Path, Path, Path]:
+def _cache_paths(slug: str, sha: str, provider: str = "github") -> tuple[Path, Path, Path]:
+    if provider not in ("github", "huggingface"):
+        raise ValueError("unsupported index cache provider")
     owner, name = slug.split("/", 1)
-    root = _cache_root("index") / "v1" / "github" / owner
+    root = _cache_root("index") / "v1" / provider / owner
     stem = f"{name}@{sha}"
     return (
         root / (stem + ".json"),
@@ -318,7 +432,9 @@ def _cache_load(
     ensure_install: bool = False,
     timeout: float = 1.0,
 ) -> dict[str, Any] | None:
-    report_path, bundle_path, meta_path = _cache_paths(expected.slug, expected.sha)
+    report_path, bundle_path, meta_path = _cache_paths(
+        expected.slug, expected.sha, expected.provider
+    )
     report_raw = _read_regular(report_path, max_bytes=INDEX_MAX_REPORT_BYTES)
     bundle_raw = _read_regular(bundle_path, max_bytes=INDEX_MAX_BUNDLE_BYTES)
     meta_raw = _read_regular(meta_path, max_bytes=1 << 20)
@@ -408,7 +524,9 @@ def _cache_store(
     now: float,
 ) -> None:
     try:
-        report_path, bundle_path, meta_path = _cache_paths(expected.slug, expected.sha)
+        report_path, bundle_path, meta_path = _cache_paths(
+            expected.slug, expected.sha, expected.provider
+        )
         _write_private(report_path, report_raw)
         _write_private(bundle_path, bundle_raw)
         doc = {
@@ -453,6 +571,8 @@ def compatible_report(
     """Return (compatible, reason, age_seconds) for a signed index report."""
     if not isinstance(report, Mapping):
         return False, "report is not an object", None
+    if expected.provider not in ("github", "huggingface"):
+        return False, "unsupported index provider", None
     if report.get("version") != VERSION:
         return False, "scanner version mismatch", None
     meta_raw = report.get("meta")
@@ -472,6 +592,13 @@ def compatible_report(
         return False, "repository binding mismatch", None
     if not meta.get("scanned_repo"):
         return False, "index report lacks repository binding", None
+    target_slug = (
+        huggingface_slug(str(meta.get("target") or ""))
+        if expected.provider == "huggingface"
+        else github_slug(str(meta.get("target") or ""))
+    )
+    if not target_slug or target_slug.casefold() != expected.slug.casefold():
+        return False, "report target binding mismatch", None
     if str(meta.get("scanned_sha") or "").lower() != expected.sha:
         return False, "commit binding mismatch", None
     if str(meta.get("commit") or "").lower() != expected.sha:
@@ -481,7 +608,7 @@ def compatible_report(
         return False, "report is not from the official index", None
     if (
         index_meta.get("name") != "repobeagle"
-        or index_meta.get("mode") != "github"
+        or index_meta.get("mode") != expected.provider
         or index_meta.get("version") != VERSION
     ):
         return False, "index metadata mismatch", None
@@ -532,7 +659,8 @@ def compatible_report(
         osv = tools.get("osv-scanner")
         if not isinstance(osv, Mapping) or osv.get("ok") is not True:
             return False, "index report lacks verified OSV evidence", None
-    if not expected.scan_options.get("no_trust"):
+    # The trust stage is GitHub-only, so Hugging Face reports legitimately lack tools.trust.
+    if expected.provider == "github" and not expected.scan_options.get("no_trust"):
         trust = tools.get("trust")
         if not isinstance(trust, Mapping) or trust.get("ok") is not True:
             return False, "index report lacks verified trust evidence", None
@@ -843,6 +971,115 @@ def lookup_github_index(
         image_identity=dict(image_identity),
         scan_options=dict(scan_options),
         max_age_seconds=index_max_age_seconds(),
+        provider="github",
+    )
+    result = lookup_public_index(
+        expected,
+        use_cache=use_cache,
+        use_public=use_public,
+        timeout=remaining,
+        now=now_ts,
+        fetch_bytes=fetch_bytes,
+        verify_fn=verify_fn,
+        ensure_install=ensure_install,
+    )
+    attempt = {
+        "eligible": True,
+        "stage": result.get("attempt", {}).get("stage", "index"),
+        "public": True,
+        "slug": canonical_slug,
+        "sha": sha,
+        "seconds": round(time.monotonic() - started, 4),
+    }
+    result["attempt"] = attempt
+    result["resolved_sha"] = sha
+    result["slug"] = canonical_slug
+    return result
+
+
+def lookup_huggingface_index(
+    target: str,
+    ref: str | None,
+    *,
+    profile: str,
+    privacy_mode: str,
+    use_docker: bool,
+    image_identity: Mapping[str, Any],
+    scan_options: Mapping[str, Any],
+    use_cache: bool = True,
+    use_public: bool = True,
+    timeout: float | None = None,
+    now: float | None = None,
+    fetch_json: Callable[..., Any] | None = None,
+    fetch_bytes: Callable[..., bytes] | None = None,
+    verify_fn: Callable[..., tuple[bool, str]] | None = None,
+    ensure_install: bool = False,
+) -> dict[str, Any]:
+    """Confirm anonymous HF model visibility, resolve SHA, then reuse a compatible index report."""
+    started = time.monotonic()
+    budget = _index_timeout(timeout)
+    now_ts = time.time() if now is None else float(now)
+    slug = huggingface_slug(target)
+    if not slug:
+        return {
+            "ok": False,
+            "reason": "not a Hugging Face model repository",
+            "attempt": {"eligible": False, "stage": "target", "seconds": 0.0},
+        }
+    if not verification_available(verify_fn, ensure_install=ensure_install):
+        return {
+            "ok": False,
+            "reason": "cosign unavailable for index verification",
+            "attempt": {
+                "eligible": True,
+                "stage": "verify-unavailable",
+                "public": False,
+                "seconds": round(time.monotonic() - started, 4),
+            },
+        }
+    deadline = started + budget
+    try:
+        canonical_slug, sha = confirm_hf_public_and_resolve(
+            slug,
+            ref,
+            timeout=max(0.1, deadline - time.monotonic()),
+            fetch_json=fetch_json,
+        )
+    except IndexLookupError as ex:
+        return {
+            "ok": False,
+            "reason": str(ex),
+            "attempt": {
+                "eligible": True,
+                "stage": "provider",
+                "public": False,
+                "seconds": round(time.monotonic() - started, 4),
+            },
+        }
+    remaining = deadline - time.monotonic()
+    if remaining <= 0.05:
+        return {
+            "ok": False,
+            "reason": "lookup deadline exceeded",
+            "attempt": {
+                "eligible": True,
+                "stage": "provider",
+                "public": True,
+                "slug": canonical_slug,
+                "sha": sha,
+                "seconds": round(time.monotonic() - started, 4),
+            },
+        }
+    expected = Expected(
+        slug=canonical_slug,
+        sha=sha,
+        profile=profile,
+        privacy_mode=privacy_mode,
+        use_docker=use_docker,
+        image_identity=dict(image_identity),
+        scan_options=dict(scan_options),
+        max_age_seconds=index_max_age_seconds(),
+        provider="huggingface",
     )
     result = lookup_public_index(
         expected,

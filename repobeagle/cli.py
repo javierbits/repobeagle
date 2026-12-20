@@ -177,6 +177,7 @@ from .supply_chain import summarize_report
 from .targets import (
     TargetError,
     github_slug,
+    huggingface_slug,
     normalize_get_target,
     resolve_head_target,
     resolve_scan_target,
@@ -8369,6 +8370,14 @@ def _print_advisory_warning():
         print(line, file=sys.stderr)
 
 
+def _index_provider(target):
+    if github_slug(target):
+        return "github"
+    if huggingface_slug(target):
+        return "huggingface"
+    return ""
+
+
 def _index_eligibility(a, target, *, consumer, maintainer, policy_ctx, offline_requested):
     """Return (eligible, reason) for read-only public index reuse."""
     if getattr(a, "fresh", False):
@@ -8451,9 +8460,12 @@ def _index_eligibility(a, target, *, consumer, maintainer, policy_ctx, offline_r
         return False, "only full commit SHAs are index-eligible refs"
     if os.path.exists(str(target)) or "://" not in str(target):
         return False, "local targets are never sent to the public index"
-    if not github_slug(target):
-        return False, "only public GitHub repositories are index-eligible"
-    return True, ""
+    if _index_provider(target):
+        return True, ""
+    low = str(target).lower()
+    if "huggingface" in low or low.startswith(("hf:", "huggingface:")):
+        return False, "only public Hugging Face model repositories are index-eligible"
+    return False, "only public GitHub repositories are index-eligible"
 
 
 def _finish_index_report(a, result, t0, progress):
@@ -8661,7 +8673,12 @@ def cmd_scan(a):
     if eligible:
         from . import index_lookup
 
-        index_result = index_lookup.lookup_github_index(
+        lookup_index = (
+            index_lookup.lookup_huggingface_index
+            if _index_provider(a.target) == "huggingface"
+            else index_lookup.lookup_github_index
+        )
+        index_result = lookup_index(
             a.target,
             getattr(a, "ref", None),
             profile=profile,

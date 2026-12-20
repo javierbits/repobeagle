@@ -271,7 +271,10 @@ local path is rejected as ambiguous: use `./owner/repo` for the local path or
 `github:owner/repo` for GitHub. `get` rejects ambiguous bare package or
 repository names and asks for an explicit prefix; `scan` rejects artifact
 prefixes and points at `get`. Option-shaped targets (`-foo`), control characters
-and traversal segments are rejected before any network or filesystem work.
+and traversal segments are rejected before any network or filesystem work. Only
+Hugging Face model URLs (`hf:owner/model` or `https://huggingface.co/owner/model`)
+are index-first eligible; datasets, spaces, studios, extra paths and lookalike
+hosts still scan live but never query the public index.
 
 The default scan console view is compact and responsive: header, target,
 provenance, action verdict (or risk headline), concise finding-specific why,
@@ -365,26 +368,37 @@ publisher active.
 
 ### Index-first lookup and provenance
 
-Report-only `scan` of a public GitHub repository can reuse the official signed
-index before cloning. The order is strict:
+Report-only `scan` of a public GitHub repository or a public non-gated Hugging Face
+model repository can reuse the official signed index before cloning. The order is
+strict:
 
-1. Resolve the target and confirm **public** visibility directly at GitHub without
-   credentials (no tokens, cookies or redirects). Local paths, private repositories,
-   credential-bearing URLs, non-GitHub targets, branch/tag refs and
+1. Resolve the target and confirm **public** visibility directly at the provider
+   without credentials (no tokens, cookies or redirects). GitHub uses the
+   unauthenticated repository and commit APIs. Hugging Face models use the
+   anonymous `/api/models/<owner>/<name>` API even when `HF_TOKEN` is set, require
+   a canonical `id`/`modelId` matching the requested slug, `private: false`,
+   `gated: false` and not disabled, and resolve pinned full SHAs through the
+   anonymous revision endpoint. Local paths, private/gated/disabled repositories,
+   Hugging Face datasets/spaces/studios, extra path segments, credential-bearing
+   URLs, plain HTTP, lookalike hosts, non-eligible targets, branch/tag refs and
    consumer/maintainer/policy/analysis-affecting contexts never query the index.
 2. Resolve one full commit SHA; fallback scans stay pinned to that SHA.
 3. Prefer a compatible local verified cache under
-   `$XDG_CACHE_HOME/repobeagle/index/`; every cache hit re-verifies the exact bytes
-   copied from the cache with cosign and rebuilds provenance rather than trusting
-   cached metadata.
+   `$XDG_CACHE_HOME/repobeagle/index/v1/<provider>/` (`github` or `huggingface`,
+   segregated by provider); every cache hit re-verifies the exact bytes copied from
+   the cache with cosign and rebuilds provenance rather than trusting cached
+   metadata.
 4. Otherwise fetch the direct per-SHA
    `results/<owner>/<repo>@<sha>.json` and `.sigstore.json` files (never a catalog,
    redirect or token), verify them with the official index workflow identity and
    `token.actions.githubusercontent.com`, then check compatibility: scanner
-   version, full SHA/repository binding, ruleset and ruleset version, profile,
-   privacy mode, redaction, full scope, complete report, exact `scan_options`
-   (no consumer/local-only options), matching scanner image digest for Docker
-   scans, verified OSV/trust stage evidence when enabled, and freshness
+   version, exact provider identity/mode (`meta.index.mode` must be `github` or
+   `huggingface` and match the target), full SHA/repository/target binding,
+   ruleset and ruleset version, profile, privacy mode, redaction, full scope,
+   complete report, exact `scan_options` (no consumer/local-only options),
+   matching scanner image digest for Docker scans, verified OSV evidence when
+   enabled, verified GitHub trust evidence when enabled (the trust stage is
+   GitHub-only, so Hugging Face reports carry no trust entry), and freshness
    (`BEAGLE_INDEX_MAX_AGE_SECONDS`, default 7 days).
 5. Missing, stale, unverified, incompatible or timed-out lookups fall back to the
    normal live scan. Index reuse never authorizes an action: consumer decisions
@@ -395,10 +409,19 @@ index before cloning. The order is strict:
 cache and public lookup; `BEAGLE_OFFLINE=1` also opts out of the index. For a
 network-limited scan use the existing `--no-osv --no-trust` flags (remote git
 fetch still requires the network). `--verbose` prints the verification details. The producer
-records `meta.scan_options` and `image_ref`/`image_digest` evidence; old reports
-without them are refreshed on the next index build, and stale GitHub reports
-refresh by age while static model entries avoid unnecessary rescans. Existing
-signed files are never replaced unless a new report is signed successfully.
+records `meta.scan_options`, `meta.index.mode` (`github`/`huggingface`),
+`scanned_repo`/`scanned_sha` and `image_ref`/`image_digest` evidence, resolves
+Hugging Face entries to an immutable SHA and pins the scan to it, and signs every
+published report with the same official workflow identity (`index.yml` scans
+`tools/index-repos.txt`, `tools/index-huggingface.txt` and
+`tools/index-modelscope.txt` with `--sign` and verifies all reports before
+deploying). The workflow runs scans in the signed release image pinned by digest
+and verifies the host OSV scanner download against `checksums.txt`. Old reports
+without the required evidence are refreshed on the next index build. Stale GitHub
+and Hugging Face reports refresh by age, including when the pinned image digest
+changes; ModelScope entries stay static and are only rescanned when their
+revision or compatibility inputs change. Existing signed files are never replaced
+unless a new report is signed successfully.
 
 Every report carries `meta.provenance` (`source`: `index`, `local-cache` or
 `live`; `verified`, `verification`, `signer_identity`, `issuer`, `index_url`,
@@ -426,10 +449,11 @@ prints the details. Example `meta.provenance` from a live scan:
 
 `repobeagle index` resolves curated GitHub and model repository entries. It reuses
 eligible signed results when revision, scanner, ruleset, profile, scan options,
-image identity and freshness still match. GitHub entries refresh when their signed
-report is older than `BEAGLE_INDEX_MAX_AGE_SECONDS`; model entries keep reuse for an
-unchanged revision to avoid unnecessary scans. Existing signed files are preserved
-unless a new scan signs successfully.
+image identity and freshness still match. GitHub and Hugging Face entries refresh
+when their signed report is older than `BEAGLE_INDEX_MAX_AGE_SECONDS` or when the
+pinned image digest changes; ModelScope entries stay static and keep reuse for an
+unchanged revision to avoid unnecessary rescans. Existing signed files are
+preserved unless a new scan signs successfully.
 Each repository has a latest page and a history of per-revision pages linked to
 raw reports. The filter also accepts commit IDs, rules, capabilities and network
 destinations. Coverage describes source inspection. Changes in rules or tools can
