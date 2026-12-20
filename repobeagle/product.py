@@ -237,11 +237,34 @@ class ProtectError(ValueError):
 
 def _safe_profile_path(profile, rel, *, base=None):
     """Resolve a manifest-provided path and require it to stay inside the profile/base."""
-    root = (base or profile).resolve()
-    raw = Path(str(rel or ""))
-    if not str(rel or "").strip():
+    profile_path = Path(profile)
+    root = profile_path.resolve()
+    text = str(rel or "")
+    if not text.strip():
         raise ProtectError("empty path in protection manifest")
-    candidate = (raw if raw.is_absolute() else root / raw).resolve()
+
+    def _relative_under(path):
+        if not path.is_absolute():
+            return path
+        for anchor in (profile_path, root):
+            try:
+                return path.relative_to(anchor)
+            except ValueError:
+                continue
+        raise ProtectError(f"path escapes profile: {rel}")
+
+    rel_part = _relative_under(Path(text))
+    base_part = Path() if base is None else _relative_under(Path(base))
+    current = root
+    for part in (*base_part.parts, *rel_part.parts):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            raise ProtectError(f"path escapes profile: {rel}")
+        current = current / part
+        if current.is_symlink():
+            raise ProtectError(f"{rel}: refusing symlink path component")
+    candidate = current.resolve()
     if candidate != root and root not in candidate.parents:
         raise ProtectError(f"path escapes profile: {rel}")
     return candidate
@@ -627,16 +650,32 @@ export default {{
 
 def _install_adapter(profile, client, exe, manifest):
     rel = NATIVE_CONFIG_PATHS[client]
-    path = profile / rel
+    path = _safe_profile_path(profile, rel)
     prior_client = manifest.get("clients", {}).get(client)
     prior_entry = prior_client if isinstance(prior_client, dict) else None
-    if path.is_symlink():
-        raise ProtectError(f"{rel} is a symlink; refusing to overwrite")
+    if prior_entry is not None:
+        prior_rel = prior_entry.get("config")
+        if prior_rel not in (None, rel):
+            raise ProtectError(
+                f"{client}: manifest config {prior_rel!r} redirects to a different file"
+            )
     existed = path.exists()
     if existed and not path.is_file():
         raise ProtectError(f"{rel} exists and is not a regular file")
     if existed and prior_entry is None:
         raise ProtectError(f"{rel} already exists; refusing to overwrite")
+    if existed and prior_entry is not None:
+        expected = prior_entry.get("file_sha256")
+        if not isinstance(expected, str) or not expected:
+            raise ProtectError(
+                f"{rel} exists without a recorded checksum; refusing to overwrite"
+            )
+        try:
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError as ex:
+            raise ProtectError(f"{rel}: cannot read ({ex}); refusing to overwrite") from ex
+        if actual != expected:
+            raise ProtectError(f"{rel} was modified since install; refusing to overwrite")
     config_created = not existed
     if prior_entry is not None:
         config_created = bool(prior_entry.get("config_created", config_created))
@@ -654,28 +693,29 @@ def _install_adapter(profile, client, exe, manifest):
 
 
 def _rollback_adapter(profile, client, entry):
-    rel = entry.get("config") or NATIVE_CONFIG_PATHS.get(client)
-    if not rel:
+    expected_rel = NATIVE_CONFIG_PATHS.get(client)
+    if not expected_rel:
         return [f"{client}: unknown client"]
+    rel = entry.get("config") or expected_rel
+    if rel != expected_rel:
+        return [f"{client}: manifest config {rel!r} redirects to a different file; preserved"]
     try:
-        path = _safe_profile_path(profile, rel)
+        path = _safe_profile_path(profile, expected_rel)
     except ProtectError as ex:
         return [str(ex)]
-    if not path.exists() and not path.is_symlink():
+    if not path.exists():
         return []
-    if path.is_symlink() or not path.is_file():
+    if not path.is_file():
         return [f"{rel} is not a regular file; preserved"]
     expected = entry.get("file_sha256")
     if not isinstance(expected, str) or not expected:
-        # No ownership proof: preserve the file.
-        return []
+        return [f"{rel}: no recorded checksum (drift); preserved"]
     try:
         actual = hashlib.sha256(path.read_bytes()).hexdigest()
     except OSError as ex:
         return [f"{rel}: cannot read ({ex}); preserved"]
     if actual != expected:
-        # A later user edit belongs to the user; preserve it.
-        return []
+        return [f"{rel} was modified since install (drift); preserved"]
     try:
         path.unlink()
     except OSError as ex:
@@ -685,30 +725,57 @@ def _rollback_adapter(profile, client, entry):
 
 def _adapter_status(profile, client, exe):
     rel = NATIVE_CONFIG_PATHS[client]
-    path = profile / rel
+    raw_path = Path(profile) / rel
     result = {
         "client": client,
         "config": rel,
-        "config_exists": path.exists(),
+        "config_exists": os.path.lexists(raw_path),
         "installed": False,
         "needs_update": False,
         "trust": "not_applicable",
         "issues": [],
     }
+    try:
+        path = _safe_profile_path(profile, rel)
+    except ProtectError as ex:
+        result["issues"].append(str(ex))
+        return result
+    manifest = _load_manifest(profile) or {}
+    entry = (manifest.get("clients") or {}).get(client)
+    entry = entry if isinstance(entry, dict) else None
+    if entry is not None:
+        recorded_rel = entry.get("config")
+        if recorded_rel not in (None, rel):
+            result["issues"].append(
+                f"manifest config {recorded_rel!r} redirects to a different file"
+            )
+    result["config_exists"] = path.exists()
     if not path.exists():
         return result
-    if path.is_symlink() or not path.is_file():
+    if not path.is_file():
         result["issues"].append(f"{rel} is not a regular file")
         return result
     try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as ex:
+        raw_bytes = path.read_bytes()
+    except OSError as ex:
+        result["issues"].append(f"{rel}: cannot read ({ex})")
+        return result
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeError as ex:
         result["issues"].append(f"{rel}: cannot read ({ex})")
         return result
     if f"// repobeagle-protect-adapter: {client}" not in text:
         result["issues"].append(f"{rel} is not a RepoBeagle adapter")
         return result
     result["installed"] = True
+    recorded_hash = entry.get("file_sha256") if entry is not None else None
+    if isinstance(recorded_hash, str) and recorded_hash:
+        actual_hash = hashlib.sha256(raw_bytes).hexdigest()
+        if actual_hash != recorded_hash:
+            result["issues"].append(f"{rel} was modified since install (drift)")
+            result["trust"] = "reload_or_restart"
+            return result
     expected = _adapter_source(client, exe) if exe else ""
     if expected and text != expected:
         result["needs_update"] = True
@@ -835,7 +902,7 @@ def install_client(profile, client, exe, manifest):
     if client == "openclaw":
         return _install_openclaw(profile, exe, manifest)
     cfg_rel = NATIVE_CONFIG_PATHS[client]
-    cfg_path = profile / cfg_rel
+    cfg_path = _safe_profile_path(profile, cfg_rel) if client == "gemini" else profile / cfg_rel
     doc, raw = _read_json_file(cfg_path)
     config_created = doc is None
     original_doc = doc
