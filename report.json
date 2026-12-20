@@ -1,5 +1,5 @@
 {
-  "version": "1.206.0",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "No critical issues; 136 high, 146 medium, 1004 low findings worth a look",
   "counts": {
@@ -21,40 +21,40 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 459,
-    "seconds": 48.2,
-    "scanned_at": "2026-12-20T08:26:28Z",
+    "seconds": 60.3,
+    "scanned_at": "2026-12-20T08:28:11Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 4.0,
+        "seconds": 4.4,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
       },
       "guarddog": {
         "findings": 33,
-        "seconds": 1.4,
+        "seconds": 2.1,
         "ok": true,
         "status": "completed",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 956,
-        "seconds": 7.4,
+        "seconds": 10.8,
         "ok": true,
         "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 554,
-        "seconds": 15.8,
+        "seconds": 23.5,
         "ok": true,
         "files": 459,
         "status": "completed"
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 11.2,
+        "seconds": 6.8,
         "ok": true,
         "version": "2.7.0"
       }
@@ -152,6 +152,28 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle:v1.207.0",
+    "image_digest": "ghcr.io/javierbits/repobeagle@sha256:69acd50515b187dc31acb772a3f54f0921ebb1e0a99a124277335ff32588adfd",
+    "image_id": "sha256:69acd50515b187dc31acb772a3f54f0921ebb1e0a99a124277335ff32588adfd",
     "owners": {
       "@javierbits": {
         "critical": 0,
@@ -121988,7 +122010,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-20T08:26:28Z",
+            "evaluated_at": "2026-12-20T08:28:11Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -122178,7 +122200,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-20T08:26:28Z",
+            "evaluated_at": "2026-12-20T08:28:11Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -122377,7 +122399,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-20T08:26:28Z",
+            "evaluated_at": "2026-12-20T08:28:11Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -122593,7 +122615,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-20T08:26:28Z",
+            "evaluated_at": "2026-12-20T08:28:11Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -122821,7 +122843,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-20T08:26:28Z",
+            "evaluated_at": "2026-12-20T08:28:11Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -123022,7 +123044,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-20T08:26:28Z",
+            "evaluated_at": "2026-12-20T08:28:11Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -123234,7 +123256,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-20T08:26:28Z",
+            "evaluated_at": "2026-12-20T08:28:11Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -123335,10 +123357,32 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
-    "image_ref": "ghcr.io/javierbits/repobeagle:v1.206.0",
-    "image_digest": "ghcr.io/javierbits/repobeagle@sha256:28c5e6dceaebc2182915c2a79d1926eeb0709968e52edeaa7c10335fd8a2c63d",
-    "toolchain_ref": "v1.206.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/50601637825",
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-20T08:28:11Z",
+      "age_seconds": 0.0,
+      "revision": "sha256:bf83478cf192f12f41c3092f41c7ef813554671477c425a310d370adb088bb31",
+      "revision_kind": "tree",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 60.3,
+      "elapsed_seconds": 60.3666,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by BEAGLE_NO_INDEX",
+        "seconds": 0.0
+      }
+    },
+    "toolchain_ref": "v1.207.0",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/50601698793",
     "scanned_repo": "javierbits/repobeagle",
     "scanned_sha": "84cf6591f3ec90415cd82764eadf41ab2919cfd2"
   },
