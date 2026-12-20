@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import os
 import re
+import urllib.parse
 from dataclasses import dataclass
 
 GITHUB_OWNER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,38}$")
@@ -123,6 +124,74 @@ def github_slug(value: str) -> str | None:
                 return None
             return _valid_github(f"{owner}/{name}")
     return _valid_github(t)
+
+
+def _valid_hf_model_slug(slug: str) -> str | None:
+    if not isinstance(slug, str) or slug.count("/") != 1:
+        return None
+    owner, name = slug.split("/", 1)
+    if owner.lower() in HF_TYPES:
+        return None
+    if not (HF_PART_RE.fullmatch(owner) and HF_PART_RE.fullmatch(name)):
+        return None
+    return f"{owner}/{name}"
+
+
+def valid_hf_model_slug(slug: str) -> str | None:
+    """owner/model for an already-canonical Hugging Face model id, else None."""
+    return _valid_hf_model_slug(slug)
+
+
+def huggingface_slug(value: str) -> str | None:
+    """owner/model for a Hugging Face model shorthand or canonical model URL, else None.
+
+    Only model repositories are eligible: dataset/space/studio paths, extra path
+    segments, credentials, query/fragment strings, plain HTTP and lookalike hosts
+    return None rather than being guessed at.
+    """
+    try:
+        t = _clean(value)
+    except TargetError:
+        return None
+    low = t.lower()
+    if low.startswith(("hf:", "huggingface:")):
+        try:
+            path = _hf_path(t)
+        except TargetError:
+            return None
+        parts = path.split("/")
+        if len(parts) == 2 and parts[1].lower().endswith(".git"):
+            path = f"{parts[0]}/{parts[1][:-4]}"
+        return _valid_hf_model_slug(path)
+    if "://" not in t or "?" in t or "#" in t:
+        return None
+    try:
+        u = urllib.parse.urlsplit(t)
+        port = u.port
+    except ValueError:
+        return None
+    host = (u.hostname or "").lower()
+    if (
+        u.scheme.lower() != "https"
+        or host not in ("huggingface.co", "www.huggingface.co")
+        or u.username
+        or u.password
+        or port is not None
+        or u.netloc.lower() != host
+    ):
+        return None
+    path = u.path
+    if path.endswith("/"):
+        path = path[:-1]
+    if not path.startswith("/") or path.startswith("//"):
+        return None
+    parts = path[1:].split("/")
+    if len(parts) != 2 or any(not p for p in parts):
+        return None
+    owner, name = parts
+    if name.lower().endswith(".git"):
+        name = name[:-4]
+    return _valid_hf_model_slug(f"{owner}/{name}")
 
 
 def _hf_path(value: str) -> str:
