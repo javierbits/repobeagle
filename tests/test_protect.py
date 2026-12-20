@@ -77,10 +77,25 @@ with tempfile.TemporaryDirectory() as td:
         json.dumps({"plugins": {"allow": ["other"], "entries": {"other": {"enabled": True}}}}),
         encoding="utf-8",
     )
+    gemini_cfg = profile / ".gemini" / "settings.json"
+    gemini_cfg.parent.mkdir(parents=True)
+    gemini_original = {
+        "theme": "dark",
+        "hooks": {
+            "BeforeTool": [
+                {
+                    "matcher": "write_file",
+                    "hooks": [{"type": "command", "command": "/usr/bin/gemini-other"}],
+                }
+            ]
+        },
+    }
+    gemini_bytes = (json.dumps(gemini_original, indent=4) + "\n").encode()
+    gemini_cfg.write_bytes(gemini_bytes)
 
     r = run_cli(["protect", "--wizard", "--profile", str(profile), "--client", "all"], env=env)
     check(
-        "wizard installs all four native clients in a disposable profile",
+        "wizard installs all native clients in a disposable profile",
         r.returncode == 0
         and all(
             (profile / rel).exists()
@@ -89,6 +104,10 @@ with tempfile.TemporaryDirectory() as td:
                 ".codex/hooks.json",
                 ".cursor/hooks.json",
                 ".openclaw/openclaw.json",
+                ".omp/agent/extensions/repobeagle.js",
+                ".config/opencode/plugins/repobeagle.js",
+                ".pi/agent/extensions/repobeagle.js",
+                ".gemini/settings.json",
             )
         ),
         (r.returncode, r.stdout, r.stderr),
@@ -134,6 +153,23 @@ with tempfile.TemporaryDirectory() as td:
     plugin_dir = profile / ".openclaw" / "plugins" / "repobeagle"
     plugin_manifest = json.loads((plugin_dir / "openclaw.plugin.json").read_text())
     index_js = (plugin_dir / "index.mjs").read_text()
+    gemini_doc = json.loads(gemini_cfg.read_text())
+    gemini_groups = gemini_doc["hooks"]["BeforeTool"]
+    check(
+        "gemini merge preserves existing settings and hooks",
+        gemini_doc["theme"] == "dark"
+        and any(
+            g.get("matcher") == "write_file"
+            and g["hooks"][0]["command"] == "/usr/bin/gemini-other"
+            for g in gemini_groups
+        )
+        and any(
+            g.get("matcher") == "run_shell_command"
+            and any(product._is_our_handler(h, "gemini") for h in g.get("hooks", []))
+            for g in gemini_groups
+        ),
+        gemini_doc,
+    )
     check(
         "openclaw plugin installs files, enables the entry and preserves existing plugins",
         (plugin_dir / "index.mjs").is_file()
@@ -166,11 +202,13 @@ with tempfile.TemporaryDirectory() as td:
     check(
         "status reports all installed clients with trust notes",
         rs.returncode == 0
-        and set(rows) == {"claude", "codex", "cursor", "openclaw"}
+        and set(rows) == set(product.NATIVE_CLIENTS)
         and all(row["installed"] for row in rows.values())
         and rows["codex"]["trust"] == "host_trust_review_required"
         and rows["claude"]["trust"] == "restart_required"
-        and rows["openclaw"]["trust"] == "plugin_reload_or_restart",
+        and rows["openclaw"]["trust"] == "plugin_reload_or_restart"
+        and rows["gemini"]["trust"] == "restart_required"
+        and all(rows[c]["trust"] == "reload_or_restart" for c in product.ADAPTER_CLIENTS),
         (rs.returncode, status_doc),
     )
     rs_text = run_cli(["protect", "--status", "--profile", str(profile)], env=env)
@@ -219,8 +257,16 @@ with tempfile.TemporaryDirectory() as td:
         restored_openclaw,
     )
     check(
-        "rollback removes manifest and backup directory",
-        not (profile / ".repobeagle-protect").exists(),
+        "gemini rollback restores original bytes exactly",
+        gemini_cfg.read_bytes() == gemini_bytes,
+        gemini_cfg.read_text(),
+    )
+    check(
+        "rollback removes generated adapter files and manifest directory",
+        not (profile / ".repobeagle-protect").exists()
+        and not (profile / ".omp/agent/extensions/repobeagle.js").exists()
+        and not (profile / ".config/opencode/plugins/repobeagle.js").exists()
+        and not (profile / ".pi/agent/extensions/repobeagle.js").exists(),
         list(profile.iterdir()),
     )
 
@@ -427,6 +473,10 @@ with tempfile.TemporaryDirectory() as td:
         and (out / "claude.json").is_file()
         and (out / "codex.json").is_file()
         and (out / "cursor.json").is_file()
+        and (out / "gemini.json").is_file()
+        and (out / "omp.js").is_file()
+        and (out / "opencode.js").is_file()
+        and (out / "pi.js").is_file()
         and (out / "package.json").is_file()
         and exported_manifest.get("activation", {}).get("onCapabilities") == ["hook"],
         rex.stderr,

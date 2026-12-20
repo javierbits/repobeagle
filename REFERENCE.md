@@ -242,13 +242,15 @@ repobeagle map <git-url | local-dir | --report r.json> [--strict|--relaxed] [--n
 repobeagle web <http(s):// | file://> [--assets N] [--json out.json]
 repobeagle mcp [--verdict-cache DIR --verdict-key FILE]
 repobeagle scan-worker [--max-requests N]
-repobeagle protect [--out NEW_DIR | --hook CLIENT | (--wizard|--install|--status|--rollback) --profile DIR [--client CLIENT ...] [--json]]
+repobeagle protect [--out NEW_DIR | --hook CLIENT|generic | (--wizard|--install|--status|--rollback) --profile DIR [--client CLIENT ...] [--json]]
 repobeagle db [--update] [dir]
 repobeagle --version | version
 repobeagle --list-personas
 repobeagle doctor [--json]
 repobeagle update [--check]
 ```
+
+`repobeagle protect` discovers client executables on PATH, exports templates (`--out NEW_DIR`) or installs/status/rolls back native pre-execution guards in an explicit profile (`--profile DIR`). Clients are Claude Code, Codex, Cursor, OpenClaw, OMP (oh-my-pi), OpenCode, Pi and Gemini CLI. Generated OMP/OpenCode/Pi JavaScript adapters and the Gemini `BeforeTool` hook fail closed on malformed input, spawn errors, non-zero exits, timeouts and invalid output; they guard only recognized shell tool names and are not isolation. `--hook CLIENT` reads one JSON event on stdin in the client's native shape; `--hook generic` returns `{"decision":"allow"}` or `{"decision":"deny","reason":"..."}` for other clients. See [protection](docs/protection.md) for paths, upstream interfaces, generic integration and limits.
 
 ### Target shorthand and plain-English output
 
