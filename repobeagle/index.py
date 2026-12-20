@@ -183,9 +183,8 @@ def _index_mode(target, local):
     host = (urllib.parse.urlsplit(str(target or "")).hostname or "").lower()
     if host == "huggingface.co" or host.endswith(".huggingface.co"):
         return "huggingface"
-    if (
-        host in ("modelscope.ai", "modelscope.cn")
-        or host.endswith((".modelscope.ai", ".modelscope.cn"))
+    if host in ("modelscope.ai", "modelscope.cn") or host.endswith(
+        (".modelscope.ai", ".modelscope.cn")
     ):
         return "modelscope"
     return "github"

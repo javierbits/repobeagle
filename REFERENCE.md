@@ -411,11 +411,15 @@ records `meta.scan_options`, `meta.index.mode` (`github`/`huggingface`),
 `scanned_repo`/`scanned_sha` and `image_ref`/`image_digest` evidence, resolves
 Hugging Face entries to an immutable SHA and pins the scan to it, and signs every
 published report with the same official workflow identity (`index.yml` scans
-`tools/index-huggingface.txt` with `--sign` and verifies all reports before
-deploying). Old reports without the required evidence are refreshed on the next
-index build, and stale GitHub reports refresh by age while static model entries
-avoid unnecessary rescans. Existing signed files are never replaced unless a new
-report is signed successfully.
+`tools/index-repos.txt`, `tools/index-huggingface.txt` and
+`tools/index-modelscope.txt` with `--sign` and verifies all reports before
+deploying). The workflow runs scans in the signed release image pinned by digest
+and verifies the host OSV scanner download against `checksums.txt`. Old reports
+without the required evidence are refreshed on the next index build. Stale GitHub
+and Hugging Face reports refresh by age, including when the pinned image digest
+changes; ModelScope entries stay static and are only rescanned when their
+revision or compatibility inputs change. Existing signed files are never replaced
+unless a new report is signed successfully.
 
 Every report carries `meta.provenance` (`source`: `index`, `local-cache` or
 `live`; `verified`, `verification`, `signer_identity`, `issuer`, `index_url`,
@@ -443,10 +447,11 @@ prints the details. Example `meta.provenance` from a live scan:
 
 `repobeagle index` resolves curated GitHub and model repository entries. It reuses
 eligible signed results when revision, scanner, ruleset, profile, scan options,
-image identity and freshness still match. GitHub entries refresh when their signed
-report is older than `BEAGLE_INDEX_MAX_AGE_SECONDS`; model entries keep reuse for an
-unchanged revision to avoid unnecessary scans. Existing signed files are preserved
-unless a new scan signs successfully.
+image identity and freshness still match. GitHub and Hugging Face entries refresh
+when their signed report is older than `BEAGLE_INDEX_MAX_AGE_SECONDS` or when the
+pinned image digest changes; ModelScope entries stay static and keep reuse for an
+unchanged revision to avoid unnecessary rescans. Existing signed files are
+preserved unless a new scan signs successfully.
 Each repository has a latest page and a history of per-revision pages linked to
 raw reports. The filter also accepts commit IDs, rules, capabilities and network
 destinations. Coverage describes source inspection. Changes in rules or tools can

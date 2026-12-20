@@ -24,7 +24,7 @@ from repobeagle import cli, index, index_lookup
 from repobeagle.core import VERSION
 from repobeagle.rules.privacy import RULESET
 from repobeagle.rules.version import RULESET_VERSION
-from repobeagle.targets import huggingface_slug, resolve_scan_target
+from repobeagle.targets import resolve_scan_target
 
 fail = 0
 
@@ -291,6 +291,7 @@ except index_lookup.IndexLookupError:
     redirect_rejected = True
 check("redirected public response is rejected", redirect_rejected)
 
+
 # --- Hugging Face model provider checks -----------------------------------------------------
 def hf_payload(**overrides):
     doc = {
@@ -400,9 +401,7 @@ try:
         "b" * 40,
         timeout=2.0,
         fetch_json=lambda url, *, timeout: (
-            hf_payload()
-            if url.endswith("/api/models/owner/model")
-            else hf_payload(sha="c" * 40)
+            hf_payload() if url.endswith("/api/models/owner/model") else hf_payload(sha="c" * 40)
         ),
     )
     hf_revision_mismatch_rejected = False
@@ -452,9 +451,7 @@ class _HFOpen:
         return _HFResponse(req.full_url)
 
 
-with mock.patch.dict(
-    os.environ, {"HF_TOKEN": "hf_secret", "HUGGING_FACE_HUB_TOKEN": "hf_secret"}
-):
+with mock.patch.dict(os.environ, {"HF_TOKEN": "hf_secret", "HUGGING_FACE_HUB_TOKEN": "hf_secret"}):
     with mock.patch("urllib.request.build_opener", return_value=_HFOpen()):
         index_lookup.confirm_hf_public_and_resolve("owner/model", None, timeout=1.0)
 hf_url, hf_headers, _ = seen_hf_requests[-1]
@@ -791,8 +788,7 @@ with tempfile.TemporaryDirectory() as td:
             )
             check(
                 "GitHub lookup does not reuse a Hugging Face cache entry for the same slug and SHA",
-                cross.get("ok") is False
-                and "public index disabled" in str(cross.get("reason")),
+                cross.get("ok") is False and "public index disabled" in str(cross.get("reason")),
                 cross,
             )
             before_hf_cache_verify = len(verify_calls)
@@ -839,7 +835,7 @@ with tempfile.TemporaryDirectory() as td:
                     timeout=3.0,
                     now=now,
                     fetch_json=lambda url, *, timeout, payload=payload: payload,
-                    fetch_bytes=lambda *a, **k: hf_fetch.append(a) or b"{}",
+                    fetch_bytes=lambda *a, _hf_fetch=hf_fetch, **k: _hf_fetch.append(a) or b"{}",
                     verify_fn=verify_true,
                 )
                 check(
@@ -1506,9 +1502,7 @@ with tempfile.TemporaryDirectory() as td:
         str(hf_out_json),
     )
     with (
-        mock.patch(
-            "repobeagle.index_lookup.lookup_huggingface_index", side_effect=fake_hf_lookup
-        ),
+        mock.patch("repobeagle.index_lookup.lookup_huggingface_index", side_effect=fake_hf_lookup),
         mock.patch(
             "repobeagle.index_lookup.lookup_github_index",
             side_effect=AssertionError("GitHub lookup called for HF target"),
