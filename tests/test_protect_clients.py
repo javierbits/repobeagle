@@ -449,21 +449,27 @@ with tempfile.TemporaryDirectory() as td:
         other,
     )
 
-    # Later user edits survive rollback; untouched generated files are removed.
+    # Later user edits survive rollback; untouched generated files are removed,
+    # rollback exits nonzero with a drift diagnostic and keeps the edited entry.
     omp_file = profile / ".omp" / "agent" / "extensions" / "repobeagle.js"
     omp_file.write_text(omp_file.read_text() + "// user edit\n", encoding="utf-8")
     rb = run_cli(["protect", "--rollback", "--profile", str(profile)], env=env)
+    rb_manifest = json.loads(
+        (profile / ".repobeagle-protect" / "manifest.json").read_text(encoding="utf-8")
+    )
     check(
-        "rollback removes untouched adapters, restores Gemini bytes and preserves edits",
-        rb.returncode == 0
+        "rollback preserves edits, exits 1 with drift, removes other hooks and keeps edited manifest",
+        rb.returncode == 1
+        and "drift" in rb.stderr
+        and "omp" in rb.stderr
         and omp_file.read_text().endswith("// user edit\n")
         and not (profile / ".config/opencode/plugins/repobeagle.js").exists()
         and not (profile / ".pi/agent/extensions/repobeagle.js").exists()
         and gemini_cfg.read_bytes() == gemini_bytes
         and (profile / ".omp/agent/extensions/notes.txt").read_text() == "keep\n"
         and opencode_cfg.read_text() == '{"theme":"dark"}\n'
-        and not (profile / ".repobeagle-protect").exists(),
-        (rb.returncode, rb.stdout, rb.stderr),
+        and set(rb_manifest.get("clients", {})) == {"omp"},
+        (rb.returncode, rb.stdout, rb.stderr, rb_manifest),
     )
 
     # Pre-existing unrelated adapter files are refused without modification.

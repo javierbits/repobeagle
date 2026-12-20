@@ -667,9 +667,7 @@ def _install_adapter(profile, client, exe, manifest):
     if existed and prior_entry is not None:
         expected = prior_entry.get("file_sha256")
         if not isinstance(expected, str) or not expected:
-            raise ProtectError(
-                f"{rel} exists without a recorded checksum; refusing to overwrite"
-            )
+            raise ProtectError(f"{rel} exists without a recorded checksum; refusing to overwrite")
         try:
             actual = hashlib.sha256(path.read_bytes()).hexdigest()
         except OSError as ex:

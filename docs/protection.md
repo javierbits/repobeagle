@@ -94,6 +94,9 @@ executable, and the host-specific trust/restart step. `--rollback` removes only
 RepoBeagle's hook entries, plugin files and generated adapter files, restores the
 original bytes when no other edits happened, and preserves later user edits. An
 edited adapter file is preserved; an unmodified generated adapter is removed.
+When rollback preserves a drifted adapter, it reports the drift and exits nonzero
+so the preserved file and remaining manifest entry can be reviewed or removed
+manually; unrelated hooks and clients are still rolled back.
 Commands wrapped as `repobeagle run --consumer -- <runner>` pass through so
 developers can use the supported consumer path; direct literal acquisition
 commands are denied. The hook handler reads JSON only and never executes or

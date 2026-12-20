@@ -147,9 +147,7 @@ with tempfile.TemporaryDirectory() as td:
     entry = product.install_client(redirect, "omp", EXE, manifest)
     manifest["clients"]["omp"] = entry
     other = redirect / "victim.js"
-    other.write_bytes(
-        (redirect / product.NATIVE_CONFIG_PATHS["omp"]).read_bytes()
-    )
+    other.write_bytes((redirect / product.NATIVE_CONFIG_PATHS["omp"]).read_bytes())
     redirected = dict(entry, config="victim.js")
     issues = product.rollback_client(redirect, "omp", redirected)
     check(
@@ -192,8 +190,7 @@ with tempfile.TemporaryDirectory() as td:
         raises_protect(
             lambda: product.install_client(gemini_parent, "gemini", EXE, {"clients": {}})
         )
-        and (gemini_outside / "settings.json").read_text(encoding="utf-8")
-        == '{"keep": true}\n',
+        and (gemini_outside / "settings.json").read_text(encoding="utf-8") == '{"keep": true}\n',
     )
 
     gemini_leaf = td / "gemini-leaf"
@@ -203,9 +200,7 @@ with tempfile.TemporaryDirectory() as td:
     (gemini_leaf / ".gemini" / "settings.json").symlink_to(gemini_target)
     check(
         "gemini install refuses symlink leaf",
-        raises_protect(
-            lambda: product.install_client(gemini_leaf, "gemini", EXE, {"clients": {}})
-        )
+        raises_protect(lambda: product.install_client(gemini_leaf, "gemini", EXE, {"clients": {}}))
         and gemini_target.read_text(encoding="utf-8") == '{"keep": true}\n',
     )
 
