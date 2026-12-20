@@ -5,6 +5,7 @@ import re
 import shutil
 import signal
 import sys
+import textwrap
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -791,6 +792,787 @@ def banner(use_color):
     return "\n".join(rows) + "\n"
 
 
+def _use_unicode_output():
+    if str(os.environ.get("BEAGLE_ASCII", "")).strip().lower() in ("1", "true", "yes", "on"):
+        return False
+    enc = (getattr(sys.stdout, "encoding", None) or "").lower()
+    return "utf" in enc
+
+
+def _duration_text(seconds):
+    try:
+        value = float(seconds)
+    except (TypeError, ValueError):
+        return ""
+    if value < 0:
+        return ""
+    if value < 1:
+        return f"{round(value * 1000)} ms"
+    return f"{value:.1f} s"
+
+
+def _age_text(seconds):
+    if seconds is None:
+        return "age unknown"
+    try:
+        value = float(seconds)
+    except (TypeError, ValueError):
+        return "age unknown"
+    if value < 0:
+        return "future timestamp"
+    if value < 60:
+        return "just now"
+    if value < 3600:
+        return f"{int(value // 60)}m old"
+    if value < 86400:
+        return f"{int(value // 3600)}h old"
+    return f"{int(value // 86400)}d old"
+
+
+def _short_revision(value):
+    text = str(value or "")
+    if text.startswith("sha256:"):
+        return "sha256:" + text[7:19] + ("…" if len(text) > 19 else "")
+    return text[:12] + ("…" if len(text) > 12 else "")
+
+
+def _provenance_bits(meta):
+    prov = meta.get("provenance") if isinstance(meta.get("provenance"), dict) else {}
+    if not prov:
+        return []
+    source = str(prov.get("source") or "live")
+    labels = {
+        "index": "signed public index (cosign verified)",
+        "local-cache": "local verified index cache (cosign verified)",
+        "live": "live scan (not signed)",
+    }
+    bits = [labels.get(source, source)]
+    if source in ("index", "local-cache"):
+        if prov.get("scanned_at"):
+            bits.append(f"scanned {_age_text(prov.get('age_seconds'))}")
+        if prov.get("lookup_seconds") is not None:
+            bits.append(f"lookup {_duration_text(prov.get('lookup_seconds'))}")
+    if source == "live" and (prov.get("analysis_cache") or prov.get("cache")) == "hit":
+        bits.append("analysis cache hit")
+    revision = str(prov.get("revision") or "")
+    if revision:
+        bits.append("rev " + _short_revision(revision))
+    if source == "live" and isinstance(prov.get("index_attempt"), dict):
+        attempt = prov["index_attempt"]
+        if attempt.get("eligible") is True and attempt.get("reason"):
+            bits.append(f"index unavailable: {attempt['reason']}")
+    return bits
+
+
+def render_provenance(meta, use_color, *, verbose=False, width=None):
+    C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
+    bits = _provenance_bits(meta)
+    if not bits:
+        return
+    line = "Provenance · " + " · ".join(bits)
+    if width:
+        for part in textwrap.wrap(line, width=max(20, int(width)), break_long_words=False) or [
+            line
+        ]:
+            print(C("2", part))
+    else:
+        print(C("2", line))
+    if not verbose:
+        return
+    prov = meta.get("provenance") if isinstance(meta.get("provenance"), dict) else {}
+    if not prov:
+        return
+    detail = [
+        ("source", prov.get("source")),
+        ("verification", prov.get("verification")),
+        ("signer identity", prov.get("signer_identity")),
+        ("issuer", prov.get("issuer")),
+        ("index URL", prov.get("index_url")),
+        ("report sha256", prov.get("report_sha256")),
+        ("bundle sha256", prov.get("bundle_sha256")),
+        ("verified at", prov.get("verified_at")),
+        ("fetched at", prov.get("fetched_at")),
+        ("scanned at", prov.get("scanned_at")),
+        ("age", _age_text(prov.get("age_seconds")) if prov.get("scanned_at") else None),
+        ("revision", prov.get("revision")),
+        (
+            "lookup",
+            _duration_text(prov.get("lookup_seconds"))
+            if prov.get("lookup_seconds") is not None
+            else None,
+        ),
+        (
+            "scan",
+            _duration_text(prov.get("scan_seconds"))
+            if prov.get("scan_seconds") is not None
+            else None,
+        ),
+        (
+            "elapsed",
+            _duration_text(prov.get("elapsed_seconds"))
+            if prov.get("elapsed_seconds") is not None
+            else None,
+        ),
+        ("max age", f"{prov.get('max_age_seconds')}s" if prov.get("max_age_seconds") else None),
+        ("fresh", prov.get("fresh")),
+        ("cache", prov.get("cache")),
+        ("analysis cache", prov.get("analysis_cache")),
+    ]
+    attempt = prov.get("index_attempt") if isinstance(prov.get("index_attempt"), dict) else {}
+    if attempt:
+        detail.append(("index attempt", json.dumps(attempt, sort_keys=True)))
+    for label, value in detail:
+        if value is not None and value != "":
+            print(C("2", f"  {label}: {value}"))
+
+
+def _finding_location(f):
+    return (
+        f"{f.get('file', '?')}:{f.get('line', 0)}" if f.get("line") else str(f.get("file") or "?")
+    )
+
+
+def _compact_why(meta, findings, plain, decision):
+    active = [f for f in findings if isinstance(f, dict) and not f.get("suppressed")]
+    ranked = sorted(
+        active,
+        key=lambda f: (
+            -SEV_ORDER.get(str(f.get("severity")), -1),
+            str(f.get("file") or ""),
+            int(f.get("line") or 0),
+        ),
+    )
+    top = ranked[0] if ranked else None
+    outcome = str((decision or {}).get("outcome") or "")
+    if top and outcome in ("BLOCK", "REVIEW"):
+        context = " ".join(
+            str(f.get(k) or "") for f in ranked[:5] for k in ("title", "meaning", "snippet")
+        ).lower()
+        lifecycle = any(
+            k in context
+            for k in (
+                "postinstall",
+                "preinstall",
+                "lifecycle script",
+                "install script",
+                "install hook",
+            )
+        )
+        remote_exec = any(
+            k in context
+            for k in (
+                "download-and-execute",
+                "pipe to shell",
+                "| sh",
+                "| bash",
+                "remote script",
+            )
+        )
+        if lifecycle and remote_exec:
+            name = (
+                "postinstall"
+                if "postinstall" in context
+                else ("preinstall" if "preinstall" in context else "install")
+            )
+            return f"The npm {name} script runs automatically on install and pipes a remote script to a shell."
+        meaning = str(top.get("meaning") or "").strip()
+        title = str(top.get("title") or "").strip()
+        if meaning and not re.match(r"^(this|it|npm runs this|it runs)\b", meaning, re.I):
+            return meaning
+        if title:
+            return title
+    return str(plain.get("summary") or "")
+
+
+def _recommendation(findings, decision, plain):
+    outcome = str((decision or {}).get("outcome") or "")
+    active = [f for f in findings if isinstance(f, dict) and not f.get("suppressed")]
+    ranked = sorted(
+        active,
+        key=lambda f: (
+            -SEV_ORDER.get(str(f.get("severity")), -1),
+            str(f.get("file") or ""),
+            int(f.get("line") or 0),
+        ),
+    )
+    top_text = " ".join(
+        str(f.get(k) or "") for f in ranked[:3] for k in ("title", "meaning")
+    ).lower()
+    top_rem = str(ranked[0].get("remediation") or "").strip() if ranked else ""
+    if outcome == "BLOCK":
+        if any(
+            k in top_text for k in ("install", "postinstall", "preinstall", "lifecycle", "hook")
+        ):
+            return "Review the installation script before proceeding."
+        return "Review the blocking findings before proceeding."
+    if outcome in ("REVIEW", "INSUFFICIENT"):
+        return str(
+            (decision or {}).get("next_step") or plain.get("remediation") or top_rem or ""
+        ).strip()
+    return str(plain.get("remediation") or top_rem or "").strip()
+
+
+def _object_label(node):
+    if not isinstance(node, dict):
+        return ""
+    raw_attrs = node.get("attrs")
+    attrs: dict[str, Any] = raw_attrs if isinstance(raw_attrs, dict) else {}
+    value = str(attrs.get("value") or "").strip()
+    label = str(node.get("label") or "").strip()
+    typ = str(node.get("type") or "")
+    if typ == "resource":
+        if (
+            value.startswith((".ssh", ".aws", ".gnupg", ".env", ".npmrc", ".netrc", ".pypirc"))
+            or "id_rsa" in value
+        ):
+            return f"credentials ({value})" if value else "credentials"
+        return value or label
+    if typ == "external_destination":
+        return value or label
+    if typ == "action":
+        return label or value
+    return value or label
+
+
+def _split_tree_segment(segment):
+    segment = segment.strip()
+    if " " not in segment:
+        return segment, ""
+    head, tail = segment.split(" ", 1)
+    if re.match(r"^[^:]+:\d+$", head) or "/" in head or "." in head:
+        return head, tail
+    return "", segment
+
+
+def _compact_tree(meta, findings, decision):
+    """Return (depth, label) evidence tree entries from existing graph paths only."""
+    raw_caps = meta.get("capabilities")
+    caps: dict[str, Any] = raw_caps if isinstance(raw_caps, dict) else {}
+    raw_explanations = caps.get("explanations")
+    explanations: dict[str, Any] = raw_explanations if isinstance(raw_explanations, dict) else {}
+    candidates = []
+    for kind, paths in explanations.items():
+        if not isinstance(paths, list):
+            continue
+        for path in paths:
+            if (
+                isinstance(path, dict)
+                and isinstance(path.get("path"), list)
+                and len(path["path"]) > 1
+            ):
+                candidates.append((len(path["path"]), str(kind), path))
+    candidates.sort(key=lambda item: (-item[0], item[1]))
+    entries = []
+    if candidates:
+        path = candidates[0][2]["path"]
+        for i, part in enumerate(path[1:], 1):
+            if not isinstance(part, dict):
+                break
+            raw_edge = part.get("edge")
+            edge: dict[str, Any] = raw_edge if isinstance(raw_edge, dict) else {}
+            raw_node = part.get("node")
+            node: dict[str, Any] = raw_node if isinstance(raw_node, dict) else {}
+            raw_span = edge.get("span")
+            span: dict[str, Any] = raw_span if isinstance(raw_span, dict) else {}
+            loc = (
+                f"{span.get('file', '?')}:{span.get('line', '?')}"
+                if span.get("line")
+                else str(span.get("file") or "")
+            )
+            action = " ".join(
+                x
+                for x in (
+                    str(edge.get("type") or ""),
+                    f"[{edge.get('evidence')}]" if edge.get("evidence") else "",
+                )
+                if x
+            )
+            label = f"{loc} {action}".strip()
+            if i == len(path) - 1:
+                obj = _object_label(node)
+                if obj and obj not in label:
+                    label += f" {obj}"
+                confidence = str(edge.get("confidence") or "")
+                if confidence:
+                    label += f" · {confidence} confidence"
+            entries.append((i - 1, label))
+        return entries
+    lines = list(_behaviour_lines(caps))
+    if lines:
+        line = lines[0]
+        confidence = ""
+        if " · " in line:
+            body, confidence = line.rsplit(" · ", 1)
+            confidence = " · " + confidence
+        else:
+            body = line
+        parts = [p.strip() for p in body.split(" → ") if p.strip()]
+        for depth, part in enumerate(parts):
+            loc, action = _split_tree_segment(part)
+            label = f"{loc} {action}" if loc and action else (loc or action)
+            if depth == len(parts) - 1 and confidence:
+                label += confidence
+            entries.append((depth, label))
+        return entries
+    active = [f for f in findings if isinstance(f, dict) and not f.get("suppressed")]
+    chosen = []
+    by_id = {_plain_evidence_id(f, i): f for i, f in enumerate(active)}
+    for eid in (decision or {}).get("decisive_evidence_ids") or []:
+        f = by_id.get(str(eid))
+        if f is not None and f not in chosen:
+            chosen.append(f)
+    if not chosen:
+        chosen = sorted(
+            active,
+            key=lambda f: (
+                -SEV_ORDER.get(str(f.get("severity")), -1),
+                str(f.get("file") or ""),
+                int(f.get("line") or 0),
+            ),
+        )
+    for f in chosen[:1]:
+        loc = _finding_location(f)
+        tier = f" [{f.get('evidence')}]" if f.get("evidence") else ""
+        entries.append((0, loc))
+        entries.append((1, f"{f.get('title') or _rule_of(f)}{tier}"))
+    return entries
+
+
+def _risk_categories(meta, findings):
+    active = [
+        f
+        for f in findings
+        if isinstance(f, dict)
+        and not f.get("suppressed")
+        and str(f.get("severity") or "") in ("critical", "high", "medium", "low")
+    ]
+    caps = meta.get("capabilities") if isinstance(meta.get("capabilities"), dict) else {}
+    cats = []
+
+    def add(label):
+        if label not in cats:
+            cats.append(label)
+
+    for f in active:
+        text = " ".join(str(f.get(k) or "") for k in ("rule", "title", "meaning")).lower()
+        if any(
+            k in text
+            for k in (
+                "secret",
+                "credential",
+                "ssh",
+                "id_rsa",
+                ".env",
+                "wallet",
+                "token",
+                "password",
+                "private key",
+                "api key",
+            )
+        ):
+            add("Credential access")
+        if any(
+            k in text
+            for k in (
+                "postinstall",
+                "preinstall",
+                "lifecycle",
+                "install script",
+                "install hook",
+                "download-and-execute",
+                "pipe to shell",
+                "subprocess",
+                "os.system",
+                "child_process",
+                "eval(",
+                "exec(",
+                "automatic",
+            )
+        ):
+            add("Automatic execution")
+        if any(
+            k in text
+            for k in (
+                "network",
+                "remote",
+                "http://",
+                "https://",
+                "telemetry",
+                "tracker",
+                "upload",
+                "exfil",
+                "curl",
+                "wget",
+                "socket",
+            )
+        ):
+            add("External communication")
+        if any(
+            k in text
+            for k in (
+                "privacy",
+                "pii",
+                "personal data",
+                "cookie-write",
+                "cookie-flags",
+                "tracking",
+                "analytics",
+                "telemetry",
+                "third-party",
+                "data collection",
+            )
+        ):
+            add("Data collection / privacy")
+        if any(
+            k in text
+            for k in (
+                "vulnerab",
+                "dependency-confusion",
+                "malicious package",
+                "osv",
+                "cve-",
+                "dependency",
+            )
+        ):
+            add("Dependency risk")
+        if any(
+            k in text
+            for k in (
+                "unpinned",
+                "provenance",
+                "attestation",
+                "signature",
+                "release-drift",
+                "supply-chain",
+            )
+        ):
+            add("Supply-chain integrity")
+        if any(
+            k in text for k in ("prompt", "instruction", "agent", "skill", "mcp", "tool poisoning")
+        ):
+            add("Agent instruction risk")
+        if any(k in text for k in ("write", "delete", "overwrite", "filesystem", "file system")):
+            add("Filesystem changes")
+    network = [
+        e
+        for e in (caps.get("network") or [])
+        if isinstance(e, dict) and not e.get("doc") and not e.get("test")
+    ]
+    if network:
+        add("External communication")
+    fs = [
+        e
+        for e in (caps.get("filesystem") or [])
+        if isinstance(e, dict) and not e.get("doc") and not e.get("test")
+    ]
+    if fs:
+        add("Credential access")
+    procs = [
+        e
+        for e in (caps.get("processes") or [])
+        if isinstance(e, dict) and not e.get("doc") and not e.get("test")
+    ]
+    if procs:
+        add("Automatic execution")
+    if not cats and active:
+        add("Findings need review")
+    return cats[:5]
+
+
+def render_scan_report(
+    meta,
+    findings,
+    v,
+    why,
+    counts,
+    notes,
+    ai,
+    use_color,
+    maxn=40,
+    min_sev="info",
+    group_by=None,
+    verbose=False,
+    max_compact=10,
+):
+    """Default scan console output: compact, task-oriented and phone-width friendly.
+
+    ``verbose=True`` delegates to the full technical renderer. JSON, exit codes,
+    findings and verdicts are unchanged.
+    """
+    if verbose:
+        render_report(
+            meta,
+            findings,
+            v,
+            why,
+            counts,
+            notes,
+            ai,
+            use_color,
+            maxn,
+            min_sev,
+            group_by=group_by,
+            verbose=True,
+        )
+        return
+    C = (lambda code, s: f"\033[{code}m{s}\033[0m") if use_color else (lambda code, s: s)
+    unicode = _use_unicode_output()
+    dog = "🐕" if unicode else "[dog]"
+    sym = {
+        "BLOCK": "✗",
+        "REVIEW": "!",
+        "ALLOW": "✓",
+        "INSUFFICIENT": "?",
+        "RED": "✗",
+        "YELLOW": "!",
+        "GREEN": "✓",
+    }
+    if not unicode:
+        sym = {
+            "BLOCK": "[x]",
+            "REVIEW": "[!]",
+            "ALLOW": "[ok]",
+            "INSUFFICIENT": "[?]",
+            "RED": "[x]",
+            "YELLOW": "[!]",
+            "GREEN": "[ok]",
+        }
+    bullet = "•" if unicode else "-"
+    tree_mark = "└─" if unicode else "\\--"
+    width = max(20, min(100, shutil.get_terminal_size((80, 24)).columns))
+
+    def emit(text, indent=""):
+        text = str(text or "").strip()
+        if not text:
+            return
+        avail = max(8, width - len(indent))
+        for part in textwrap.wrap(
+            text, width=avail, break_long_words=True, break_on_hyphens=True
+        ) or [""]:
+            print(indent + part)
+
+    def emit_tree(depth, label):
+        base = "  " + "  " * depth
+        marker = (tree_mark + " ") if depth > 0 else ""
+        avail = max(8, width - len(base) - len(marker))
+        parts = textwrap.wrap(
+            str(label), width=avail, break_long_words=True, break_on_hyphens=True
+        ) or [""]
+        print(base + marker + parts[0])
+        for part in parts[1:]:
+            print(base + " " * len(marker) + part)
+
+    safety = safety_block({"meta": meta})
+    problem = safety_schema_problem({"meta": meta}) if safety else None
+    enforced = bool(safety and not problem and safety.get("enforcement") == "enforced")
+    action = str(safety.get("requested_action") or "") if safety else ""
+    decisions = dict(safety_decisions({"meta": meta}))
+    decision = decisions.get(action) if enforced else {}
+    outcome = _outcome_label(decision.get("outcome")) if decision else ""
+    plain = plain_assessment(meta, findings, v, why, counts)
+    fast = (
+        ((meta.get("tiers") or {}).get("mode") == "fast")
+        if isinstance(meta.get("tiers"), dict)
+        else False
+    )
+    label = f"FAST · {v}" if fast else str(v)
+    partial = " (partial)" if meta.get("complete") is False else ""
+
+    print()
+    print(C("1", f"{dog} RepoBeagle {VERSION}"))
+    emit(str(meta.get("target", "?")), "  ")
+    render_provenance(meta, use_color, verbose=False, width=width)
+
+    action_words = {
+        "install": "INSTALLATION",
+        "execute": "EXECUTION",
+        "download": "DOWNLOAD",
+        "extract": "EXTRACTION",
+        "open": "OPENING",
+        "load": "LOADING",
+        "inspect-isolated": "ISOLATED INSPECTION",
+    }
+    if enforced and outcome in ("ALLOW", "REVIEW", "BLOCK", "INSUFFICIENT"):
+        print()
+        code = {"BLOCK": "1;31", "REVIEW": "1;33", "ALLOW": "1;32", "INSUFFICIENT": "1;33"}.get(
+            outcome, "1"
+        )
+        word = action_words.get(action, action.upper())
+        verdict_line = (
+            f"{sym.get(outcome, '?')} {outcome} {word}"
+            if outcome != "INSUFFICIENT"
+            else f"{sym['INSUFFICIENT']} INSUFFICIENT EVIDENCE FOR {word}"
+        )
+        emit(C(code, verdict_line))
+    else:
+        code = {"RED": "1;31", "YELLOW": "1;33", "GREEN": "1;32"}.get(str(v), "1")
+        phrase = {"RED": "DO NOT RUN", "YELLOW": "REVIEW", "GREEN": "NO BLOCKING FINDINGS"}.get(
+            str(v), "UNKNOWN"
+        )
+        print()
+        emit(C(code, f"{sym.get(str(v), '?')} {label} — {phrase}"))
+
+    why_text = _compact_why(meta, findings, plain, decision)
+    if why_text:
+        emit(why_text, "  ")
+    judge = meta.get("judge")
+    if isinstance(judge, dict) and judge.get("status") in (
+        "block",
+        "review",
+        "invalid",
+        "unavailable",
+        "skipped",
+    ):
+        reason_codes = {str(x) for x in (decision or {}).get("reason_codes") or []}
+        suffix = " (JUDGE_BLOCK)" if "JUDGE_BLOCK" in reason_codes else ""
+        emit(f"Action judge — {judge['status']}{suffix}", "  ")
+    demoted_meta = meta.get("ai_demoted") if isinstance(meta.get("ai_demoted"), dict) else {}
+    demoted_count = int(demoted_meta.get("findings") or 0)
+    if demoted_count:
+        demoted = next(
+            (
+                f
+                for f in findings
+                if isinstance(f, dict) and f.get("ai_demoted") and isinstance(f.get("ai"), dict)
+            ),
+            None,
+        )
+        detail = ""
+        if demoted is not None:
+            ai_meta = demoted.get("ai") or {}
+            detail = (
+                f" (ai: {ai_meta.get('classification', '?')} "
+                f"(demoted from {ai_meta.get('original_severity', '?')}))"
+            )
+        emit(f"AI demotion: {demoted_count} finding(s) lowered to info{detail}", "  ")
+    if meta.get("complete") is False:
+        emit("Partial scan: incomplete analysis; GREEN is unproven.", "  ")
+    tools = meta.get("tools") if isinstance(meta.get("tools"), dict) else {}
+    failed_scanners = sorted(
+        name
+        for name, entry in tools.items()
+        if isinstance(entry, dict) and entry.get("ok") is False
+    )
+    if failed_scanners:
+        emit("Scanners unavailable/failed: " + ", ".join(failed_scanners), "  ")
+    if (meta.get("coverage") or {}).get("files_scanned") == 0:
+        emit("No source files inspected. Risk color alone cannot authorize use.", "  ")
+    scope = meta.get("scope") if isinstance(meta.get("scope"), dict) else {}
+    if scope.get("scope") == "changed":
+        emit(
+            f"scope: changed files only ({scope.get('changed_files')} since {scope.get('since')})",
+            "  ",
+        )
+        emit("pre-existing findings elsewhere are not re-reported", "  ")
+
+    print(C("1", "\nWHAT HAPPENS"))
+    tree = _compact_tree(meta, findings, decision)
+    if tree:
+        for depth, line in tree:
+            emit_tree(depth, line)
+    else:
+        emit("No behaviour path established from static evidence.", "  ")
+
+    print(C("1", "\nRISK"))
+    cats = _risk_categories(meta, findings)
+    if cats:
+        for cat in cats:
+            emit(f"{bullet} {cat}", "  ")
+    else:
+        emit(f"{bullet} No blocking risk categories in the inspected scope", "  ")
+
+    print(C("1", "\nRECOMMENDATION"))
+    active = [
+        f
+        for f in findings
+        if isinstance(f, dict) and not f.get("suppressed") and f.get("severity") in SEV_ORDER
+    ]
+    remediation = _recommendation(findings, decision, plain)
+    if not remediation:
+        remediation = (
+            "No blocking action required; review the findings before relying on this scan."
+        )
+    emit(remediation, "  ")
+    detail_requested = bool(group_by) or str(min_sev) != "info" or int(maxn or 40) >= 10**6
+    if detail_requested:
+        thr = SEV_ORDER.get(str(min_sev), 0)
+        shown_findings = [f for f in active if SEV_ORDER.get(str(f.get("severity")), -1) >= thr]
+        limit = int(maxn or 40) if int(maxn or 40) < 10**6 else 10**6
+        if shown_findings:
+            print()
+            if str(min_sev) != "info":
+                hidden = len(active) - len(shown_findings)
+                emit(
+                    f"printing findings at/above {min_sev} ({hidden} hidden; counts/verdict cover all)",
+                    "  ",
+                )
+            if len(shown_findings) > limit:
+                print(C("1", f"Findings ({len(shown_findings)}, top {limit}):"))
+            else:
+                print(C("1", f"Findings ({len(shown_findings)}):"))
+            if group_by == "owner":
+                groups: dict[str, list[dict[str, Any]]] = {}
+                for f in shown_findings:
+                    groups.setdefault(str(f.get("owner") or "unowned"), []).append(f)
+                shown = 0
+                for owner in sorted(groups, key=lambda o: (o == "unowned", o.lower())):
+                    if shown >= limit:
+                        break
+                    group = groups[owner]
+                    emit(f"Owner {owner} ({len(group)} finding(s))", "  ")
+                    for f in group:
+                        if shown >= limit:
+                            break
+                        emit(
+                            f"{str(f.get('severity', '?')).upper():<8} {_finding_location(f)}  "
+                            f"{f.get('title') or _rule_of(f)}",
+                            "  ",
+                        )
+                        shown += 1
+            else:
+                for f in shown_findings[:limit]:
+                    emit(
+                        f"{str(f.get('severity', '?')).upper():<8} {_finding_location(f)}  "
+                        f"{f.get('title') or _rule_of(f)}",
+                        "  ",
+                    )
+            if len(shown_findings) > limit:
+                emit(f"... {len(shown_findings) - limit} more (use --all or --verbose)", "  ")
+
+    prov = meta.get("provenance") if isinstance(meta.get("provenance"), dict) else {}
+    elapsed = prov.get("elapsed_seconds")
+    if elapsed is None:
+        elapsed = meta.get("seconds")
+    cov = meta.get("coverage") if isinstance(meta.get("coverage"), dict) else {}
+    if cov:
+        emit(
+            f"Coverage: {cov.get('bytes_scanned_pct', '?')}% source bytes "
+            f"({cov.get('files_scanned', '?')}/{cov.get('files_total', '?')} files) · "
+            f"{len(active)} findings · {_duration_text(elapsed)}"
+        )
+        skipped_cov = {
+            k: n for k, n in (cov.get("skipped") or {}).items() if n and k != "unsupported"
+        }
+        unsupported = (cov.get("skipped") or {}).get("unsupported") or 0
+        no_rules = (cov.get("languages") or {}).get("no_rules") or {}
+        if skipped_cov:
+            emit("not read: " + ", ".join(f"{n} {k}" for k, n in skipped_cov.items()), "  ")
+        if unsupported or no_rules:
+            bits = ([f"{unsupported} unsupported extension(s)"] if unsupported else []) + [
+                f"{n} ({c})" for n, c in no_rules.items()
+            ]
+            emit("no language rules for: " + ", ".join(bits), "  ")
+    else:
+        emit(f"{len(active)} findings · {_duration_text(elapsed)}", "  ")
+    if fast:
+        tiers = meta.get("tiers") if isinstance(meta.get("tiers"), dict) else {}
+        emit(f"tier: FAST ({', '.join(tiers.get('skipped') or [])} skipped)")
+    if meta.get("persona"):
+        emit(f"persona: {(meta.get('persona') or {}).get('name')}")
+    vc = {"RED": "1;31", "YELLOW": "1;33", "GREEN": "1;32"}.get(str(v), "1")
+    emit(C(vc, f"VERDICT: {label}{partial}"), "  ")
+
+
 def render_report(
     meta,
     findings,
@@ -814,6 +1596,7 @@ def render_report(
     fast = tiers.get("mode") == "fast"
     label = f"FAST · {v}" if fast else v
     print(C("1", f"\nRepoBeagle {VERSION}  |  {meta['target']}"))
+    render_provenance(meta, use_color, verbose=verbose)
     heading = _decision_heading(meta)
     if heading:
         print(C("1", heading))

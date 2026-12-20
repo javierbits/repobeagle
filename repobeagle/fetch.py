@@ -914,14 +914,16 @@ def _cosign_arch():
     )
 
 
-def _ensure_cosign():
-    """Returns a cosign executable path, installing it to ~/.local/bin on first use."""
+def _ensure_cosign(install=True):
+    """Returns a cosign executable path; installs to ~/.local/bin on first use unless install=False."""
     p = shutil.which("cosign")
     if p:
         return p
     dest = os.path.expanduser("~/.local/bin/cosign")
     if os.path.isfile(dest) and os.access(dest, os.X_OK):
         return dest
+    if not install:
+        return None
     arch = _cosign_arch()
     if not arch:
         return None
@@ -970,14 +972,20 @@ def cosign_sign_blob(report_path, bundle_path, key=None, timeout=180):
 
 
 def cosign_verify_blob(
-    blob_path, bundle_path, identity_regexp=None, issuer=None, key=None, timeout=180
+    blob_path,
+    bundle_path,
+    identity_regexp=None,
+    issuer=None,
+    key=None,
+    timeout=180,
+    ensure_install=True,
 ):
     """Verify a blob against a Sigstore bundle. Returns (ok, detail); installs cosign on first use.
 
     key -> local-key signature (tlog check skipped, as for a key-signed report); otherwise a keyless
     signature whose certificate identity must match `identity_regexp` and come from `issuer`.
     """
-    cosign = _ensure_cosign()
+    cosign = _ensure_cosign(install=ensure_install)
     if not cosign:
         return False, "cosign unavailable (install cosign or run ./install.sh)"
     cmd = [cosign, "verify-blob", "--bundle", str(bundle_path)]
@@ -1019,6 +1027,35 @@ def _local_image_digest(image):
     return (
         "sha256:" + out.split("sha256:", 1)[1] if r.returncode == 0 and "sha256:" in out else None
     )
+
+
+def _docker_image_id(image):
+    """sha256 image ID of an image present locally, or None (never pulls)."""
+    if not shutil.which("docker"):
+        return None
+    try:
+        r = subprocess.run(
+            ["docker", "image", "inspect", image, "--format", "{{.Id}}"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except Exception:
+        return None
+    out = (r.stdout or "").strip()
+    return out if r.returncode == 0 and re.fullmatch(r"sha256:[0-9a-f]{64}", out) else None
+
+
+def local_image_identity(image):
+    """Stable local identity evidence for an image: repo digest when available, else image ID."""
+    repo_digest = _local_image_digest(image)
+    image_id = _docker_image_id(image)
+    return {
+        "image_ref": str(image),
+        "image_digest": repo_digest or image_id,
+        "image_id": image_id,
+        "repo_digest": repo_digest,
+    }
 
 
 WEB_MAX_BYTES = 2_000_000

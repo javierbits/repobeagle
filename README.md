@@ -23,19 +23,30 @@ From this checkout with Python 3.11 or newer, inspect a synthetic npm package.
 python3 -m repobeagle scan tests/fixtures/trap-npm --consumer --action install --no-docker --no-trust --no-osv --no-color
 ```
 
-Expect exit 2; the scanner reads files without running install scripts. Abridged actual output:
+Expect exit 2; the scanner reads files without running install scripts. Actual compact output (`COLUMNS=80`):
 
 ```text
-INSTALL · BLOCK
-  Summary — Do not install: blocking evidence or policy denied it (REQUIRED_CHECK_FAILED).
-  Decisive evidence:
-    - CRITICAL Code reads secrets/credentials near a network call (scripts/setup.js:5) [static]
-    - HIGH Download-and-execute (pipe to shell) (package.json:8) [static]
-    - CRITICAL npm lifecycle script 'postinstall' runs automatically on install (package.json:8) [static]
-  Confidence — medium: 100.0% of source bytes covered; 3/3 files inspected; tool(s) unavailable or failed: guarddog, semgrep; strongest evidence: static
-  What to do — Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.
-  VERDICT: RED    2 critical / 1 high findings, e.g. npm lifecycle script 'postinstall' runs automatically on install (package.json:8)
+🐕 RepoBeagle 1.206.0
+  tests/fixtures/trap-npm
+Provenance · live scan (not signed) · rev sha256:294acc665c67…
+✗ BLOCK INSTALLATION
+  The npm postinstall script runs automatically on install and pipes a remote
+  script to a shell.
+  Scanners unavailable/failed: guarddog, semgrep
+WHAT HAPPENS
+  package.json:8 invokes [declared]
+    └─ scripts/setup.js:5 reads [inferred] credentials (.ssh/) · high confidence
+RISK
+  • Automatic execution
+  • Credential access
+  • External communication
+RECOMMENDATION
+  Review the installation script before proceeding.
+Coverage: 100.0% source bytes (3/3 files) · 3 findings · 29 ms
+  VERDICT: RED
 ```
+
+`--verbose` restores the full technical report (ledger, all action decisions, detailed findings, confidence and `What to do`).
 
 For consumer scans, **ALLOW** (0) applies only to the requested action and its conditions. **REVIEW** (1) requires a decision, **BLOCK** (2) stops the action, **INSUFFICIENT** (3) means evidence is missing, and exit 4 indicates an error. Treat risk colors as a separate summary; even a GREEN scan can lack installation evidence.
 
@@ -81,7 +92,8 @@ On these fixtures, the first scan exits 2, the second exits 1, `diff` exits 1 (a
 
 - Scan targets (`scan`, `privacy`, `map`, `run --repo`, `batch`): `owner/repo`, `github:owner/repo`, GitHub URLs, `hf:owner/model`, or a local path. A local `owner/repo` is ambiguous; use `./owner/repo` or `github:owner/repo`. See [target shorthand](REFERENCE.md#target-shorthand-and-plain-english-output).
 - Get targets (`get`): `npm:pkg@version`, `pypi:pkg==version`, `hf:owner/model`, `docker:registry/repo:tag`, `oci:registry/repo:tag` or `github:owner/repo`. Bare ambiguous names, option-like targets, control characters and traversal segments are rejected.
-- Output: console leads with `Summary`, `Decisive evidence`, `Confidence` and `What to do`; `--verbose` shows the full ledger, `--json FILE` keeps all findings, and `--progress FILE` writes NDJSON events (`start`, `fetched`, `analysis`, `decision`, `report`; `-` for stderr) and resets each scan.
+- Output: the default console view is compact and width-aware (`WHAT HAPPENS`, `RISK`, `RECOMMENDATION`, coverage and provenance); `--verbose` restores the full ledger, all action decisions, detailed findings, confidence and `What to do`; `--json FILE` keeps all findings; `--progress FILE` writes NDJSON events (`start`, `fetched`, `analysis`, `decision`, `report`; `-` for stderr) and resets each scan.
+- Index-first: report-only `scan` of a public GitHub repository confirms public visibility without credentials, resolves the exact commit SHA, prefers a cosign-reverified local cache, then the official signed per-SHA index report; otherwise it falls back to a normal scan of the same SHA. `--fresh` skips cache and index, `--no-index` (or `BEAGLE_NO_INDEX=1` / `BEAGLE_OFFLINE=1`) skips the index, `--no-osv --no-trust` skips network-side stages, and `--verbose` shows verification details. Provenance is printed and stored in `meta.provenance` (`index`, `local-cache` or `live`). See [index-first lookup](REFERENCE.md#index-first-lookup-and-provenance).
 - `explain` shows thresholds, contributors, confidence, coverage and remediation without re-scanning; `--accept RULE...`, `--target green|yellow` and `--write` plan/write ignore entries; `explain RULE` teaches a rule. See [REFERENCE.md](REFERENCE.md).
 - `supply-chain` summarizes provenance, OSV/offline state, dependency manifests, coverage and decision (invalid input exits 2). `diff` matches rule + file and exits 1 on added findings at/above `--min-severity` (default `medium`); the sample compares unrelated fixtures to show syntax, so diff snapshots of the same target for real use. Version review: `diff <git-url>@<refA> <git-url>@<refB> --min-severity high`.
 - `fix` rewrites only mechanical findings (unpinned `uses:` to a SHA, top-level `permissions: write-all` to `contents: read`). The fixture command shows the permissions diff without external pins and leaves the checkout untouched (only the patch file is written). It never clones or runs code; `--pins FILE` resolves action pins airgapped; scope-level writes stay manual.

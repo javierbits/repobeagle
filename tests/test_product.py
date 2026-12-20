@@ -270,14 +270,17 @@ class Product(unittest.TestCase):
             )
             doc = json.loads(dest.read_bytes())
             heading = "INSTALL · " + outcome
-            self.assertLess(r.stdout.index(heading), r.stdout.index("VERDICT:"))
+            marker = (
+                "BLOCK INSTALLATION"
+                if outcome == "BLOCK"
+                else "INSUFFICIENT EVIDENCE FOR INSTALLATION"
+            )
+            self.assertLess(r.stdout.index(marker), r.stdout.index("VERDICT:"))
             self.assertIn(heading, report.html_report(doc))
             self.assertIn(heading, report.markdown_report(doc))
             if outcome == "BLOCK":
-                self.assertIn(
-                    "package.json:8 invokes [declared] → scripts/setup.js:5 reads [inferred]",
-                    r.stdout,
-                )
+                self.assertIn("package.json:8 invokes [declared]", r.stdout)
+                self.assertIn("scripts/setup.js:5 reads [inferred]", r.stdout)
             else:
                 self.assertIn("No source files inspected", r.stdout)
 

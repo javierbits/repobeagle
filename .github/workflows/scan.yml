@@ -189,6 +189,7 @@ jobs:
           PRIVACY_ONLY: ${{ inputs.privacy-only }}
           SCAN_REF: ${{ inputs.scan-ref }}
           CHANGED_SINCE: ${{ inputs.changed-since }}
+          BEAGLE_NO_INDEX: "1"  # opt out on older tools-ref binaries that ignore this env
 
       - name: Attach provenance to the report
         run: |

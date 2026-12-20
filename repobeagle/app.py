@@ -324,6 +324,7 @@ class AppState:
                 ref,
                 since=since,
                 profile=getattr(a, "profile", "balanced"),
+                no_index=True,
                 no_docker=getattr(a, "no_docker", False),
                 no_osv=getattr(a, "no_osv", False),
                 no_trust=getattr(a, "no_trust", False),

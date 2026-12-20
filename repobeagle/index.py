@@ -3,8 +3,10 @@ import concurrent.futures
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -224,6 +226,29 @@ def _index_report_current(report, bundle, sha, local, args):
         return False
     if not local and str(meta.get("commit") or "").strip().lower() != sha:
         return False
+    if not isinstance(meta.get("scan_options"), dict):
+        return False
+    if not local:
+        if not str(meta.get("image_ref") or ""):
+            return False
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(meta.get("image_digest") or "")):
+            return False
+    # GitHub entries have dynamic host-side stages (OSV/trust): a stale signed
+    # result for an unchanged commit must refresh on scheduled builds. Model
+    # entries are static and expensive to rescan, so they keep the compatibility
+    # checks above without an age-based rescan.
+    if index_meta.get("mode") == "github":
+        from .index_lookup import index_max_age_seconds
+
+        scanned = str(meta.get("scanned_at") or "")
+        try:
+            when = datetime.fromisoformat(scanned.replace("Z", "+00:00"))
+        except ValueError:
+            return False
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        if time.time() - when.timestamp() > index_max_age_seconds():
+            return False
     return True
 
 
@@ -241,6 +266,7 @@ def _index_scan(entry, out, args):
             target,
             ref,
             profile=getattr(args, "profile", "balanced"),
+            no_index=True,
             no_docker=getattr(args, "no_docker", False),
             no_osv=getattr(args, "no_osv", False),
             no_trust=getattr(args, "no_trust", False),
@@ -268,20 +294,37 @@ def _index_scan(entry, out, args):
     except ScanFailure as ex:
         return {"entry": entry, "status": "failed", "reason": str(ex)[:300]}
     report.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write(report, data)
+    # Never replace an existing signed report in place: a failed refresh or signing
+    # attempt must leave the previously published signed bytes and history intact.
+    if bundle.is_file() and not getattr(args, "sign", False):
+        return {
+            "entry": entry,
+            "status": "skipped",
+            "slug": slug,
+            "sha": sha,
+        }
     if getattr(args, "sign", False):
-        with _SIGN_LOCK:
-            ok, detail = cosign_sign_blob(report, bundle, getattr(args, "key", None))
-        if not ok:
-            report.unlink(missing_ok=True)
-            bundle.unlink(missing_ok=True)
-            return {
-                "entry": entry,
-                "status": "failed",
-                "slug": slug,
-                "sha": sha,
-                "reason": f"signing failed: {detail}",
-            }
+        work = Path(tempfile.mkdtemp(prefix="repobeagle-index-sign-", dir=str(report.parent)))
+        new_report = work / report.name
+        new_bundle = work / bundle.name
+        try:
+            new_report.write_bytes(data)
+            with _SIGN_LOCK:
+                ok, detail = cosign_sign_blob(new_report, new_bundle, getattr(args, "key", None))
+            if not ok:
+                return {
+                    "entry": entry,
+                    "status": "failed",
+                    "slug": slug,
+                    "sha": sha,
+                    "reason": f"signing failed: {detail}",
+                }
+            os.replace(new_report, report)
+            os.replace(new_bundle, bundle)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+    else:
+        _atomic_write(report, data)
     return {
         "entry": entry,
         "status": "scanned",

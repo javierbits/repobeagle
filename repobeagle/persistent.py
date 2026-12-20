@@ -144,6 +144,7 @@ def run_request(req: dict[str, Any]) -> dict[str, Any]:
         "--json",
         str(report_path),
         "--no-color",
+        "--no-index",
     ]
     t0 = time.monotonic()
     pid = os.fork()

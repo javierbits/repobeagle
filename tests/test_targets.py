@@ -220,14 +220,13 @@ with tempfile.TemporaryDirectory() as td:
     )
     text = r.stdout
     check(
-        "console shows plain summary, evidence, confidence and remediation",
+        "console shows compact action, evidence, risk and remediation",
         all(
             token in text
             for token in (
-                "Summary —",
-                "Decisive evidence:",
-                "Confidence —",
-                "What to do —",
+                "WHAT HAPPENS",
+                "RISK",
+                "RECOMMENDATION",
                 "Coverage:",
             )
         ),
@@ -274,8 +273,8 @@ with tempfile.TemporaryDirectory() as td:
     check(
         "consumer plain summary explains the missing evidence",
         "Cannot confirm it is safe to install" in rc.stdout
-        and "Confidence — low" in rc.stdout
-        and "What to do —" in rc.stdout,
+        and "INSUFFICIENT EVIDENCE FOR INSTALLATION" in rc.stdout
+        and "Provide the missing required evidence" in rc.stdout,
         rc.stdout[:800],
     )
 

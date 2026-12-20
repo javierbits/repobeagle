@@ -191,6 +191,7 @@ def check_tree(tree, a):
             "--json",
             str(report),
             "--no-color",
+            "--no-index",
             "--secrets",  # the hook guards the developer's own staged tree
             "--max-seconds",
             str(max_seconds),

@@ -199,7 +199,7 @@ The skill is a drift-guarded document: `tests/test_skill.py` extracts every docu
 ```bash
 repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [--strict|--balanced|--relaxed] [--keep] [--json out.json]
                 [--no-docker] [--no-osv] [--offline-vulnerabilities] [--verify-deps] [--all] [--min-severity info|low|medium|high|critical] [--no-color]
-                [--no-cache] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote | --judge]
+                [--no-cache] [--fresh] [--no-index] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote | --judge]
                 [--require-evidence static|manifest|dependency|api|trace]
                 [--attest [--attest-repo OWNER/REPO]] [--group-by owner] [--only-owner OWNER]
                 [--baseline old.json [--baseline-min-severity medium]] [--privacy-only | --no-privacy] [--no-redact]
@@ -271,10 +271,20 @@ repository names and asks for an explicit prefix; `scan` rejects artifact
 prefixes and points at `get`. Option-shaped targets (`-foo`), control characters
 and traversal segments are rejected before any network or filesystem work.
 
-Console reports lead with a plain-English `Summary`, the `Decisive evidence`
-(findings or missing checks), a `Confidence` label derived from completeness,
-coverage, tool availability and required evidence, and `What to do`. Existing
-sections, `--verbose`, `--json` report keys and exit codes remain compatible.
+The default scan console view is compact and responsive: header, target,
+provenance, action verdict (or risk headline), concise finding-specific why,
+`WHAT HAPPENS` evidence tree, `RISK` categories, `RECOMMENDATION`, coverage
+(including gaps) and elapsed time. Tree paths are built only from recorded graph
+evidence and label `[declared]`/`[inferred]` and target objects such as
+`credentials (.ssh/)`; nothing is executed to produce them. Safety notices stay
+visible in the compact view: FAST tier, changed-only scope, AI demotion, action
+judge status (`JUDGE_BLOCK` when present), unavailable/failed scanners and
+partial coverage/incomplete scans. Explicit `--all`, `--group-by` and
+`--min-severity` requests still show the filtered findings without requiring
+`--verbose`. `--verbose` restores the full technical report: plain `Summary`,
+`Decisive evidence`, `Confidence`, `What to do`, ledger, all action decisions,
+detailed findings and provenance verification fields. `--json` report keys and
+exit codes remain compatible.
 
 `repobeagle explain` takes a report produced by `scan --json` and prints the threshold arithmetic behind its verdict — which profile threshold was met, the margin to the next tier, and the largest rule contributors. It never re-scans and touches no network, so it works on a report someone shared with you. The output also reports confidence, coverage (`complete`, `scope`, missing checks, suppressed count), the consumer decision with decisive evidence ids and next step, and the top findings with their remediation. `--json FILE` writes the same structured explanation (`schema: repobeagle-explanation`: verdict stored/recomputed/consistent, counts, thresholds, next step, decision, confidence, coverage, contributors, top findings, planner) for rules or reports.
 
@@ -346,11 +356,78 @@ Compare the displayed revision with the exact bytes you intend to use. The weekl
 refresh is scheduled for Mondays at 05:43 UTC and can lag upstream by a week or
 longer. Maintainers can dispatch `index.yml` on `main` for an earlier refresh.
 Ordinary pushes do not publish. Relevant pull requests run `python3 tests/test_index.py`
-against local fixtures with temporary signing keys and read-only permissions. The planned continuous publisher should replace the
-weekly schedule only after verification and rollback checks. Keep one publisher active.
+and `python3 tests/test_index_first.py` against local fixtures with temporary
+signing keys and read-only permissions. The planned continuous publisher should
+replace the weekly schedule only after verification and rollback checks. Keep one
+publisher active.
+
+### Index-first lookup and provenance
+
+Report-only `scan` of a public GitHub repository can reuse the official signed
+index before cloning. The order is strict:
+
+1. Resolve the target and confirm **public** visibility directly at GitHub without
+   credentials (no tokens, cookies or redirects). Local paths, private repositories,
+   credential-bearing URLs, non-GitHub targets, branch/tag refs and
+   consumer/maintainer/policy/analysis-affecting contexts never query the index.
+2. Resolve one full commit SHA; fallback scans stay pinned to that SHA.
+3. Prefer a compatible local verified cache under
+   `$XDG_CACHE_HOME/repobeagle/index/`; every cache hit re-verifies the exact bytes
+   copied from the cache with cosign and rebuilds provenance rather than trusting
+   cached metadata.
+4. Otherwise fetch the direct per-SHA
+   `results/<owner>/<repo>@<sha>.json` and `.sigstore.json` files (never a catalog,
+   redirect or token), verify them with the official index workflow identity and
+   `token.actions.githubusercontent.com`, then check compatibility: scanner
+   version, full SHA/repository binding, ruleset and ruleset version, profile,
+   privacy mode, redaction, full scope, complete report, exact `scan_options`
+   (no consumer/local-only options), matching scanner image digest for Docker
+   scans, verified OSV/trust stage evidence when enabled, and freshness
+   (`BEAGLE_INDEX_MAX_AGE_SECONDS`, default 7 days).
+5. Missing, stale, unverified, incompatible or timed-out lookups fall back to the
+   normal live scan. Index reuse never authorizes an action: consumer decisions
+   still require live analysis and local policy.
+
+`--fresh` skips the analysis cache and public/local index; `--no-index` (or
+`BEAGLE_NO_INDEX=1`, which older workflow binaries safely ignore) skips the index
+cache and public lookup; `BEAGLE_OFFLINE=1` also opts out of the index. For a
+network-limited scan use the existing `--no-osv --no-trust` flags (remote git
+fetch still requires the network). `--verbose` prints the verification details. The producer
+records `meta.scan_options` and `image_ref`/`image_digest` evidence; old reports
+without them are refreshed on the next index build, and stale GitHub reports
+refresh by age while static model entries avoid unnecessary rescans. Existing
+signed files are never replaced unless a new report is signed successfully.
+
+Every report carries `meta.provenance` (`source`: `index`, `local-cache` or
+`live`; `verified`, `verification`, `signer_identity`, `issuer`, `index_url`,
+`bundle_url`, `report_sha256`, `bundle_sha256`, `verified_at`, `fetched_at`,
+`scanned_at`, `age_seconds`, `revision`, `revision_kind`, `lookup_seconds`,
+`scan_seconds`, `elapsed_seconds`, `cache`, `fresh`, `max_age_seconds`,
+`index_attempt`). The console prints the compact provenance line; `--verbose`
+prints the details. Example `meta.provenance` from a live scan:
+
+```json
+{
+  "source": "live",
+  "verified": false,
+  "verification": "live-scan",
+  "revision": "sha256:294acc665c67…",
+  "scanned_at": "2026-12-19T23:32:15Z",
+  "age_seconds": 0.0,
+  "lookup_seconds": 0.0,
+  "scan_seconds": 0.1,
+  "elapsed_seconds": 0.03,
+  "cache": "disabled",
+  "index_attempt": {"eligible": false, "reason": "local targets are never sent to the public index"}
+}
+```
 
 `repobeagle index` resolves curated GitHub and model repository entries. It reuses
-eligible signed results when revision, scanner, ruleset and profile still match.
+eligible signed results when revision, scanner, ruleset, profile, scan options,
+image identity and freshness still match. GitHub entries refresh when their signed
+report is older than `BEAGLE_INDEX_MAX_AGE_SECONDS`; model entries keep reuse for an
+unchanged revision to avoid unnecessary scans. Existing signed files are preserved
+unless a new scan signs successfully.
 Each repository has a latest page and a history of per-revision pages linked to
 raw reports. The filter also accepts commit IDs, rules, capabilities and network
 destinations. Coverage describes source inspection. Changes in rules or tools can
@@ -399,7 +476,7 @@ Acceptance on `tests/fixtures/trap-gha` (copy, pins or network): both workflow f
 `repobeagle scan --sbom sbom.json` writes a **CycloneDX 1.6** SBOM for the scanned tree, for enterprises that need an inventory next to the vulnerability report. Components come from the lockfiles already in the tree — `package-lock.json` (v1/v2/v3), `requirements.txt` (pinned `name==version`), `Cargo.lock` — as purls (`pkg:npm/lodash@4.17.21`, `pkg:pypi/flask@2.0.0`, `pkg:cargo/time@0.1.45`), with the manifest path on each component and the project itself as `metadata.component` rather than a library (capped at 5,000 components). OSV findings become `vulnerabilities` entries whose `affects[].ref` is the component purl and whose `ratings`/`recommendation` carry the advisory severity and fix; findings for packages absent from the lockfiles are skipped. The verdict, profile, ruleset, commit and severity counts are `metadata.properties` (`repobeagle:verdict`, …), and the document is deterministic (sorted components, serial derived from target+commit, no wall-clock timestamp). Limits: only those three manifest formats are read, unpinned/ranged requirements are not listed, and malformed manifests are named in `repobeagle:unparsed-manifests` instead of failing the scan. CI validates the npm/pip/cargo fixtures against the vendored official 1.6 schema (`tests/schema/bom-1.6.schema.json`, `tests/test_sbom.py`), pinned to 1.6 so schema drift cannot change the output silently.
 `--max-seconds N` is a hard analysis budget (after the tree is fetched): when it expires the scan still writes everything it has — the JSON/HTML/SBOM report and the badge — with `meta.complete: false`, a note naming the phases that were skipped or cut, and a **verdict floor of YELLOW**: a truncated scan can never look GREEN. The same applies per file: the regex parsers run under a per-file alarm (`BEAGLE_FILE_SECONDS`, default 10 s), so one pathological file is skipped and listed as a `Slow-file` finding instead of losing the report. `scan.yml` distinguishes a crash (no artifact) from an incomplete scan (artifact with `meta.complete: false` and a badge that reads e.g. `YELLOW (partial)`); exit code 1, not a traceback. The deadline is a wall-clock budget, so a report cut this way is partial by definition — the deterministic core (`normalize_findings()`/`report_fingerprint()`) only sees the findings that were produced.
 
-The offline analysis is cached by content under `$XDG_CACHE_HOME/repobeagle/results/` (0600 files): the key hashes the tree content (the commit for git targets, a file-content digest for local directories), the ruleset, the **resolved image digest**, the docker/local mode, the `--since` scope and the tool version. A repeat scan of the same inputs is a `meta.cache: hit` and serves the raw findings without re-running the scanners; the profile, privacy mode and `--no-redact` are applied *after* the read, so `--strict` on a cached balanced scan re-filters instead of rescanning. `--no-cache` ignores the cache (`meta.cache: disabled`); partial (`--max-seconds`) results are never stored, and a cache hit satisfies a budget immediately with the complete answer. Local-mode keys do not inspect a Docker image; policy digests are part of both the analysis key and the per-file fact cache context, so a policy change invalidates cached facts and never reuses an old decision. Decisions are always recomputed from raw cached findings; a cached analysis never authorizes an action by itself. A cache hit is byte-for-byte equivalent to a fresh scan from identical inputs (use `--no-cache` to force a fresh timed run); host-side OSV/trust/`--verify-deps` stages are not cached and still run when enabled. The cache keeps the same raw snippets the report would show, locally and mode 0600 — nothing is published from it. Stale-cache risk is handled by keying the resolved image digest: a re-pulled tag misses.
+The offline analysis is cached by content under `$XDG_CACHE_HOME/repobeagle/results/` (0600 files): the key hashes the tree content (the commit for git targets, a file-content digest for local directories), the ruleset, the **resolved image digest**, the docker/local mode, the `--since` scope and the tool version. A repeat scan of the same inputs is a `meta.cache: hit` and serves the raw findings without re-running the scanners; the profile, privacy mode and `--no-redact` are applied *after* the read, so `--strict` on a cached balanced scan re-filters instead of rescanning. `--no-cache` ignores the analysis cache (`meta.cache: disabled`); `--fresh` ignores both the analysis cache and the public/local index for a fresh live analysis; partial (`--max-seconds`) results are never stored, and a cache hit satisfies a budget immediately with the complete answer. Local-mode keys do not inspect a Docker image; policy digests are part of both the analysis key and the per-file fact cache context, so a policy change invalidates cached facts and never reuses an old decision. Decisions are always recomputed from raw cached findings; a cached analysis never authorizes an action by itself. A cache hit is byte-for-byte equivalent to a fresh scan from identical inputs (use `--fresh` to force a fresh timed run); host-side OSV/trust/`--verify-deps` stages are not cached and still run when enabled. The cache keeps the same raw snippets the report would show, locally and mode 0600 — nothing is published from it. Stale-cache risk is handled by keying the resolved image digest: a re-pulled tag misses.
 
 **Startup, progress and persistent scanning.** Package and CLI imports are lazy so `--version` and cached scans avoid command-only dependencies. `scan --progress FILE` (or `--progress -` for stderr) writes newline-delimited JSON events (`start`, `fetched`, `analysis`, `decision`, `report`) and resets `FILE` at the start of each scan. `repobeagle scan-worker` is an opt-in persistent scanner over stdio: each newline-delimited request `{"id": ..., "target": ..., "args": [...], "env": {"BEAGLE_...": ...}, "timeout_seconds": ...}` runs in an isolated forked child of the warm parent, so policy files and environment overrides are read fresh per request and cannot leak between requests. Requests cannot pass output-writing flags (`--json`, `--html`, `--sbom`, `--progress`, `--keep`, `--release-assets`) or their abbreviations (`--j`, `--ht`, …), an option-like target (starting with `-`), or environment keys outside the non-privileged allowlist (`BEAGLE_NO_UPDATE_CHECK`, `BEAGLE_FAST`, `BEAGLE_SECRETS`, `BEAGLE_JOBS`, memory/header/archive/DB limits); policy, credential, endpoint, state-root, image and judge variables are never request-overridable. `repobeagle mcp --verdict-cache DIR --verdict-key FILE` signs read-only `evaluate` decisions (Ed25519, private 0600 files) and reuses one only after verifying the signature, exact subject digest, action, scope, scope digest, enforced status and expiry; policy is still resolved fresh on every request. Reuse also respects `decision.validity.not_after` (ISO timestamp or epoch seconds) even when the signed record TTL is later, and rejects malformed decision validity. `tools/bench_latency.py` measures cold/warm CLI and cached-scan latency, decision parity, policy invalidation and worker round-trip latency offline.
 

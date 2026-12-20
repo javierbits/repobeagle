@@ -292,6 +292,7 @@ class ServiceState:
                         target,
                         None if local else sha,
                         profile=getattr(self.args, "profile", "balanced"),
+                        no_index=True,
                         no_docker=getattr(self.args, "no_docker", False),
                         no_osv=getattr(self.args, "no_osv", False),
                         no_trust=getattr(self.args, "no_trust", False),

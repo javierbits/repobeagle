@@ -66,6 +66,7 @@ python3 tests/test_serve.py || fail=1
 python3 tests/test_watch.py || fail=1
 python3 tests/test_app.py || fail=1
 python3 tests/test_index.py || fail=1
+python3 tests/test_index_first.py || fail=1
 python3 tests/test_snapshots.py || fail=1
 python3 tests/test_registry.py || fail=1
 python3 tests/test_scoreboard.py || fail=1
@@ -387,7 +388,7 @@ if err=$($RG scan tests/fixtures/trap-npm --since HEAD 2>&1 >/dev/null); then ec
 elif grep -q "needs a git URL" <<<"$err"; then echo "PASS since on local dir rejected"; else echo "FAIL since error message"; fail=1; fi
 # remediation: well-understood rules must carry a concrete next action, in JSON and in the report
 rm2=$(mktemp)
-$RG scan tests/fixtures/trap-npm --no-color --json "$rm2" $L >/tmp/rb-rem.txt 2>&1 || true
+$RG scan tests/fixtures/trap-npm --no-color --verbose --json "$rm2" $L >/tmp/rb-rem.txt 2>&1 || true
 python3 - "$rm2" <<'PY' || fail=1
 import json, sys
 d = json.load(open(sys.argv[1]))

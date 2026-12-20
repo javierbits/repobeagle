@@ -109,7 +109,7 @@ def _safe(name):
 
 
 def _flags(a):
-    flags = ["--jobs", "1"]
+    flags = ["--jobs", "1", "--no-index"]
     if getattr(a, "strict", False):
         flags.append("--strict")
     elif getattr(a, "relaxed", False):

@@ -34,7 +34,9 @@ def stop(*_):
 
 rb.cli.fetch_repo = stop
 out, err = io.StringIO(), io.StringIO()
-a = argparse.Namespace(target="x", strict=False, relaxed=False, keep=False, no_color=False)
+a = argparse.Namespace(
+    target="x", strict=False, relaxed=False, keep=False, no_color=False, verbose=True
+)
 with (
     contextlib.redirect_stdout(out),
     contextlib.redirect_stderr(err),
@@ -42,5 +44,15 @@ with (
 ):
     rb.cmd_scan(a)
 check("banner on stderr, not stdout", rb.BANNER_TAG in err.getvalue() and out.getvalue() == "")
+# Default compact scans do not print the large ASCII banner.
+out, err = io.StringIO(), io.StringIO()
+a.verbose = False
+with (
+    contextlib.redirect_stdout(out),
+    contextlib.redirect_stderr(err),
+    contextlib.suppress(RuntimeError),
+):
+    rb.cmd_scan(a)
+check("default scan hides the ASCII banner", rb.BANNER_TAG not in err.getvalue())
 check("no color when not a TTY", "\033" not in err.getvalue())
 sys.exit(fail)

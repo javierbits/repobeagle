@@ -2487,6 +2487,7 @@ def scan_json_report(
     privacy_only=False,
     jobs=1,
     timeout=1800,
+    no_index=True,
 ):
     """Run the scanner as a subprocess and return its report bytes. Shared by `serve` and `app`.
 
@@ -2505,6 +2506,8 @@ def scan_json_report(
             cmd.append("--strict")
         elif profile == "relaxed":
             cmd.append("--relaxed")
+        if no_index:
+            cmd.append("--no-index")
         for flag, enabled in (
             ("--no-docker", no_docker),
             ("--no-osv", no_osv),

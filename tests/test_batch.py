@@ -20,7 +20,19 @@ def strip_seconds(o):
         return {
             k: strip_seconds(v)
             for k, v in o.items()
-            if k not in ("seconds", "cache", "scanned_at", "evaluated_at")
+            if k
+            not in (
+                "seconds",
+                "cache",
+                "scanned_at",
+                "evaluated_at",
+                "elapsed_seconds",
+                "lookup_seconds",
+                "scan_seconds",
+                "age_seconds",
+                "verified_at",
+                "fetched_at",
+            )
         }
     if isinstance(o, list):
         return [strip_seconds(x) for x in o]

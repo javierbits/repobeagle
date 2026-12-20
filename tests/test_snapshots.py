@@ -33,7 +33,7 @@ FIXTURES = [
     "workspace-two",
 ]
 BUILTIN_TOOLS = {"agent-checks", "privacy", "telemetry"}
-VOLATILE_META = {"seconds", "scanned_at", "run_url", "cache", "tools"}
+VOLATILE_META = {"seconds", "scanned_at", "run_url", "cache", "tools", "provenance"}
 # Keep cookie lifetime findings stable across runs and host time zones.
 SNAPSHOT_TODAY = "2026-12-06"
 fail = 0

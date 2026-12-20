@@ -68,7 +68,7 @@ check(
 check("consumer report safety block consistent", c.safety_consistent(d))
 check(
     "consumer report text shows action decisions",
-    "Action decisions" in r.stdout and "execute" in r.stdout and "INSUFFICIENT" in r.stdout,
+    "INSUFFICIENT EVIDENCE FOR EXECUTION" in r.stdout and "INSUFFICIENT" in r.stdout,
 )
 check("consumer default action execute", d.get("action") == "execute")
 

@@ -106,7 +106,17 @@ check(
 
 # a normal repo's report summary hides fixture/doc noise and keeps the code entries
 report, _ = scan("tests/fixtures/trap-npm")
-m = run(["scan", "tests/fixtures/trap-npm", "--no-docker", "--no-osv", "--no-trust", "--no-color"])
+m = run(
+    [
+        "scan",
+        "tests/fixtures/trap-npm",
+        "--no-docker",
+        "--no-osv",
+        "--no-trust",
+        "--no-color",
+        "--verbose",
+    ]
+)
 check(
     "report summary counts code capabilities",
     "Capabilities:" in m.stdout and "host(s)" in m.stdout and "secret path(s)" in m.stdout,

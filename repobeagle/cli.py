@@ -121,6 +121,7 @@ from .fetch import (
     docker_available,
     docker_ok,
     fetch_repo,
+    local_image_identity,
     rescan_image,
     run_in_docker,
 )
@@ -786,6 +787,7 @@ def cmd_fix(a):
                 "--no-docker",
                 "--no-osv",
                 "--no-trust",
+                "--no-index",
             ]
         )
         try:
@@ -1133,6 +1135,7 @@ def version_review(a):
                 old_target,
                 ref,
                 profile="balanced",
+                no_index=True,
                 no_docker=getattr(a, "no_docker", False),
                 no_osv=getattr(a, "no_osv", False),
                 no_trust=getattr(a, "no_trust", False),
@@ -2028,7 +2031,7 @@ def mcp_scan(a, *, server=None):
         raise ValueError("timeout_seconds must be between 5 and 1800")
     work = _mcp_workdir()
     rep = work / "report.json"
-    args = ["scan", target, "--json", str(rep), "--no-color"]
+    args = ["scan", target, "--json", str(rep), "--no-color", "--no-index"]
     if prof != "balanced":
         args.append("--" + prof)
     if a.get("privacy_only"):
@@ -2389,7 +2392,7 @@ def cmd_map(a):
     work = tempfile.mkdtemp(prefix="repobeagle-map-")
     _WORKDIRS.add(work)
     rep = Path(work) / "report.json"
-    args = ["scan", a.target, "--json", str(rep), "--no-color"]
+    args = ["scan", a.target, "--json", str(rep), "--no-color", "--no-index"]
     if a.strict:
         args.append("--strict")
     elif a.relaxed:
@@ -2478,7 +2481,16 @@ def cmd_web(a):
             )
             fetched["assets"] += 1
     rep = Path(work) / "report.json"
-    args = ["scan", str(src), "--privacy-only", "--no-docker", "--json", str(rep), "--no-color"]
+    args = [
+        "scan",
+        str(src),
+        "--privacy-only",
+        "--no-docker",
+        "--json",
+        str(rep),
+        "--no-color",
+        "--no-index",
+    ]
     if a.strict:
         args.append("--strict")
     elif a.relaxed:
@@ -6820,7 +6832,7 @@ def cmd_run(a):
         requested_action = (
             "download" if eco in ("huggingface", "modelscope", "openface") else "execute"
         )
-    flags = ["--json", "", "--no-color"]
+    flags = ["--json", "", "--no-color", "--no-index"]
     if model_spec and model_spec[1]:
         flags += ["--ref", str(model_spec[1])]
     for flag in RUN_PASSTHROUGH:
@@ -8336,6 +8348,167 @@ def cmd_ignore(a):
     return 0
 
 
+def _scan_offline_requested(a):
+    return str(os.environ.get("BEAGLE_OFFLINE", "")).strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
+def _print_advisory_warning():
+    message = (
+        "[repobeagle] warning: report-only v1 output has limited evidence; "
+        "safety decisions are advisory (use --consumer for enforcement)"
+    )
+    width = max(20, min(100, shutil.get_terminal_size((80, 24)).columns))
+    for line in textwrap.wrap(
+        message, width=width, break_long_words=True, break_on_hyphens=True
+    ) or [message]:
+        print(line, file=sys.stderr)
+
+
+def _index_eligibility(a, target, *, consumer, maintainer, policy_ctx, offline_requested):
+    """Return (eligible, reason) for read-only public index reuse."""
+    if getattr(a, "fresh", False):
+        return False, "fresh analysis requested"
+    if getattr(a, "no_index", False):
+        return False, "disabled by --no-index"
+    if str(os.environ.get("BEAGLE_NO_INDEX", "")).strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
+        return False, "disabled by BEAGLE_NO_INDEX"
+    if offline_requested:
+        return False, "offline mode"
+    if consumer:
+        return False, "consumer mode requires live analysis and local policy"
+    if maintainer:
+        return False, "maintainer mode applies target preferences"
+    if getattr(a, "policy_file", None):
+        return False, "local policy file requires live analysis"
+    if getattr(policy_ctx, "source", "builtin") != "builtin":
+        return False, "organization policy requires live analysis"
+    if any(
+        os.environ.get(name)
+        for name in (
+            "BEAGLE_ORG_POLICY_BUNDLE",
+            "BEAGLE_ORG_POLICY_TRUST",
+            "BEAGLE_ORG_POLICY_CACHE",
+            "BEAGLE_ORG_TENANT",
+            "BEAGLE_ORG_POLICY_REQUIRED",
+            "BEAGLE_TRUSTED_SCANNER_CONFIG",
+            "BEAGLE_POLICY_FILE",
+            "BEAGLE_POLICY_KEY",
+            "BEAGLE_REQUIRE_SIGNATURE",
+            "BEAGLE_LLM_URL",
+            "REPO_GUARD_LLM_URL",
+            "BEAGLE_AI_TRIAGE_MAX",
+            "BEAGLE_MODEL_HEADERS",
+            "BEAGLE_MODEL_HEADER_MAX_FILES",
+            "BEAGLE_MODEL_HEADER_MAX_BYTES",
+            "BEAGLE_GGUF_HEADERS",
+            "BEAGLE_GGUF_MAX_BYTES",
+            "BEAGLE_GGUF_MAX_FILES",
+            "BEAGLE_FILE_SECONDS",
+            "BEAGLE_ARCHIVE_MAX_ENTRIES",
+            "BEAGLE_ARCHIVE_MAX_ENTRY_BYTES",
+            "BEAGLE_ARCHIVE_MAX_TOTAL_BYTES",
+            "BEAGLE_FAST",
+            "BEAGLE_SECRETS",
+            "BEAGLE_TODAY",
+            "BEAGLE_GITHUB_API",
+            "BEAGLE_MAX_PACKAGES",
+            "BEAGLE_FIX_LOOKUPS",
+            "BEAGLE_REGISTRY_TTL",
+            "BEAGLE_NPM_REGISTRY",
+            "BEAGLE_PYPI_API",
+            "BEAGLE_CRATES_API",
+        )
+    ):
+        return False, "analysis-affecting environment requires live analysis"
+    if getattr(a, "since", None):
+        return False, "changed-files scope requires the local tree"
+    if getattr(a, "keep", False):
+        return False, "--keep needs a clone"
+    if getattr(a, "sbom", None):
+        return False, "--sbom needs the source tree"
+    if getattr(a, "offline_vulnerabilities", False):
+        return False, "offline OSV database options are local"
+    for attr in ("secrets", "verify_deps", "attest", "trace", "ai_demote", "judge", "no_redact"):
+        if getattr(a, attr, False):
+            return False, f"--{attr.replace('_', '-')} requires live analysis"
+    for attr in ("as_persona", "release_assets", "only_owner", "baseline", "require_evidence"):
+        if getattr(a, attr, None):
+            return False, f"--{attr.replace('_', '-')} requires live analysis"
+    if getattr(a, "fast", False):
+        return False, "fast tier is not published by the index"
+    ref = getattr(a, "ref", None)
+    if ref and not re.fullmatch(r"[0-9a-fA-F]{40}", str(ref)):
+        return False, "only full commit SHAs are index-eligible refs"
+    if os.path.exists(str(target)) or "://" not in str(target):
+        return False, "local targets are never sent to the public index"
+    if not github_slug(target):
+        return False, "only public GitHub repositories are index-eligible"
+    return True, ""
+
+
+def _finish_index_report(a, result, t0, progress):
+    from .report import render_scan_report
+
+    _print_advisory_warning()
+    report = result["report"]
+    meta = report.get("meta") if isinstance(report.get("meta"), dict) else {}
+    provenance = dict(result.get("provenance") or {})
+    provenance["index_attempt"] = result.get("attempt") or {}
+    provenance["elapsed_seconds"] = round(time.time() - t0, 4)
+    meta["provenance"] = provenance
+    report["meta"] = meta
+    source = str(provenance.get("source") or "index")
+    _progress_event(
+        progress,
+        "fetched",
+        commit=str(provenance.get("revision") or meta.get("commit") or ""),
+        via=source,
+    )
+    _progress_event(progress, "analysis", state=source, key="", complete=True)
+    render_scan_report(
+        meta,
+        report.get("findings") or [],
+        report.get("verdict") or "UNKNOWN",
+        report.get("why") or "",
+        report.get("counts") or {s: 0 for s in SEV_ORDER},
+        report.get("notes") or [],
+        report.get("ai_review"),
+        color_enabled() and not a.no_color,
+        10**6 if getattr(a, "all", False) else 40,
+        getattr(a, "min_severity", "info"),
+        group_by=getattr(a, "group_by", None),
+        verbose=bool(getattr(a, "verbose", False)),
+        max_compact=10**6 if getattr(a, "all", False) else 3,
+    )
+    if getattr(a, "json", None):
+        Path(a.json).write_text(json.dumps(report, indent=2))
+        if getattr(a, "verbose", False):
+            print(f"[repobeagle] JSON written to {a.json}", file=sys.stderr)
+    if getattr(a, "html", None):
+        Path(a.html).write_text(html_report(report))
+        if getattr(a, "verbose", False):
+            print(f"[repobeagle] HTML written to {a.html}", file=sys.stderr)
+    _progress_event(
+        progress,
+        "report",
+        verdict=report.get("verdict"),
+        complete=True,
+        counts=report.get("counts") or {},
+        seconds=meta.get("seconds"),
+    )
+    return {"GREEN": 0, "YELLOW": 1, "RED": 2}.get(report.get("verdict"), 2)
+
+
 def cmd_scan(a):
     from .rules.agent import run_model_checks, trust_signals
     from .rules.privacy import RULESET
@@ -8360,9 +8533,14 @@ def cmd_scan(a):
         verify_deps,
     )
 
-    print(
-        banner(color_enabled(sys.stderr) and not a.no_color), file=sys.stderr
-    )  # stderr keeps stdout reports clean
+    def scan_info(message):
+        if getattr(a, "verbose", False):
+            print(message, file=sys.stderr)
+
+    if getattr(a, "verbose", False):
+        print(
+            banner(color_enabled(sys.stderr) and not a.no_color), file=sys.stderr
+        )  # stderr keeps stdout reports clean
     t0 = time.time()
     max_seconds = getattr(a, "max_seconds", None)
     if max_seconds is not None and max_seconds <= 0:
@@ -8438,6 +8616,7 @@ def cmd_scan(a):
         except (OSError, ValueError) as ex:
             print(f"[repobeagle] baseline {a.baseline}: {ex}", file=sys.stderr)
             return 1
+    offline_requested = _scan_offline_requested(a)
     fast_skipped: list[str] = []
     if getattr(a, "fast", False):
         # A declared-reduced tier, never inferred from timing: only the in-process agent/privacy
@@ -8454,15 +8633,67 @@ def cmd_scan(a):
         if not getattr(a, "no_trust", False):
             a.no_trust = True
             skipped.append("GitHub trust signals")
+    privacy_mode = "only" if a.privacy_only else "excluded" if a.no_privacy else "full"
+    use_docker = not a.no_docker and docker_ok()
+    image_identity = (
+        local_image_identity(IMAGE)
+        if use_docker
+        else {
+            "image_ref": IMAGE,
+            "image_digest": None,
+            "image_id": None,
+            "repo_digest": None,
+        }
+    )
+    from .index_lookup import build_scan_options
+
+    scan_options = build_scan_options(a, use_docker=use_docker, privacy_mode=privacy_mode)
+    index_attempt: dict[str, Any] = {}
+    index_result: dict[str, Any] | None = None
+    eligible, index_reason = _index_eligibility(
+        a,
+        a.target,
+        consumer=consumer,
+        maintainer=maintainer,
+        policy_ctx=policy_ctx,
+        offline_requested=offline_requested,
+    )
+    if eligible:
+        from . import index_lookup
+
+        index_result = index_lookup.lookup_github_index(
+            a.target,
+            getattr(a, "ref", None),
+            profile=profile,
+            privacy_mode=privacy_mode,
+            use_docker=use_docker,
+            image_identity=image_identity,
+            scan_options=scan_options,
+            use_cache=not getattr(a, "no_cache", False) and not getattr(a, "fresh", False),
+            use_public=not getattr(a, "no_index", False) and not getattr(a, "fresh", False),
+        )
+        index_attempt = dict(index_result.get("attempt") or {})
+        if index_result.get("reason"):
+            index_attempt["reason"] = index_result.get("reason")
+        if index_result.get("ok"):
+            return _finish_index_report(a, index_result, t0, progress)
+    else:
+        index_attempt = {"eligible": False, "reason": index_reason, "seconds": 0.0}
+    pinned_ref = None
+    if isinstance(index_result, dict):
+        pinned_ref = index_result.get("resolved_sha") or index_result.get("attempt", {}).get("sha")
     work = None
     try:
         work = tempfile.mkdtemp(prefix="repobeagle-")
         if not a.keep:
             _WORKDIRS.add(work)  # atexit / signal handlers remove it on any exit path
         os.chmod(work, 0o700)
-        print(f"[repobeagle] fetching {a.target} ...", file=sys.stderr)
+        scan_info(f"[repobeagle] fetching {a.target} ...")
         src, how, commit = fetch_repo(
-            a.target, work, getattr(a, "ref", None), getattr(a, "since", None)
+            a.target,
+            work,
+            pinned_ref or getattr(a, "ref", None),
+            getattr(a, "since", None),
         )
         _progress_event(progress, "fetched", commit=commit, via=how)
         archive_summary = None
@@ -8503,17 +8734,17 @@ def cmd_scan(a):
         analysis_complete = True
         out = Path(work) / "out"
         out.mkdir()
-        use_docker = not a.no_docker and docker_ok()
         if not a.no_docker and not use_docker:
             print(
                 f"[repobeagle] docker image {IMAGE} not available -> local fallback (run ./install.sh, or ./install.sh --build-local)",
                 file=sys.stderr,
             )
-        print(
-            f"[repobeagle] scanning ({'docker --network none' if use_docker else 'local'}) ...",
-            file=sys.stderr,
+        scan_info(
+            f"[repobeagle] scanning ({'docker --network none' if use_docker else 'local'}) ..."
         )
-        cache_state = "disabled" if getattr(a, "no_cache", False) else "miss"
+        cache_state = (
+            "disabled" if getattr(a, "no_cache", False) or getattr(a, "fresh", False) else "miss"
+        )
         cache_key = ""
         if cache_state != "disabled":
             cache_key = analysis_cache_key(
@@ -8561,9 +8792,8 @@ def cmd_scan(a):
                 f"analysis cache hit ({cache_key[:12]}): tree, ruleset, image and mode unchanged; "
                 "host-side stages (OSV/trust/verify-deps) are not cached and still run when enabled"
             )
-            print(
-                f"[repobeagle] analysis cache hit {cache_key[:12]} ({_cache_root('results') / (cache_key + '.json')})",
-                file=sys.stderr,
+            scan_info(
+                f"[repobeagle] analysis cache hit {cache_key[:12]} ({_cache_root('results') / (cache_key + '.json')})"
             )
         else:
             _prev_trusted = os.environ.get("BEAGLE_TRUSTED_SCANNER_CONFIG")
@@ -8642,6 +8872,8 @@ def cmd_scan(a):
             )
         if cache_note:
             notes.append(cache_note)
+        if getattr(a, "fresh", False):
+            notes.append("fresh: analysis cache and public index skipped")
         if config_note:
             notes.append(config_note)
         for _diag in consumer_annotations.get("diagnostics") or []:
@@ -9041,7 +9273,6 @@ def cmd_scan(a):
             notes.append(
                 "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN"
             )
-        privacy_mode = "only" if a.privacy_only else "excluded" if a.no_privacy else "full"
         summary = privacy_summary(active)
         meta = {
             "target": a.target,
@@ -9066,7 +9297,13 @@ def cmd_scan(a):
             "ruleset_version": RULESET_VERSION,
             "complete": complete,
             "cache": cache_state,
+            "scan_options": scan_options,
         }
+        if use_docker:
+            meta["image_ref"] = image_identity.get("image_ref") or IMAGE
+            meta["image_digest"] = image_identity.get("image_digest")
+            if image_identity.get("image_id"):
+                meta["image_id"] = image_identity["image_id"]
         if policy:
             waivers = dict(policy["meta"])
             waivers["suppressed"] = sum(
@@ -9258,12 +9495,28 @@ def cmd_scan(a):
         meta["safety"] = safety
         meta["policy"] = policy_ctx.to_dict()
         meta["maintainer_annotations"] = consumer_annotations if consumer else None
+        meta["provenance"] = {
+            "source": "live",
+            "verified": False,
+            "verification": "live-scan",
+            "signer_identity": None,
+            "issuer": None,
+            "index_url": None,
+            "report_sha256": None,
+            "scanned_at": meta.get("scanned_at"),
+            "age_seconds": 0.0,
+            "revision": commit or subject_digest,
+            "revision_kind": "commit" if commit else "tree",
+            "lookup_seconds": index_attempt.get("seconds") if index_attempt else 0.0,
+            "scan_seconds": meta.get("seconds"),
+            "elapsed_seconds": round(time.time() - t0, 4),
+            "cache": cache_state,
+            "analysis_cache": cache_state,
+            "fresh": bool(getattr(a, "fresh", False)),
+            "index_attempt": index_attempt,
+        }
         if not consumer and not maintainer:
-            print(
-                "[repobeagle] warning: report-only v1 output has limited evidence; "
-                "safety decisions are advisory (use --consumer for enforcement)",
-                file=sys.stderr,
-            )
+            _print_advisory_warning()
         if consumer:
             requested_decision = safety_decisions[requested_action]
             _progress_event(
@@ -9275,7 +9528,9 @@ def cmd_scan(a):
             )
         else:
             _progress_event(progress, "decision", action=requested_action, outcome=None)
-        render_report(
+        from .report import render_scan_report
+
+        render_scan_report(
             meta,
             active,
             v,
@@ -9287,7 +9542,8 @@ def cmd_scan(a):
             10**6 if a.all else 40,
             getattr(a, "min_severity", "info"),
             group_by=getattr(a, "group_by", None),
-            verbose=not consumer or getattr(a, "verbose", False) or a.all,
+            verbose=bool(getattr(a, "verbose", False)),
+            max_compact=10**6 if a.all else 3,
         )
         report_data = {
             "version": VERSION,
@@ -9317,7 +9573,7 @@ def cmd_scan(a):
             report_data["meta"].pop("facts_summary", None)
         if a.json:
             Path(a.json).write_text(json.dumps(report_data, indent=2))
-            print(f"[repobeagle] JSON written to {a.json}", file=sys.stderr)
+            scan_info(f"[repobeagle] JSON written to {a.json}")
         _progress_event(
             progress,
             "report",
@@ -9328,12 +9584,12 @@ def cmd_scan(a):
         )
         if getattr(a, "html", None):
             Path(a.html).write_text(html_report(report_data))
-            print(f"[repobeagle] HTML written to {a.html}", file=sys.stderr)
+            scan_info(f"[repobeagle] HTML written to {a.html}")
         if getattr(a, "sbom", None):
             Path(a.sbom).write_text(json.dumps(sbom_report(src, report_data), indent=2))
-            print(f"[repobeagle] CycloneDX SBOM written to {a.sbom}", file=sys.stderr)
+            scan_info(f"[repobeagle] CycloneDX SBOM written to {a.sbom}")
         if a.keep:
-            print(f"[repobeagle] kept clone at {src}", file=sys.stderr)
+            scan_info(f"[repobeagle] kept clone at {src}")
         if judge_config and requested_decision.outcome == "BLOCK":
             return requested_decision.exit_code()
         if required_evidence and not sufficient:
@@ -9429,6 +9685,7 @@ def _verify_rescan(a, d, slug, color):
             str(out),
             "--no-osv",
             "--no-trust",
+            "--no-index",
             "--" + prof,
         ]
         mode = meta.get("privacy_mode")
@@ -10577,7 +10834,17 @@ def build_parser():
         s.add_argument(
             "--no-cache",
             action="store_true",
-            help="ignore the content-addressed analysis cache (meta.cache=disabled)",
+            help="ignore the content-addressed analysis cache and local index cache (meta.cache=disabled)",
+        )
+        s.add_argument(
+            "--fresh",
+            action="store_true",
+            help="force fresh local analysis: ignore analysis cache and the public index",
+        )
+        s.add_argument(
+            "--no-index",
+            action="store_true",
+            help="skip the public index-first lookup and local verified index cache",
         )
         s.add_argument(
             "--max-seconds",

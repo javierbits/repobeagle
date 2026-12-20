@@ -79,7 +79,7 @@ def tier_defaults():
 def tiers_in_reports():
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "npm.json"
-        r = scan("tests/fixtures/trap-npm", "--json", str(out))
+        r = scan("tests/fixtures/trap-npm", "--json", str(out), "--verbose")
         d = json.loads(out.read_text(encoding="utf-8"))
         check(
             "JSON findings carry an evidence tier",
