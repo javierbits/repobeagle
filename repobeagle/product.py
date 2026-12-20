@@ -568,7 +568,6 @@ export default function (pi) {{
     if client == "opencode":
         return f"""{marker}
 import {{ spawnSync }} from "node:child_process";
-import {{ Plugin }} from "@opencode/plugin";
 
 const EXE = {exe_json};
 
@@ -610,14 +609,12 @@ function check(tool, input) {{
 }}
 
 export default {{
-  ...Plugin.define({{
-    id: "repobeagle",
-    async setup(ctx) {{
-      await ctx.tool.hook("execute.before", (event) => {{
-        check(event.tool, event.input);
-      }});
-    }},
-  }}),
+  id: "repobeagle",
+  async setup(ctx) {{
+    await ctx.tool.hook("execute.before", (event) => {{
+      check(event.tool, event.input);
+    }});
+  }},
   async server() {{
     return {{
       "tool.execute.before": async (input, output) => {{
