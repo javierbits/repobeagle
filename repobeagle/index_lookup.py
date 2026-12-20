@@ -1,10 +1,10 @@
 """Read-only public index-first lookup for report-only scans.
 
 This module never authorizes an action. It only reuses a report produced by the
-official index workflow when the target is a public GitHub repository, the exact
-commit SHA is known, the report verifies with the official index signer, and every
-input that can change findings matches the local scan. Anything uncertain falls
-back to the normal live scan.
+official index workflow when the target is a public GitHub repository or a public
+non-gated Hugging Face model repository, the exact commit SHA is known, the report
+verifies with the official index signer, and every input that can change findings
+matches the local scan. Anything uncertain falls back to the normal live scan.
 """
 
 from __future__ import annotations
@@ -97,16 +97,21 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def _index_timeout(value: float | None = None) -> float:
     if value is not None:
-        raw = value
-    else:
-        raw_text = os.environ.get("BEAGLE_INDEX_TIMEOUT", str(INDEX_DEFAULT_TIMEOUT))
+        # A caller-supplied remaining budget is clamped, never reset to the default:
+        # the provider stage may already have consumed most of the lookup timeout.
         try:
-            raw = float(raw_text)
+            raw = float(value)
         except (TypeError, ValueError):
-            raw = INDEX_DEFAULT_TIMEOUT
-    if not (0.25 <= float(raw) <= 60):
+            return INDEX_DEFAULT_TIMEOUT
+        return min(60.0, max(0.25, raw))
+    raw_text = os.environ.get("BEAGLE_INDEX_TIMEOUT", str(INDEX_DEFAULT_TIMEOUT))
+    try:
+        raw = float(raw_text)
+    except (TypeError, ValueError):
+        raw = INDEX_DEFAULT_TIMEOUT
+    if not (0.25 <= raw <= 60):
         return INDEX_DEFAULT_TIMEOUT
-    return float(raw)
+    return raw
 
 
 def index_max_age_seconds() -> int:
