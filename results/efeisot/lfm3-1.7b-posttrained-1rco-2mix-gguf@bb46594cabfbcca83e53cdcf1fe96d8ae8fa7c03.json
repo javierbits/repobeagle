@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "GREEN",
   "why": "No significant findings from any scanner",
   "counts": {
@@ -13,47 +13,52 @@
     "target": "https://huggingface.co/efeisot/lfm3-1.7b-posttrained-1rco-2mix-gguf",
     "ref": "bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
     "commit": "bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+    "origin": "https://huggingface.co/efeisot/lfm3-1.7b-posttrained-1rco-2mix-gguf",
+    "resolved_revision": "bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+    "artifact_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+    "manifest_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03 + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 20,
-    "seconds": 32.3,
-    "scanned_at": "2026-12-16T16:59:26Z",
+    "seconds": 48.6,
+    "scanned_at": "2026-12-21T06:58:56Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 3.0,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.0,
+        "seconds": 4.7,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 4,
-        "seconds": 1.8,
+        "seconds": 2.3,
         "ok": true,
-        "files": 20
+        "files": 20,
+        "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.5,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -64,6 +69,28 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
@@ -100,7 +127,1396 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:SHA256SUMS",
+            "type": "artifact",
+            "label": "SHA256SUMS",
+            "attrs": {
+              "path": "SHA256SUMS",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+            "type": "artifact",
+            "label": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+            "attrs": {
+              "path": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:docs/QUANTIZATION.md",
+            "type": "artifact",
+            "label": "docs/QUANTIZATION.md",
+            "attrs": {
+              "path": "docs/QUANTIZATION.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:docs/RAPOR.tr.md",
+            "type": "artifact",
+            "label": "docs/RAPOR.tr.md",
+            "attrs": {
+              "path": "docs/RAPOR.tr.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:docs/RELEASE_NOTES.md",
+            "type": "artifact",
+            "label": "docs/RELEASE_NOTES.md",
+            "attrs": {
+              "path": "docs/RELEASE_NOTES.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:docs/USAGE.md",
+            "type": "artifact",
+            "label": "docs/USAGE.md",
+            "attrs": {
+              "path": "docs/USAGE.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:llama.cpp-rco-types.patch",
+            "type": "artifact",
+            "label": "llama.cpp-rco-types.patch",
+            "attrs": {
+              "path": "llama.cpp-rco-types.patch",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:metadata/assign-1000M.json",
+            "type": "artifact",
+            "label": "metadata/assign-1000M.json",
+            "attrs": {
+              "path": "metadata/assign-1000M.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+            "type": "artifact",
+            "label": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+            "attrs": {
+              "path": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+            "type": "artifact",
+            "label": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+            "attrs": {
+              "path": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+            "type": "artifact",
+            "label": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+            "attrs": {
+              "path": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+            "type": "artifact",
+            "label": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+            "attrs": {
+              "path": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:metadata/final_summary.json",
+            "type": "artifact",
+            "label": "metadata/final_summary.json",
+            "attrs": {
+              "path": "metadata/final_summary.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 107
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 69
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 117
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 19
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 4
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:docs/QUANTIZATION.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "docs/QUANTIZATION.md",
+              "line": 3
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:docs/RAPOR.tr.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "docs/RAPOR.tr.md",
+              "line": 3
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:docs/USAGE.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "docs/USAGE.md",
+              "line": 28
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 173
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 180
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 181
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 182
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 183
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 184
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 215
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 223
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 224
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 256
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 263
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 264
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 265
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 331
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 339
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 342
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 348
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 34
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 355
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 356
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 358
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 369
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 410
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 472
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 486
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 493
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 494
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 495
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 496
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 497
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 500
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 501
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 502
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 511
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 520
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 521
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 525
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 526
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 527
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 536
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 543
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 544
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 545
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 548
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 549
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 550
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 592
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 603
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 608
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 609
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 610
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 614
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 617
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 618
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 621
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 639
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 644
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 645
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 648
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 653
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 654
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 655
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 656
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 657
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 658
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 662
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 667
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 668
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 677
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 678
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 706
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 707
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 708
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 709
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 748
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:llama.cpp-rco-types.patch",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "llama.cpp-rco-types.patch",
+              "line": 749
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 20,
+          "edges": 84,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
     },
     "coverage": {
       "files_total": 20,
@@ -113,13 +1529,57 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 12
+        "unsupported": 8
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 4,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 20,
+          "inspected": 20,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 8,
+          "inspected": 8,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 4,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 4,
+          "inspected": 0,
+          "partial": 4,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".gguf",
-          4
-        ],
         [
           ".log",
           4
@@ -153,109 +1613,2085 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 20,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
         "evaluated": true,
-        "files": 20,
+        "files": 4,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 20,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 8,
+        "completed": 8,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gguf-chat-template-command": {
+          "eligible": 4,
+          "items": 4,
+          "files": 4,
+          "started": 0,
+          "completed": 4,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 8,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "lfm3-1.7b-instruct-imatrix.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "lfm3-1.7b-instruct-kmix-1100M.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "lfm3-1.7b-instruct-kmix-1300M.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "lfm3-1.7b-instruct-rcmix-1000M.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "SHA256SUMS",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "assign-lfm3-1.7b-instruct-rcmix-1000M.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "docs/QUANTIZATION.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "docs/RAPOR.tr.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "docs/RELEASE_NOTES.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "docs/USAGE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "llama.cpp-rco-types.patch",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "metadata/assign-1000M.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1100M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-kmix-1300M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "metadata/benchmarks/eval_lfm3-1.7b-instruct-rcmix-1000M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "metadata/benchmarks/eval_lfm3-instruct-Q4_K_M.log",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "metadata/final_summary.json",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/efeisot/lfm3-1.7b-posttrained-1rco-2mix-gguf",
+        "target_id": "https://huggingface.co/efeisot/lfm3-1.7b-posttrained-1rco-2mix-gguf",
+        "ref": "bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/efeisot/lfm3-1.7b-posttrained-1rco-2mix-gguf",
+        "ref": "bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+        "commit": "bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+        "subject_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 24301,
+        "bytes_eligible": 24782690,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 24301
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 20,
+          "inspected": 20,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 8,
+          "inspected": 8,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 4,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 4,
+          "inspected": 0,
+          "partial": 4,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "ALLOW",
+          "reason_codes": [
+            "EVIDENCE_SUFFICIENT",
+            "QUARANTINE_ONLY"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [],
+          "next_step": "Download only into private quarantine staging; revalidate identity before any promotion.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:58:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "entry-point",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: entry-point, runtime-identity, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:58:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "entry-point",
+              "status": "missing",
+              "reason": "no inspected code or executable entry point"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "runtime-identity",
+              "status": "missing",
+              "reason": "no declared interpreter or runtime"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:58:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:58:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:58:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REQUIRED_CHECK_FAILED"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:58:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "lfm3-1.7b-instruct-imatrix.gguf: ValueError"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "ALLOW",
+          "reason_codes": [
+            "EVIDENCE_SUFFICIENT"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [],
+          "next_step": "Open the verified snapshot in the editor with the assessed workspace settings.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:58:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "GREEN",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:58:56Z",
+      "age_seconds": 0.0,
+      "revision": "bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 48.6,
+      "elapsed_seconds": 48.65,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "efeisot/lfm3-1.7b-posttrained-1rco-2mix-gguf",
     "scanned_sha": "bb46594cabfbcca83e53cdcf1fe96d8ae8fa7c03",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -328,9 +3764,9 @@
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "No red flags found by static analysis. Still pin versions and install in a venv/container.",

@@ -1,10 +1,10 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 1 medium, 3 low findings worth a look",
+  "why": "No critical issues; 0 high, 1 medium, 3 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 1,
+    "high": 0,
     "medium": 1,
     "low": 3,
     "info": 5
@@ -13,47 +13,51 @@
     "target": "https://huggingface.co/mohommed/LFM3-1.7B-Frontier-SmartAgentv4",
     "ref": "f321402c0aa9cc5b13c5be75e76555003a7f96cc",
     "commit": "f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+    "origin": "https://huggingface.co/mohommed/LFM3-1.7B-Frontier-SmartAgentv4",
+    "resolved_revision": "f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+    "artifact_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+    "manifest_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ f321402c0aa9cc5b13c5be75e76555003a7f96cc + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 14,
-    "seconds": 25.9,
-    "scanned_at": "2026-12-16T17:05:38Z",
+    "seconds": 31.5,
+    "scanned_at": "2026-12-21T07:10:03Z",
     "tools": {
-      "gitleaks": {
-        "findings": 1,
-        "seconds": 3.5,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.2,
+        "seconds": 4.0,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.4,
+        "seconds": 0.6,
         "ok": true,
+        "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 9,
-        "seconds": 2.2,
+        "seconds": 2.7,
         "ok": true,
-        "files": 14
+        "files": 14,
+        "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 1.1,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -64,10 +68,32 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 1,
+        "high": 0,
         "medium": 1,
         "low": 3,
         "info": 5
@@ -110,7 +136,1765 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:unresolved:function(",
+            "type": "action",
+            "label": "function(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "action:unresolved:getattr(",
+            "type": "action",
+            "label": "getattr(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:chat_template.jinja",
+            "type": "artifact",
+            "label": "chat_template.jinja",
+            "attrs": {
+              "path": "chat_template.jinja",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:configuration_lfm3.py",
+            "type": "artifact",
+            "label": "configuration_lfm3.py",
+            "attrs": {
+              "path": "configuration_lfm3.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:generation_config.json",
+            "type": "artifact",
+            "label": "generation_config.json",
+            "attrs": {
+              "path": "generation_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:lfm3_conv.py",
+            "type": "artifact",
+            "label": "lfm3_conv.py",
+            "attrs": {
+              "path": "lfm3_conv.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:modeling_lfm3.py",
+            "type": "artifact",
+            "label": "modeling_lfm3.py",
+            "attrs": {
+              "path": "modeling_lfm3.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "entry:model-loader:config.json",
+            "type": "entry_point",
+            "label": "model custom loader",
+            "attrs": {
+              "kind": "model-loader"
+            }
+          },
+          {
+            "id": "entry:template:chat_template.jinja",
+            "type": "entry_point",
+            "label": "chat template",
+            "attrs": {
+              "kind": "template"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "interpreter:python",
+            "type": "interpreter",
+            "label": "python",
+            "attrs": {}
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "package:external:collections.abc",
+            "type": "package",
+            "label": "collections.abc",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:copy",
+            "type": "package",
+            "label": "copy",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:huggingface_hub.dataclasses",
+            "type": "package",
+            "label": "huggingface_hub.dataclasses",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:torch",
+            "type": "package",
+            "label": "torch",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:torch.nn.functional",
+            "type": "package",
+            "label": "torch.nn.functional",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers",
+            "type": "package",
+            "label": "transformers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.activations",
+            "type": "package",
+            "label": "transformers.activations",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.cache_utils",
+            "type": "package",
+            "label": "transformers.cache_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.configuration_utils",
+            "type": "package",
+            "label": "transformers.configuration_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.generation",
+            "type": "package",
+            "label": "transformers.generation",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.integrations",
+            "type": "package",
+            "label": "transformers.integrations",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.integrations.accelerate",
+            "type": "package",
+            "label": "transformers.integrations.accelerate",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.masking_utils",
+            "type": "package",
+            "label": "transformers.masking_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.modeling_layers",
+            "type": "package",
+            "label": "transformers.modeling_layers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.modeling_outputs",
+            "type": "package",
+            "label": "transformers.modeling_outputs",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.modeling_rope_utils",
+            "type": "package",
+            "label": "transformers.modeling_rope_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.modeling_utils",
+            "type": "package",
+            "label": "transformers.modeling_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.processing_utils",
+            "type": "package",
+            "label": "transformers.processing_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.utils",
+            "type": "package",
+            "label": "transformers.utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.utils.generic",
+            "type": "package",
+            "label": "transformers.utils.generic",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.utils.import_utils",
+            "type": "package",
+            "label": "transformers.utils.import_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.utils.output_capturing",
+            "type": "package",
+            "label": "transformers.utils.output_capturing",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:triton",
+            "type": "package",
+            "label": "triton",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:triton.language",
+            "type": "package",
+            "label": "triton.language",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 25
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 167
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 200
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 274
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "package:external:huggingface_hub.dataclasses",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "package:external:transformers.configuration_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 16
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "package:external:transformers.utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 17
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 43
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 46
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 49
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 52
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 93
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 16
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "package:external:transformers.utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 18
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "package:external:triton.language",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 23
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "package:external:triton",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 22
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 179
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 278
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:collections.abc",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 15
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:copy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:torch.nn.functional",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 18
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 17
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 19
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.activations",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 22
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.cache_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 23
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.configuration_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 24
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.generation",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 25
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.integrations.accelerate",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 31
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.integrations",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 26
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.masking_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 32
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.modeling_layers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 37
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.modeling_outputs",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 38
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.modeling_rope_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 39
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.modeling_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 40
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.processing_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 41
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.utils.generic",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 43
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.utils.import_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 44
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.utils.output_capturing",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 45
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 42
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 21
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:function(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 864
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 107
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 116
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 117
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 143
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 221
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 557
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 558
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 644
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 787
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 129
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 167
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 241
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 427
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 432
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 439
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 471
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 507
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 53
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 568
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 572
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 61
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 620
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 640
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 664
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 691
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 705
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 778
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 831
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 836
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 838
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 839
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 841
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 844
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 845
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 96
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer_config.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "tokenizer_config.json",
+              "line": 39
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer_config.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "tokenizer_config.json",
+              "line": 58
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 167
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 200
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 274
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [
+          "entry:model-loader:config.json",
+          "entry:template:chat_template.jinja"
+        ],
+        "unresolved": [
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:function(",
+            "file": "modeling_lfm3.py",
+            "line": 864,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 107,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 116,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 117,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 143,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 221,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 557,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 558,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 644,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 787,
+            "reason": "unresolved dynamic target"
+          }
+        ],
+        "cycles": [],
+        "explanations": {
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:template:chat_template.jinja",
+              "target": "resource:filesystem",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:template:chat_template.jinja",
+                    "type": "entry_point",
+                    "label": "chat template",
+                    "attrs": {
+                      "kind": "template"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "resource:filesystem",
+                    "type": "resource",
+                    "label": "filesystem",
+                    "attrs": {
+                      "value": "filesystem"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:template:chat_template.jinja",
+                    "dst": "resource:filesystem",
+                    "type": "writes",
+                    "evidence": "inferred",
+                    "rule_id": "cap-write",
+                    "span": {
+                      "file": "chat_template.jinja",
+                      "line": 167
+                    },
+                    "confidence": "low",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gaps": [],
+        "totals": {
+          "nodes": 44,
+          "edges": 85,
+          "cycles": 0
+        }
+      },
+      "entry_points": [
+        "entry:model-loader:config.json",
+        "entry:template:chat_template.jinja"
+      ],
+      "explanations": {
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:template:chat_template.jinja",
+            "target": "resource:filesystem",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:template:chat_template.jinja",
+                  "type": "entry_point",
+                  "label": "chat template",
+                  "attrs": {
+                    "kind": "template"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "resource:filesystem",
+                  "type": "resource",
+                  "label": "filesystem",
+                  "attrs": {
+                    "value": "filesystem"
+                  }
+                },
+                "edge": {
+                  "src": "entry:template:chat_template.jinja",
+                  "dst": "resource:filesystem",
+                  "type": "writes",
+                  "evidence": "inferred",
+                  "rule_id": "cap-write",
+                  "span": {
+                    "file": "chat_template.jinja",
+                    "line": 167
+                  },
+                  "confidence": "low",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "coverage": {
       "files_total": 14,
@@ -123,23 +1907,63 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 6
+        "unsupported": 2
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 4,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 14,
+          "inspected": 14,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 8,
+          "inspected": 8,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 4,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 4,
+          "inspected": 0,
+          "partial": 4,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".gguf",
-          3
-        ],
         [
           "(none)",
           1
         ],
         [
           ".jinja",
-          1
-        ],
-        [
-          ".safetensors",
           1
         ]
       ],
@@ -152,7 +1976,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 10,
+        "static": 9,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -176,109 +2000,1816 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 14,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
         "evaluated": true,
-        "files": 14,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 14,
+        "files": 10,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 8,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 8,
+        "completed": 8,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": true,
+        "files": 3,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gguf-chat-template-command": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 8,
+          "items": 8,
+          "files": 8,
+          "started": 0,
+          "completed": 8,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "bandit": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "lfm3-1.7b-frontier-v4-q4_k_m.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "lfm3-1.7b-frontier-v4-q4_k_s.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "lfm3-1.7b-frontier-v4-q8_0.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/mohommed/LFM3-1.7B-Frontier-SmartAgentv4",
+        "target_id": "https://huggingface.co/mohommed/LFM3-1.7B-Frontier-SmartAgentv4",
+        "ref": "f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/mohommed/LFM3-1.7B-Frontier-SmartAgentv4",
+        "ref": "f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+        "commit": "f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+        "subject_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 61894,
+        "bytes_eligible": 3482399103,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 61894
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 14,
+          "inspected": 14,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 8,
+          "inspected": 8,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 4,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 4,
+          "inspected": 0,
+          "partial": 4,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "completed",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "external-endpoint@tokenizer.json:1#1",
+            "model-custom-code@config.json:0#0",
+            "privacy-doc@(repo):0#3",
+            "referrer-policy@(repo):0#2"
+          ],
+          "missing_checks": [],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:10:08Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "external-endpoint@tokenizer.json:1#1",
+            "model-custom-code@config.json:0#0",
+            "privacy-doc@(repo):0#3",
+            "referrer-policy@(repo):0#2"
+          ],
+          "missing_checks": [
+            "static-checks"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:10:08Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "external-endpoint@tokenizer.json:1#1",
+            "model-custom-code@config.json:0#0",
+            "privacy-doc@(repo):0#3",
+            "referrer-policy@(repo):0#2"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:10:08Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "external-endpoint@tokenizer.json:1#1",
+            "model-custom-code@config.json:0#0",
+            "privacy-doc@(repo):0#3",
+            "referrer-policy@(repo):0#2"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:10:08Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "external-endpoint@tokenizer.json:1#1",
+            "model-custom-code@config.json:0#0",
+            "privacy-doc@(repo):0#3",
+            "referrer-policy@(repo):0#2"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:10:08Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "external-endpoint@tokenizer.json:1#1",
+            "model-custom-code@config.json:0#0",
+            "privacy-doc@(repo):0#3",
+            "referrer-policy@(repo):0#2"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:10:08Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "lfm3-1.7b-frontier-v4-q4_k_m.gguf: ValueError"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "external-endpoint@tokenizer.json:1#1",
+            "model-custom-code@config.json:0#0",
+            "privacy-doc@(repo):0#3",
+            "referrer-policy@(repo):0#2"
+          ],
+          "missing_checks": [],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:10:08Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:10:03Z",
+      "age_seconds": 0.0,
+      "revision": "f321402c0aa9cc5b13c5be75e76555003a7f96cc",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 31.5,
+      "elapsed_seconds": 36.6008,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "mohommed/LFM3-1.7B-Frontier-SmartAgentv4",
     "scanned_sha": "f321402c0aa9cc5b13c5be75e76555003a7f96cc",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -294,19 +3825,6 @@
   },
   "ai_review": null,
   "findings": [
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "modeling_lfm3.py",
-      "line": 836,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "AutoTokenizer, Lfm3Fo...",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
     {
       "tool": "agent-checks",
       "severity": "medium",
@@ -418,13 +3936,12 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 10,
+  "raw_findings_count": 9,
   "notes": [
-    "gitleaks skipped 1 sparse file(s) over 9 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

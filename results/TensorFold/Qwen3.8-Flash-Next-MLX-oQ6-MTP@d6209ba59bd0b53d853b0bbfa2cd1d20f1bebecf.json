@@ -1,59 +1,64 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 2 high, 4 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 2 high, 12 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 2,
-    "medium": 4,
+    "medium": 12,
     "low": 5,
-    "info": 10
+    "info": 21
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-oQ6-MTP",
     "ref": "d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
     "commit": "d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "origin": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-oQ6-MTP",
+    "resolved_revision": "d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+    "artifact_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+    "manifest_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf + sparse checkout (0 archives/binaries listed, not downloaded) + 19 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 44,
-    "seconds": 50.2,
-    "scanned_at": "2026-12-16T18:12:05Z",
+    "seconds": 59.0,
+    "scanned_at": "2026-12-21T06:30:24Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 7.6,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.2,
+        "seconds": 15.0,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 39,
-        "seconds": 14.3,
+        "seconds": 14.8,
         "ok": false,
-        "files": 44
+        "files": 44,
+        "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.1,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -64,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 2,
-        "medium": 4,
+        "medium": 12,
         "low": 5,
-        "info": 10
+        "info": 21
       }
     },
     "capabilities": {
@@ -140,12 +167,1161 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:chat_template.jinja",
+            "type": "artifact",
+            "label": "chat_template.jinja",
+            "attrs": {
+              "path": "chat_template.jinja",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:generation_config.json",
+            "type": "artifact",
+            "label": "generation_config.json",
+            "attrs": {
+              "path": "generation_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00020-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00020-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00020-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00021-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00021-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00021-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00022-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00022-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00022-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00023-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00023-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00023-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00024-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00024-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00024-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00025-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00025-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00025-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00026-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00026-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00026-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00027-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00027-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00027-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00028-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00028-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00028-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00029-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00029-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00029-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00030-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00030-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00030-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00031-of-00031.safetensors",
+            "type": "artifact",
+            "label": "model-00031-of-00031.safetensors",
+            "attrs": {
+              "path": "model-00031-of-00031.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model.safetensors.index.json",
+            "type": "artifact",
+            "label": "model.safetensors.index.json",
+            "attrs": {
+              "path": "model.safetensors.index.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:preprocessor_config.json",
+            "type": "artifact",
+            "label": "preprocessor_config.json",
+            "attrs": {
+              "path": "preprocessor_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "entry:template:chat_template.jinja",
+            "type": "entry_point",
+            "label": "chat template",
+            "attrs": {
+              "kind": "template"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:img.shields.io",
+            "type": "external_destination",
+            "label": "img.shields.io",
+            "attrs": {
+              "value": "img.shields.io"
+            }
+          },
+          {
+            "id": "external:qwen.ai",
+            "type": "external_destination",
+            "label": "qwen.ai",
+            "attrs": {
+              "value": "qwen.ai"
+            }
+          },
+          {
+            "id": "external:tensorfold.dev",
+            "type": "external_destination",
+            "label": "tensorfold.dev",
+            "attrs": {
+              "value": "tensorfold.dev"
+            }
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 55
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 144
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 166
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 173
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 197
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 27
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 48
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 53
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 69
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 37
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 38
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 39
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 40
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:qwen.ai",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 32
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:qwen.ai",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 54
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:tensorfold.dev",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 26
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 44
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 48
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 53
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 54
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 55
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 56
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 85
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 89
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 116
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 149
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 164
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 58
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 68
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 80
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 82
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 85
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00020-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00020-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00021-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00021-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00022-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00022-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00023-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00023-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00024-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00024-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00025-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00025-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00026-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00026-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00027-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00027-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00028-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00028-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00029-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00029-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00030-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00030-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00031-of-00031.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00031-of-00031.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 116
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 149
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 164
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 58
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 68
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 80
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 82
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 85
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [
+          "entry:template:chat_template.jinja"
+        ],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:template:chat_template.jinja",
+              "target": "resource:filesystem",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:template:chat_template.jinja",
+                    "type": "entry_point",
+                    "label": "chat template",
+                    "attrs": {
+                      "kind": "template"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "resource:filesystem",
+                    "type": "resource",
+                    "label": "filesystem",
+                    "attrs": {
+                      "value": "filesystem"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:template:chat_template.jinja",
+                    "dst": "resource:filesystem",
+                    "type": "writes",
+                    "evidence": "inferred",
+                    "rule_id": "cap-write",
+                    "span": {
+                      "file": "chat_template.jinja",
+                      "line": 58
+                    },
+                    "confidence": "low",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gaps": [],
+        "totals": {
+          "nodes": 31,
+          "edges": 53,
+          "cycles": 0
+        }
+      },
+      "entry_points": [
+        "entry:template:chat_template.jinja"
+      ],
+      "explanations": {
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:template:chat_template.jinja",
+            "target": "resource:filesystem",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:template:chat_template.jinja",
+                  "type": "entry_point",
+                  "label": "chat template",
+                  "attrs": {
+                    "kind": "template"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "resource:filesystem",
+                  "type": "resource",
+                  "label": "filesystem",
+                  "attrs": {
+                    "value": "filesystem"
+                  }
+                },
+                "edge": {
+                  "src": "entry:template:chat_template.jinja",
+                  "dst": "resource:filesystem",
+                  "type": "writes",
+                  "evidence": "inferred",
+                  "rule_id": "cap-write",
+                  "span": {
+                    "file": "chat_template.jinja",
+                    "line": 58
+                  },
+                  "confidence": "low",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "coverage": {
       "files_total": 44,
       "files_scanned": 7,
-      "bytes_total": 42024646867,
+      "bytes_total": 98540070642,
       "bytes_scanned": 500251,
       "bytes_scanned_pct": 0.0,
       "skipped": {
@@ -153,13 +1329,57 @@
         "binary": 0,
         "oversize": 2,
         "unreadable": 0,
-        "unsupported": 35
+        "unsupported": 4
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 31,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 44,
+          "inspected": 44,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 9,
+          "inspected": 7,
+          "partial": 0,
+          "skipped": 2,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 31,
+          "inspected": 31,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 31,
+          "inspected": 0,
+          "partial": 31,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".safetensors",
-          31
-        ],
         [
           "(none)",
           2
@@ -180,7 +1400,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 21,
+        "static": 40,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -209,109 +1429,2162 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gha-unpinned-action": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gha-pwn-request": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
         "evaluated": false,
-        "files": 44,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gguf-chat-template-command": {
         "evaluated": false,
-        "files": 44,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "import-time-network": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "third-party-script": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "cookie-flags": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "pii-in-url": {
         "evaluated": false,
-        "files": 44,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 13,
+        "completed": 0,
+        "partial": 13,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 12,
+          "per-file alarm": 1
+        },
+        "ok": false
+      },
+      "semgrep": {
+        "evaluated": false,
+        "files": 9,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 9,
+        "completed": 9,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": false
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gha-unpinned-action": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gha-pwn-request": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "Download-and-execute": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "import-time-network": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "third-party-script": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "cookie-flags": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "pii-in-url": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 0,
+          "partial": 13,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 12,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "semgrep": {
+          "eligible": 9,
+          "items": 9,
+          "files": 9,
+          "started": 0,
+          "completed": 9,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "merges.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "preprocessor_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "vocab.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "chat_template.jinja",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "generation_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "merges.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model.safetensors.index.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "preprocessor_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "qwen-logo.png",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "vocab.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-oQ6-MTP",
+        "target_id": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-oQ6-MTP",
+        "ref": "d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/TensorFold/Qwen3.8-Flash-Next-MLX-oQ6-MTP",
+        "ref": "d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+        "commit": "d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+        "subject_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 500251,
+        "bytes_eligible": 98540070642,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 500251
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 44,
+          "inspected": 44,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 9,
+          "inspected": 7,
+          "partial": 0,
+          "skipped": 2,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 31,
+          "inspected": 31,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 31,
+          "inspected": 0,
+          "partial": 31,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "partial",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#18",
+            "data-retention@(repo):0#15",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "weight-metadata-unavailable@model-00020-of-00031.safetensors:0#2",
+            "weight-metadata-unavailable@model-00021-of-00031.safetensors:0#3",
+            "weight-metadata-unavailable@model-00022-of-00031.safetensors:0#4",
+            "weight-metadata-unavailable@model-00023-of-00031.safetensors:0#5",
+            "weight-metadata-unavailable@model-00024-of-00031.safetensors:0#6",
+            "weight-metadata-unavailable@model-00025-of-00031.safetensors:0#7",
+            "weight-metadata-unavailable@model-00026-of-00031.safetensors:0#8",
+            "weight-metadata-unavailable@model-00027-of-00031.safetensors:0#9",
+            "weight-metadata-unavailable@model-00028-of-00031.safetensors:0#10",
+            "weight-metadata-unavailable@model-00029-of-00031.safetensors:0#11",
+            "weight-metadata-unavailable@model-00030-of-00031.safetensors:0#12",
+            "weight-metadata-unavailable@model-00031-of-00031.safetensors:0#13"
+          ],
+          "missing_checks": [
+            "resource-budget"
+          ],
+          "next_step": "Provide the missing required evidence for download: resource-budget.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:30:24Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "resource-budget",
+              "status": "partial",
+              "reason": "budget/deadline exhausted"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#18",
+            "data-retention@(repo):0#15",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "weight-metadata-unavailable@model-00020-of-00031.safetensors:0#2",
+            "weight-metadata-unavailable@model-00021-of-00031.safetensors:0#3",
+            "weight-metadata-unavailable@model-00022-of-00031.safetensors:0#4",
+            "weight-metadata-unavailable@model-00023-of-00031.safetensors:0#5",
+            "weight-metadata-unavailable@model-00024-of-00031.safetensors:0#6",
+            "weight-metadata-unavailable@model-00025-of-00031.safetensors:0#7",
+            "weight-metadata-unavailable@model-00026-of-00031.safetensors:0#8",
+            "weight-metadata-unavailable@model-00027-of-00031.safetensors:0#9",
+            "weight-metadata-unavailable@model-00028-of-00031.safetensors:0#10",
+            "weight-metadata-unavailable@model-00029-of-00031.safetensors:0#11",
+            "weight-metadata-unavailable@model-00030-of-00031.safetensors:0#12",
+            "weight-metadata-unavailable@model-00031-of-00031.safetensors:0#13"
+          ],
+          "missing_checks": [
+            "constrained-handoff",
+            "entry-point",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: constrained-handoff, entry-point, runtime-identity, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:30:24Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "constrained-handoff",
+              "status": "missing",
+              "reason": "constrained handoff unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "entry-point",
+              "status": "missing",
+              "reason": "no inspected code or executable entry point"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "runtime-identity",
+              "status": "missing",
+              "reason": "no declared interpreter or runtime"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "agent checks incomplete"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#18",
+            "data-retention@(repo):0#15",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "weight-metadata-unavailable@model-00020-of-00031.safetensors:0#2",
+            "weight-metadata-unavailable@model-00021-of-00031.safetensors:0#3",
+            "weight-metadata-unavailable@model-00022-of-00031.safetensors:0#4",
+            "weight-metadata-unavailable@model-00023-of-00031.safetensors:0#5",
+            "weight-metadata-unavailable@model-00024-of-00031.safetensors:0#6",
+            "weight-metadata-unavailable@model-00025-of-00031.safetensors:0#7",
+            "weight-metadata-unavailable@model-00026-of-00031.safetensors:0#8",
+            "weight-metadata-unavailable@model-00027-of-00031.safetensors:0#9",
+            "weight-metadata-unavailable@model-00028-of-00031.safetensors:0#10",
+            "weight-metadata-unavailable@model-00029-of-00031.safetensors:0#11",
+            "weight-metadata-unavailable@model-00030-of-00031.safetensors:0#12",
+            "weight-metadata-unavailable@model-00031-of-00031.safetensors:0#13"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:30:24Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#18",
+            "data-retention@(repo):0#15",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "weight-metadata-unavailable@model-00020-of-00031.safetensors:0#2",
+            "weight-metadata-unavailable@model-00021-of-00031.safetensors:0#3",
+            "weight-metadata-unavailable@model-00022-of-00031.safetensors:0#4",
+            "weight-metadata-unavailable@model-00023-of-00031.safetensors:0#5",
+            "weight-metadata-unavailable@model-00024-of-00031.safetensors:0#6",
+            "weight-metadata-unavailable@model-00025-of-00031.safetensors:0#7",
+            "weight-metadata-unavailable@model-00026-of-00031.safetensors:0#8",
+            "weight-metadata-unavailable@model-00027-of-00031.safetensors:0#9",
+            "weight-metadata-unavailable@model-00028-of-00031.safetensors:0#10",
+            "weight-metadata-unavailable@model-00029-of-00031.safetensors:0#11",
+            "weight-metadata-unavailable@model-00030-of-00031.safetensors:0#12",
+            "weight-metadata-unavailable@model-00031-of-00031.safetensors:0#13"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:30:24Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#18",
+            "data-retention@(repo):0#15",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "weight-metadata-unavailable@model-00020-of-00031.safetensors:0#2",
+            "weight-metadata-unavailable@model-00021-of-00031.safetensors:0#3",
+            "weight-metadata-unavailable@model-00022-of-00031.safetensors:0#4",
+            "weight-metadata-unavailable@model-00023-of-00031.safetensors:0#5",
+            "weight-metadata-unavailable@model-00024-of-00031.safetensors:0#6",
+            "weight-metadata-unavailable@model-00025-of-00031.safetensors:0#7",
+            "weight-metadata-unavailable@model-00026-of-00031.safetensors:0#8",
+            "weight-metadata-unavailable@model-00027-of-00031.safetensors:0#9",
+            "weight-metadata-unavailable@model-00028-of-00031.safetensors:0#10",
+            "weight-metadata-unavailable@model-00029-of-00031.safetensors:0#11",
+            "weight-metadata-unavailable@model-00030-of-00031.safetensors:0#12",
+            "weight-metadata-unavailable@model-00031-of-00031.safetensors:0#13"
+          ],
+          "missing_checks": [
+            "bytes-verified",
+            "hooks-resolved",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: bytes-verified, hooks-resolved, offline-consumption, static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:30:24Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bytes-verified",
+              "status": "missing",
+              "reason": "bytes not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "hooks-resolved",
+              "status": "partial",
+              "reason": "hook checks incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "offline-consumption",
+              "status": "missing",
+              "reason": "offline consumption binding unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "agent checks incomplete"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REQUIRED_CHECK_FAILED",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#18",
+            "data-retention@(repo):0#15",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "weight-metadata-unavailable@model-00020-of-00031.safetensors:0#2",
+            "weight-metadata-unavailable@model-00021-of-00031.safetensors:0#3",
+            "weight-metadata-unavailable@model-00022-of-00031.safetensors:0#4",
+            "weight-metadata-unavailable@model-00023-of-00031.safetensors:0#5",
+            "weight-metadata-unavailable@model-00024-of-00031.safetensors:0#6",
+            "weight-metadata-unavailable@model-00025-of-00031.safetensors:0#7",
+            "weight-metadata-unavailable@model-00026-of-00031.safetensors:0#8",
+            "weight-metadata-unavailable@model-00027-of-00031.safetensors:0#9",
+            "weight-metadata-unavailable@model-00028-of-00031.safetensors:0#10",
+            "weight-metadata-unavailable@model-00029-of-00031.safetensors:0#11",
+            "weight-metadata-unavailable@model-00030-of-00031.safetensors:0#12",
+            "weight-metadata-unavailable@model-00031-of-00031.safetensors:0#13"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:30:24Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "model-00020-of-00031.safetensors: safetensors header unreadable"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#18",
+            "data-retention@(repo):0#15",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#17",
+            "referrer-policy@(repo):0#16",
+            "weight-metadata-unavailable@model-00020-of-00031.safetensors:0#2",
+            "weight-metadata-unavailable@model-00021-of-00031.safetensors:0#3",
+            "weight-metadata-unavailable@model-00022-of-00031.safetensors:0#4",
+            "weight-metadata-unavailable@model-00023-of-00031.safetensors:0#5",
+            "weight-metadata-unavailable@model-00024-of-00031.safetensors:0#6",
+            "weight-metadata-unavailable@model-00025-of-00031.safetensors:0#7",
+            "weight-metadata-unavailable@model-00026-of-00031.safetensors:0#8",
+            "weight-metadata-unavailable@model-00027-of-00031.safetensors:0#9",
+            "weight-metadata-unavailable@model-00028-of-00031.safetensors:0#10",
+            "weight-metadata-unavailable@model-00029-of-00031.safetensors:0#11",
+            "weight-metadata-unavailable@model-00030-of-00031.safetensors:0#12",
+            "weight-metadata-unavailable@model-00031-of-00031.safetensors:0#13"
+          ],
+          "missing_checks": [
+            "editor-surface",
+            "verified-snapshot"
+          ],
+          "next_step": "Provide the missing required evidence for open: editor-surface, verified-snapshot.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:30:24Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "editor-surface",
+              "status": "missing",
+              "reason": "editor/workspace surface not fully inspected"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "verified-snapshot",
+              "status": "missing",
+              "reason": "snapshot not fully verified"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:30:24Z",
+      "age_seconds": 0.0,
+      "revision": "d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 59.0,
+      "elapsed_seconds": 59.0194,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "TensorFold/Qwen3.8-Flash-Next-MLX-oQ6-MTP",
     "scanned_sha": "d6209ba59bd0b53d853b0bbfa2cd1d20f1bebecf",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -360,10 +3633,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00009-of-00031.safetensors",
+      "file": "model-00020-of-00031.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:695f98abf745\u2026 size 5001542163",
+      "snippet": "oid sha256:9e3917664c40\u2026 size 5138025400",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -372,10 +3645,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00010-of-00031.safetensors",
+      "file": "model-00021-of-00031.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:f8c24c9d1c29\u2026 size 5271654625",
+      "snippet": "oid sha256:ca9e74cdf6ed\u2026 size 5138025388",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -384,10 +3657,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00011-of-00031.safetensors",
+      "file": "model-00022-of-00031.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:3956ec5c1495\u2026 size 5138025375",
+      "snippet": "oid sha256:386f95e3833b\u2026 size 5138025403",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -396,11 +3669,107 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "(many files)",
+      "file": "model-00023-of-00031.safetensors",
       "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x23 total",
-      "snippet": "model-00012-of-00031.safetensors, model-00013-of-00031.safetensors, model-00014-of-00031.safetensors, ...",
-      "meaning": "20 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:c1618d1df1e5\u2026 size 5138025400",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00024-of-00031.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:7c303af90775\u2026 size 5138025394",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00025-of-00031.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:cc0484683ab3\u2026 size 5138025403",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00026-of-00031.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:c55295eba406\u2026 size 5138025396",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00027-of-00031.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:1a441c7ccebb\u2026 size 5138025384",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00028-of-00031.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:f060fe80bfa4\u2026 size 5138025397",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00029-of-00031.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:c2457cdc5a4f\u2026 size 5138025398",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00030-of-00031.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:4d09d2311108\u2026 size 5138025390",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00031-of-00031.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:97c88b23363a\u2026 size 3017563762",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -567,6 +3936,138 @@
     {
       "tool": "agent-checks",
       "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00009-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "920 tensor(s), metadata keys: format; 130819 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00010-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1526 tensor(s), metadata keys: format; 217089 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00011-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 2975 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00012-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 2971 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00013-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 2978 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00014-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 2976 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00015-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 2984 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00016-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 2999 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00017-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 3002 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00018-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 2990 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00019-of-00031.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "21 tensor(s), metadata keys: format; 2997 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
       "rule": "Slow-file",
       "file": "model.safetensors.index.json",
       "line": 0,
@@ -592,16 +4093,15 @@
   ],
   "raw_findings_count": 40,
   "notes": [
-    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 1 slow file(s): model.safetensors.index.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

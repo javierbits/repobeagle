@@ -1,59 +1,64 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 2 high, 0 medium, 9 low findings worth a look",
+  "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
     "critical": 0,
-    "high": 2,
+    "high": 0,
     "medium": 0,
-    "low": 9,
+    "low": 7,
     "info": 10
   },
   "meta": {
     "target": "https://huggingface.co/christianengel/mcp-toolrank-33m",
     "ref": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
     "commit": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
+    "origin": "https://huggingface.co/christianengel/mcp-toolrank-33m",
+    "resolved_revision": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
+    "artifact_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
+    "manifest_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ 52d86551d25558ca54ae81e72bbfd9c49be1293c + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 172,
-    "seconds": 40.2,
-    "scanned_at": "2026-12-16T16:57:20Z",
+    "seconds": 56.1,
+    "scanned_at": "2026-12-21T06:54:39Z",
     "tools": {
-      "gitleaks": {
-        "findings": 2,
-        "seconds": 4.8,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 7.2,
+        "seconds": 7.1,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 18,
-        "seconds": 17.8,
-        "ok": true,
-        "files": 172
+        "findings": 16,
+        "seconds": 27.1,
+        "ok": false,
+        "files": 172,
+        "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 1.1,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -62,14 +67,36 @@
     "privacy_mode": "full",
     "ruleset": "92559dde022f",
     "ruleset_version": "1.0.0",
-    "complete": true,
+    "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 2,
+        "high": 0,
         "medium": 0,
-        "low": 9,
+        "low": 7,
         "info": 10
       }
     },
@@ -130,7 +157,2206 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:downloads:download",
+            "type": "action",
+            "label": "download",
+            "attrs": {
+              "value": "download"
+            }
+          },
+          {
+            "id": "artifact:.eval_results/ToolRetrieval.yaml",
+            "type": "artifact",
+            "label": ".eval_results/ToolRetrieval.yaml",
+            "attrs": {
+              "path": ".eval_results/ToolRetrieval.yaml",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:1_Pooling/config.json",
+            "type": "artifact",
+            "label": "1_Pooling/config.json",
+            "attrs": {
+              "path": "1_Pooling/config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:SHA256SUMS",
+            "type": "artifact",
+            "label": "SHA256SUMS",
+            "attrs": {
+              "path": "SHA256SUMS",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/BAAI-FlagEmbedding.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/BAAI-FlagEmbedding.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/BAAI-FlagEmbedding.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/Toucan-Apache-2.0.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/Toucan-Apache-2.0.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/Toucan-Apache-2.0.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/akekaratp--mcp-server-airbnb--9f21b3741b7a.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/akekaratp--mcp-server-airbnb--9f21b3741b7a.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/akekaratp--mcp-server-airbnb--9f21b3741b7a.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/alxspiker--windows-command-line-mcp-server--22042fb00711.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/alxspiker--windows-command-line-mcp-server--22042fb00711.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/alxspiker--windows-command-line-mcp-server--22042fb00711.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/anirbanbasu--frankfurtermcp--9041905cf56e.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/anirbanbasu--frankfurtermcp--9041905cf56e.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/anirbanbasu--frankfurtermcp--9041905cf56e.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/aniruddha-adhikary--gahmen-mcp--ee5d6cc8bcfe.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/aniruddha-adhikary--gahmen-mcp--ee5d6cc8bcfe.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/aniruddha-adhikary--gahmen-mcp--ee5d6cc8bcfe.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/ardyfeb--package-registry-mcp--cbe8a7b0d425.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/ardyfeb--package-registry-mcp--cbe8a7b0d425.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/ardyfeb--package-registry-mcp--cbe8a7b0d425.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/blake365--macrostrat-mcp--aefcff0d0ea2.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/blake365--macrostrat-mcp--aefcff0d0ea2.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/blake365--macrostrat-mcp--aefcff0d0ea2.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/cartographai--atlas-docs-mcp--ce4c4fe8ef23.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/cartographai--atlas-docs-mcp--ce4c4fe8ef23.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/cartographai--atlas-docs-mcp--ce4c4fe8ef23.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/cfdude--super-shell-mcp--88a6cd56fe03.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/cfdude--super-shell-mcp--88a6cd56fe03.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/cfdude--super-shell-mcp--88a6cd56fe03.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/chenmingkong--bilibili-mcp-server--7e210d87477f.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/chenmingkong--bilibili-mcp-server--7e210d87477f.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/chenmingkong--bilibili-mcp-server--7e210d87477f.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/chuanmingliu--servers--ddffd2325d56.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/chuanmingliu--servers--ddffd2325d56.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/chuanmingliu--servers--ddffd2325d56.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/dakkshin--after-effects-mcp--88d5fbf08b7a.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/dakkshin--after-effects-mcp--88d5fbf08b7a.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/dakkshin--after-effects-mcp--88d5fbf08b7a.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/devlimelabs--firestore-mcp--c93edbab5d08.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/devlimelabs--firestore-mcp--c93edbab5d08.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/devlimelabs--firestore-mcp--c93edbab5d08.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/devlimelabs--lulu-print-mcp--0f27588e7d80.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/devlimelabs--lulu-print-mcp--0f27588e7d80.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/devlimelabs--lulu-print-mcp--0f27588e7d80.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/erickwendel--erickwendel-contributions-mcp--3716a45de655.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/erickwendel--erickwendel-contributions-mcp--3716a45de655.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/erickwendel--erickwendel-contributions-mcp--3716a45de655.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/falahgs--flux-imagegen-mcp-server--d07b3e644afb.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/falahgs--flux-imagegen-mcp-server--d07b3e644afb.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/falahgs--flux-imagegen-mcp-server--d07b3e644afb.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/flight505--mcp-think-tank--87a5f3906a36.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/flight505--mcp-think-tank--87a5f3906a36.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/flight505--mcp-think-tank--87a5f3906a36.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/forceconstant--lyrical_mcp--d03c9bb5efc1.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/forceconstant--lyrical_mcp--d03c9bb5efc1.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/forceconstant--lyrical_mcp--d03c9bb5efc1.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/geobio--mcp-server-airbnb--9f21b3741b7a.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/geobio--mcp-server-airbnb--9f21b3741b7a.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/geobio--mcp-server-airbnb--9f21b3741b7a.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/glassbead-tc--python-to-typescript-assistant--52f0bd673c81.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/glassbead-tc--python-to-typescript-assistant--52f0bd673c81.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/glassbead-tc--python-to-typescript-assistant--52f0bd673c81.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/gongrzhe--office-word-mcp-server--a3bbbb6d6167.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/gongrzhe--office-word-mcp-server--a3bbbb6d6167.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/gongrzhe--office-word-mcp-server--a3bbbb6d6167.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/guilhermelirio--brasil-api-mcp--451cc5297fd0.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/guilhermelirio--brasil-api-mcp--451cc5297fd0.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/guilhermelirio--brasil-api-mcp--451cc5297fd0.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/hydavinci--formula-1-schedule--b2364ca42eb2.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/hydavinci--formula-1-schedule--b2364ca42eb2.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/hydavinci--formula-1-schedule--b2364ca42eb2.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/jacksmith3888--wuwa-mcp-server--c8070d319bb3.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/jacksmith3888--wuwa-mcp-server--c8070d319bb3.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/jacksmith3888--wuwa-mcp-server--c8070d319bb3.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/jzinno--biomart-mcp--6d495a3849e6.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/jzinno--biomart-mcp--6d495a3849e6.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/jzinno--biomart-mcp--6d495a3849e6.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/manifest.json",
+            "type": "artifact",
+            "label": "THIRD_PARTY/manifest.json",
+            "attrs": {
+              "path": "THIRD_PARTY/manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/marioluciofjr--mapas_mentais_mcp--3b03f31aa3c1.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/marioluciofjr--mapas_mentais_mcp--3b03f31aa3c1.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/marioluciofjr--mapas_mentais_mcp--3b03f31aa3c1.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/mcpdotdirect--starknet-mcp-server--8fdd1be36efb.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/mcpdotdirect--starknet-mcp-server--8fdd1be36efb.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/mcpdotdirect--starknet-mcp-server--8fdd1be36efb.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/mfukushim--map-traveler-mcp--45d79e4f9280.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/mfukushim--map-traveler-mcp--45d79e4f9280.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/mfukushim--map-traveler-mcp--45d79e4f9280.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/mistizz--mcp-japanesetextanalyzer--83c3c2c74f85.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/mistizz--mcp-japanesetextanalyzer--83c3c2c74f85.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/mistizz--mcp-japanesetextanalyzer--83c3c2c74f85.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/openbnb-org--mcp-server-airbnb--d5a8f18f5978.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/openbnb-org--mcp-server-airbnb--d5a8f18f5978.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/openbnb-org--mcp-server-airbnb--d5a8f18f5978.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/pinkpixel-dev--mindbridge-mcp--48b1cb51e882.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/pinkpixel-dev--mindbridge-mcp--48b1cb51e882.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/pinkpixel-dev--mindbridge-mcp--48b1cb51e882.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/sheshiyer--framer-plugin-mcp--5e17486196e1.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/sheshiyer--framer-plugin-mcp--5e17486196e1.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/sheshiyer--framer-plugin-mcp--5e17486196e1.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/terryso--mcp-pinterest--f9a0b71c9140.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/terryso--mcp-pinterest--f9a0b71c9140.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/terryso--mcp-pinterest--f9a0b71c9140.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/the0807--geeknews-mcp-server--7766c3910021.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/the0807--geeknews-mcp-server--7766c3910021.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/the0807--geeknews-mcp-server--7766c3910021.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/tkoba1974--mcp-kroki--cd7003dcea86.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/tkoba1974--mcp-kroki--cd7003dcea86.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/tkoba1974--mcp-kroki--cd7003dcea86.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/tywenk--mcp-sol--99e52cf3d9cb.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/tywenk--mcp-sol--99e52cf3d9cb.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/tywenk--mcp-sol--99e52cf3d9cb.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/waldzellai--waldzell-mcp--fc8a8f3d6917.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/waldzellai--waldzell-mcp--fc8a8f3d6917.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/waldzellai--waldzell-mcp--fc8a8f3d6917.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/xxxnewbie--servers--cf64b23db27c.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/xxxnewbie--servers--cf64b23db27c.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/xxxnewbie--servers--cf64b23db27c.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/yokingma--time-mcp--5bc003e14465.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/yokingma--time-mcp--5bc003e14465.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/yokingma--time-mcp--5bc003e14465.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:THIRD_PARTY/zwldarren--akshare-one-mcp--793124dbe429.txt",
+            "type": "artifact",
+            "label": "THIRD_PARTY/zwldarren--akshare-one-mcp--793124dbe429.txt",
+            "attrs": {
+              "path": "THIRD_PARTY/zwldarren--akshare-one-mcp--793124dbe429.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config_sentence_transformers.json",
+            "type": "artifact",
+            "label": "config_sentence_transformers.json",
+            "attrs": {
+              "path": "config_sentence_transformers.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:modules.json",
+            "type": "artifact",
+            "label": "modules.json",
+            "attrs": {
+              "path": "modules.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/README.md",
+            "type": "artifact",
+            "label": "review/README.md",
+            "attrs": {
+              "path": "review/README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/data/dev.json",
+            "type": "artifact",
+            "label": "review/data/dev.json",
+            "attrs": {
+              "path": "review/data/dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/data/performance.json",
+            "type": "artifact",
+            "label": "review/data/performance.json",
+            "attrs": {
+              "path": "review/data/performance.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/data/test.json",
+            "type": "artifact",
+            "label": "review/data/test.json",
+            "attrs": {
+              "path": "review/data/test.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/data/train.json",
+            "type": "artifact",
+            "label": "review/data/train.json",
+            "attrs": {
+              "path": "review/data/train.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/docs/BENCHMARK.md",
+            "type": "artifact",
+            "label": "review/docs/BENCHMARK.md",
+            "attrs": {
+              "path": "review/docs/BENCHMARK.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/docs/EXPERIMENT.md",
+            "type": "artifact",
+            "label": "review/docs/EXPERIMENT.md",
+            "attrs": {
+              "path": "review/docs/EXPERIMENT.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/docs/MODERN_ARTICLE.md",
+            "type": "artifact",
+            "label": "review/docs/MODERN_ARTICLE.md",
+            "attrs": {
+              "path": "review/docs/MODERN_ARTICLE.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/docs/MODERN_MCP.md",
+            "type": "artifact",
+            "label": "review/docs/MODERN_MCP.md",
+            "attrs": {
+              "path": "review/docs/MODERN_MCP.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/docs/NEXT_EXPERIMENT.md",
+            "type": "artifact",
+            "label": "review/docs/NEXT_EXPERIMENT.md",
+            "attrs": {
+              "path": "review/docs/NEXT_EXPERIMENT.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/docs/RELEASE_REVIEW.md",
+            "type": "artifact",
+            "label": "review/docs/RELEASE_REVIEW.md",
+            "attrs": {
+              "path": "review/docs/RELEASE_REVIEW.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/docs/RESEARCH.md",
+            "type": "artifact",
+            "label": "review/docs/RESEARCH.md",
+            "attrs": {
+              "path": "review/docs/RESEARCH.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/docs/SPEND.md",
+            "type": "artifact",
+            "label": "review/docs/SPEND.md",
+            "attrs": {
+              "path": "review/docs/SPEND.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/audit.json",
+            "type": "artifact",
+            "label": "review/results/audit.json",
+            "attrs": {
+              "path": "review/results/audit.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/bm25-tool-selection.json",
+            "type": "artifact",
+            "label": "review/results/bm25-tool-selection.json",
+            "attrs": {
+              "path": "review/results/bm25-tool-selection.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/catalog-cache.json",
+            "type": "artifact",
+            "label": "review/results/catalog-cache.json",
+            "attrs": {
+              "path": "review/results/catalog-cache.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom-intake.json",
+            "type": "artifact",
+            "label": "review/results/etom-intake.json",
+            "attrs": {
+              "path": "review/results/etom-intake.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/bge-mcp-cpu-replay.json",
+            "type": "artifact",
+            "label": "review/results/etom/bge-mcp-cpu-replay.json",
+            "attrs": {
+              "path": "review/results/etom/bge-mcp-cpu-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/bge-mcp.json",
+            "type": "artifact",
+            "label": "review/results/etom/bge-mcp.json",
+            "attrs": {
+              "path": "review/results/etom/bge-mcp.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/bge-modern-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/bge-modern-dev.json",
+            "attrs": {
+              "path": "review/results/etom/bge-modern-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/bge-openai.json",
+            "type": "artifact",
+            "label": "review/results/etom/bge-openai.json",
+            "attrs": {
+              "path": "review/results/etom/bge-openai.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/bge-plain-cpu-replay.json",
+            "type": "artifact",
+            "label": "review/results/etom/bge-plain-cpu-replay.json",
+            "attrs": {
+              "path": "review/results/etom/bge-plain-cpu-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/bge-plain-replay.json",
+            "type": "artifact",
+            "label": "review/results/etom/bge-plain-replay.json",
+            "attrs": {
+              "path": "review/results/etom/bge-plain-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/bge-plain.json",
+            "type": "artifact",
+            "label": "review/results/etom/bge-plain.json",
+            "attrs": {
+              "path": "review/results/etom/bge-plain.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/candidate-mcp.json",
+            "type": "artifact",
+            "label": "review/results/etom/candidate-mcp.json",
+            "attrs": {
+              "path": "review/results/etom/candidate-mcp.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/candidate-openai.json",
+            "type": "artifact",
+            "label": "review/results/etom/candidate-openai.json",
+            "attrs": {
+              "path": "review/results/etom/candidate-openai.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/candidate-plain-replay.json",
+            "type": "artifact",
+            "label": "review/results/etom/candidate-plain-replay.json",
+            "attrs": {
+              "path": "review/results/etom/candidate-plain-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/candidate-plain.json",
+            "type": "artifact",
+            "label": "review/results/etom/candidate-plain.json",
+            "attrs": {
+              "path": "review/results/etom/candidate-plain.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/conservative-23-plain-replay.json",
+            "type": "artifact",
+            "label": "review/results/etom/conservative-23-plain-replay.json",
+            "attrs": {
+              "path": "review/results/etom/conservative-23-plain-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/conservative-37-plain-replay.json",
+            "type": "artifact",
+            "label": "review/results/etom/conservative-37-plain-replay.json",
+            "attrs": {
+              "path": "review/results/etom/conservative-37-plain-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/mcp-paired.json",
+            "type": "artifact",
+            "label": "review/results/etom/mcp-paired.json",
+            "attrs": {
+              "path": "review/results/etom/mcp-paired.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-base-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-base-dev.json",
+            "attrs": {
+              "path": "review/results/etom/micro-base-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-base-mcp.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-base-mcp.json",
+            "attrs": {
+              "path": "review/results/etom/micro-base-mcp.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-base-openai.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-base-openai.json",
+            "attrs": {
+              "path": "review/results/etom/micro-base-openai.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-base-plain.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-base-plain.json",
+            "attrs": {
+              "path": "review/results/etom/micro-base-plain.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-mcp-paired.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-mcp-paired.json",
+            "attrs": {
+              "path": "review/results/etom/micro-mcp-paired.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-mcp.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-mcp.json",
+            "attrs": {
+              "path": "review/results/etom/micro-mcp.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-modern-11-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-modern-11-dev.json",
+            "attrs": {
+              "path": "review/results/etom/micro-modern-11-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-modern-23-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-modern-23-dev.json",
+            "attrs": {
+              "path": "review/results/etom/micro-modern-23-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-modern-37-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-modern-37-dev.json",
+            "attrs": {
+              "path": "review/results/etom/micro-modern-37-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-openai-paired.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-openai-paired.json",
+            "attrs": {
+              "path": "review/results/etom/micro-openai-paired.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-openai.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-openai.json",
+            "attrs": {
+              "path": "review/results/etom/micro-openai.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-plain-paired.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-plain-paired.json",
+            "attrs": {
+              "path": "review/results/etom/micro-plain-paired.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-plain-replay.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-plain-replay.json",
+            "attrs": {
+              "path": "review/results/etom/micro-plain-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/micro-plain.json",
+            "type": "artifact",
+            "label": "review/results/etom/micro-plain.json",
+            "attrs": {
+              "path": "review/results/etom/micro-plain.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/modern-11-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/modern-11-dev.json",
+            "attrs": {
+              "path": "review/results/etom/modern-11-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/modern-23-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/modern-23-dev.json",
+            "attrs": {
+              "path": "review/results/etom/modern-23-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/modern-37-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/modern-37-dev.json",
+            "attrs": {
+              "path": "review/results/etom/modern-37-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/modern-conservative-11-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/modern-conservative-11-dev.json",
+            "attrs": {
+              "path": "review/results/etom/modern-conservative-11-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/modern-conservative-23-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/modern-conservative-23-dev.json",
+            "attrs": {
+              "path": "review/results/etom/modern-conservative-23-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/modern-conservative-37-dev.json",
+            "type": "artifact",
+            "label": "review/results/etom/modern-conservative-37-dev.json",
+            "attrs": {
+              "path": "review/results/etom/modern-conservative-37-dev.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/openai-paired.json",
+            "type": "artifact",
+            "label": "review/results/etom/openai-paired.json",
+            "attrs": {
+              "path": "review/results/etom/openai-paired.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/plain-paired.json",
+            "type": "artifact",
+            "label": "review/results/etom/plain-paired.json",
+            "attrs": {
+              "path": "review/results/etom/plain-paired.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/rex-mcp.json",
+            "type": "artifact",
+            "label": "review/results/etom/rex-mcp.json",
+            "attrs": {
+              "path": "review/results/etom/rex-mcp.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/rex-openai.json",
+            "type": "artifact",
+            "label": "review/results/etom/rex-openai.json",
+            "attrs": {
+              "path": "review/results/etom/rex-openai.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/rex-plain.json",
+            "type": "artifact",
+            "label": "review/results/etom/rex-plain.json",
+            "attrs": {
+              "path": "review/results/etom/rex-plain.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/scout-mcp.json",
+            "type": "artifact",
+            "label": "review/results/etom/scout-mcp.json",
+            "attrs": {
+              "path": "review/results/etom/scout-mcp.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/scout-openai.json",
+            "type": "artifact",
+            "label": "review/results/etom/scout-openai.json",
+            "attrs": {
+              "path": "review/results/etom/scout-openai.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/scout-plain-replay.json",
+            "type": "artifact",
+            "label": "review/results/etom/scout-plain-replay.json",
+            "attrs": {
+              "path": "review/results/etom/scout-plain-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/etom/scout-plain.json",
+            "type": "artifact",
+            "label": "review/results/etom/scout-plain.json",
+            "attrs": {
+              "path": "review/results/etom/scout-plain.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/holdout_replay.json",
+            "type": "artifact",
+            "label": "review/results/holdout_replay.json",
+            "attrs": {
+              "path": "review/results/holdout_replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/mcp-expanded-staging.json",
+            "type": "artifact",
+            "label": "review/results/mcp-expanded-staging.json",
+            "attrs": {
+              "path": "review/results/mcp-expanded-staging.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/mcp-fork-audit.json",
+            "type": "artifact",
+            "label": "review/results/mcp-fork-audit.json",
+            "attrs": {
+              "path": "review/results/mcp-fork-audit.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/mcp-modern-split.json",
+            "type": "artifact",
+            "label": "review/results/mcp-modern-split.json",
+            "attrs": {
+              "path": "review/results/mcp-modern-split.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/mcp-source-licenses-expanded.json",
+            "type": "artifact",
+            "label": "review/results/mcp-source-licenses-expanded.json",
+            "attrs": {
+              "path": "review/results/mcp-source-licenses-expanded.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/mcp-source-probe.json",
+            "type": "artifact",
+            "label": "review/results/mcp-source-probe.json",
+            "attrs": {
+              "path": "review/results/mcp-source-probe.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/mcp-split-independence.json",
+            "type": "artifact",
+            "label": "review/results/mcp-split-independence.json",
+            "attrs": {
+              "path": "review/results/mcp-split-independence.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/mcp-upstream-license-spotcheck.json",
+            "type": "artifact",
+            "label": "review/results/mcp-upstream-license-spotcheck.json",
+            "attrs": {
+              "path": "review/results/mcp-upstream-license-spotcheck.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-onnx.json",
+            "type": "artifact",
+            "label": "review/results/modern-onnx.json",
+            "attrs": {
+              "path": "review/results/modern-onnx.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/bge-cpu.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/bge-cpu.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/bge-cpu.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/bge-cuda.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/bge-cuda.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/bge-cuda.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/candidate-cpu.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/candidate-cpu.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/candidate-cpu.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/candidate-cuda.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/candidate-cuda.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/candidate-cuda.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/micro-base-cpu.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/micro-base-cpu.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/micro-base-cpu.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/micro-cuda.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/micro-cuda.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/micro-cuda.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/micro-initial-cpu.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/micro-initial-cpu.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/micro-initial-cpu.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/rex-cpu.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/rex-cpu.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/rex-cpu.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/rex-cuda.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/rex-cuda.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/rex-cuda.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/scout-cpu.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/scout-cpu.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/scout-cpu.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-runtime/scout-cuda.json",
+            "type": "artifact",
+            "label": "review/results/modern-runtime/scout-cuda.json",
+            "attrs": {
+              "path": "review/results/modern-runtime/scout-cuda.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-selection.json",
+            "type": "artifact",
+            "label": "review/results/modern-selection.json",
+            "attrs": {
+              "path": "review/results/modern-selection.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/modern-toolret.json",
+            "type": "artifact",
+            "label": "review/results/modern-toolret.json",
+            "attrs": {
+              "path": "review/results/modern-toolret.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/mteb-toolretrieval.json",
+            "type": "artifact",
+            "label": "review/results/mteb-toolretrieval.json",
+            "attrs": {
+              "path": "review/results/mteb-toolretrieval.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/onnx-calibration.json",
+            "type": "artifact",
+            "label": "review/results/onnx-calibration.json",
+            "attrs": {
+              "path": "review/results/onnx-calibration.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/onnx-hybrid.json",
+            "type": "artifact",
+            "label": "review/results/onnx-hybrid.json",
+            "attrs": {
+              "path": "review/results/onnx-hybrid.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/onnx-int8/cpu-replay.json",
+            "type": "artifact",
+            "label": "review/results/onnx-int8/cpu-replay.json",
+            "attrs": {
+              "path": "review/results/onnx-int8/cpu-replay.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/onnx-int8/validation.json",
+            "type": "artifact",
+            "label": "review/results/onnx-int8/validation.json",
+            "attrs": {
+              "path": "review/results/onnx-int8/validation.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/paired.json",
+            "type": "artifact",
+            "label": "review/results/paired.json",
+            "attrs": {
+              "path": "review/results/paired.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/reproduction.json",
+            "type": "artifact",
+            "label": "review/results/reproduction.json",
+            "attrs": {
+              "path": "review/results/reproduction.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/selection.json",
+            "type": "artifact",
+            "label": "review/results/selection.json",
+            "attrs": {
+              "path": "review/results/selection.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/test/candidate-plain-rows.json",
+            "type": "artifact",
+            "label": "review/results/test/candidate-plain-rows.json",
+            "attrs": {
+              "path": "review/results/test/candidate-plain-rows.json",
+              "scope": "test",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/toolret-diagnostics.json",
+            "type": "artifact",
+            "label": "review/results/toolret-diagnostics.json",
+            "attrs": {
+              "path": "review/results/toolret-diagnostics.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/family-11.json",
+            "type": "artifact",
+            "label": "review/results/training/family-11.json",
+            "attrs": {
+              "path": "review/results/training/family-11.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/family-23.json",
+            "type": "artifact",
+            "label": "review/results/training/family-23.json",
+            "attrs": {
+              "path": "review/results/training/family-23.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/family-37.json",
+            "type": "artifact",
+            "label": "review/results/training/family-37.json",
+            "attrs": {
+              "path": "review/results/training/family-37.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/inbatch-11.json",
+            "type": "artifact",
+            "label": "review/results/training/inbatch-11.json",
+            "attrs": {
+              "path": "review/results/training/inbatch-11.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/inbatch-23.json",
+            "type": "artifact",
+            "label": "review/results/training/inbatch-23.json",
+            "attrs": {
+              "path": "review/results/training/inbatch-23.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/inbatch-37.json",
+            "type": "artifact",
+            "label": "review/results/training/inbatch-37.json",
+            "attrs": {
+              "path": "review/results/training/inbatch-37.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/micro-modern-11.json",
+            "type": "artifact",
+            "label": "review/results/training/micro-modern-11.json",
+            "attrs": {
+              "path": "review/results/training/micro-modern-11.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/micro-modern-23.json",
+            "type": "artifact",
+            "label": "review/results/training/micro-modern-23.json",
+            "attrs": {
+              "path": "review/results/training/micro-modern-23.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/micro-modern-37.json",
+            "type": "artifact",
+            "label": "review/results/training/micro-modern-37.json",
+            "attrs": {
+              "path": "review/results/training/micro-modern-37.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/mined-11.json",
+            "type": "artifact",
+            "label": "review/results/training/mined-11.json",
+            "attrs": {
+              "path": "review/results/training/mined-11.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/mined-23.json",
+            "type": "artifact",
+            "label": "review/results/training/mined-23.json",
+            "attrs": {
+              "path": "review/results/training/mined-23.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/mined-37.json",
+            "type": "artifact",
+            "label": "review/results/training/mined-37.json",
+            "attrs": {
+              "path": "review/results/training/mined-37.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/modern-11.json",
+            "type": "artifact",
+            "label": "review/results/training/modern-11.json",
+            "attrs": {
+              "path": "review/results/training/modern-11.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/modern-23.json",
+            "type": "artifact",
+            "label": "review/results/training/modern-23.json",
+            "attrs": {
+              "path": "review/results/training/modern-23.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/modern-37.json",
+            "type": "artifact",
+            "label": "review/results/training/modern-37.json",
+            "attrs": {
+              "path": "review/results/training/modern-37.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/modern-conservative-11.json",
+            "type": "artifact",
+            "label": "review/results/training/modern-conservative-11.json",
+            "attrs": {
+              "path": "review/results/training/modern-conservative-11.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/modern-conservative-23.json",
+            "type": "artifact",
+            "label": "review/results/training/modern-conservative-23.json",
+            "attrs": {
+              "path": "review/results/training/modern-conservative-23.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:review/results/training/modern-conservative-37.json",
+            "type": "artifact",
+            "label": "review/results/training/modern-conservative-37.json",
+            "attrs": {
+              "path": "review/results/training/modern-conservative-37.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:sentence_bert_config.json",
+            "type": "artifact",
+            "label": "sentence_bert_config.json",
+            "attrs": {
+              "path": "sentence_bert_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:special_tokens_map.json",
+            "type": "artifact",
+            "label": "special_tokens_map.json",
+            "attrs": {
+              "path": "special_tokens_map.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:vocab.txt",
+            "type": "artifact",
+            "label": "vocab.txt",
+            "attrs": {
+              "path": "vocab.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:aclanthology.org",
+            "type": "external_destination",
+            "label": "aclanthology.org",
+            "attrs": {
+              "value": "aclanthology.org"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:proceedings.iclr.cc",
+            "type": "external_destination",
+            "label": "proceedings.iclr.cc",
+            "attrs": {
+              "value": "proceedings.iclr.cc"
+            }
+          },
+          {
+            "id": "external:www.apache.org",
+            "type": "external_destination",
+            "label": "www.apache.org",
+            "attrs": {
+              "value": "www.apache.org"
+            }
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:.eval_results/ToolRetrieval.yaml",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": ".eval_results/ToolRetrieval.yaml",
+              "line": 9
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LICENSE",
+            "dst": "external:www.apache.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LICENSE",
+              "line": 196
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LICENSE",
+            "dst": "external:www.apache.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LICENSE",
+              "line": 4
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 17
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 39
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 41
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 17
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:THIRD_PARTY/Toucan-Apache-2.0.txt",
+            "dst": "external:www.apache.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "THIRD_PARTY/Toucan-Apache-2.0.txt",
+              "line": 196
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:THIRD_PARTY/Toucan-Apache-2.0.txt",
+            "dst": "external:www.apache.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "THIRD_PARTY/Toucan-Apache-2.0.txt",
+              "line": 4
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:THIRD_PARTY/manifest.json",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "THIRD_PARTY/manifest.json",
+              "line": 277
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:THIRD_PARTY/manifest.json",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "THIRD_PARTY/manifest.json",
+              "line": 278
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/README.md",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "review/README.md",
+              "line": 9
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/MODERN_MCP.md",
+            "dst": "external:aclanthology.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/MODERN_MCP.md",
+              "line": 7
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/MODERN_MCP.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/MODERN_MCP.md",
+              "line": 17
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/NEXT_EXPERIMENT.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/NEXT_EXPERIMENT.md",
+              "line": 15
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/NEXT_EXPERIMENT.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/NEXT_EXPERIMENT.md",
+              "line": 11
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/NEXT_EXPERIMENT.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/NEXT_EXPERIMENT.md",
+              "line": 15
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/NEXT_EXPERIMENT.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/NEXT_EXPERIMENT.md",
+              "line": 7
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:aclanthology.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 5
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 5
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 6
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 7
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 16
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 18
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 19
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 20
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 21
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 6
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 7
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 8
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:review/docs/RESEARCH.md",
+            "dst": "external:proceedings.iclr.cc",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "review/docs/RESEARCH.md",
+              "line": 7
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 15550
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:vocab.txt",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "vocab.txt",
+              "line": 15391
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 173,
+          "edges": 33,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
     },
     "coverage": {
       "files_total": 172,
@@ -143,24 +2369,60 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 9
+        "unsupported": 3
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 6,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 172,
+          "inspected": 172,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 163,
+          "inspected": 163,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 6,
+          "inspected": 6,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 6,
+          "inspected": 0,
+          "partial": 6,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
         [
-          ".onnx",
-          4
-        ],
-        [
           "(none)",
           3
-        ],
-        [
-          ".gguf",
-          1
-        ],
-        [
-          ".safetensors",
-          1
         ]
       ],
       "languages": {
@@ -170,7 +2432,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 21,
+        "static": 17,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -189,7 +2451,6 @@
       "pii": [
         "log line with PII",
         "10690",
-        "14101",
         "h***@pinkpixel.dev"
       ],
       "network": [
@@ -200,121 +2461,2849 @@
       "retention": [
         "data collected but no retention/expiry setting found"
       ],
-      "uploads": [
-        "uploads accepted with no size cap found",
-        "file upload"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 2 third-party host(s), 4 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 2 third-party host(s), 3 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gha-unpinned-action": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gha-pwn-request": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 1,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 1,
+        "completed": 0,
+        "partial": 1,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 1
+        },
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "import-time-network": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "third-party-script": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "cookie-flags": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
       },
       "pii-in-url": {
-        "evaluated": true,
-        "files": 172,
+        "evaluated": false,
+        "files": 170,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 170,
+        "completed": 0,
+        "partial": 170,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "deadline or skipped phase": 169,
+          "per-file alarm": 1
+        },
+        "ok": false
+      },
+      "semgrep": {
+        "evaluated": false,
+        "files": 163,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 163,
+        "completed": 163,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": false
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gha-unpinned-action": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gha-pwn-request": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "Download-and-execute": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "gguf-chat-template-command": {
+          "eligible": 1,
+          "items": 1,
+          "files": 1,
+          "started": 0,
+          "completed": 0,
+          "partial": 1,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 1
+          },
+          "status": "partial"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "import-time-network": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "third-party-script": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "cookie-flags": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "pii-in-url": {
+          "eligible": 170,
+          "items": 170,
+          "files": 170,
+          "started": 0,
+          "completed": 0,
+          "partial": 170,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "deadline or skipped phase": 169,
+            "per-file alarm": 1
+          },
+          "status": "partial"
+        },
+        "semgrep": {
+          "eligible": 163,
+          "items": 163,
+          "files": 163,
+          "started": 0,
+          "completed": 163,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".eval_results/ToolRetrieval.yaml",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "1_Pooling/config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "SHA256SUMS",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/BAAI-FlagEmbedding.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/Toucan-Apache-2.0.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/akekaratp--mcp-server-airbnb--9f21b3741b7a.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/alxspiker--windows-command-line-mcp-server--22042fb00711.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/anirbanbasu--frankfurtermcp--9041905cf56e.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/aniruddha-adhikary--gahmen-mcp--ee5d6cc8bcfe.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/ardyfeb--package-registry-mcp--cbe8a7b0d425.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/blake365--macrostrat-mcp--aefcff0d0ea2.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/cartographai--atlas-docs-mcp--ce4c4fe8ef23.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/cfdude--super-shell-mcp--88a6cd56fe03.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/chenmingkong--bilibili-mcp-server--7e210d87477f.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/chuanmingliu--servers--ddffd2325d56.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/dakkshin--after-effects-mcp--88d5fbf08b7a.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/devlimelabs--firestore-mcp--c93edbab5d08.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/devlimelabs--lulu-print-mcp--0f27588e7d80.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/erickwendel--erickwendel-contributions-mcp--3716a45de655.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/falahgs--flux-imagegen-mcp-server--d07b3e644afb.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/flight505--mcp-think-tank--87a5f3906a36.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/forceconstant--lyrical_mcp--d03c9bb5efc1.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/geobio--mcp-server-airbnb--9f21b3741b7a.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/glassbead-tc--python-to-typescript-assistant--52f0bd673c81.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/gongrzhe--office-word-mcp-server--a3bbbb6d6167.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/guilhermelirio--brasil-api-mcp--451cc5297fd0.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/hydavinci--formula-1-schedule--b2364ca42eb2.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/jacksmith3888--wuwa-mcp-server--c8070d319bb3.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/jzinno--biomart-mcp--6d495a3849e6.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/manifest.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/marioluciofjr--mapas_mentais_mcp--3b03f31aa3c1.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/mcpdotdirect--starknet-mcp-server--8fdd1be36efb.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/mfukushim--map-traveler-mcp--45d79e4f9280.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/mistizz--mcp-japanesetextanalyzer--83c3c2c74f85.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/openbnb-org--mcp-server-airbnb--d5a8f18f5978.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/pinkpixel-dev--mindbridge-mcp--48b1cb51e882.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/sheshiyer--framer-plugin-mcp--5e17486196e1.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/terryso--mcp-pinterest--f9a0b71c9140.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/the0807--geeknews-mcp-server--7766c3910021.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/tkoba1974--mcp-kroki--cd7003dcea86.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/tywenk--mcp-sol--99e52cf3d9cb.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/waldzellai--waldzell-mcp--fc8a8f3d6917.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/xxxnewbie--servers--cf64b23db27c.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/yokingma--time-mcp--5bc003e14465.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "THIRD_PARTY/zwldarren--akshare-one-mcp--793124dbe429.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config_sentence_transformers.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "modules.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "onnx/embedding-int8.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "onnx/embedding.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "onnx/model.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "onnx/model_quantized.onnx",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/README.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/data/dev.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/data/performance.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/data/test.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/data/train.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/docs/BENCHMARK.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/docs/EXPERIMENT.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/docs/MODERN_ARTICLE.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/docs/MODERN_MCP.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/docs/NEXT_EXPERIMENT.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/docs/RELEASE_REVIEW.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/docs/RESEARCH.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/docs/SPEND.md",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/audit.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/bm25-tool-selection.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/catalog-cache.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/etom-intake.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/holdout_replay.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/mcp-expanded-staging.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/mcp-fork-audit.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/mcp-modern-split.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/mcp-source-licenses-expanded.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/mcp-source-probe.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/mcp-split-independence.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/mcp-upstream-license-spotcheck.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/modern-onnx.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/modern-selection.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/modern-toolret.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/mteb-toolretrieval.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/onnx-calibration.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/onnx-hybrid.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/paired.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "review/results/reproduction.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "sentence_bert_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "special_tokens_map.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "partial",
+          "reason": "per-file alarm"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "vocab.txt",
+          "state": "partial",
+          "reason": "deadline or skipped phase"
+        },
+        {
+          "check": "semgrep",
+          "item_id": ".eval_results/ToolRetrieval.yaml",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "1_Pooling/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/BAAI-FlagEmbedding.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/Toucan-Apache-2.0.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/akekaratp--mcp-server-airbnb--9f21b3741b7a.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/alxspiker--windows-command-line-mcp-server--22042fb00711.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/anirbanbasu--frankfurtermcp--9041905cf56e.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/aniruddha-adhikary--gahmen-mcp--ee5d6cc8bcfe.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/ardyfeb--package-registry-mcp--cbe8a7b0d425.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/blake365--macrostrat-mcp--aefcff0d0ea2.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/cartographai--atlas-docs-mcp--ce4c4fe8ef23.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/cfdude--super-shell-mcp--88a6cd56fe03.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/chenmingkong--bilibili-mcp-server--7e210d87477f.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/chuanmingliu--servers--ddffd2325d56.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/dakkshin--after-effects-mcp--88d5fbf08b7a.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/devlimelabs--firestore-mcp--c93edbab5d08.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/devlimelabs--lulu-print-mcp--0f27588e7d80.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/erickwendel--erickwendel-contributions-mcp--3716a45de655.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/falahgs--flux-imagegen-mcp-server--d07b3e644afb.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/flight505--mcp-think-tank--87a5f3906a36.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/forceconstant--lyrical_mcp--d03c9bb5efc1.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/geobio--mcp-server-airbnb--9f21b3741b7a.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/glassbead-tc--python-to-typescript-assistant--52f0bd673c81.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/gongrzhe--office-word-mcp-server--a3bbbb6d6167.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/guilhermelirio--brasil-api-mcp--451cc5297fd0.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/hydavinci--formula-1-schedule--b2364ca42eb2.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/jacksmith3888--wuwa-mcp-server--c8070d319bb3.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/jzinno--biomart-mcp--6d495a3849e6.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/marioluciofjr--mapas_mentais_mcp--3b03f31aa3c1.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/mcpdotdirect--starknet-mcp-server--8fdd1be36efb.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/mfukushim--map-traveler-mcp--45d79e4f9280.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/mistizz--mcp-japanesetextanalyzer--83c3c2c74f85.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/openbnb-org--mcp-server-airbnb--d5a8f18f5978.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/pinkpixel-dev--mindbridge-mcp--48b1cb51e882.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/sheshiyer--framer-plugin-mcp--5e17486196e1.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/terryso--mcp-pinterest--f9a0b71c9140.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/the0807--geeknews-mcp-server--7766c3910021.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/tkoba1974--mcp-kroki--cd7003dcea86.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/tywenk--mcp-sol--99e52cf3d9cb.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/waldzellai--waldzell-mcp--fc8a8f3d6917.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/xxxnewbie--servers--cf64b23db27c.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/yokingma--time-mcp--5bc003e14465.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "THIRD_PARTY/zwldarren--akshare-one-mcp--793124dbe429.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config_sentence_transformers.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "modules.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/data/dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/data/performance.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/data/test.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/data/train.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/docs/BENCHMARK.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/docs/EXPERIMENT.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/docs/MODERN_ARTICLE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/docs/MODERN_MCP.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/docs/NEXT_EXPERIMENT.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/docs/RELEASE_REVIEW.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/docs/RESEARCH.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/docs/SPEND.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/audit.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/bm25-tool-selection.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/catalog-cache.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom-intake.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/bge-mcp-cpu-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/bge-mcp.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/bge-modern-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/bge-openai.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/bge-plain-cpu-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/bge-plain-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/bge-plain.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/candidate-mcp.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/candidate-openai.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/candidate-plain-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/candidate-plain.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/conservative-23-plain-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/conservative-37-plain-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/mcp-paired.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-base-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-base-mcp.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-base-openai.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-base-plain.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-mcp-paired.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-mcp.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-modern-11-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-modern-23-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-modern-37-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-openai-paired.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-openai.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-plain-paired.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-plain-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/micro-plain.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/modern-11-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/modern-23-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/modern-37-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/modern-conservative-11-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/modern-conservative-23-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/modern-conservative-37-dev.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/openai-paired.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/plain-paired.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/rex-mcp.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/rex-openai.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/rex-plain.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/scout-mcp.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/scout-openai.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/scout-plain-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/etom/scout-plain.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/holdout_replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/mcp-expanded-staging.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/mcp-fork-audit.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/mcp-modern-split.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/mcp-source-licenses-expanded.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/mcp-source-probe.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/mcp-split-independence.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/mcp-upstream-license-spotcheck.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-onnx.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/bge-cpu.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/bge-cuda.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/candidate-cpu.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/candidate-cuda.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/micro-base-cpu.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/micro-cuda.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/micro-initial-cpu.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/rex-cpu.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/rex-cuda.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/scout-cpu.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-runtime/scout-cuda.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-selection.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/modern-toolret.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/mteb-toolretrieval.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/onnx-calibration.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/onnx-hybrid.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/onnx-int8/cpu-replay.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/onnx-int8/validation.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/paired.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/reproduction.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/selection.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/test/candidate-plain-rows.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/toolret-diagnostics.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/family-11.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/family-23.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/family-37.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/inbatch-11.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/inbatch-23.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/inbatch-37.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/micro-modern-11.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/micro-modern-23.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/micro-modern-37.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/mined-11.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/mined-23.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/mined-37.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/modern-11.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/modern-23.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/modern-37.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/modern-conservative-11.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/modern-conservative-23.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "review/results/training/modern-conservative-37.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "sentence_bert_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "vocab.txt",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {
+        "Code reads secrets/credentials near a network call": 170,
+        "Download-and-execute": 170,
+        "cookie-flags": 170,
+        "gguf-chat-template-command": 1,
+        "gha-curl-pipe-shell": 77,
+        "gha-pwn-request": 170,
+        "gha-unpinned-action": 170,
+        "import-time-network": 170,
+        "pii-in-url": 170,
+        "third-party-script": 170
+      },
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/christianengel/mcp-toolrank-33m",
+        "target_id": "https://huggingface.co/christianengel/mcp-toolrank-33m",
+        "ref": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/christianengel/mcp-toolrank-33m",
+        "ref": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
+        "commit": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
+        "subject_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 1734283,
+        "bytes_eligible": 140035610,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 1734283
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 172,
+          "inspected": 172,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 163,
+          "inspected": 163,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 6,
+          "inspected": 6,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 6,
+          "inspected": 0,
+          "partial": 6,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "partial",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "resource-budget"
+          ],
+          "next_step": "Provide the missing required evidence for download: resource-budget.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:54:39Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "resource-budget",
+              "status": "partial",
+              "reason": "budget/deadline exhausted"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "constrained-handoff",
+            "entry-point",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: constrained-handoff, entry-point, runtime-identity, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:54:39Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "constrained-handoff",
+              "status": "missing",
+              "reason": "constrained handoff unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "entry-point",
+              "status": "missing",
+              "reason": "no inspected code or executable entry point"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "runtime-identity",
+              "status": "missing",
+              "reason": "no declared interpreter or runtime"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "agent checks incomplete"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:54:39Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:54:39Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "bytes-verified",
+            "hooks-resolved",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: bytes-verified, hooks-resolved, offline-consumption, static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:54:39Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bytes-verified",
+              "status": "missing",
+              "reason": "bytes not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "hooks-resolved",
+              "status": "partial",
+              "reason": "hook checks incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "offline-consumption",
+              "status": "missing",
+              "reason": "offline consumption binding unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "agent checks incomplete"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE",
+            "REQUIRED_CHECK_FAILED"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:54:39Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "mcp-toolrank-33m-Q8_0.gguf: ValueError"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "PARTIAL_SCOPE"
+          ],
+          "decisive_evidence_ids": [],
+          "missing_checks": [
+            "editor-surface",
+            "verified-snapshot"
+          ],
+          "next_step": "Provide the missing required evidence for open: editor-surface, verified-snapshot.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:52d86551d25558ca54ae81e72bbfd9c49be1293c",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:54:39Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "GREEN",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "editor-surface",
+              "status": "missing",
+              "reason": "editor/workspace surface not fully inspected"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "verified-snapshot",
+              "status": "missing",
+              "reason": "snapshot not fully verified"
+            },
+            {
+              "code": "PARTIAL_SCOPE",
+              "reason": "scan did not complete"
+            }
+          ]
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:54:39Z",
+      "age_seconds": 0.0,
+      "revision": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 56.1,
+      "elapsed_seconds": 56.2474,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "christianengel/mcp-toolrank-33m",
     "scanned_sha": "52d86551d25558ca54ae81e72bbfd9c49be1293c",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -327,7 +5316,6 @@
     "pii": [
       "log line with PII",
       "10690",
-      "14101",
       "h***@pinkpixel.dev"
     ],
     "network": [
@@ -338,42 +5326,12 @@
     "retention": [
       "data collected but no retention/expiry setting found"
     ],
-    "uploads": [
-      "uploads accepted with no size cap found",
-      "file upload"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
   },
   "ai_review": null,
   "findings": [
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "review/results/onnx-calibration.json",
-      "line": 16,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "tokenizer.json\": \"91f1def9b9391fdabe028cd3f3...\"",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
-    {
-      "tool": "gitleaks",
-      "severity": "high",
-      "rule": "Hardcoded secret",
-      "file": "review/results/onnx-calibration.json",
-      "line": 114,
-      "title": "Hardcoded secret: generic-api-key",
-      "snippet": "tokenizer.json\": \"91f1def9b9391fdabe028cd3f3...\"",
-      "meaning": "A credential is committed in the repo (redacted).",
-      "evidence": "static",
-      "remediation": "rotate the credential, remove it from the file and ignore that file; git history still has the old value",
-      "owner": "unowned"
-    },
     {
       "tool": "telemetry",
       "severity": "low",
@@ -416,19 +5374,6 @@
     {
       "tool": "privacy",
       "severity": "low",
-      "rule": "pii-postcode",
-      "file": "tokenizer.json",
-      "line": 14261,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
       "rule": "data-retention",
       "file": "(repo)",
       "line": 0,
@@ -437,19 +5382,6 @@
       "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
       "evidence": "static",
       "remediation": "set an explicit retention period and delete the data when it ends",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "upload-limit",
-      "file": "(repo)",
-      "line": 0,
-      "title": "upload-limit: uploads accepted with no size cap found",
-      "snippet": "no max file/body size setting in the repo",
-      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
-      "evidence": "static",
-      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -564,6 +5496,18 @@
       "owner": "unowned"
     },
     {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
+      "file": "tokenizer.json",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
       "tool": "privacy",
       "severity": "info",
       "rule": "pii-email",
@@ -574,19 +5518,6 @@
       "meaning": "Role mailbox (support@, noreply@, \u2026): not personal data.",
       "evidence": "static",
       "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "info",
-      "rule": "upload-surface",
-      "file": "tokenizer.json",
-      "line": 18245,
-      "title": "upload-surface: file upload",
-      "snippet": "\"formidable\": 18085,",
-      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
-      "evidence": "static",
-      "remediation": "check where the uploaded file is stored and who can read it",
       "owner": "unowned"
     },
     {
@@ -614,14 +5545,17 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 21,
+  "raw_findings_count": 17,
   "notes": [
-    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "osv-scanner not installed (skipped)",
+    "agent-checks: stopped at the --max-seconds deadline",
+    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
+    "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

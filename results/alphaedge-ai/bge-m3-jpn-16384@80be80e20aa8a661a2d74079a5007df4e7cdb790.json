@@ -1,12 +1,12 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 1 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 1,
-    "low": 3,
+    "medium": 0,
+    "low": 0,
     "info": 2
   },
   "meta": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 32.1,
-    "scanned_at": "2026-12-17T12:20:17Z",
+    "seconds": 44.7,
+    "scanned_at": "2026-12-21T06:43:52Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 9.0,
+        "seconds": 17.0,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 6,
-        "seconds": 10.1,
+        "findings": 2,
+        "seconds": 10.4,
         "ok": false,
         "files": 9,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.8,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,12 +69,34 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 1,
-        "low": 3,
+        "medium": 0,
+        "low": 0,
         "info": 2
       }
     },
@@ -361,7 +384,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 6,
+        "static": 2,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -371,23 +394,6 @@
       "required": null,
       "sufficient": true
     },
-    "privacy_summary": {
-      "trackers": {
-        "apm": [
-          "OpenTelemetry (OTEL)"
-        ]
-      },
-      "consent": [
-        "trackers but no Do-Not-Track/opt-out reference"
-      ],
-      "retention": [
-        "data collected but no retention/expiry setting found"
-      ],
-      "transparency": [
-        "no privacy policy file"
-      ]
-    },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s), 1 consent signal(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -1502,7 +1508,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -1591,15 +1597,9 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE",
-            "REVIEW_REQUIRED"
+            "PARTIAL_SCOPE"
           ],
-          "decisive_evidence_ids": [
-            "data-retention@(repo):0#2",
-            "dnt-respect@(repo):0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-apm@tokenizer.json:40260#0"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "resource-budget"
           ],
@@ -1616,11 +1616,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:20:17Z",
+            "evaluated_at": "2026-12-21T06:43:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "YELLOW",
+          "risk": "GREEN",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -1641,15 +1641,9 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE",
-            "REVIEW_REQUIRED"
+            "PARTIAL_SCOPE"
           ],
-          "decisive_evidence_ids": [
-            "data-retention@(repo):0#2",
-            "dnt-respect@(repo):0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-apm@tokenizer.json:40260#0"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "constrained-handoff",
             "entry-point",
@@ -1668,11 +1662,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:20:17Z",
+            "evaluated_at": "2026-12-21T06:43:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "YELLOW",
+          "risk": "GREEN",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -1711,15 +1705,9 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE",
-            "REVIEW_REQUIRED"
+            "PARTIAL_SCOPE"
           ],
-          "decisive_evidence_ids": [
-            "data-retention@(repo):0#2",
-            "dnt-respect@(repo):0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-apm@tokenizer.json:40260#0"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "container-supported",
             "extract-plan",
@@ -1737,11 +1725,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:20:17Z",
+            "evaluated_at": "2026-12-21T06:43:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "YELLOW",
+          "risk": "GREEN",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -1774,15 +1762,9 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE",
-            "REVIEW_REQUIRED"
+            "PARTIAL_SCOPE"
           ],
-          "decisive_evidence_ids": [
-            "data-retention@(repo):0#2",
-            "dnt-respect@(repo):0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-apm@tokenizer.json:40260#0"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "bounded-inputs",
             "disposable-state",
@@ -1805,11 +1787,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:20:17Z",
+            "evaluated_at": "2026-12-21T06:43:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "YELLOW",
+          "risk": "GREEN",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -1860,15 +1842,9 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE",
-            "REVIEW_REQUIRED"
+            "PARTIAL_SCOPE"
           ],
-          "decisive_evidence_ids": [
-            "data-retention@(repo):0#2",
-            "dnt-respect@(repo):0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-apm@tokenizer.json:40260#0"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "bytes-verified",
             "hooks-resolved",
@@ -1888,11 +1864,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:20:17Z",
+            "evaluated_at": "2026-12-21T06:43:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "YELLOW",
+          "risk": "GREEN",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -1931,15 +1907,9 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE",
-            "REVIEW_REQUIRED"
+            "PARTIAL_SCOPE"
           ],
-          "decisive_evidence_ids": [
-            "data-retention@(repo):0#2",
-            "dnt-respect@(repo):0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-apm@tokenizer.json:40260#0"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "digest-reconciliation",
             "loader-config",
@@ -1958,11 +1928,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:20:17Z",
+            "evaluated_at": "2026-12-21T06:43:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "YELLOW",
+          "risk": "GREEN",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -1995,15 +1965,9 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE",
-            "REVIEW_REQUIRED"
+            "PARTIAL_SCOPE"
           ],
-          "decisive_evidence_ids": [
-            "data-retention@(repo):0#2",
-            "dnt-respect@(repo):0#1",
-            "privacy-doc@(repo):0#3",
-            "telemetry-apm@tokenizer.json:40260#0"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "editor-surface",
             "verified-snapshot"
@@ -2020,11 +1984,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:20:17Z",
+            "evaluated_at": "2026-12-21T06:43:52Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "YELLOW",
+          "risk": "GREEN",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2138,84 +2102,41 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:43:52Z",
+      "age_seconds": 0.0,
+      "revision": "80be80e20aa8a661a2d74079a5007df4e7cdb790",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 44.7,
+      "elapsed_seconds": 44.6876,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "alphaedge-ai/bge-m3-jpn-16384",
     "scanned_sha": "80be80e20aa8a661a2d74079a5007df4e7cdb790",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
-  "privacy_summary": {
-    "trackers": {
-      "apm": [
-        "OpenTelemetry (OTEL)"
-      ]
-    },
-    "consent": [
-      "trackers but no Do-Not-Track/opt-out reference"
-    ],
-    "retention": [
-      "data collected but no retention/expiry setting found"
-    ],
-    "transparency": [
-      "no privacy policy file"
-    ]
-  },
+  "privacy_summary": {},
   "ai_review": null,
   "findings": [
-    {
-      "tool": "telemetry",
-      "severity": "medium",
-      "rule": "telemetry-apm",
-      "file": "tokenizer.json",
-      "line": 40260,
-      "title": "telemetry-apm: OpenTelemetry (OTEL)",
-      "snippet": "\"\u2581Otel\",",
-      "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Detected in this file. No opt-out / disable flag found in the repo.",
-      "evidence": "static",
-      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "dnt-respect",
-      "file": "(repo)",
-      "line": 0,
-      "title": "dnt-respect: trackers but no Do-Not-Track/opt-out reference",
-      "snippet": "no DO_NOT_TRACK / navigator.doNotTrack found",
-      "meaning": "Browsers send Do-Not-Track and DO_NOT_TRACK is a de-facto standard; without a reference these signals are ignored.",
-      "evidence": "static",
-      "remediation": "read `navigator.doNotTrack`/`Sec-GPC` before starting analytics, not only your own opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "data-retention",
-      "file": "(repo)",
-      "line": 0,
-      "title": "data-retention: data collected but no retention/expiry setting found",
-      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
-      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
-      "evidence": "static",
-      "remediation": "set an explicit retention period and delete the data when it ends",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "privacy-doc",
-      "file": "(repo)",
-      "line": 0,
-      "title": "privacy-doc: no privacy policy file",
-      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
-      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
-      "evidence": "static",
-      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
-      "owner": "unowned"
-    },
     {
       "tool": "agent-checks",
       "severity": "info",
@@ -2241,14 +2162,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 6,
+  "raw_findings_count": 2,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

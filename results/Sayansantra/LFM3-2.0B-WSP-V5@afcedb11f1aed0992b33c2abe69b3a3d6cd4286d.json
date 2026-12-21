@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 1 medium, 19 low findings worth a look",
   "counts": {
@@ -13,41 +13,51 @@
     "target": "https://huggingface.co/Sayansantra/LFM3-2.0B-WSP-V5",
     "ref": "afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
     "commit": "afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+    "origin": "https://huggingface.co/Sayansantra/LFM3-2.0B-WSP-V5",
+    "resolved_revision": "afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+    "artifact_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+    "manifest_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ afcedb11f1aed0992b33c2abe69b3a3d6cd4286d + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 22,
-    "seconds": 53.3,
-    "scanned_at": "2026-12-16T18:51:47Z",
+    "seconds": 67.0,
+    "scanned_at": "2026-12-21T06:19:44Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 9.3,
+        "seconds": 5.8,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
-        "seconds": 1.3,
+        "seconds": 0.9,
         "ok": true,
+        "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 23,
-        "seconds": 23.0,
+        "seconds": 24.3,
         "ok": true,
-        "files": 22
+        "files": 22,
+        "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 2.3,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -58,6 +68,28 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
@@ -104,7 +136,3083 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:downloads:download",
+            "type": "action",
+            "label": "download",
+            "attrs": {
+              "value": "download"
+            }
+          },
+          {
+            "id": "action:unresolved:function(",
+            "type": "action",
+            "label": "function(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "action:unresolved:getattr(",
+            "type": "action",
+            "label": "getattr(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:chat_template.jinja",
+            "type": "artifact",
+            "label": "chat_template.jinja",
+            "attrs": {
+              "path": "chat_template.jinja",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:configuration_lfm3.py",
+            "type": "artifact",
+            "label": "configuration_lfm3.py",
+            "attrs": {
+              "path": "configuration_lfm3.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "type": "artifact",
+            "label": "eval_results/bfcl_live_full_predictions.jsonl",
+            "attrs": {
+              "path": "eval_results/bfcl_live_full_predictions.jsonl",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:eval_results/bfcl_single_turn_6split_predictions.jsonl",
+            "type": "artifact",
+            "label": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+            "attrs": {
+              "path": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+            "type": "artifact",
+            "label": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+            "attrs": {
+              "path": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+            "type": "artifact",
+            "label": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+            "attrs": {
+              "path": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:eval_results/official_bfcl_live_full_report.json",
+            "type": "artifact",
+            "label": "eval_results/official_bfcl_live_full_report.json",
+            "attrs": {
+              "path": "eval_results/official_bfcl_live_full_report.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:eval_results/official_bfcl_single_turn_6split_report.json",
+            "type": "artifact",
+            "label": "eval_results/official_bfcl_single_turn_6split_report.json",
+            "attrs": {
+              "path": "eval_results/official_bfcl_single_turn_6split_report.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:eval_results/official_bfcl_stateful_mt_part1_report.json",
+            "type": "artifact",
+            "label": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+            "attrs": {
+              "path": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:eval_results/official_bfcl_stateful_mt_part2_report.json",
+            "type": "artifact",
+            "label": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+            "attrs": {
+              "path": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:generation_config.json",
+            "type": "artifact",
+            "label": "generation_config.json",
+            "attrs": {
+              "path": "generation_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:lfm3_conv.py",
+            "type": "artifact",
+            "label": "lfm3_conv.py",
+            "attrs": {
+              "path": "lfm3_conv.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:modeling_lfm3.py",
+            "type": "artifact",
+            "label": "modeling_lfm3.py",
+            "attrs": {
+              "path": "modeling_lfm3.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "entry:model-loader:config.json",
+            "type": "entry_point",
+            "label": "model custom loader",
+            "attrs": {
+              "kind": "model-loader"
+            }
+          },
+          {
+            "id": "entry:template:chat_template.jinja",
+            "type": "entry_point",
+            "label": "chat template",
+            "attrs": {
+              "kind": "template"
+            }
+          },
+          {
+            "id": "external:api.example.com",
+            "type": "external_destination",
+            "label": "api.example.com",
+            "attrs": {
+              "value": "api.example.com"
+            }
+          },
+          {
+            "id": "external:api.fdsa-service.com",
+            "type": "external_destination",
+            "label": "api.fdsa-service.com",
+            "attrs": {
+              "value": "api.fdsa-service.com"
+            }
+          },
+          {
+            "id": "external:api.insights.com",
+            "type": "external_destination",
+            "label": "api.insights.com",
+            "attrs": {
+              "value": "api.insights.com"
+            }
+          },
+          {
+            "id": "external:api.intent-recognition.com",
+            "type": "external_destination",
+            "label": "api.intent-recognition.com",
+            "attrs": {
+              "value": "api.intent-recognition.com"
+            }
+          },
+          {
+            "id": "external:api.intent.com",
+            "type": "external_destination",
+            "label": "api.intent.com",
+            "attrs": {
+              "value": "api.intent.com"
+            }
+          },
+          {
+            "id": "external:api.open-meteo.com",
+            "type": "external_destination",
+            "label": "api.open-meteo.com",
+            "attrs": {
+              "value": "api.open-meteo.com"
+            }
+          },
+          {
+            "id": "external:api.startupstat.com",
+            "type": "external_destination",
+            "label": "api.startupstat.com",
+            "attrs": {
+              "value": "api.startupstat.com"
+            }
+          },
+          {
+            "id": "external:api.visitfuji.com",
+            "type": "external_destination",
+            "label": "api.visitfuji.com",
+            "attrs": {
+              "value": "api.visitfuji.com"
+            }
+          },
+          {
+            "id": "external:api.weather.com",
+            "type": "external_destination",
+            "label": "api.weather.com",
+            "attrs": {
+              "value": "api.weather.com"
+            }
+          },
+          {
+            "id": "external:date.nager.at",
+            "type": "external_destination",
+            "label": "date.nager.at",
+            "attrs": {
+              "value": "date.nager.at"
+            }
+          },
+          {
+            "id": "external:en.wikipedia.org",
+            "type": "external_destination",
+            "label": "en.wikipedia.org",
+            "attrs": {
+              "value": "en.wikipedia.org"
+            }
+          },
+          {
+            "id": "external:example.com",
+            "type": "external_destination",
+            "label": "example.com",
+            "attrs": {
+              "value": "example.com"
+            }
+          },
+          {
+            "id": "external:faretrotter.com",
+            "type": "external_destination",
+            "label": "faretrotter.com",
+            "attrs": {
+              "value": "faretrotter.com"
+            }
+          },
+          {
+            "id": "external:foo.com",
+            "type": "external_destination",
+            "label": "foo.com",
+            "attrs": {
+              "value": "foo.com"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:httpbin.org",
+            "type": "external_destination",
+            "label": "httpbin.org",
+            "attrs": {
+              "value": "httpbin.org"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:nominatim.openstreetmap.org",
+            "type": "external_destination",
+            "label": "nominatim.openstreetmap.org",
+            "attrs": {
+              "value": "nominatim.openstreetmap.org"
+            }
+          },
+          {
+            "id": "external:plga.ca",
+            "type": "external_destination",
+            "label": "plga.ca",
+            "attrs": {
+              "value": "plga.ca"
+            }
+          },
+          {
+            "id": "external:plgah.ca",
+            "type": "external_destination",
+            "label": "plgah.ca",
+            "attrs": {
+              "value": "plgah.ca"
+            }
+          },
+          {
+            "id": "external:rds.com",
+            "type": "external_destination",
+            "label": "rds.com",
+            "attrs": {
+              "value": "rds.com"
+            }
+          },
+          {
+            "id": "external:wttr.in",
+            "type": "external_destination",
+            "label": "wttr.in",
+            "attrs": {
+              "value": "wttr.in"
+            }
+          },
+          {
+            "id": "external:www.airport-data.com",
+            "type": "external_destination",
+            "label": "www.airport-data.com",
+            "attrs": {
+              "value": "www.airport-data.com"
+            }
+          },
+          {
+            "id": "external:www.myapi.com",
+            "type": "external_destination",
+            "label": "www.myapi.com",
+            "attrs": {
+              "value": "www.myapi.com"
+            }
+          },
+          {
+            "id": "external:www.thewowstyle.com",
+            "type": "external_destination",
+            "label": "www.thewowstyle.com",
+            "attrs": {
+              "value": "www.thewowstyle.com"
+            }
+          },
+          {
+            "id": "interpreter:python",
+            "type": "interpreter",
+            "label": "python",
+            "attrs": {}
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "package:external:collections.abc",
+            "type": "package",
+            "label": "collections.abc",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:copy",
+            "type": "package",
+            "label": "copy",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:huggingface_hub.dataclasses",
+            "type": "package",
+            "label": "huggingface_hub.dataclasses",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:torch",
+            "type": "package",
+            "label": "torch",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:torch.nn.functional",
+            "type": "package",
+            "label": "torch.nn.functional",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers",
+            "type": "package",
+            "label": "transformers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.activations",
+            "type": "package",
+            "label": "transformers.activations",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.cache_utils",
+            "type": "package",
+            "label": "transformers.cache_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.configuration_utils",
+            "type": "package",
+            "label": "transformers.configuration_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.generation",
+            "type": "package",
+            "label": "transformers.generation",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.integrations",
+            "type": "package",
+            "label": "transformers.integrations",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.integrations.accelerate",
+            "type": "package",
+            "label": "transformers.integrations.accelerate",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.masking_utils",
+            "type": "package",
+            "label": "transformers.masking_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.modeling_layers",
+            "type": "package",
+            "label": "transformers.modeling_layers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.modeling_outputs",
+            "type": "package",
+            "label": "transformers.modeling_outputs",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.modeling_rope_utils",
+            "type": "package",
+            "label": "transformers.modeling_rope_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.modeling_utils",
+            "type": "package",
+            "label": "transformers.modeling_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.processing_utils",
+            "type": "package",
+            "label": "transformers.processing_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.utils",
+            "type": "package",
+            "label": "transformers.utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.utils.generic",
+            "type": "package",
+            "label": "transformers.utils.generic",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.utils.import_utils",
+            "type": "package",
+            "label": "transformers.utils.import_utils",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers.utils.output_capturing",
+            "type": "package",
+            "label": "transformers.utils.output_capturing",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:triton",
+            "type": "package",
+            "label": "triton",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:triton.language",
+            "type": "package",
+            "label": "triton.language",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 129
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 67
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 118
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 119
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 120
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 121
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 129
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 155
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 62
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 64
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 167
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 200
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 274
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "package:external:huggingface_hub.dataclasses",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "package:external:transformers.configuration_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 16
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "package:external:transformers.utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 17
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 43
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 46
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 49
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 52
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:configuration_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "configuration_lfm3.py",
+              "line": 93
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.example.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1875
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.example.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1877
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.fdsa-service.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 250
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.intent-recognition.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1378
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.intent.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1876
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1361
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1364
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1367
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1368
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1369
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1848
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1854
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1856
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1857
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1860
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1861
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 350
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 352
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 360
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 361
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 362
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 371
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 373
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 867
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 869
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 870
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.open-meteo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 871
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.startupstat.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 354
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.visitfuji.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1872
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:api.weather.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1846
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:date.nager.at",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1769
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:date.nager.at",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 275
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:date.nager.at",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 773
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:en.wikipedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 351
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:en.wikipedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 355
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:example.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 382
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:faretrotter.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 389
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:foo.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 18
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:httpbin.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 547
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1352
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:nominatim.openstreetmap.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1985
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:nominatim.openstreetmap.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 849
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:nominatim.openstreetmap.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 855
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:plga.ca",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 21
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:plga.ca",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 519
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:plga.ca",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 520
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:plgah.ca",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1512
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:plgah.ca",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 332
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:plgah.ca",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 334
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:rds.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1019
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:wttr.in",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1350
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:wttr.in",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1353
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:wttr.in",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1850
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:wttr.in",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1884
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:www.airport-data.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1349
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "external:www.myapi.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 880
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 1905
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 268
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 401
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_live_full_predictions.jsonl",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "eval_results/bfcl_live_full_predictions.jsonl",
+              "line": 902
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_single_turn_6split_predictions.jsonl",
+            "dst": "external:api.example.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+              "line": 230
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_single_turn_6split_predictions.jsonl",
+            "dst": "external:api.example.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+              "line": 479
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_single_turn_6split_predictions.jsonl",
+            "dst": "external:api.insights.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+              "line": 729
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_single_turn_6split_predictions.jsonl",
+            "dst": "external:example.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+              "line": 978
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:eval_results/bfcl_single_turn_6split_predictions.jsonl",
+            "dst": "external:www.thewowstyle.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+              "line": 228
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 16
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "package:external:transformers.utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 18
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "package:external:triton.language",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 23
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "package:external:triton",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 22
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:lfm3_conv.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "lfm3_conv.py",
+              "line": 179
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 278
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:collections.abc",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 15
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:copy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:torch.nn.functional",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 18
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 17
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 19
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.activations",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 22
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.cache_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 23
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.configuration_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 24
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.generation",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 25
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.integrations.accelerate",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 31
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.integrations",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 26
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.masking_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 32
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.modeling_layers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 37
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.modeling_outputs",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 38
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.modeling_rope_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 39
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.modeling_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 40
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.processing_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 41
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.utils.generic",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 43
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.utils.import_utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 44
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.utils.output_capturing",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 45
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers.utils",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 42
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "package:external:transformers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 21
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:function(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 864
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 107
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 116
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 117
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 143
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 221
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 557
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 558
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 644
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 787
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 129
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 167
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 241
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 427
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 432
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 439
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 471
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 507
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 53
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 568
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 572
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 61
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 620
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 640
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 664
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 691
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 705
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 778
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 831
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 836
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 838
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 839
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 841
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 844
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 845
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "modeling_lfm3.py",
+              "line": 96
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer_config.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "tokenizer_config.json",
+              "line": 38
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer_config.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "tokenizer_config.json",
+              "line": 57
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 167
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 200
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 274
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [
+          "entry:model-loader:config.json",
+          "entry:template:chat_template.jinja"
+        ],
+        "unresolved": [
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:function(",
+            "file": "modeling_lfm3.py",
+            "line": 864,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 107,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 116,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 117,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 143,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 221,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 557,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 558,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 644,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:modeling_lfm3.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "modeling_lfm3.py",
+            "line": 787,
+            "reason": "unresolved dynamic target"
+          }
+        ],
+        "cycles": [],
+        "explanations": {
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:template:chat_template.jinja",
+              "target": "resource:filesystem",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:template:chat_template.jinja",
+                    "type": "entry_point",
+                    "label": "chat template",
+                    "attrs": {
+                      "kind": "template"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "resource:filesystem",
+                    "type": "resource",
+                    "label": "filesystem",
+                    "attrs": {
+                      "value": "filesystem"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:template:chat_template.jinja",
+                    "dst": "resource:filesystem",
+                    "type": "writes",
+                    "evidence": "inferred",
+                    "rule_id": "cap-write",
+                    "span": {
+                      "file": "chat_template.jinja",
+                      "line": 167
+                    },
+                    "confidence": "low",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gaps": [],
+        "totals": {
+          "nodes": 77,
+          "edges": 159,
+          "cycles": 0
+        }
+      },
+      "entry_points": [
+        "entry:model-loader:config.json",
+        "entry:template:chat_template.jinja"
+      ],
+      "explanations": {
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:template:chat_template.jinja",
+            "target": "resource:filesystem",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:template:chat_template.jinja",
+                  "type": "entry_point",
+                  "label": "chat template",
+                  "attrs": {
+                    "kind": "template"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "resource:filesystem",
+                  "type": "resource",
+                  "label": "filesystem",
+                  "attrs": {
+                    "value": "filesystem"
+                  }
+                },
+                "edge": {
+                  "src": "entry:template:chat_template.jinja",
+                  "dst": "resource:filesystem",
+                  "type": "writes",
+                  "evidence": "inferred",
+                  "rule_id": "cap-write",
+                  "span": {
+                    "file": "chat_template.jinja",
+                    "line": 167
+                  },
+                  "confidence": "low",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "coverage": {
       "files_total": 22,
@@ -117,7 +3225,55 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 10
+        "unsupported": 7
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 3,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 22,
+          "inspected": 22,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 12,
+          "inspected": 12,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 3,
+          "inspected": 3,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 3,
+          "inspected": 0,
+          "partial": 3,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
         [
@@ -129,15 +3285,7 @@
           2
         ],
         [
-          ".gguf",
-          2
-        ],
-        [
           ".jinja",
-          1
-        ],
-        [
-          ".safetensors",
           1
         ]
       ],
@@ -193,109 +3341,2432 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 22,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
         "evaluated": true,
-        "files": 22,
+        "files": 2,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 2,
+        "completed": 2,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 22,
+        "files": 19,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 12,
+        "completed": 12,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": true,
+        "files": 3,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gguf-chat-template-command": {
+          "eligible": 2,
+          "items": 2,
+          "files": 2,
+          "started": 0,
+          "completed": 2,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 12,
+          "items": 12,
+          "files": 12,
+          "started": 0,
+          "completed": 12,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "bandit": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "LFM3-2.0B-WSP-V5-Q4_K_M.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "LFM3-2.0B-WSP-V5-Q8_0.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "configuration_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_results/bfcl_live_full_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_results/bfcl_single_turn_6split_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_results/bfcl_stateful_mt_part1_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_results/bfcl_stateful_mt_part2_predictions.jsonl",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_results/official_bfcl_live_full_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_results/official_bfcl_single_turn_6split_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part1_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "eval_results/official_bfcl_stateful_mt_part2_report.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "lfm3_conv.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "modeling_lfm3.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/Sayansantra/LFM3-2.0B-WSP-V5",
+        "target_id": "https://huggingface.co/Sayansantra/LFM3-2.0B-WSP-V5",
+        "ref": "afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/Sayansantra/LFM3-2.0B-WSP-V5",
+        "ref": "afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+        "commit": "afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+        "subject_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 78031,
+        "bytes_eligible": 4052418412,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 78031
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 22,
+          "inspected": 22,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 12,
+          "inspected": 12,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 3,
+          "inspected": 3,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 3,
+          "inspected": 0,
+          "partial": 3,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "completed",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "data-retention@(repo):0#16",
+            "external-endpoint@tokenizer.json:1#15",
+            "model-custom-code@config.json:0#0",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:102#3",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1053#14",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1099#12",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1100#13",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:2#4",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:243#9",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:449#8",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:601#5",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:602#7",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:998#10",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:149#6",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:208#11",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:765#2",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:969#1",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17"
+          ],
+          "missing_checks": [],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:19:51Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "data-retention@(repo):0#16",
+            "external-endpoint@tokenizer.json:1#15",
+            "model-custom-code@config.json:0#0",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:102#3",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1053#14",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1099#12",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1100#13",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:2#4",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:243#9",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:449#8",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:601#5",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:602#7",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:998#10",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:149#6",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:208#11",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:765#2",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:969#1",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17"
+          ],
+          "missing_checks": [
+            "static-checks"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:19:51Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "data-retention@(repo):0#16",
+            "external-endpoint@tokenizer.json:1#15",
+            "model-custom-code@config.json:0#0",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:102#3",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1053#14",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1099#12",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1100#13",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:2#4",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:243#9",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:449#8",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:601#5",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:602#7",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:998#10",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:149#6",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:208#11",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:765#2",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:969#1",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:19:51Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "data-retention@(repo):0#16",
+            "external-endpoint@tokenizer.json:1#15",
+            "model-custom-code@config.json:0#0",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:102#3",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1053#14",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1099#12",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1100#13",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:2#4",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:243#9",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:449#8",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:601#5",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:602#7",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:998#10",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:149#6",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:208#11",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:765#2",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:969#1",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:19:51Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "data-retention@(repo):0#16",
+            "external-endpoint@tokenizer.json:1#15",
+            "model-custom-code@config.json:0#0",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:102#3",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1053#14",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1099#12",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1100#13",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:2#4",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:243#9",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:449#8",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:601#5",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:602#7",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:998#10",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:149#6",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:208#11",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:765#2",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:969#1",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:19:51Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "data-retention@(repo):0#16",
+            "external-endpoint@tokenizer.json:1#15",
+            "model-custom-code@config.json:0#0",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:102#3",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1053#14",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1099#12",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1100#13",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:2#4",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:243#9",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:449#8",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:601#5",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:602#7",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:998#10",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:149#6",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:208#11",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:765#2",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:969#1",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:19:51Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "LFM3-2.0B-WSP-V5-Q4_K_M.gguf: ValueError"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "BLOCK",
+          "reason_codes": [
+            "PROHIBITED_CAPABILITY",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "data-retention@(repo):0#16",
+            "external-endpoint@tokenizer.json:1#15",
+            "model-custom-code@config.json:0#0",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:102#3",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1053#14",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1099#12",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:1100#13",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:2#4",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:243#9",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:449#8",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:601#5",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:602#7",
+            "pii-address@eval_results/bfcl_live_full_predictions.jsonl:998#10",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:149#6",
+            "pii-address@eval_results/bfcl_single_turn_6split_predictions.jsonl:208#11",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:765#2",
+            "pii-email@eval_results/bfcl_single_turn_6split_predictions.jsonl:969#1",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17"
+          ],
+          "missing_checks": [],
+          "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:19:51Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:19:44Z",
+      "age_seconds": 0.0,
+      "revision": "afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 67.0,
+      "elapsed_seconds": 74.3235,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "Sayansantra/LFM3-2.0B-WSP-V5",
     "scanned_sha": "afcedb11f1aed0992b33c2abe69b3a3d6cd4286d",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -640,9 +6111,9 @@
   "raw_findings_count": 24,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

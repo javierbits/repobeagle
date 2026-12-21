@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 10 medium, 4 low findings worth a look",
   "counts": {
@@ -13,47 +13,51 @@
     "target": "https://huggingface.co/remcohendriks/bge-m3-onnx-graviton4",
     "ref": "3724226021e4f702e0176fb3912cf96f73db028b",
     "commit": "3724226021e4f702e0176fb3912cf96f73db028b",
+    "origin": "https://huggingface.co/remcohendriks/bge-m3-onnx-graviton4",
+    "resolved_revision": "3724226021e4f702e0176fb3912cf96f73db028b",
+    "artifact_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
+    "manifest_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ 3724226021e4f702e0176fb3912cf96f73db028b + sparse checkout (0 archives/binaries listed, not downloaded) + 5 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 32,
-    "seconds": 12.6,
-    "scanned_at": "2026-12-16T17:09:47Z",
+    "seconds": 13.6,
+    "scanned_at": "2026-12-21T07:15:33Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 1.6,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.6,
+        "seconds": 4.3,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 10,
         "seconds": 0.5,
         "ok": true,
+        "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 10,
-        "seconds": 0.7,
+        "seconds": 0.8,
         "ok": true,
-        "files": 32
+        "files": 32,
+        "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.5,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -64,6 +68,28 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
@@ -110,7 +136,1441 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:downloads:download",
+            "type": "action",
+            "label": "download",
+            "attrs": {
+              "value": "download"
+            }
+          },
+          {
+            "id": "action:unresolved:function(",
+            "type": "action",
+            "label": "function(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model_optimized.onnx.data",
+            "type": "artifact",
+            "label": "model_optimized.onnx.data",
+            "attrs": {
+              "path": "model_optimized.onnx.data",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx_model_export.py",
+            "type": "artifact",
+            "label": "onnx_model_export.py",
+            "attrs": {
+              "path": "onnx_model_export.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:onnx_quantize_graviton4.py",
+            "type": "artifact",
+            "label": "onnx_quantize_graviton4.py",
+            "attrs": {
+              "path": "onnx_quantize_graviton4.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:ort_config.json",
+            "type": "artifact",
+            "label": "ort_config.json",
+            "attrs": {
+              "path": "ort_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:quantized/config.json",
+            "type": "artifact",
+            "label": "quantized/config.json",
+            "attrs": {
+              "path": "quantized/config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:quantized/model_optimized_quantized.onnx.data",
+            "type": "artifact",
+            "label": "quantized/model_optimized_quantized.onnx.data",
+            "attrs": {
+              "path": "quantized/model_optimized_quantized.onnx.data",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:quantized/ort_config.json",
+            "type": "artifact",
+            "label": "quantized/ort_config.json",
+            "attrs": {
+              "path": "quantized/ort_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:quantized/quantization_info.txt",
+            "type": "artifact",
+            "label": "quantized/quantization_info.txt",
+            "attrs": {
+              "path": "quantized/quantization_info.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:quantized/sentencepiece.bpe.model",
+            "type": "artifact",
+            "label": "quantized/sentencepiece.bpe.model",
+            "attrs": {
+              "path": "quantized/sentencepiece.bpe.model",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:quantized/special_tokens_map.json",
+            "type": "artifact",
+            "label": "quantized/special_tokens_map.json",
+            "attrs": {
+              "path": "quantized/special_tokens_map.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:quantized/tokenizer.json",
+            "type": "artifact",
+            "label": "quantized/tokenizer.json",
+            "attrs": {
+              "path": "quantized/tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:quantized/tokenizer_config.json",
+            "type": "artifact",
+            "label": "quantized/tokenizer_config.json",
+            "attrs": {
+              "path": "quantized/tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:reranker/config.json",
+            "type": "artifact",
+            "label": "reranker/config.json",
+            "attrs": {
+              "path": "reranker/config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:reranker/model_optimized.onnx.data",
+            "type": "artifact",
+            "label": "reranker/model_optimized.onnx.data",
+            "attrs": {
+              "path": "reranker/model_optimized.onnx.data",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:reranker/ort_config.json",
+            "type": "artifact",
+            "label": "reranker/ort_config.json",
+            "attrs": {
+              "path": "reranker/ort_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:reranker/sentencepiece.bpe.model",
+            "type": "artifact",
+            "label": "reranker/sentencepiece.bpe.model",
+            "attrs": {
+              "path": "reranker/sentencepiece.bpe.model",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:reranker/special_tokens_map.json",
+            "type": "artifact",
+            "label": "reranker/special_tokens_map.json",
+            "attrs": {
+              "path": "reranker/special_tokens_map.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:reranker/tokenizer.json",
+            "type": "artifact",
+            "label": "reranker/tokenizer.json",
+            "attrs": {
+              "path": "reranker/tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:reranker/tokenizer_config.json",
+            "type": "artifact",
+            "label": "reranker/tokenizer_config.json",
+            "attrs": {
+              "path": "reranker/tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:sentencepiece.bpe.model",
+            "type": "artifact",
+            "label": "sentencepiece.bpe.model",
+            "attrs": {
+              "path": "sentencepiece.bpe.model",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:special_tokens_map.json",
+            "type": "artifact",
+            "label": "special_tokens_map.json",
+            "attrs": {
+              "path": "special_tokens_map.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:test_onnx_embedder.py",
+            "type": "artifact",
+            "label": "test_onnx_embedder.py",
+            "attrs": {
+              "path": "test_onnx_embedder.py",
+              "scope": "test",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "interpreter:python",
+            "type": "interpreter",
+            "label": "python",
+            "attrs": {}
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "package:external:argparse",
+            "type": "package",
+            "label": "argparse",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:collections",
+            "type": "package",
+            "label": "collections",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:copy",
+            "type": "package",
+            "label": "copy",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:datasets",
+            "type": "package",
+            "label": "datasets",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:functools",
+            "type": "package",
+            "label": "functools",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:huggingface_hub",
+            "type": "package",
+            "label": "huggingface_hub",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:json",
+            "type": "package",
+            "label": "json",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:logging",
+            "type": "package",
+            "label": "logging",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:numpy",
+            "type": "package",
+            "label": "numpy",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:optimum.exporters.onnx",
+            "type": "package",
+            "label": "optimum.exporters.onnx",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:optimum.exporters.onnx.model_configs",
+            "type": "package",
+            "label": "optimum.exporters.onnx.model_configs",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:optimum.onnxruntime",
+            "type": "package",
+            "label": "optimum.onnxruntime",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:optimum.onnxruntime.configuration",
+            "type": "package",
+            "label": "optimum.onnxruntime.configuration",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:os",
+            "type": "package",
+            "label": "os",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:pathlib",
+            "type": "package",
+            "label": "pathlib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:requests",
+            "type": "package",
+            "label": "requests",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:shutil",
+            "type": "package",
+            "label": "shutil",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:sys",
+            "type": "package",
+            "label": "sys",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:torch",
+            "type": "package",
+            "label": "torch",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:transformers",
+            "type": "package",
+            "label": "transformers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:typer",
+            "type": "package",
+            "label": "typer",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:typing",
+            "type": "package",
+            "label": "typing",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 31
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 140
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model_optimized.onnx.data",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model_optimized.onnx.data",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 32
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 33
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 34
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:collections",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:copy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:huggingface_hub",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 15
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:optimum.exporters.onnx.model_configs",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 17
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:optimum.exporters.onnx",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 16
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:optimum.onnxruntime.configuration",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 198
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:optimum.onnxruntime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 18
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:os",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:shutil",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 13
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:torch",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 19
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:transformers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 20
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:typer",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "package:external:typing",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 11
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 115
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 168
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 48
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 72
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 75
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 81
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_model_export.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "onnx_model_export.py",
+              "line": 89
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:datasets",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 11
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:functools",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:logging",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 15
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:optimum.onnxruntime.configuration",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:optimum.onnxruntime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 13
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:os",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:transformers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 12
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:typer",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "package:external:typing",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "action:unresolved:function(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 22
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "onnx_quantize_graviton4.py",
+              "line": 115
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:quantized/model_optimized_quantized.onnx.data",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "quantized/model_optimized_quantized.onnx.data",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:quantized/sentencepiece.bpe.model",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "quantized/sentencepiece.bpe.model",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:quantized/tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "quantized/tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:reranker/model_optimized.onnx.data",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "reranker/model_optimized.onnx.data",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:reranker/sentencepiece.bpe.model",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "reranker/sentencepiece.bpe.model",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:reranker/tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "reranker/tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:sentencepiece.bpe.model",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "sentencepiece.bpe.model",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "action:downloads:download",
+            "type": "downloads",
+            "evidence": "inferred",
+            "rule_id": "cap-download",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 85
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "package:external:argparse",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "package:external:requests",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "package:external:sys",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 186
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 193
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 194
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 206
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 214
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:test_onnx_embedder.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "test_onnx_embedder.py",
+              "line": 257
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [
+          {
+            "src": "artifact:onnx_quantize_graviton4.py",
+            "edge": "spawns",
+            "target": "action:unresolved:function(",
+            "file": "onnx_quantize_graviton4.py",
+            "line": 22,
+            "reason": "unresolved dynamic target"
+          }
+        ],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 57,
+          "edges": 64,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
     },
     "coverage": {
       "files_total": 32,
@@ -123,13 +1583,57 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 12
+        "unsupported": 7
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 5,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 32,
+          "inspected": 32,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 20,
+          "inspected": 20,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 5,
+          "inspected": 5,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 5,
+          "inspected": 0,
+          "partial": 5,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".onnx",
-          5
-        ],
         [
           ".data",
           3
@@ -182,7 +1686,18 @@
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
         "evaluated": true,
@@ -191,7 +1706,18 @@
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
         "evaluated": true,
@@ -200,16 +1726,38 @@
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 32,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": true,
@@ -218,16 +1766,38 @@
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
-        "files": 32,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
@@ -236,7 +1806,18 @@
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
         "evaluated": true,
@@ -245,7 +1826,18 @@
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
         "evaluated": true,
@@ -254,7 +1846,18 @@
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
         "evaluated": true,
@@ -263,7 +1866,18 @@
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
         "evaluated": true,
@@ -272,14 +1886,2578 @@
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 32,
+        "completed": 32,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 20,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 20,
+        "completed": 20,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": true,
+        "files": 3,
+        "hits": 10,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 32,
+          "items": 32,
+          "files": 32,
+          "started": 0,
+          "completed": 32,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 20,
+          "items": 20,
+          "files": 20,
+          "started": 0,
+          "completed": 20,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "bandit": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 10,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/model_optimized_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/model_optimized_quantized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/quantization_info.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "quantized/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "reranker/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/model_optimized_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/model_optimized_quantized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/quantization_info.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "quantized/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "reranker/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/model_optimized_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/model_optimized_quantized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/quantization_info.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "quantized/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "reranker/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/model_optimized_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/model_optimized_quantized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/quantization_info.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "quantized/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "reranker/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/model_optimized_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/model_optimized_quantized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/quantization_info.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "quantized/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "reranker/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/model_optimized_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/model_optimized_quantized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/quantization_info.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "quantized/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "reranker/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "quantized/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "quantized/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "quantized/quantization_info.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "quantized/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "quantized/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "quantized/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "reranker/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "reranker/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "reranker/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "reranker/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "reranker/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "onnx_model_export.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "onnx_quantize_graviton4.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/model_optimized_quantized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/model_optimized_quantized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/quantization_info.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "quantized/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/model.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/model_optimized.onnx",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/model_optimized.onnx.data",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/ort_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "reranker/tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "sentencepiece.bpe.model",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "special_tokens_map.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "test_onnx_embedder.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {
+        "cookie-flags": 23,
+        "pii-in-url": 32
+      },
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/remcohendriks/bge-m3-onnx-graviton4",
+        "target_id": "https://huggingface.co/remcohendriks/bge-m3-onnx-graviton4",
+        "ref": "3724226021e4f702e0176fb3912cf96f73db028b",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/remcohendriks/bge-m3-onnx-graviton4",
+        "ref": "3724226021e4f702e0176fb3912cf96f73db028b",
+        "commit": "3724226021e4f702e0176fb3912cf96f73db028b",
+        "subject_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 47570,
+        "bytes_eligible": 2072207,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 47570
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 32,
+          "inspected": 32,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 20,
+          "inspected": 20,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 5,
+          "inspected": 5,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 5,
+          "inspected": 0,
+          "partial": 5,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "completed",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B113@test_onnx_embedder.py:102#7",
+            "Bandit B113@test_onnx_embedder.py:274#8",
+            "Bandit B113@test_onnx_embedder.py:275#9",
+            "Bandit B113@test_onnx_embedder.py:85#6",
+            "Bandit B614@onnx_model_export.py:63#4",
+            "Bandit B614@onnx_model_export.py:66#5",
+            "Bandit B615@onnx_model_export.py:51#0",
+            "Bandit B615@onnx_model_export.py:52#1",
+            "Bandit B615@onnx_model_export.py:53#2",
+            "Bandit B615@onnx_quantize_graviton4.py:60#3",
+            "Coverage-low@(repo):0#13",
+            "external-endpoint@tokenizer.json:1#10",
+            "privacy-doc@(repo):0#12",
+            "referrer-policy@(repo):0#11"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:15:33Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B113@test_onnx_embedder.py:102#7",
+            "Bandit B113@test_onnx_embedder.py:274#8",
+            "Bandit B113@test_onnx_embedder.py:275#9",
+            "Bandit B113@test_onnx_embedder.py:85#6",
+            "Bandit B614@onnx_model_export.py:63#4",
+            "Bandit B614@onnx_model_export.py:66#5",
+            "Bandit B615@onnx_model_export.py:51#0",
+            "Bandit B615@onnx_model_export.py:52#1",
+            "Bandit B615@onnx_model_export.py:53#2",
+            "Bandit B615@onnx_quantize_graviton4.py:60#3",
+            "Coverage-low@(repo):0#13",
+            "external-endpoint@tokenizer.json:1#10",
+            "privacy-doc@(repo):0#12",
+            "referrer-policy@(repo):0#11"
+          ],
+          "missing_checks": [
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:15:33Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B113@test_onnx_embedder.py:102#7",
+            "Bandit B113@test_onnx_embedder.py:274#8",
+            "Bandit B113@test_onnx_embedder.py:275#9",
+            "Bandit B113@test_onnx_embedder.py:85#6",
+            "Bandit B614@onnx_model_export.py:63#4",
+            "Bandit B614@onnx_model_export.py:66#5",
+            "Bandit B615@onnx_model_export.py:51#0",
+            "Bandit B615@onnx_model_export.py:52#1",
+            "Bandit B615@onnx_model_export.py:53#2",
+            "Bandit B615@onnx_quantize_graviton4.py:60#3",
+            "Coverage-low@(repo):0#13",
+            "external-endpoint@tokenizer.json:1#10",
+            "privacy-doc@(repo):0#12",
+            "referrer-policy@(repo):0#11"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:15:33Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B113@test_onnx_embedder.py:102#7",
+            "Bandit B113@test_onnx_embedder.py:274#8",
+            "Bandit B113@test_onnx_embedder.py:275#9",
+            "Bandit B113@test_onnx_embedder.py:85#6",
+            "Bandit B614@onnx_model_export.py:63#4",
+            "Bandit B614@onnx_model_export.py:66#5",
+            "Bandit B615@onnx_model_export.py:51#0",
+            "Bandit B615@onnx_model_export.py:52#1",
+            "Bandit B615@onnx_model_export.py:53#2",
+            "Bandit B615@onnx_quantize_graviton4.py:60#3",
+            "Coverage-low@(repo):0#13",
+            "external-endpoint@tokenizer.json:1#10",
+            "privacy-doc@(repo):0#12",
+            "referrer-policy@(repo):0#11"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:15:33Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B113@test_onnx_embedder.py:102#7",
+            "Bandit B113@test_onnx_embedder.py:274#8",
+            "Bandit B113@test_onnx_embedder.py:275#9",
+            "Bandit B113@test_onnx_embedder.py:85#6",
+            "Bandit B614@onnx_model_export.py:63#4",
+            "Bandit B614@onnx_model_export.py:66#5",
+            "Bandit B615@onnx_model_export.py:51#0",
+            "Bandit B615@onnx_model_export.py:52#1",
+            "Bandit B615@onnx_model_export.py:53#2",
+            "Bandit B615@onnx_quantize_graviton4.py:60#3",
+            "Coverage-low@(repo):0#13",
+            "external-endpoint@tokenizer.json:1#10",
+            "privacy-doc@(repo):0#12",
+            "referrer-policy@(repo):0#11"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:15:33Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B113@test_onnx_embedder.py:102#7",
+            "Bandit B113@test_onnx_embedder.py:274#8",
+            "Bandit B113@test_onnx_embedder.py:275#9",
+            "Bandit B113@test_onnx_embedder.py:85#6",
+            "Bandit B614@onnx_model_export.py:63#4",
+            "Bandit B614@onnx_model_export.py:66#5",
+            "Bandit B615@onnx_model_export.py:51#0",
+            "Bandit B615@onnx_model_export.py:52#1",
+            "Bandit B615@onnx_model_export.py:53#2",
+            "Bandit B615@onnx_quantize_graviton4.py:60#3",
+            "Coverage-low@(repo):0#13",
+            "external-endpoint@tokenizer.json:1#10",
+            "privacy-doc@(repo):0#12",
+            "referrer-policy@(repo):0#11"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:15:33Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "structural-inspection",
+              "status": "partial",
+              "reason": "model.onnx: onnx-graph parser unavailable"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B113@test_onnx_embedder.py:102#7",
+            "Bandit B113@test_onnx_embedder.py:274#8",
+            "Bandit B113@test_onnx_embedder.py:275#9",
+            "Bandit B113@test_onnx_embedder.py:85#6",
+            "Bandit B614@onnx_model_export.py:63#4",
+            "Bandit B614@onnx_model_export.py:66#5",
+            "Bandit B615@onnx_model_export.py:51#0",
+            "Bandit B615@onnx_model_export.py:52#1",
+            "Bandit B615@onnx_model_export.py:53#2",
+            "Bandit B615@onnx_quantize_graviton4.py:60#3",
+            "Coverage-low@(repo):0#13",
+            "external-endpoint@tokenizer.json:1#10",
+            "privacy-doc@(repo):0#12",
+            "referrer-policy@(repo):0#11"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:3724226021e4f702e0176fb3912cf96f73db028b",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:15:33Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:15:33Z",
+      "age_seconds": 0.0,
+      "revision": "3724226021e4f702e0176fb3912cf96f73db028b",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 13.6,
+      "elapsed_seconds": 13.6053,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "remcohendriks/bge-m3-onnx-graviton4",
     "scanned_sha": "3724226021e4f702e0176fb3912cf96f73db028b",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -565,9 +4743,9 @@
   "raw_findings_count": 21,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

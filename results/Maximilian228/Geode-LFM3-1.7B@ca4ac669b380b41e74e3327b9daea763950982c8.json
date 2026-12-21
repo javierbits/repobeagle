@@ -1,0 +1,4504 @@
+{
+  "version": "1.207.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 1 high, 5 medium, 56 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 5,
+    "low": 56,
+    "info": 2
+  },
+  "meta": {
+    "target": "https://huggingface.co/Maximilian228/Geode-LFM3-1.7B",
+    "ref": "ca4ac669b380b41e74e3327b9daea763950982c8",
+    "commit": "ca4ac669b380b41e74e3327b9daea763950982c8",
+    "origin": "https://huggingface.co/Maximilian228/Geode-LFM3-1.7B",
+    "resolved_revision": "ca4ac669b380b41e74e3327b9daea763950982c8",
+    "artifact_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+    "manifest_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ ca4ac669b380b41e74e3327b9daea763950982c8 + sparse checkout (5 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 21,
+    "seconds": 12.2,
+    "scanned_at": "2026-12-21T06:09:59Z",
+    "tools": {
+      "semgrep": {
+        "findings": 0,
+        "seconds": 3.5,
+        "ok": true,
+        "status": "completed",
+        "version": "1.189.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 59,
+        "seconds": 1.6,
+        "ok": true,
+        "files": 21,
+        "status": "completed"
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.2,
+        "ok": true,
+        "version": "2.7.0"
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 1,
+        "medium": 5,
+        "low": 56,
+        "info": 2
+      }
+    },
+    "capabilities": {
+      "files": 21,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 17,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "geode.tifu.xyz",
+          "file": "README.md",
+          "line": 16,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "play.google.com",
+          "file": "README.md",
+          "line": 103,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.liquid.ai",
+          "file": "README.md",
+          "line": 113,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/LICENSE",
+            "type": "artifact",
+            "label": "Q4/LICENSE",
+            "attrs": {
+              "path": "Q4/LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/dflash/LICENSE",
+            "type": "artifact",
+            "label": "Q4/dflash/LICENSE",
+            "attrs": {
+              "path": "Q4/dflash/LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/dflash/NOTICE.md",
+            "type": "artifact",
+            "label": "Q4/dflash/NOTICE.md",
+            "attrs": {
+              "path": "Q4/dflash/NOTICE.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/geode.json",
+            "type": "artifact",
+            "label": "Q4/geode.json",
+            "attrs": {
+              "path": "Q4/geode.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/geode.v2.json",
+            "type": "artifact",
+            "label": "Q4/geode.v2.json",
+            "attrs": {
+              "path": "Q4/geode.v2.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/index.json",
+            "type": "artifact",
+            "label": "Q4/prefix/index.json",
+            "attrs": {
+              "path": "Q4/prefix/index.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+            "type": "artifact",
+            "label": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+            "attrs": {
+              "path": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+            "type": "artifact",
+            "label": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+            "attrs": {
+              "path": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+            "type": "artifact",
+            "label": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+            "attrs": {
+              "path": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+            "type": "artifact",
+            "label": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+            "attrs": {
+              "path": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+            "type": "artifact",
+            "label": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+            "attrs": {
+              "path": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+            "type": "artifact",
+            "label": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+            "attrs": {
+              "path": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+            "type": "artifact",
+            "label": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+            "attrs": {
+              "path": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+            "type": "artifact",
+            "label": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+            "attrs": {
+              "path": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/refusal/refusal.json",
+            "type": "artifact",
+            "label": "Q4/refusal/refusal.json",
+            "attrs": {
+              "path": "Q4/refusal/refusal.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4/v2/refusal/refusal.json",
+            "type": "artifact",
+            "label": "Q4/v2/refusal/refusal.json",
+            "attrs": {
+              "path": "Q4/v2/refusal/refusal.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:geode.tifu.xyz",
+            "type": "external_destination",
+            "label": "geode.tifu.xyz",
+            "attrs": {
+              "value": "geode.tifu.xyz"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:play.google.com",
+            "type": "external_destination",
+            "label": "play.google.com",
+            "attrs": {
+              "value": "play.google.com"
+            }
+          },
+          {
+            "id": "external:www.liquid.ai",
+            "type": "external_destination",
+            "label": "www.liquid.ai",
+            "attrs": {
+              "value": "www.liquid.ai"
+            }
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:Q4/dflash/NOTICE.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/dflash/NOTICE.md",
+              "line": 6
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/refusal/refusal.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "Q4/refusal/refusal.json",
+              "line": 39
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/refusal/refusal.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "Q4/refusal/refusal.json",
+              "line": 4
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/refusal/refusal.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "Q4/refusal/refusal.json",
+              "line": 550
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/v2/refusal/refusal.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "Q4/v2/refusal/refusal.json",
+              "line": 39
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4/v2/refusal/refusal.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "Q4/v2/refusal/refusal.json",
+              "line": 4
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:geode.tifu.xyz",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 103
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:geode.tifu.xyz",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 16
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:geode.tifu.xyz",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 95
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 115
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 17
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 72
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:play.google.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 103
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:www.liquid.ai",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 113
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 59
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 60
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 61
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 63
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 26,
+          "edges": 26,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
+    },
+    "coverage": {
+      "files_total": 21,
+      "files_scanned": 7,
+      "bytes_total": 207087,
+      "bytes_scanned": 171687,
+      "bytes_scanned_pct": 82.9,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 12
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 2,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 21,
+          "inspected": 21,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 7,
+          "inspected": 7,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 2,
+          "inspected": 0,
+          "partial": 2,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "unscanned_extensions": [
+        [
+          ".state",
+          8
+        ],
+        [
+          "(none)",
+          4
+        ]
+      ],
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 64,
+        "manifest": 0,
+        "dependency": 0,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "static",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "pii": [
+        "10-17@1.0",
+        "10-19@1.0",
+        "10-21@1.0",
+        "10-23@1.0",
+        "12-17@1.0",
+        "12-19@1.0",
+        "12-21@1.0",
+        "12-23@1.0",
+        "14-17@1.0",
+        "14-19@1.0",
+        "14-21@1.0",
+        "14-23@1.0",
+        "2-10@0.5",
+        "2-10@0.75",
+        "2-12@0.5",
+        "2-12@0.75",
+        "2-23@0.25",
+        "2-23@0.35",
+        "4-12@0.5",
+        "4-12@0.75",
+        "4-14@0.5",
+        "4-14@0.75",
+        "4-17@0.5",
+        "4-17@0.75",
+        "4-17@1.0",
+        "4-19@1.0",
+        "4-21@1.0",
+        "4-23@0.25",
+        "4-23@0.3",
+        "4-23@0.35",
+        "4-23@0.4",
+        "4-23@0.45",
+        "4-23@0.5",
+        "4-23@0.75",
+        "4-23@1.0",
+        "6-14@0.5",
+        "6-14@0.75",
+        "6-17@0.5",
+        "6-17@0.75",
+        "6-17@1.0",
+        "6-17@1.25",
+        "6-19@1.0",
+        "6-21@1.0",
+        "6-23@0.25",
+        "6-23@0.35",
+        "6-23@1.0",
+        "8-17@1.0",
+        "8-19@1.0",
+        "8-21@1.0",
+        "8-23@0.25",
+        "8-23@0.35",
+        "8-23@1.0"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 0 third-party host(s), 52 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 2,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false,
+        "applicable": 2,
+        "completed": 2,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 19,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 19,
+        "completed": 19,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 7,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 7,
+        "completed": 7,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gguf-chat-template-command": {
+          "eligible": 2,
+          "items": 2,
+          "files": 2,
+          "started": 0,
+          "completed": 2,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 19,
+          "items": 19,
+          "files": 19,
+          "started": 0,
+          "completed": 19,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 7,
+          "items": 7,
+          "files": 7,
+          "started": 0,
+          "completed": 7,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q4/refusal/refusal.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q4/v2/refusal/refusal.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/dflash/LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/dflash/NOTICE.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/geode.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/geode.v2.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/prefix-0a57db60a85d2b0c9363.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/prefix-10d7e5d0c12d88755d37.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/prefix-4845c2aaf9b1ab5851db.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/prefix-48f81eb2bd4b218b1851.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/prefix-5b626b3118ad2995d53b.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/prefix-843497ba3733fb4cd2e7.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/prefix-ed1ee8995e20145878cf.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/prefix/prefix-f136b8c7d5e25f7025c1.state",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Q4/v2/refusal/refusal.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/Maximilian228/Geode-LFM3-1.7B",
+        "target_id": "https://huggingface.co/Maximilian228/Geode-LFM3-1.7B",
+        "ref": "ca4ac669b380b41e74e3327b9daea763950982c8",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/Maximilian228/Geode-LFM3-1.7B",
+        "ref": "ca4ac669b380b41e74e3327b9daea763950982c8",
+        "commit": "ca4ac669b380b41e74e3327b9daea763950982c8",
+        "subject_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 171687,
+        "bytes_eligible": 207087,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 171687
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 21,
+          "inspected": 21,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 7,
+          "inspected": 7,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 2,
+          "inspected": 0,
+          "partial": 2,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Prebuilt binary/compiled artifact@Q4/dense.bin:0#1",
+            "Prebuilt binary/compiled artifact@Q4/dflash/dflash.bin:0#2",
+            "Prebuilt binary/compiled artifact@Q4/embed.bin:0#3",
+            "Prebuilt binary/compiled artifact@Q4/tokenizer.bin:0#4",
+            "Prebuilt binary/compiled artifact@Q4/v2/dense.bin:0#5",
+            "Zero-width characters@Q4/geode.json:23#6",
+            "Zero-width characters@Q4/geode.json:36#7",
+            "data-retention@(repo):0#60",
+            "pii-email@Q4/refusal/refusal.json:103#42",
+            "pii-email@Q4/refusal/refusal.json:115#47",
+            "pii-email@Q4/refusal/refusal.json:128#49",
+            "pii-email@Q4/refusal/refusal.json:140#50",
+            "pii-email@Q4/refusal/refusal.json:152#53",
+            "pii-email@Q4/refusal/refusal.json:164#54",
+            "pii-email@Q4/refusal/refusal.json:167#55",
+            "pii-email@Q4/refusal/refusal.json:170#56",
+            "pii-email@Q4/refusal/refusal.json:173#59",
+            "pii-email@Q4/refusal/refusal.json:176#8",
+            "pii-email@Q4/refusal/refusal.json:179#9",
+            "pii-email@Q4/refusal/refusal.json:182#10",
+            "pii-email@Q4/refusal/refusal.json:185#11",
+            "pii-email@Q4/refusal/refusal.json:188#12",
+            "pii-email@Q4/refusal/refusal.json:191#13",
+            "pii-email@Q4/refusal/refusal.json:194#14",
+            "pii-email@Q4/refusal/refusal.json:197#15",
+            "pii-email@Q4/refusal/refusal.json:200#16",
+            "pii-email@Q4/refusal/refusal.json:203#17",
+            "pii-email@Q4/refusal/refusal.json:206#18",
+            "pii-email@Q4/refusal/refusal.json:209#19",
+            "pii-email@Q4/refusal/refusal.json:212#48",
+            "pii-email@Q4/refusal/refusal.json:225#45",
+            "pii-email@Q4/refusal/refusal.json:238#46",
+            "pii-email@Q4/refusal/refusal.json:251#30",
+            "pii-email@Q4/refusal/refusal.json:264#31",
+            "pii-email@Q4/refusal/refusal.json:277#40",
+            "pii-email@Q4/refusal/refusal.json:290#41",
+            "pii-email@Q4/refusal/refusal.json:303#22",
+            "pii-email@Q4/refusal/refusal.json:316#23",
+            "pii-email@Q4/refusal/refusal.json:329#26",
+            "pii-email@Q4/refusal/refusal.json:342#27",
+            "pii-email@Q4/refusal/refusal.json:355#28",
+            "pii-email@Q4/refusal/refusal.json:368#29",
+            "pii-email@Q4/refusal/refusal.json:381#43",
+            "pii-email@Q4/refusal/refusal.json:394#44",
+            "pii-email@Q4/refusal/refusal.json:407#20",
+            "pii-email@Q4/refusal/refusal.json:420#21",
+            "pii-email@Q4/refusal/refusal.json:433#35",
+            "pii-email@Q4/refusal/refusal.json:446#37",
+            "pii-email@Q4/refusal/refusal.json:459#51",
+            "pii-email@Q4/refusal/refusal.json:472#52",
+            "pii-email@Q4/refusal/refusal.json:485#24",
+            "pii-email@Q4/refusal/refusal.json:498#25",
+            "pii-email@Q4/refusal/refusal.json:511#57",
+            "pii-email@Q4/refusal/refusal.json:524#58",
+            "pii-email@Q4/refusal/refusal.json:66#32",
+            "pii-email@Q4/refusal/refusal.json:79#33",
+            "pii-email@Q4/refusal/refusal.json:91#34",
+            "pii-email@Q4/v2/refusal/refusal.json:105#39",
+            "pii-email@Q4/v2/refusal/refusal.json:66#36",
+            "pii-email@Q4/v2/refusal/refusal.json:92#38",
+            "privacy-doc@(repo):0#61"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:09:59Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Prebuilt binary/compiled artifact@Q4/dense.bin:0#1",
+            "Prebuilt binary/compiled artifact@Q4/dflash/dflash.bin:0#2",
+            "Prebuilt binary/compiled artifact@Q4/embed.bin:0#3",
+            "Prebuilt binary/compiled artifact@Q4/tokenizer.bin:0#4",
+            "Prebuilt binary/compiled artifact@Q4/v2/dense.bin:0#5",
+            "Zero-width characters@Q4/geode.json:23#6",
+            "Zero-width characters@Q4/geode.json:36#7",
+            "data-retention@(repo):0#60",
+            "pii-email@Q4/refusal/refusal.json:103#42",
+            "pii-email@Q4/refusal/refusal.json:115#47",
+            "pii-email@Q4/refusal/refusal.json:128#49",
+            "pii-email@Q4/refusal/refusal.json:140#50",
+            "pii-email@Q4/refusal/refusal.json:152#53",
+            "pii-email@Q4/refusal/refusal.json:164#54",
+            "pii-email@Q4/refusal/refusal.json:167#55",
+            "pii-email@Q4/refusal/refusal.json:170#56",
+            "pii-email@Q4/refusal/refusal.json:173#59",
+            "pii-email@Q4/refusal/refusal.json:176#8",
+            "pii-email@Q4/refusal/refusal.json:179#9",
+            "pii-email@Q4/refusal/refusal.json:182#10",
+            "pii-email@Q4/refusal/refusal.json:185#11",
+            "pii-email@Q4/refusal/refusal.json:188#12",
+            "pii-email@Q4/refusal/refusal.json:191#13",
+            "pii-email@Q4/refusal/refusal.json:194#14",
+            "pii-email@Q4/refusal/refusal.json:197#15",
+            "pii-email@Q4/refusal/refusal.json:200#16",
+            "pii-email@Q4/refusal/refusal.json:203#17",
+            "pii-email@Q4/refusal/refusal.json:206#18",
+            "pii-email@Q4/refusal/refusal.json:209#19",
+            "pii-email@Q4/refusal/refusal.json:212#48",
+            "pii-email@Q4/refusal/refusal.json:225#45",
+            "pii-email@Q4/refusal/refusal.json:238#46",
+            "pii-email@Q4/refusal/refusal.json:251#30",
+            "pii-email@Q4/refusal/refusal.json:264#31",
+            "pii-email@Q4/refusal/refusal.json:277#40",
+            "pii-email@Q4/refusal/refusal.json:290#41",
+            "pii-email@Q4/refusal/refusal.json:303#22",
+            "pii-email@Q4/refusal/refusal.json:316#23",
+            "pii-email@Q4/refusal/refusal.json:329#26",
+            "pii-email@Q4/refusal/refusal.json:342#27",
+            "pii-email@Q4/refusal/refusal.json:355#28",
+            "pii-email@Q4/refusal/refusal.json:368#29",
+            "pii-email@Q4/refusal/refusal.json:381#43",
+            "pii-email@Q4/refusal/refusal.json:394#44",
+            "pii-email@Q4/refusal/refusal.json:407#20",
+            "pii-email@Q4/refusal/refusal.json:420#21",
+            "pii-email@Q4/refusal/refusal.json:433#35",
+            "pii-email@Q4/refusal/refusal.json:446#37",
+            "pii-email@Q4/refusal/refusal.json:459#51",
+            "pii-email@Q4/refusal/refusal.json:472#52",
+            "pii-email@Q4/refusal/refusal.json:485#24",
+            "pii-email@Q4/refusal/refusal.json:498#25",
+            "pii-email@Q4/refusal/refusal.json:511#57",
+            "pii-email@Q4/refusal/refusal.json:524#58",
+            "pii-email@Q4/refusal/refusal.json:66#32",
+            "pii-email@Q4/refusal/refusal.json:79#33",
+            "pii-email@Q4/refusal/refusal.json:91#34",
+            "pii-email@Q4/v2/refusal/refusal.json:105#39",
+            "pii-email@Q4/v2/refusal/refusal.json:66#36",
+            "pii-email@Q4/v2/refusal/refusal.json:92#38",
+            "privacy-doc@(repo):0#61"
+          ],
+          "missing_checks": [
+            "entry-point",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: entry-point, runtime-identity, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:09:59Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "entry-point",
+              "status": "missing",
+              "reason": "no inspected code or executable entry point"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "runtime-identity",
+              "status": "missing",
+              "reason": "no declared interpreter or runtime"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Prebuilt binary/compiled artifact@Q4/dense.bin:0#1",
+            "Prebuilt binary/compiled artifact@Q4/dflash/dflash.bin:0#2",
+            "Prebuilt binary/compiled artifact@Q4/embed.bin:0#3",
+            "Prebuilt binary/compiled artifact@Q4/tokenizer.bin:0#4",
+            "Prebuilt binary/compiled artifact@Q4/v2/dense.bin:0#5",
+            "Zero-width characters@Q4/geode.json:23#6",
+            "Zero-width characters@Q4/geode.json:36#7",
+            "data-retention@(repo):0#60",
+            "pii-email@Q4/refusal/refusal.json:103#42",
+            "pii-email@Q4/refusal/refusal.json:115#47",
+            "pii-email@Q4/refusal/refusal.json:128#49",
+            "pii-email@Q4/refusal/refusal.json:140#50",
+            "pii-email@Q4/refusal/refusal.json:152#53",
+            "pii-email@Q4/refusal/refusal.json:164#54",
+            "pii-email@Q4/refusal/refusal.json:167#55",
+            "pii-email@Q4/refusal/refusal.json:170#56",
+            "pii-email@Q4/refusal/refusal.json:173#59",
+            "pii-email@Q4/refusal/refusal.json:176#8",
+            "pii-email@Q4/refusal/refusal.json:179#9",
+            "pii-email@Q4/refusal/refusal.json:182#10",
+            "pii-email@Q4/refusal/refusal.json:185#11",
+            "pii-email@Q4/refusal/refusal.json:188#12",
+            "pii-email@Q4/refusal/refusal.json:191#13",
+            "pii-email@Q4/refusal/refusal.json:194#14",
+            "pii-email@Q4/refusal/refusal.json:197#15",
+            "pii-email@Q4/refusal/refusal.json:200#16",
+            "pii-email@Q4/refusal/refusal.json:203#17",
+            "pii-email@Q4/refusal/refusal.json:206#18",
+            "pii-email@Q4/refusal/refusal.json:209#19",
+            "pii-email@Q4/refusal/refusal.json:212#48",
+            "pii-email@Q4/refusal/refusal.json:225#45",
+            "pii-email@Q4/refusal/refusal.json:238#46",
+            "pii-email@Q4/refusal/refusal.json:251#30",
+            "pii-email@Q4/refusal/refusal.json:264#31",
+            "pii-email@Q4/refusal/refusal.json:277#40",
+            "pii-email@Q4/refusal/refusal.json:290#41",
+            "pii-email@Q4/refusal/refusal.json:303#22",
+            "pii-email@Q4/refusal/refusal.json:316#23",
+            "pii-email@Q4/refusal/refusal.json:329#26",
+            "pii-email@Q4/refusal/refusal.json:342#27",
+            "pii-email@Q4/refusal/refusal.json:355#28",
+            "pii-email@Q4/refusal/refusal.json:368#29",
+            "pii-email@Q4/refusal/refusal.json:381#43",
+            "pii-email@Q4/refusal/refusal.json:394#44",
+            "pii-email@Q4/refusal/refusal.json:407#20",
+            "pii-email@Q4/refusal/refusal.json:420#21",
+            "pii-email@Q4/refusal/refusal.json:433#35",
+            "pii-email@Q4/refusal/refusal.json:446#37",
+            "pii-email@Q4/refusal/refusal.json:459#51",
+            "pii-email@Q4/refusal/refusal.json:472#52",
+            "pii-email@Q4/refusal/refusal.json:485#24",
+            "pii-email@Q4/refusal/refusal.json:498#25",
+            "pii-email@Q4/refusal/refusal.json:511#57",
+            "pii-email@Q4/refusal/refusal.json:524#58",
+            "pii-email@Q4/refusal/refusal.json:66#32",
+            "pii-email@Q4/refusal/refusal.json:79#33",
+            "pii-email@Q4/refusal/refusal.json:91#34",
+            "pii-email@Q4/v2/refusal/refusal.json:105#39",
+            "pii-email@Q4/v2/refusal/refusal.json:66#36",
+            "pii-email@Q4/v2/refusal/refusal.json:92#38",
+            "privacy-doc@(repo):0#61"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:09:59Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Prebuilt binary/compiled artifact@Q4/dense.bin:0#1",
+            "Prebuilt binary/compiled artifact@Q4/dflash/dflash.bin:0#2",
+            "Prebuilt binary/compiled artifact@Q4/embed.bin:0#3",
+            "Prebuilt binary/compiled artifact@Q4/tokenizer.bin:0#4",
+            "Prebuilt binary/compiled artifact@Q4/v2/dense.bin:0#5",
+            "Zero-width characters@Q4/geode.json:23#6",
+            "Zero-width characters@Q4/geode.json:36#7",
+            "data-retention@(repo):0#60",
+            "pii-email@Q4/refusal/refusal.json:103#42",
+            "pii-email@Q4/refusal/refusal.json:115#47",
+            "pii-email@Q4/refusal/refusal.json:128#49",
+            "pii-email@Q4/refusal/refusal.json:140#50",
+            "pii-email@Q4/refusal/refusal.json:152#53",
+            "pii-email@Q4/refusal/refusal.json:164#54",
+            "pii-email@Q4/refusal/refusal.json:167#55",
+            "pii-email@Q4/refusal/refusal.json:170#56",
+            "pii-email@Q4/refusal/refusal.json:173#59",
+            "pii-email@Q4/refusal/refusal.json:176#8",
+            "pii-email@Q4/refusal/refusal.json:179#9",
+            "pii-email@Q4/refusal/refusal.json:182#10",
+            "pii-email@Q4/refusal/refusal.json:185#11",
+            "pii-email@Q4/refusal/refusal.json:188#12",
+            "pii-email@Q4/refusal/refusal.json:191#13",
+            "pii-email@Q4/refusal/refusal.json:194#14",
+            "pii-email@Q4/refusal/refusal.json:197#15",
+            "pii-email@Q4/refusal/refusal.json:200#16",
+            "pii-email@Q4/refusal/refusal.json:203#17",
+            "pii-email@Q4/refusal/refusal.json:206#18",
+            "pii-email@Q4/refusal/refusal.json:209#19",
+            "pii-email@Q4/refusal/refusal.json:212#48",
+            "pii-email@Q4/refusal/refusal.json:225#45",
+            "pii-email@Q4/refusal/refusal.json:238#46",
+            "pii-email@Q4/refusal/refusal.json:251#30",
+            "pii-email@Q4/refusal/refusal.json:264#31",
+            "pii-email@Q4/refusal/refusal.json:277#40",
+            "pii-email@Q4/refusal/refusal.json:290#41",
+            "pii-email@Q4/refusal/refusal.json:303#22",
+            "pii-email@Q4/refusal/refusal.json:316#23",
+            "pii-email@Q4/refusal/refusal.json:329#26",
+            "pii-email@Q4/refusal/refusal.json:342#27",
+            "pii-email@Q4/refusal/refusal.json:355#28",
+            "pii-email@Q4/refusal/refusal.json:368#29",
+            "pii-email@Q4/refusal/refusal.json:381#43",
+            "pii-email@Q4/refusal/refusal.json:394#44",
+            "pii-email@Q4/refusal/refusal.json:407#20",
+            "pii-email@Q4/refusal/refusal.json:420#21",
+            "pii-email@Q4/refusal/refusal.json:433#35",
+            "pii-email@Q4/refusal/refusal.json:446#37",
+            "pii-email@Q4/refusal/refusal.json:459#51",
+            "pii-email@Q4/refusal/refusal.json:472#52",
+            "pii-email@Q4/refusal/refusal.json:485#24",
+            "pii-email@Q4/refusal/refusal.json:498#25",
+            "pii-email@Q4/refusal/refusal.json:511#57",
+            "pii-email@Q4/refusal/refusal.json:524#58",
+            "pii-email@Q4/refusal/refusal.json:66#32",
+            "pii-email@Q4/refusal/refusal.json:79#33",
+            "pii-email@Q4/refusal/refusal.json:91#34",
+            "pii-email@Q4/v2/refusal/refusal.json:105#39",
+            "pii-email@Q4/v2/refusal/refusal.json:66#36",
+            "pii-email@Q4/v2/refusal/refusal.json:92#38",
+            "privacy-doc@(repo):0#61"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:09:59Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Prebuilt binary/compiled artifact@Q4/dense.bin:0#1",
+            "Prebuilt binary/compiled artifact@Q4/dflash/dflash.bin:0#2",
+            "Prebuilt binary/compiled artifact@Q4/embed.bin:0#3",
+            "Prebuilt binary/compiled artifact@Q4/tokenizer.bin:0#4",
+            "Prebuilt binary/compiled artifact@Q4/v2/dense.bin:0#5",
+            "Zero-width characters@Q4/geode.json:23#6",
+            "Zero-width characters@Q4/geode.json:36#7",
+            "data-retention@(repo):0#60",
+            "pii-email@Q4/refusal/refusal.json:103#42",
+            "pii-email@Q4/refusal/refusal.json:115#47",
+            "pii-email@Q4/refusal/refusal.json:128#49",
+            "pii-email@Q4/refusal/refusal.json:140#50",
+            "pii-email@Q4/refusal/refusal.json:152#53",
+            "pii-email@Q4/refusal/refusal.json:164#54",
+            "pii-email@Q4/refusal/refusal.json:167#55",
+            "pii-email@Q4/refusal/refusal.json:170#56",
+            "pii-email@Q4/refusal/refusal.json:173#59",
+            "pii-email@Q4/refusal/refusal.json:176#8",
+            "pii-email@Q4/refusal/refusal.json:179#9",
+            "pii-email@Q4/refusal/refusal.json:182#10",
+            "pii-email@Q4/refusal/refusal.json:185#11",
+            "pii-email@Q4/refusal/refusal.json:188#12",
+            "pii-email@Q4/refusal/refusal.json:191#13",
+            "pii-email@Q4/refusal/refusal.json:194#14",
+            "pii-email@Q4/refusal/refusal.json:197#15",
+            "pii-email@Q4/refusal/refusal.json:200#16",
+            "pii-email@Q4/refusal/refusal.json:203#17",
+            "pii-email@Q4/refusal/refusal.json:206#18",
+            "pii-email@Q4/refusal/refusal.json:209#19",
+            "pii-email@Q4/refusal/refusal.json:212#48",
+            "pii-email@Q4/refusal/refusal.json:225#45",
+            "pii-email@Q4/refusal/refusal.json:238#46",
+            "pii-email@Q4/refusal/refusal.json:251#30",
+            "pii-email@Q4/refusal/refusal.json:264#31",
+            "pii-email@Q4/refusal/refusal.json:277#40",
+            "pii-email@Q4/refusal/refusal.json:290#41",
+            "pii-email@Q4/refusal/refusal.json:303#22",
+            "pii-email@Q4/refusal/refusal.json:316#23",
+            "pii-email@Q4/refusal/refusal.json:329#26",
+            "pii-email@Q4/refusal/refusal.json:342#27",
+            "pii-email@Q4/refusal/refusal.json:355#28",
+            "pii-email@Q4/refusal/refusal.json:368#29",
+            "pii-email@Q4/refusal/refusal.json:381#43",
+            "pii-email@Q4/refusal/refusal.json:394#44",
+            "pii-email@Q4/refusal/refusal.json:407#20",
+            "pii-email@Q4/refusal/refusal.json:420#21",
+            "pii-email@Q4/refusal/refusal.json:433#35",
+            "pii-email@Q4/refusal/refusal.json:446#37",
+            "pii-email@Q4/refusal/refusal.json:459#51",
+            "pii-email@Q4/refusal/refusal.json:472#52",
+            "pii-email@Q4/refusal/refusal.json:485#24",
+            "pii-email@Q4/refusal/refusal.json:498#25",
+            "pii-email@Q4/refusal/refusal.json:511#57",
+            "pii-email@Q4/refusal/refusal.json:524#58",
+            "pii-email@Q4/refusal/refusal.json:66#32",
+            "pii-email@Q4/refusal/refusal.json:79#33",
+            "pii-email@Q4/refusal/refusal.json:91#34",
+            "pii-email@Q4/v2/refusal/refusal.json:105#39",
+            "pii-email@Q4/v2/refusal/refusal.json:66#36",
+            "pii-email@Q4/v2/refusal/refusal.json:92#38",
+            "privacy-doc@(repo):0#61"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:09:59Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REQUIRED_CHECK_FAILED",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Prebuilt binary/compiled artifact@Q4/dense.bin:0#1",
+            "Prebuilt binary/compiled artifact@Q4/dflash/dflash.bin:0#2",
+            "Prebuilt binary/compiled artifact@Q4/embed.bin:0#3",
+            "Prebuilt binary/compiled artifact@Q4/tokenizer.bin:0#4",
+            "Prebuilt binary/compiled artifact@Q4/v2/dense.bin:0#5",
+            "Zero-width characters@Q4/geode.json:23#6",
+            "Zero-width characters@Q4/geode.json:36#7",
+            "data-retention@(repo):0#60",
+            "pii-email@Q4/refusal/refusal.json:103#42",
+            "pii-email@Q4/refusal/refusal.json:115#47",
+            "pii-email@Q4/refusal/refusal.json:128#49",
+            "pii-email@Q4/refusal/refusal.json:140#50",
+            "pii-email@Q4/refusal/refusal.json:152#53",
+            "pii-email@Q4/refusal/refusal.json:164#54",
+            "pii-email@Q4/refusal/refusal.json:167#55",
+            "pii-email@Q4/refusal/refusal.json:170#56",
+            "pii-email@Q4/refusal/refusal.json:173#59",
+            "pii-email@Q4/refusal/refusal.json:176#8",
+            "pii-email@Q4/refusal/refusal.json:179#9",
+            "pii-email@Q4/refusal/refusal.json:182#10",
+            "pii-email@Q4/refusal/refusal.json:185#11",
+            "pii-email@Q4/refusal/refusal.json:188#12",
+            "pii-email@Q4/refusal/refusal.json:191#13",
+            "pii-email@Q4/refusal/refusal.json:194#14",
+            "pii-email@Q4/refusal/refusal.json:197#15",
+            "pii-email@Q4/refusal/refusal.json:200#16",
+            "pii-email@Q4/refusal/refusal.json:203#17",
+            "pii-email@Q4/refusal/refusal.json:206#18",
+            "pii-email@Q4/refusal/refusal.json:209#19",
+            "pii-email@Q4/refusal/refusal.json:212#48",
+            "pii-email@Q4/refusal/refusal.json:225#45",
+            "pii-email@Q4/refusal/refusal.json:238#46",
+            "pii-email@Q4/refusal/refusal.json:251#30",
+            "pii-email@Q4/refusal/refusal.json:264#31",
+            "pii-email@Q4/refusal/refusal.json:277#40",
+            "pii-email@Q4/refusal/refusal.json:290#41",
+            "pii-email@Q4/refusal/refusal.json:303#22",
+            "pii-email@Q4/refusal/refusal.json:316#23",
+            "pii-email@Q4/refusal/refusal.json:329#26",
+            "pii-email@Q4/refusal/refusal.json:342#27",
+            "pii-email@Q4/refusal/refusal.json:355#28",
+            "pii-email@Q4/refusal/refusal.json:368#29",
+            "pii-email@Q4/refusal/refusal.json:381#43",
+            "pii-email@Q4/refusal/refusal.json:394#44",
+            "pii-email@Q4/refusal/refusal.json:407#20",
+            "pii-email@Q4/refusal/refusal.json:420#21",
+            "pii-email@Q4/refusal/refusal.json:433#35",
+            "pii-email@Q4/refusal/refusal.json:446#37",
+            "pii-email@Q4/refusal/refusal.json:459#51",
+            "pii-email@Q4/refusal/refusal.json:472#52",
+            "pii-email@Q4/refusal/refusal.json:485#24",
+            "pii-email@Q4/refusal/refusal.json:498#25",
+            "pii-email@Q4/refusal/refusal.json:511#57",
+            "pii-email@Q4/refusal/refusal.json:524#58",
+            "pii-email@Q4/refusal/refusal.json:66#32",
+            "pii-email@Q4/refusal/refusal.json:79#33",
+            "pii-email@Q4/refusal/refusal.json:91#34",
+            "pii-email@Q4/v2/refusal/refusal.json:105#39",
+            "pii-email@Q4/v2/refusal/refusal.json:66#36",
+            "pii-email@Q4/v2/refusal/refusal.json:92#38",
+            "privacy-doc@(repo):0#61"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:09:59Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "refusal.gguf: ValueError"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Prebuilt binary/compiled artifact@Q4/dense.bin:0#1",
+            "Prebuilt binary/compiled artifact@Q4/dflash/dflash.bin:0#2",
+            "Prebuilt binary/compiled artifact@Q4/embed.bin:0#3",
+            "Prebuilt binary/compiled artifact@Q4/tokenizer.bin:0#4",
+            "Prebuilt binary/compiled artifact@Q4/v2/dense.bin:0#5",
+            "Zero-width characters@Q4/geode.json:23#6",
+            "Zero-width characters@Q4/geode.json:36#7",
+            "data-retention@(repo):0#60",
+            "pii-email@Q4/refusal/refusal.json:103#42",
+            "pii-email@Q4/refusal/refusal.json:115#47",
+            "pii-email@Q4/refusal/refusal.json:128#49",
+            "pii-email@Q4/refusal/refusal.json:140#50",
+            "pii-email@Q4/refusal/refusal.json:152#53",
+            "pii-email@Q4/refusal/refusal.json:164#54",
+            "pii-email@Q4/refusal/refusal.json:167#55",
+            "pii-email@Q4/refusal/refusal.json:170#56",
+            "pii-email@Q4/refusal/refusal.json:173#59",
+            "pii-email@Q4/refusal/refusal.json:176#8",
+            "pii-email@Q4/refusal/refusal.json:179#9",
+            "pii-email@Q4/refusal/refusal.json:182#10",
+            "pii-email@Q4/refusal/refusal.json:185#11",
+            "pii-email@Q4/refusal/refusal.json:188#12",
+            "pii-email@Q4/refusal/refusal.json:191#13",
+            "pii-email@Q4/refusal/refusal.json:194#14",
+            "pii-email@Q4/refusal/refusal.json:197#15",
+            "pii-email@Q4/refusal/refusal.json:200#16",
+            "pii-email@Q4/refusal/refusal.json:203#17",
+            "pii-email@Q4/refusal/refusal.json:206#18",
+            "pii-email@Q4/refusal/refusal.json:209#19",
+            "pii-email@Q4/refusal/refusal.json:212#48",
+            "pii-email@Q4/refusal/refusal.json:225#45",
+            "pii-email@Q4/refusal/refusal.json:238#46",
+            "pii-email@Q4/refusal/refusal.json:251#30",
+            "pii-email@Q4/refusal/refusal.json:264#31",
+            "pii-email@Q4/refusal/refusal.json:277#40",
+            "pii-email@Q4/refusal/refusal.json:290#41",
+            "pii-email@Q4/refusal/refusal.json:303#22",
+            "pii-email@Q4/refusal/refusal.json:316#23",
+            "pii-email@Q4/refusal/refusal.json:329#26",
+            "pii-email@Q4/refusal/refusal.json:342#27",
+            "pii-email@Q4/refusal/refusal.json:355#28",
+            "pii-email@Q4/refusal/refusal.json:368#29",
+            "pii-email@Q4/refusal/refusal.json:381#43",
+            "pii-email@Q4/refusal/refusal.json:394#44",
+            "pii-email@Q4/refusal/refusal.json:407#20",
+            "pii-email@Q4/refusal/refusal.json:420#21",
+            "pii-email@Q4/refusal/refusal.json:433#35",
+            "pii-email@Q4/refusal/refusal.json:446#37",
+            "pii-email@Q4/refusal/refusal.json:459#51",
+            "pii-email@Q4/refusal/refusal.json:472#52",
+            "pii-email@Q4/refusal/refusal.json:485#24",
+            "pii-email@Q4/refusal/refusal.json:498#25",
+            "pii-email@Q4/refusal/refusal.json:511#57",
+            "pii-email@Q4/refusal/refusal.json:524#58",
+            "pii-email@Q4/refusal/refusal.json:66#32",
+            "pii-email@Q4/refusal/refusal.json:79#33",
+            "pii-email@Q4/refusal/refusal.json:91#34",
+            "pii-email@Q4/v2/refusal/refusal.json:105#39",
+            "pii-email@Q4/v2/refusal/refusal.json:66#36",
+            "pii-email@Q4/v2/refusal/refusal.json:92#38",
+            "privacy-doc@(repo):0#61"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:ca4ac669b380b41e74e3327b9daea763950982c8",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:09:59Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:09:59Z",
+      "age_seconds": 0.0,
+      "revision": "ca4ac669b380b41e74e3327b9daea763950982c8",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 12.2,
+      "elapsed_seconds": 12.1765,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
+    "scanned_repo": "Maximilian228/Geode-LFM3-1.7B",
+    "scanned_sha": "ca4ac669b380b41e74e3327b9daea763950982c8",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.207.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "pii": [
+      "10-17@1.0",
+      "10-19@1.0",
+      "10-21@1.0",
+      "10-23@1.0",
+      "12-17@1.0",
+      "12-19@1.0",
+      "12-21@1.0",
+      "12-23@1.0",
+      "14-17@1.0",
+      "14-19@1.0",
+      "14-21@1.0",
+      "14-23@1.0",
+      "2-10@0.5",
+      "2-10@0.75",
+      "2-12@0.5",
+      "2-12@0.75",
+      "2-23@0.25",
+      "2-23@0.35",
+      "4-12@0.5",
+      "4-12@0.75",
+      "4-14@0.5",
+      "4-14@0.75",
+      "4-17@0.5",
+      "4-17@0.75",
+      "4-17@1.0",
+      "4-19@1.0",
+      "4-21@1.0",
+      "4-23@0.25",
+      "4-23@0.3",
+      "4-23@0.35",
+      "4-23@0.4",
+      "4-23@0.45",
+      "4-23@0.5",
+      "4-23@0.75",
+      "4-23@1.0",
+      "6-14@0.5",
+      "6-14@0.75",
+      "6-17@0.5",
+      "6-17@0.75",
+      "6-17@1.0",
+      "6-17@1.25",
+      "6-19@1.0",
+      "6-21@1.0",
+      "6-23@0.25",
+      "6-23@0.35",
+      "6-23@1.0",
+      "8-17@1.0",
+      "8-19@1.0",
+      "8-21@1.0",
+      "8-23@0.25",
+      "8-23@0.35",
+      "8-23@1.0"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "Zero-width characters",
+      "file": "Q4/geode.json",
+      "line": 30,
+      "title": "Zero-width characters (8) spliced inside words",
+      "snippet": "\"fa\": \"LFM3-1.7B \u0627\u0632 Liquid AI\u060c \u06cc\u06a9 \u0645\u062f\u0644 \u0645\u062a\u0646\u06cc \u06a9\u0648\u0686\u06a9 \u0628\u0627 \u062a\u0641\u06a9\u0631 \u0648 \u0641\u0631\u0627\u062e\u0648\u0627\u0646\u06cc \u0627\u0628\u0632\u0627\u0631: \u0647\u0645\u0647\u0654 \u0645\u0627\u062a\u0631\u06cc\u0633\u0647\u0627 4 \u0628\u06cc\u062a\u06cc\u060c 1.3 GB\u060c \u062d\u062f\u0648\u062f 1.1 GB \u062f\u0631 \u062d\u0627\u0641\u0638\u0647. \u0631\u0648\u06cc \u06af\u0648\u0634\u06cc\u0647\u0627\u06cc\u06cc \u0628\u0627 \u062f\u0633\u062a\u06a9\u0645 4 GB \u0631\u0645 \u0627\u062c\u0631\u0627",
+      "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"\"fa\": \"LFM3-1.7B \u0627\u0632 Liquid AI\u060c \u06cc\u06a9 \u0645\u062f\u0644 \u0645\u062a\u0646\u06cc \u06a9\u0648\u0686\u06a9 \u0628\u0627 \u062a\u0641\u06a9\u0631 \u0648 \u0641\u0631\u0627\u062e\u0648\u0627\u0646\u06cc \u0627\u0628\u0632\u0627\u0631: \u0647\u0645\u0647\u0654 \u0645\u0627\u062a\u0631\u06cc\u0633\u0647\u0627 4 \u0628\u06cc\u062a\u06cc\u060c 1.3 GB\u060c \u062d\u062f\u0648\u062f 1\"",
+      "evidence": "static",
+      "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "Q4/dense.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "Q4/dense.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "Q4/dflash/dflash.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "Q4/dflash/dflash.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "Q4/embed.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "Q4/embed.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "Q4/tokenizer.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "Q4/tokenizer.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "Prebuilt binary/compiled artifact",
+      "file": "Q4/v2/dense.bin",
+      "line": 0,
+      "title": "Prebuilt binary/compiled artifact (not downloaded/inspected)",
+      "snippet": "Q4/v2/dense.bin",
+      "meaning": "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Zero-width characters",
+      "file": "Q4/geode.json",
+      "line": 23,
+      "title": "Zero-width characters (4)",
+      "snippet": "\"te\": \"Liquid AI \u0c2f\u0c4a\u0c15\u0c4d\u0c15 LFM3-1.7B, \u0c06\u0c32\u0c4b\u0c1a\u0c3f\u0c02\u0c1a\u0c3f \u0c1f\u0c42\u0c32\u0c4d\u0c32\u0c28\u0c41 \u0c2a\u0c3f\u0c32\u0c35\u0c17\u0c32 \u0c1a\u0c3f\u0c28\u0c4d\u0c28 \u0c1f\u0c46\u0c15\u0c4d\u0c38\u0c4d\u0c1f\u0c4d \u0c2e\u0c4b\u0c21\u0c32\u0c4d: \u0c2a\u0c4d\u0c30\u0c24\u0c3f \u0c2e\u0c4d\u0c2f\u0c3e\u0c1f\u0c4d\u0c30\u0c3f\u0c15\u0c4d\u0c38\u0c4d 4-\u0c2c\u0c3f\u0c1f\u0c4d, 1.3 GB, \u0c2e\u0c46\u0c2e\u0c30\u0c40\u0c32\u0c4b \u0c38\u0c41\u0c2e\u0c3e\u0c30\u0c41 1.1 GB. 4 GB \u0c32\u0c47\u0c26\u0c3e \u0c0e\u0c15\u0c4d\u0c15\u0c41\u0c35 RAM \u0c09",
+      "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"\"te\": \"Liquid AI \u0c2f\u0c4a\u0c15\u0c4d\u0c15 LFM3-1.7B, \u0c06\u0c32\u0c4b\u0c1a\u0c3f\u0c02\u0c1a\u0c3f \u0c1f\u0c42\u0c32\u0c4d\u0c32\u0c28\u0c41 \u0c2a\u0c3f\u0c32\u0c35\u0c17\u0c32 \u0c1a\u0c3f\u0c28\u0c4d\u0c28 \u0c1f\u0c46\u0c15\u0c4d\u0c38\u0c4d\u0c1f\u0c4d \u0c2e\u0c4b\u0c21\u0c32\u0c4d: \u0c2a\u0c4d\u0c30\u0c24\u0c3f \u0c2e\u0c4d\u0c2f\u0c3e\u0c1f\u0c4d\u0c30\u0c3f\u0c15\u0c4d\u0c38\u0c4d 4-\u0c2c\u0c3f\u0c1f\u0c4d, 1.3\"",
+      "evidence": "static",
+      "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Zero-width characters",
+      "file": "Q4/geode.json",
+      "line": 36,
+      "title": "Zero-width characters (3)",
+      "snippet": "\"kn\": \"Liquid AI \u0ca8 LFM3-1.7B, \u0caf\u0ccb\u0c9a\u0cbf\u0cb8\u0cc1\u0cb5 \u0cae\u0ca4\u0ccd\u0ca4\u0cc1 \u0c9f\u0cc2\u0cb2\u0ccd \u0c95\u0cb0\u0cc6\u0caf\u0cc1\u0cb5 \u0c9a\u0cbf\u0c95\u0ccd\u0c95 \u0caa\u0ca0\u0ccd\u0caf \u0cae\u0cbe\u0ca6\u0cb0\u0cbf: \u0caa\u0ccd\u0cb0\u0ca4\u0cbf \u0cae\u0ccd\u0caf\u0cbe\u0c9f\u0ccd\u0cb0\u0cbf\u0c95\u0ccd\u0cb8\u0ccd 4-\u0cac\u0cbf\u0c9f\u0ccd, 1.3 GB, \u0cae\u0cc6\u0cae\u0cca\u0cb0\u0cbf\u0caf\u0cb2\u0ccd\u0cb2\u0cbf \u0cb8\u0cc1\u0cae\u0cbe\u0cb0\u0cc1 1.1 GB. 4 GB \u0c85\u0ca5\u0cb5\u0cbe \u0cb9\u0cc6\u0c9a\u0ccd\u0c9a\u0cc1 RAM \u0c87\u0cb0\u0cc1",
+      "meaning": "Zero-width chars can hide text or break keyword filters; text with them removed: \"\"kn\": \"Liquid AI \u0ca8 LFM3-1.7B, \u0caf\u0ccb\u0c9a\u0cbf\u0cb8\u0cc1\u0cb5 \u0cae\u0ca4\u0ccd\u0ca4\u0cc1 \u0c9f\u0cc2\u0cb2\u0ccd \u0c95\u0cb0\u0cc6\u0caf\u0cc1\u0cb5 \u0c9a\u0cbf\u0c95\u0ccd\u0c95 \u0caa\u0ca0\u0ccd\u0caf \u0cae\u0cbe\u0ca6\u0cb0\u0cbf: \u0caa\u0ccd\u0cb0\u0ca4\u0cbf \u0cae\u0ccd\u0caf\u0cbe\u0c9f\u0ccd\u0cb0\u0cbf\u0c95\u0ccd\u0cb8\u0ccd 4-\u0cac\u0cbf\u0c9f\u0ccd, 1.3 GB, \u0cae\"",
+      "evidence": "static",
+      "remediation": "strip the invisible characters (U+200B\u2013U+200F, U+2060\u2013U+2064, U+00AD, or tag characters) unless they are deliberate",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 176,
+      "title": "pii-email: 10-17@1.0",
+      "snippet": "\"10-17@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 179,
+      "title": "pii-email: 10-19@1.0",
+      "snippet": "\"10-19@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 182,
+      "title": "pii-email: 10-21@1.0",
+      "snippet": "\"10-21@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 185,
+      "title": "pii-email: 10-23@1.0",
+      "snippet": "\"10-23@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 188,
+      "title": "pii-email: 12-17@1.0",
+      "snippet": "\"12-17@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 191,
+      "title": "pii-email: 12-19@1.0",
+      "snippet": "\"12-19@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 194,
+      "title": "pii-email: 12-21@1.0",
+      "snippet": "\"12-21@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 197,
+      "title": "pii-email: 12-23@1.0",
+      "snippet": "\"12-23@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 200,
+      "title": "pii-email: 14-17@1.0",
+      "snippet": "\"14-17@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 203,
+      "title": "pii-email: 14-19@1.0",
+      "snippet": "\"14-19@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 206,
+      "title": "pii-email: 14-21@1.0",
+      "snippet": "\"14-21@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 209,
+      "title": "pii-email: 14-23@1.0",
+      "snippet": "\"14-23@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 407,
+      "title": "pii-email: 2-10@0.5",
+      "snippet": "\"2-10@0.5\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 420,
+      "title": "pii-email: 2-10@0.75",
+      "snippet": "\"2-10@0.75\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 303,
+      "title": "pii-email: 2-12@0.5",
+      "snippet": "\"2-12@0.5\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 316,
+      "title": "pii-email: 2-12@0.75",
+      "snippet": "\"2-12@0.75\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 485,
+      "title": "pii-email: 2-23@0.25",
+      "snippet": "\"2-23@0.25\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 498,
+      "title": "pii-email: 2-23@0.35",
+      "snippet": "\"2-23@0.35\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 329,
+      "title": "pii-email: 4-12@0.5",
+      "snippet": "\"4-12@0.5\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 342,
+      "title": "pii-email: 4-12@0.75",
+      "snippet": "\"4-12@0.75\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 355,
+      "title": "pii-email: 4-14@0.5",
+      "snippet": "\"4-14@0.5\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 368,
+      "title": "pii-email: 4-14@0.75",
+      "snippet": "\"4-14@0.75\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 251,
+      "title": "pii-email: 4-17@0.5",
+      "snippet": "\"4-17@0.5\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 264,
+      "title": "pii-email: 4-17@0.75",
+      "snippet": "\"4-17@0.75\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 66,
+      "title": "pii-email: 4-17@1.0",
+      "snippet": "\"4-17@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 79,
+      "title": "pii-email: 4-19@1.0",
+      "snippet": "\"4-19@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 91,
+      "title": "pii-email: 4-21@1.0",
+      "snippet": "\"4-21@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 433,
+      "title": "pii-email: 4-23@0.25",
+      "snippet": "\"4-23@0.25\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/v2/refusal/refusal.json",
+      "line": 66,
+      "title": "pii-email: 4-23@0.3",
+      "snippet": "\"4-23@0.3\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 446,
+      "title": "pii-email: 4-23@0.35",
+      "snippet": "\"4-23@0.35\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public. Seen 2 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/v2/refusal/refusal.json",
+      "line": 92,
+      "title": "pii-email: 4-23@0.4",
+      "snippet": "\"4-23@0.4\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/v2/refusal/refusal.json",
+      "line": 105,
+      "title": "pii-email: 4-23@0.45",
+      "snippet": "\"4-23@0.45\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 277,
+      "title": "pii-email: 4-23@0.5",
+      "snippet": "\"4-23@0.5\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public. Seen 2 times.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 290,
+      "title": "pii-email: 4-23@0.75",
+      "snippet": "\"4-23@0.75\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 103,
+      "title": "pii-email: 4-23@1.0",
+      "snippet": "\"4-23@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 381,
+      "title": "pii-email: 6-14@0.5",
+      "snippet": "\"6-14@0.5\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 394,
+      "title": "pii-email: 6-14@0.75",
+      "snippet": "\"6-14@0.75\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 225,
+      "title": "pii-email: 6-17@0.5",
+      "snippet": "\"6-17@0.5\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 238,
+      "title": "pii-email: 6-17@0.75",
+      "snippet": "\"6-17@0.75\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 115,
+      "title": "pii-email: 6-17@1.0",
+      "snippet": "\"6-17@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 212,
+      "title": "pii-email: 6-17@1.25",
+      "snippet": "\"6-17@1.25\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 128,
+      "title": "pii-email: 6-19@1.0",
+      "snippet": "\"6-19@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 140,
+      "title": "pii-email: 6-21@1.0",
+      "snippet": "\"6-21@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 459,
+      "title": "pii-email: 6-23@0.25",
+      "snippet": "\"6-23@0.25\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 472,
+      "title": "pii-email: 6-23@0.35",
+      "snippet": "\"6-23@0.35\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 152,
+      "title": "pii-email: 6-23@1.0",
+      "snippet": "\"6-23@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 164,
+      "title": "pii-email: 8-17@1.0",
+      "snippet": "\"8-17@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 167,
+      "title": "pii-email: 8-19@1.0",
+      "snippet": "\"8-19@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 170,
+      "title": "pii-email: 8-21@1.0",
+      "snippet": "\"8-21@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 511,
+      "title": "pii-email: 8-23@0.25",
+      "snippet": "\"8-23@0.25\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 524,
+      "title": "pii-email: 8-23@0.35",
+      "snippet": "\"8-23@0.35\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-email",
+      "file": "Q4/refusal/refusal.json",
+      "line": 173,
+      "title": "pii-email: 8-23@1.0",
+      "snippet": "\"8-23@1.0\": {",
+      "meaning": "Hardcoded email address (a person's PII or a DSN); check it is intended to be public.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "evidence": "static",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Q4/refusal/refusal.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "3 metadata key(s), 166 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "gguf-metadata",
+      "file": "Q4/v2/refusal/refusal.gguf",
+      "line": 0,
+      "title": "gguf-metadata: GGUF header inspected (no chat template)",
+      "snippet": "3 metadata key(s), 166 bytes read",
+      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 64,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "bandit: no Python files (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

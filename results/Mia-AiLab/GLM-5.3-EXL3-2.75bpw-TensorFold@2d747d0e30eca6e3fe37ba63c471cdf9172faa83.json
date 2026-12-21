@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 4 medium, 5 low findings worth a look",
   "counts": {
@@ -7,7 +7,7 @@
     "high": 0,
     "medium": 4,
     "low": 5,
-    "info": 5
+    "info": 21
   },
   "meta": {
     "target": "https://huggingface.co/Mia-AiLab/GLM-5.3-EXL3-2.75bpw-TensorFold",
@@ -17,16 +17,16 @@
     "resolved_revision": "2d747d0e30eca6e3fe37ba63c471cdf9172faa83",
     "artifact_digest": "git-sha1:2d747d0e30eca6e3fe37ba63c471cdf9172faa83",
     "manifest_digest": "git-sha1:2d747d0e30eca6e3fe37ba63c471cdf9172faa83",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ 2d747d0e30eca6e3fe37ba63c471cdf9172faa83 + sparse checkout (0 archives/binaries listed, not downloaded) + 32 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 2d747d0e30eca6e3fe37ba63c471cdf9172faa83 + sparse checkout (0 archives/binaries listed, not downloaded) + 20 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 147,
-    "seconds": 69.4,
-    "scanned_at": "2026-12-17T12:16:02Z",
+    "seconds": 49.0,
+    "scanned_at": "2026-12-21T06:10:53Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 11.0,
+        "seconds": 2.1,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -49,15 +49,16 @@
       },
       "agent-checks": {
         "findings": 142,
-        "seconds": 9.0,
+        "seconds": 6.5,
         "ok": true,
         "files": 147,
         "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.1,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
         "medium": 4,
         "low": 5,
-        "info": 5
+        "info": 21
       }
     },
     "capabilities": {
@@ -175,6 +198,126 @@
             "label": "generation_config.json",
             "attrs": {
               "path": "generation_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00021-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00021-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00021-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00022-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00022-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00022-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00023-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00023-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00023-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00024-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00024-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00024-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00025-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00025-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00025-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00026-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00026-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00026-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00027-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00027-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00027-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00028-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00028-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00028-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00029-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00029-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00029-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00030-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00030-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00030-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00031-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00031-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00031-of-00137.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00032-of-00137.safetensors",
+            "type": "artifact",
+            "label": "model-00032-of-00137.safetensors",
+            "attrs": {
+              "path": "model-00032-of-00137.safetensors",
               "scope": "code",
               "lang": null
             }
@@ -1555,6 +1698,174 @@
               "line": 62
             },
             "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00021-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00021-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00022-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00022-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00023-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00023-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00024-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00024-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00025-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00025-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00026-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00026-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00027-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00027-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00028-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00028-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00029-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00029-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00030-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00030-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00031-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00031-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00032-of-00137.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00032-of-00137.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
             "scope": "code",
             "resolution": "resolved"
           },
@@ -3222,8 +3533,8 @@
         },
         "gaps": [],
         "totals": {
-          "nodes": 121,
-          "edges": 132,
+          "nodes": 133,
+          "edges": 144,
           "cycles": 0
         }
       },
@@ -3280,7 +3591,7 @@
     "coverage": {
       "files_total": 147,
       "files_scanned": 7,
-      "bytes_total": 68034971457,
+      "bytes_total": 42342106089,
       "bytes_scanned": 966443,
       "bytes_scanned_pct": 0.0,
       "skipped": {
@@ -3355,7 +3666,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 14,
+        "static": 30,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -4478,7 +4789,7 @@
         "schema": "coverage",
         "schema_version": 1,
         "bytes_inspected": 966443,
-        "bytes_eligible": 68034971457,
+        "bytes_eligible": 42342106089,
         "ranges": [
           {
             "start": 0,
@@ -4549,7 +4860,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -4646,9 +4957,9 @@
             "privacy-doc@(repo):0#7",
             "referrer-policy@(repo):0#6",
             "weight-metadata-unavailable@(many files):0#3",
-            "weight-metadata-unavailable@model-00033-of-00137.safetensors:0#0",
-            "weight-metadata-unavailable@model-00034-of-00137.safetensors:0#1",
-            "weight-metadata-unavailable@model-00035-of-00137.safetensors:0#2"
+            "weight-metadata-unavailable@model-00021-of-00137.safetensors:0#0",
+            "weight-metadata-unavailable@model-00022-of-00137.safetensors:0#1",
+            "weight-metadata-unavailable@model-00023-of-00137.safetensors:0#2"
           ],
           "missing_checks": [],
           "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
@@ -4664,7 +4975,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:04Z",
+            "evaluated_at": "2026-12-21T06:10:53Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -4687,9 +4998,9 @@
             "privacy-doc@(repo):0#7",
             "referrer-policy@(repo):0#6",
             "weight-metadata-unavailable@(many files):0#3",
-            "weight-metadata-unavailable@model-00033-of-00137.safetensors:0#0",
-            "weight-metadata-unavailable@model-00034-of-00137.safetensors:0#1",
-            "weight-metadata-unavailable@model-00035-of-00137.safetensors:0#2"
+            "weight-metadata-unavailable@model-00021-of-00137.safetensors:0#0",
+            "weight-metadata-unavailable@model-00022-of-00137.safetensors:0#1",
+            "weight-metadata-unavailable@model-00023-of-00137.safetensors:0#2"
           ],
           "missing_checks": [
             "entry-point",
@@ -4708,7 +5019,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:04Z",
+            "evaluated_at": "2026-12-21T06:10:53Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -4750,9 +5061,9 @@
             "privacy-doc@(repo):0#7",
             "referrer-policy@(repo):0#6",
             "weight-metadata-unavailable@(many files):0#3",
-            "weight-metadata-unavailable@model-00033-of-00137.safetensors:0#0",
-            "weight-metadata-unavailable@model-00034-of-00137.safetensors:0#1",
-            "weight-metadata-unavailable@model-00035-of-00137.safetensors:0#2"
+            "weight-metadata-unavailable@model-00021-of-00137.safetensors:0#0",
+            "weight-metadata-unavailable@model-00022-of-00137.safetensors:0#1",
+            "weight-metadata-unavailable@model-00023-of-00137.safetensors:0#2"
           ],
           "missing_checks": [
             "container-supported",
@@ -4771,7 +5082,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:04Z",
+            "evaluated_at": "2026-12-21T06:10:53Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -4813,9 +5124,9 @@
             "privacy-doc@(repo):0#7",
             "referrer-policy@(repo):0#6",
             "weight-metadata-unavailable@(many files):0#3",
-            "weight-metadata-unavailable@model-00033-of-00137.safetensors:0#0",
-            "weight-metadata-unavailable@model-00034-of-00137.safetensors:0#1",
-            "weight-metadata-unavailable@model-00035-of-00137.safetensors:0#2"
+            "weight-metadata-unavailable@model-00021-of-00137.safetensors:0#0",
+            "weight-metadata-unavailable@model-00022-of-00137.safetensors:0#1",
+            "weight-metadata-unavailable@model-00023-of-00137.safetensors:0#2"
           ],
           "missing_checks": [
             "bounded-inputs",
@@ -4839,7 +5150,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:04Z",
+            "evaluated_at": "2026-12-21T06:10:53Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -4899,9 +5210,9 @@
             "privacy-doc@(repo):0#7",
             "referrer-policy@(repo):0#6",
             "weight-metadata-unavailable@(many files):0#3",
-            "weight-metadata-unavailable@model-00033-of-00137.safetensors:0#0",
-            "weight-metadata-unavailable@model-00034-of-00137.safetensors:0#1",
-            "weight-metadata-unavailable@model-00035-of-00137.safetensors:0#2"
+            "weight-metadata-unavailable@model-00021-of-00137.safetensors:0#0",
+            "weight-metadata-unavailable@model-00022-of-00137.safetensors:0#1",
+            "weight-metadata-unavailable@model-00023-of-00137.safetensors:0#2"
           ],
           "missing_checks": [
             "static-scanners"
@@ -4919,7 +5230,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:04Z",
+            "evaluated_at": "2026-12-21T06:10:53Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -4950,9 +5261,9 @@
             "privacy-doc@(repo):0#7",
             "referrer-policy@(repo):0#6",
             "weight-metadata-unavailable@(many files):0#3",
-            "weight-metadata-unavailable@model-00033-of-00137.safetensors:0#0",
-            "weight-metadata-unavailable@model-00034-of-00137.safetensors:0#1",
-            "weight-metadata-unavailable@model-00035-of-00137.safetensors:0#2"
+            "weight-metadata-unavailable@model-00021-of-00137.safetensors:0#0",
+            "weight-metadata-unavailable@model-00022-of-00137.safetensors:0#1",
+            "weight-metadata-unavailable@model-00023-of-00137.safetensors:0#2"
           ],
           "missing_checks": [
             "digest-reconciliation",
@@ -4973,7 +5284,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:04Z",
+            "evaluated_at": "2026-12-21T06:10:53Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -5000,7 +5311,7 @@
             {
               "code": "REQUIRED_CHECK_FAILED",
               "check": "structural-inspection",
-              "reason": "model-00033-of-00137.safetensors: safetensors header unreadable"
+              "reason": "model-00021-of-00137.safetensors: safetensors header unreadable"
             }
           ]
         },
@@ -5019,9 +5330,9 @@
             "privacy-doc@(repo):0#7",
             "referrer-policy@(repo):0#6",
             "weight-metadata-unavailable@(many files):0#3",
-            "weight-metadata-unavailable@model-00033-of-00137.safetensors:0#0",
-            "weight-metadata-unavailable@model-00034-of-00137.safetensors:0#1",
-            "weight-metadata-unavailable@model-00035-of-00137.safetensors:0#2"
+            "weight-metadata-unavailable@model-00021-of-00137.safetensors:0#0",
+            "weight-metadata-unavailable@model-00022-of-00137.safetensors:0#1",
+            "weight-metadata-unavailable@model-00023-of-00137.safetensors:0#2"
           ],
           "missing_checks": [],
           "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
@@ -5036,7 +5347,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:04Z",
+            "evaluated_at": "2026-12-21T06:10:53Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -5137,11 +5448,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:10:53Z",
+      "age_seconds": 0.0,
+      "revision": "2d747d0e30eca6e3fe37ba63c471cdf9172faa83",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 49.0,
+      "elapsed_seconds": 49.0616,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "Mia-AiLab/GLM-5.3-EXL3-2.75bpw-TensorFold",
     "scanned_sha": "2d747d0e30eca6e3fe37ba63c471cdf9172faa83",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -5166,10 +5501,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00033-of-00137.safetensors",
+      "file": "model-00021-of-00137.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:b5761eccbc12\u2026 size 2147092636",
+      "snippet": "oid sha256:2355b484dc61\u2026 size 2147193220",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -5178,10 +5513,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00034-of-00137.safetensors",
+      "file": "model-00022-of-00137.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:6f31473d077e\u2026 size 2147428748",
+      "snippet": "oid sha256:bed19de45e44\u2026 size 2144317204",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -5190,10 +5525,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00035-of-00137.safetensors",
+      "file": "model-00023-of-00137.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:3a02b964e290\u2026 size 2147243736",
+      "snippet": "oid sha256:792250bc0c51\u2026 size 2143929088",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -5204,9 +5539,9 @@
       "rule": "weight-metadata-unavailable",
       "file": "(many files)",
       "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x105 total",
-      "snippet": "model-00036-of-00137.safetensors, model-00037-of-00137.safetensors, model-00038-of-00137.safetensors, ...",
-      "meaning": "102 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x117 total",
+      "snippet": "model-00024-of-00137.safetensors, model-00025-of-00137.safetensors, model-00026-of-00137.safetensors, ...",
+      "meaning": "114 more files with the same finding (full list in --json raw_findings_count).",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -5314,11 +5649,203 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "safetensors-header",
-      "file": "(many files)",
+      "file": "model-00004-of-00137.safetensors",
       "line": 0,
-      "title": "safetensors-header: JSON header inspected x32 total",
-      "snippet": "model-00004-of-00137.safetensors, model-00005-of-00137.safetensors, model-00006-of-00137.safetensors, ...",
-      "meaning": "29 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1704 tensor(s), metadata keys: format; 192240 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00005-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1610 tensor(s), metadata keys: format; 183128 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00006-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "2008 tensor(s), metadata keys: format; 222792 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00007-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1606 tensor(s), metadata keys: format; 182160 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00008-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1956 tensor(s), metadata keys: format; 217504 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00009-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1630 tensor(s), metadata keys: format; 184424 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00010-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1835 tensor(s), metadata keys: format; 209040 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00011-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1696 tensor(s), metadata keys: format; 191328 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00012-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1634 tensor(s), metadata keys: format; 185848 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00013-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1976 tensor(s), metadata keys: format; 219240 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00014-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1606 tensor(s), metadata keys: format; 182160 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00015-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "2004 tensor(s), metadata keys: format; 222856 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00016-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1598 tensor(s), metadata keys: format; 182032 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00017-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1835 tensor(s), metadata keys: format; 210872 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00018-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1716 tensor(s), metadata keys: format; 195320 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00019-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1614 tensor(s), metadata keys: format; 185184 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "safetensors-header",
+      "file": "model-00020-of-00137.safetensors",
+      "line": 0,
+      "title": "safetensors-header: JSON header inspected",
+      "snippet": "1968 tensor(s), metadata keys: format; 220320 bytes",
+      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -5340,7 +5867,6 @@
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "owners: no CODEOWNERS found; every finding is unowned",
     "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"

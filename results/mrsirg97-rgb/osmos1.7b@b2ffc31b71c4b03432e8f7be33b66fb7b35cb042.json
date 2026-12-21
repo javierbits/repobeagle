@@ -1,13 +1,13 @@
 {
-  "version": "1.205.1",
-  "verdict": "GREEN",
-  "why": "No significant findings from any scanner",
+  "version": "1.207.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 0 high, 3 medium, 1 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
+    "medium": 3,
     "low": 1,
-    "info": 7
+    "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/mrsirg97-rgb/osmos1.7b",
@@ -17,16 +17,16 @@
     "resolved_revision": "b2ffc31b71c4b03432e8f7be33b66fb7b35cb042",
     "artifact_digest": "git-sha1:b2ffc31b71c4b03432e8f7be33b66fb7b35cb042",
     "manifest_digest": "git-sha1:b2ffc31b71c4b03432e8f7be33b66fb7b35cb042",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ b2ffc31b71c4b03432e8f7be33b66fb7b35cb042 + sparse checkout (0 archives/binaries listed, not downloaded) + 6 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ b2ffc31b71c4b03432e8f7be33b66fb7b35cb042 + sparse checkout (0 archives/binaries listed, not downloaded) + 3 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 15,
-    "seconds": 58.0,
-    "scanned_at": "2026-12-17T11:50:39Z",
+    "seconds": 48.4,
+    "scanned_at": "2026-12-21T07:11:19Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 9.9,
+        "seconds": 10.7,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -49,15 +49,16 @@
       },
       "agent-checks": {
         "findings": 8,
-        "seconds": 5.4,
+        "seconds": 4.4,
         "ok": true,
         "files": 15,
         "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.2,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 0,
+        "medium": 3,
         "low": 1,
-        "info": 7
+        "info": 4
       }
     },
     "capabilities": {
@@ -185,6 +208,36 @@
             "label": "metadata.json",
             "attrs": {
               "path": "metadata.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:osmos1.7b-dflash2-Q4_0-QAT.gguf",
+            "type": "artifact",
+            "label": "osmos1.7b-dflash2-Q4_0-QAT.gguf",
+            "attrs": {
+              "path": "osmos1.7b-dflash2-Q4_0-QAT.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:osmos1.7b-dflash2-Q8_0.gguf",
+            "type": "artifact",
+            "label": "osmos1.7b-dflash2-Q8_0.gguf",
+            "attrs": {
+              "path": "osmos1.7b-dflash2-Q8_0.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:osmos1.7b-lsa-maps.safetensors",
+            "type": "artifact",
+            "label": "osmos1.7b-lsa-maps.safetensors",
+            "attrs": {
+              "path": "osmos1.7b-lsa-maps.safetensors",
               "scope": "code",
               "lang": null
             }
@@ -561,6 +614,48 @@
             "confidence": "medium",
             "scope": "code",
             "resolution": "resolved"
+          },
+          {
+            "src": "artifact:osmos1.7b-dflash2-Q4_0-QAT.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "osmos1.7b-dflash2-Q4_0-QAT.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:osmos1.7b-dflash2-Q8_0.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "osmos1.7b-dflash2-Q8_0.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:osmos1.7b-lsa-maps.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "osmos1.7b-lsa-maps.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
           }
         ],
         "entry_points": [],
@@ -569,8 +664,8 @@
         "explanations": {},
         "gaps": [],
         "totals": {
-          "nodes": 14,
-          "edges": 23,
+          "nodes": 17,
+          "edges": 26,
           "cycles": 0
         }
       },
@@ -580,7 +675,7 @@
     "coverage": {
       "files_total": 15,
       "files_scanned": 2,
-      "bytes_total": 25639535,
+      "bytes_total": 24850299,
       "bytes_scanned": 15176,
       "bytes_scanned_pct": 0.1,
       "skipped": {
@@ -1736,7 +1831,7 @@
         "schema": "coverage",
         "schema_version": 1,
         "bytes_inspected": 15176,
-        "bytes_eligible": 25639535,
+        "bytes_eligible": 24850299,
         "ranges": [
           {
             "start": 0,
@@ -1807,7 +1902,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -1893,14 +1988,18 @@
           "schema": "decision",
           "schema_version": 1,
           "action": "download",
-          "outcome": "ALLOW",
+          "outcome": "REVIEW",
           "reason_codes": [
-            "EVIDENCE_SUFFICIENT",
-            "QUARANTINE_ONLY"
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q4_0-QAT.gguf:0#0",
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q8_0.gguf:0#1",
+            "referrer-policy@(repo):0#3",
+            "weight-metadata-unavailable@osmos1.7b-lsa-maps.safetensors:0#2"
+          ],
           "missing_checks": [],
-          "next_step": "Download only into private quarantine staging; revalidate identity before any promotion.",
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "subject_digest": "git-sha1:b2ffc31b71c4b03432e8f7be33b66fb7b35cb042",
           "required_environment": {
@@ -1913,11 +2012,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:40Z",
+            "evaluated_at": "2026-12-21T07:11:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": []
         },
         "execute": {
@@ -1926,9 +2025,15 @@
           "action": "execute",
           "outcome": "INSUFFICIENT",
           "reason_codes": [
-            "CHECK_MISSING"
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q4_0-QAT.gguf:0#0",
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q8_0.gguf:0#1",
+            "referrer-policy@(repo):0#3",
+            "weight-metadata-unavailable@osmos1.7b-lsa-maps.safetensors:0#2"
+          ],
           "missing_checks": [
             "entry-point",
             "runtime-identity",
@@ -1946,11 +2051,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:40Z",
+            "evaluated_at": "2026-12-21T07:11:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -1978,9 +2083,15 @@
           "action": "extract",
           "outcome": "INSUFFICIENT",
           "reason_codes": [
-            "CHECK_MISSING"
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q4_0-QAT.gguf:0#0",
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q8_0.gguf:0#1",
+            "referrer-policy@(repo):0#3",
+            "weight-metadata-unavailable@osmos1.7b-lsa-maps.safetensors:0#2"
+          ],
           "missing_checks": [
             "container-supported",
             "extract-plan",
@@ -1998,11 +2109,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:40Z",
+            "evaluated_at": "2026-12-21T07:11:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2030,9 +2141,15 @@
           "action": "inspect-isolated",
           "outcome": "INSUFFICIENT",
           "reason_codes": [
-            "CHECK_MISSING"
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q4_0-QAT.gguf:0#0",
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q8_0.gguf:0#1",
+            "referrer-policy@(repo):0#3",
+            "weight-metadata-unavailable@osmos1.7b-lsa-maps.safetensors:0#2"
+          ],
           "missing_checks": [
             "bounded-inputs",
             "disposable-state",
@@ -2055,11 +2172,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:40Z",
+            "evaluated_at": "2026-12-21T07:11:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2105,9 +2222,15 @@
           "action": "install",
           "outcome": "INSUFFICIENT",
           "reason_codes": [
-            "CHECK_MISSING"
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q4_0-QAT.gguf:0#0",
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q8_0.gguf:0#1",
+            "referrer-policy@(repo):0#3",
+            "weight-metadata-unavailable@osmos1.7b-lsa-maps.safetensors:0#2"
+          ],
           "missing_checks": [
             "static-scanners"
           ],
@@ -2124,11 +2247,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:40Z",
+            "evaluated_at": "2026-12-21T07:11:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2145,9 +2268,15 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "REQUIRED_CHECK_FAILED"
+            "REQUIRED_CHECK_FAILED",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q4_0-QAT.gguf:0#0",
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q8_0.gguf:0#1",
+            "referrer-policy@(repo):0#3",
+            "weight-metadata-unavailable@osmos1.7b-lsa-maps.safetensors:0#2"
+          ],
           "missing_checks": [
             "digest-reconciliation",
             "loader-config",
@@ -2167,11 +2296,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:40Z",
+            "evaluated_at": "2026-12-21T07:11:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2202,13 +2331,18 @@
           "schema": "decision",
           "schema_version": 1,
           "action": "open",
-          "outcome": "ALLOW",
+          "outcome": "REVIEW",
           "reason_codes": [
-            "EVIDENCE_SUFFICIENT"
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q4_0-QAT.gguf:0#0",
+            "gguf-metadata-unavailable@osmos1.7b-dflash2-Q8_0.gguf:0#1",
+            "referrer-policy@(repo):0#3",
+            "weight-metadata-unavailable@osmos1.7b-lsa-maps.safetensors:0#2"
+          ],
           "missing_checks": [],
-          "next_step": "Open the verified snapshot in the editor with the assessed workspace settings.",
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "subject_digest": "git-sha1:b2ffc31b71c4b03432e8f7be33b66fb7b35cb042",
           "required_environment": {
@@ -2220,11 +2354,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:50:40Z",
+            "evaluated_at": "2026-12-21T07:11:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": []
         }
       },
@@ -2239,7 +2373,7 @@
       ],
       "exceptions": [],
       "enforcement": "advisory",
-      "risk": "GREEN",
+      "risk": "YELLOW",
       "truncated_inputs": false
     },
     "policy": {
@@ -2321,11 +2455,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:11:19Z",
+      "age_seconds": 0.0,
+      "revision": "b2ffc31b71c4b03432e8f7be33b66fb7b35cb042",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 48.4,
+      "elapsed_seconds": 49.2343,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "mrsirg97-rgb/osmos1.7b",
     "scanned_sha": "b2ffc31b71c4b03432e8f7be33b66fb7b35cb042",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -2337,6 +2495,42 @@
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "osmos1.7b-dflash2-Q4_0-QAT.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:b721cfd1e4b7\u2026 size 190687936",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "osmos1.7b-dflash2-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:87a882ab87c4\u2026 size 297904832",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "osmos1.7b-lsa-maps.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:cceb652e75f1\u2026 size 787784",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "privacy",
       "severity": "low",
@@ -2387,42 +2581,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "osmos1.7b-dflash2-Q4_0-QAT.gguf",
-      "line": 0,
-      "title": "gguf-metadata: GGUF header inspected (no chat template)",
-      "snippet": "21 metadata key(s), 930 bytes read",
-      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "osmos1.7b-dflash2-Q8_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata: GGUF header inspected (no chat template)",
-      "snippet": "21 metadata key(s), 921 bytes read",
-      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "osmos1.7b-lsa-maps.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "12 tensor(s), metadata keys: format, input, layers, model, tau, validated_to; 1352 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
       "tool": "privacy",
       "severity": "info",
       "rule": "external-endpoint",
@@ -2439,13 +2597,13 @@
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "owners: no CODEOWNERS found; every finding is unowned",
     "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
-    "No red flags found by static analysis. Still pin versions and install in a venv/container.",
-    "Static scanning can't prove safety; it does not observe runtime behavior."
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
   ]
 }

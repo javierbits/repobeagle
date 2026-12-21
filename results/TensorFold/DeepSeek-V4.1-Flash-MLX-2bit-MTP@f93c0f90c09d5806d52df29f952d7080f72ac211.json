@@ -1,11 +1,11 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 4 medium, 28 low findings worth a look",
+  "why": "No critical issues; 2 high, 5 medium, 28 low findings worth a look",
   "counts": {
     "critical": 0,
-    "high": 0,
-    "medium": 4,
+    "high": 2,
+    "medium": 5,
     "low": 28,
     "info": 10
   },
@@ -13,47 +13,51 @@
     "target": "https://huggingface.co/TensorFold/DeepSeek-V4.1-Flash-MLX-2bit-MTP",
     "ref": "f93c0f90c09d5806d52df29f952d7080f72ac211",
     "commit": "f93c0f90c09d5806d52df29f952d7080f72ac211",
+    "origin": "https://huggingface.co/TensorFold/DeepSeek-V4.1-Flash-MLX-2bit-MTP",
+    "resolved_revision": "f93c0f90c09d5806d52df29f952d7080f72ac211",
+    "artifact_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
+    "manifest_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
     "fetched_via": "git clone --depth 1 --filter=blob:none @ f93c0f90c09d5806d52df29f952d7080f72ac211 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 64,
-    "seconds": 30.4,
-    "scanned_at": "2026-12-16T16:41:00Z",
+    "seconds": 57.1,
+    "scanned_at": "2026-12-21T06:24:04Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 2.6,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 4.4,
+        "seconds": 10.5,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 22,
-        "seconds": 0.9,
+        "seconds": 2.2,
         "ok": true,
+        "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 55,
-        "seconds": 3.1,
+        "seconds": 5.7,
         "ok": true,
-        "files": 64
+        "files": 64,
+        "status": "completed"
       },
       "osv-scanner": {
-        "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "findings": 3,
+        "seconds": 4.1,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -64,11 +68,33 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 0,
-        "medium": 4,
+        "high": 2,
+        "medium": 5,
         "low": 28,
         "info": 10
       }
@@ -140,7 +166,3539 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:unresolved:eval(",
+            "type": "action",
+            "label": "eval(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "action:unresolved:getattr(",
+            "type": "action",
+            "label": "getattr(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00009-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00009-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00009-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00010-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00010-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00010-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00011-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00011-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00011-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00012-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00012-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00012-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00013-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00013-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00013-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00014-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00014-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00014-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00015-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00015-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00015-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00016-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00016-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00016-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00017-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00017-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00017-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00018-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00018-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00018-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00019-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00019-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00019-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00020-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00020-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00020-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00021-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00021-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00021-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00022-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00022-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00022-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00023-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00023-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00023-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00024-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00024-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00024-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00025-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00025-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00025-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00026-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00026-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00026-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00027-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00027-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00027-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00028-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00028-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00028-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00029-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00029-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00029-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00030-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00030-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00030-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00031-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00031-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00031-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00032-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00032-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00032-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00033-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00033-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00033-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00034-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00034-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00034-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00035-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00035-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00035-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00036-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00036-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00036-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00037-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00037-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00037-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00038-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00038-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00038-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00039-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00039-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00039-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00040-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00040-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00040-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00041-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00041-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00041-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00042-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00042-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00042-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00043-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00043-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00043-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00044-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00044-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00044-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00045-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00045-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00045-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00046-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00046-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00046-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00047-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00047-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00047-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00048-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00048-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00048-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model.safetensors.index.json",
+            "type": "artifact",
+            "label": "model.safetensors.index.json",
+            "attrs": {
+              "path": "model.safetensors.index.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:runtime/README.md",
+            "type": "artifact",
+            "label": "runtime/README.md",
+            "attrs": {
+              "path": "runtime/README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:runtime/dspark.py",
+            "type": "artifact",
+            "label": "runtime/dspark.py",
+            "attrs": {
+              "path": "runtime/dspark.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runtime/encoding.py",
+            "type": "artifact",
+            "label": "runtime/encoding.py",
+            "attrs": {
+              "path": "runtime/encoding.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runtime/generate.py",
+            "type": "artifact",
+            "label": "runtime/generate.py",
+            "attrs": {
+              "path": "runtime/generate.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runtime/requirements.txt",
+            "type": "artifact",
+            "label": "runtime/requirements.txt",
+            "attrs": {
+              "path": "runtime/requirements.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:runtime/runtime.py",
+            "type": "artifact",
+            "label": "runtime/runtime.py",
+            "attrs": {
+              "path": "runtime/runtime.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runtime/test_dspark.py",
+            "type": "artifact",
+            "label": "runtime/test_dspark.py",
+            "attrs": {
+              "path": "runtime/test_dspark.py",
+              "scope": "test",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runtime/test_generate.py",
+            "type": "artifact",
+            "label": "runtime/test_generate.py",
+            "attrs": {
+              "path": "runtime/test_generate.py",
+              "scope": "test",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runtime/test_runtime.py",
+            "type": "artifact",
+            "label": "runtime/test_runtime.py",
+            "attrs": {
+              "path": "runtime/test_runtime.py",
+              "scope": "test",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:img.shields.io",
+            "type": "external_destination",
+            "label": "img.shields.io",
+            "attrs": {
+              "value": "img.shields.io"
+            }
+          },
+          {
+            "id": "external:tensorfold.dev",
+            "type": "external_destination",
+            "label": "tensorfold.dev",
+            "attrs": {
+              "value": "tensorfold.dev"
+            }
+          },
+          {
+            "id": "external:www.deepseek.com",
+            "type": "external_destination",
+            "label": "www.deepseek.com",
+            "attrs": {
+              "value": "www.deepseek.com"
+            }
+          },
+          {
+            "id": "interpreter:python",
+            "type": "interpreter",
+            "label": "python",
+            "attrs": {}
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "package:external:argparse",
+            "type": "package",
+            "label": "argparse",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:collections",
+            "type": "package",
+            "label": "collections",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:contextlib",
+            "type": "package",
+            "label": "contextlib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:copy",
+            "type": "package",
+            "label": "copy",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:dspark",
+            "type": "package",
+            "label": "dspark",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:encoding",
+            "type": "package",
+            "label": "encoding",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:generate",
+            "type": "package",
+            "label": "generate",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:hashlib",
+            "type": "package",
+            "label": "hashlib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:json",
+            "type": "package",
+            "label": "json",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:math",
+            "type": "package",
+            "label": "math",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx.core",
+            "type": "package",
+            "label": "mlx.core",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:numpy",
+            "type": "package",
+            "label": "numpy",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:os",
+            "type": "package",
+            "label": "os",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:pathlib",
+            "type": "package",
+            "label": "pathlib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:psutil",
+            "type": "package",
+            "label": "psutil",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:re",
+            "type": "package",
+            "label": "re",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:resource",
+            "type": "package",
+            "label": "resource",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:runtime",
+            "type": "package",
+            "label": "runtime",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:struct",
+            "type": "package",
+            "label": "struct",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:sys",
+            "type": "package",
+            "label": "sys",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:tempfile",
+            "type": "package",
+            "label": "tempfile",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:time",
+            "type": "package",
+            "label": "time",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:tokenizers",
+            "type": "package",
+            "label": "tokenizers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:types",
+            "type": "package",
+            "label": "types",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:typing",
+            "type": "package",
+            "label": "typing",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:unittest",
+            "type": "package",
+            "label": "unittest",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:unittest.mock",
+            "type": "package",
+            "label": "unittest.mock",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 24
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 39
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 123
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 127
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 129
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 19
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 37
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 49
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 27
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 28
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:img.shields.io",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 29
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:tensorfold.dev",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 18
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:www.deepseek.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 38
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 32
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 34
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 37
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 38
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 39
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 40
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00009-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00009-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00010-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00010-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00011-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00011-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00012-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00012-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00013-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00013-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00014-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00014-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00015-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00015-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00016-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00016-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00017-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00017-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00018-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00018-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00019-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00019-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00020-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00020-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00021-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00021-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00022-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00022-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00023-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00023-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00024-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00024-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00025-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00025-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00026-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00026-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00027-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00027-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00028-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00028-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00029-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00029-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00030-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00030-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00031-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00031-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00032-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00032-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00033-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00033-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00034-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00034-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00035-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00035-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00036-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00036-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00037-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00037-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00038-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00038-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00039-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00039-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00040-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00040-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00041-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00041-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00042-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00042-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00043-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00043-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00044-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00044-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00045-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00045-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00046-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00046-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00047-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00047-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00048-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00048-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model.safetensors.index.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model.safetensors.index.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "package:external:mlx.core",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "package:external:psutil",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 31
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "package:external:runtime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 52
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 82
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 94
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 110
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 14
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 17
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/dspark.py",
+              "line": 35
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "package:external:copy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 21
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 22
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "package:external:re",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 23
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "package:external:typing",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 20
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 114
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 138
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 143
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 183
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 201
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 223
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 224
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 228
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 235
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 250
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 255
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 275
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 305
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 322
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 349
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 411
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 460
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 475
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 513
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 523
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 535
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 566
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 636
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 675
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 693
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 721
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 769
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 76
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 791
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 818
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 834
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/encoding.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/encoding.py",
+              "line": 890
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:argparse",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:contextlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:dspark",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 20
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:encoding",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:mlx.core",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:resource",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:runtime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:sys",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "package:external:time",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/generate.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/generate.py",
+              "line": 17
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:argparse",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:collections",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:math",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 11
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:mlx.core",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 17
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 18
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:os",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 12
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 13
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:psutil",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 122
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:struct",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:time",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 15
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:tokenizers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 244
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "package:external:tokenizers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 285
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 176
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 208
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 336
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 413
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 417
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 296
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 305
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 340
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 130
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 160
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 178
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 198
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 211
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 323
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 335
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 356
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 357
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 383
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/runtime.py",
+              "line": 45
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "package:external:dspark",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 20
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "package:external:dspark",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 36
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "package:external:dspark",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 43
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "package:external:dspark",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "package:external:mlx.core",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "package:external:unittest",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 13
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/test_dspark.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/test_dspark.py",
+              "line": 16
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/test_generate.py",
+            "dst": "package:external:generate",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_generate.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_generate.py",
+            "dst": "package:external:mlx.core",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_generate.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_generate.py",
+            "dst": "package:external:types",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_generate.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_generate.py",
+            "dst": "package:external:unittest",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_generate.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_generate.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runtime/test_generate.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:hashlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:mlx.core",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:runtime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:runtime",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 73
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:tempfile",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:unittest.mock",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 10
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "package:external:unittest",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "action:unresolved:eval(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 65
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 132
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runtime/test_runtime.py",
+              "line": 99
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [],
+        "unresolved": [
+          {
+            "src": "artifact:runtime/dspark.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/dspark.py",
+            "line": 52,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/dspark.py",
+            "line": 82,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/dspark.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/dspark.py",
+            "line": 94,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/runtime.py",
+            "line": 176,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/runtime.py",
+            "line": 208,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/runtime.py",
+            "line": 336,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/runtime.py",
+            "line": 413,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/runtime.py",
+            "line": 417,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "runtime/runtime.py",
+            "line": 296,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "runtime/runtime.py",
+            "line": 305,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "runtime/runtime.py",
+            "line": 340,
+            "reason": "unresolved dynamic target"
+          },
+          {
+            "src": "artifact:runtime/test_runtime.py",
+            "edge": "spawns",
+            "target": "action:unresolved:eval(",
+            "file": "runtime/test_runtime.py",
+            "line": 65,
+            "reason": "unresolved dynamic target"
+          }
+        ],
+        "cycles": [],
+        "explanations": {},
+        "gaps": [],
+        "totals": {
+          "nodes": 93,
+          "edges": 183,
+          "cycles": 0
+        }
+      },
+      "entry_points": [],
+      "explanations": {}
     },
     "coverage": {
       "files_total": 64,
@@ -153,13 +3711,57 @@
         "binary": 0,
         "oversize": 1,
         "unreadable": 0,
-        "unsupported": 50
+        "unsupported": 2
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 48,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 64,
+          "inspected": 64,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 14,
+          "inspected": 13,
+          "partial": 0,
+          "skipped": 1,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 48,
+          "inspected": 48,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 48,
+          "inspected": 0,
+          "partial": 48,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".safetensors",
-          48
-        ],
         [
           "(none)",
           2
@@ -176,11 +3778,11 @@
       "counts": {
         "static": 42,
         "manifest": 0,
-        "dependency": 0,
+        "dependency": 3,
         "api": 0,
         "trace": 0
       },
-      "strongest": "static",
+      "strongest": "dependency",
       "required": null,
       "sufficient": true
     },
@@ -207,109 +3809,2394 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 64,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
-        "files": 64,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 64,
+        "files": 16,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 16,
+        "completed": 16,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 14,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 1,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 1,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "guarddog: no python/npm package manifest at repo root (skipped)": 1
+        },
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": true,
+        "files": 7,
+        "hits": 22,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 7,
+        "completed": 7,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 16,
+          "items": 16,
+          "files": 16,
+          "started": 0,
+          "completed": 16,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 14,
+          "items": 14,
+          "files": 14,
+          "started": 0,
+          "completed": 14,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "guarddog": {
+          "eligible": 1,
+          "items": 1,
+          "files": 0,
+          "started": 0,
+          "completed": 0,
+          "partial": 0,
+          "skipped": 1,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "guarddog: no python/npm package manifest at repo root (skipped)": 1
+          },
+          "status": "partial"
+        },
+        "bandit": {
+          "eligible": 7,
+          "items": 7,
+          "files": 7,
+          "started": 0,
+          "completed": 7,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 22,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "guarddog",
+          "item_id": "runtime/requirements.txt",
+          "state": "skipped",
+          "reason": "guarddog: no python/npm package manifest at repo root (skipped)"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/encoding.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/test_dspark.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/test_generate.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "runtime/test_runtime.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/TensorFold/DeepSeek-V4.1-Flash-MLX-2bit-MTP",
+        "target_id": "https://huggingface.co/TensorFold/DeepSeek-V4.1-Flash-MLX-2bit-MTP",
+        "ref": "f93c0f90c09d5806d52df29f952d7080f72ac211",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/TensorFold/DeepSeek-V4.1-Flash-MLX-2bit-MTP",
+        "ref": "f93c0f90c09d5806d52df29f952d7080f72ac211",
+        "commit": "f93c0f90c09d5806d52df29f952d7080f72ac211",
+        "subject_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 119011,
+        "bytes_eligible": 26203605457,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 119011
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 64,
+          "inspected": 64,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 14,
+          "inspected": 13,
+          "partial": 0,
+          "skipped": 1,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 48,
+          "inspected": 48,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 48,
+          "inspected": 0,
+          "partial": 48,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "completed",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runtime/encoding.py:415#12",
+            "Bandit B101@runtime/encoding.py:539#13",
+            "Bandit B101@runtime/encoding.py:540#14",
+            "Bandit B101@runtime/encoding.py:663#15",
+            "Bandit B101@runtime/encoding.py:908#16",
+            "Bandit B101@runtime/encoding.py:915#17",
+            "Bandit B101@runtime/encoding.py:921#18",
+            "Bandit B101@runtime/encoding.py:923#19",
+            "Bandit B101@runtime/encoding.py:926#20",
+            "Bandit B101@runtime/runtime.py:114#21",
+            "Bandit B101@runtime/runtime.py:152#22",
+            "Bandit B101@runtime/runtime.py:162#23",
+            "Bandit B101@runtime/runtime.py:167#24",
+            "Bandit B101@runtime/runtime.py:171#25",
+            "Bandit B101@runtime/runtime.py:252#26",
+            "Bandit B101@runtime/runtime.py:263#27",
+            "Bandit B101@runtime/runtime.py:287#28",
+            "Bandit B105@runtime/encoding.py:35#7",
+            "Bandit B105@runtime/encoding.py:36#8",
+            "Bandit B105@runtime/encoding.py:37#9",
+            "Bandit B105@runtime/encoding.py:376#10",
+            "Bandit B105@runtime/test_generate.py:14#11",
+            "Coverage-low@(repo):0#34",
+            "Vulnerable dependency@runtime/requirements.txt:0#6",
+            "data-retention@(repo):0#31",
+            "external-endpoint@model.safetensors.index.json:1#30",
+            "pii-email@runtime/runtime.py:28#29",
+            "privacy-doc@(repo):0#33",
+            "referrer-policy@(repo):0#32",
+            "weight-metadata-unavailable@(many files):0#5",
+            "weight-metadata-unavailable@model-00009-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00010-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00011-of-00048.safetensors:0#4"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:24:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runtime/encoding.py:415#12",
+            "Bandit B101@runtime/encoding.py:539#13",
+            "Bandit B101@runtime/encoding.py:540#14",
+            "Bandit B101@runtime/encoding.py:663#15",
+            "Bandit B101@runtime/encoding.py:908#16",
+            "Bandit B101@runtime/encoding.py:915#17",
+            "Bandit B101@runtime/encoding.py:921#18",
+            "Bandit B101@runtime/encoding.py:923#19",
+            "Bandit B101@runtime/encoding.py:926#20",
+            "Bandit B101@runtime/runtime.py:114#21",
+            "Bandit B101@runtime/runtime.py:152#22",
+            "Bandit B101@runtime/runtime.py:162#23",
+            "Bandit B101@runtime/runtime.py:167#24",
+            "Bandit B101@runtime/runtime.py:171#25",
+            "Bandit B101@runtime/runtime.py:252#26",
+            "Bandit B101@runtime/runtime.py:263#27",
+            "Bandit B101@runtime/runtime.py:287#28",
+            "Bandit B105@runtime/encoding.py:35#7",
+            "Bandit B105@runtime/encoding.py:36#8",
+            "Bandit B105@runtime/encoding.py:37#9",
+            "Bandit B105@runtime/encoding.py:376#10",
+            "Bandit B105@runtime/test_generate.py:14#11",
+            "Coverage-low@(repo):0#34",
+            "Vulnerable dependency@runtime/requirements.txt:0#6",
+            "data-retention@(repo):0#31",
+            "external-endpoint@model.safetensors.index.json:1#30",
+            "pii-email@runtime/runtime.py:28#29",
+            "privacy-doc@(repo):0#33",
+            "referrer-policy@(repo):0#32",
+            "weight-metadata-unavailable@(many files):0#5",
+            "weight-metadata-unavailable@model-00009-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00010-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00011-of-00048.safetensors:0#4"
+          ],
+          "missing_checks": [
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:24:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runtime/encoding.py:415#12",
+            "Bandit B101@runtime/encoding.py:539#13",
+            "Bandit B101@runtime/encoding.py:540#14",
+            "Bandit B101@runtime/encoding.py:663#15",
+            "Bandit B101@runtime/encoding.py:908#16",
+            "Bandit B101@runtime/encoding.py:915#17",
+            "Bandit B101@runtime/encoding.py:921#18",
+            "Bandit B101@runtime/encoding.py:923#19",
+            "Bandit B101@runtime/encoding.py:926#20",
+            "Bandit B101@runtime/runtime.py:114#21",
+            "Bandit B101@runtime/runtime.py:152#22",
+            "Bandit B101@runtime/runtime.py:162#23",
+            "Bandit B101@runtime/runtime.py:167#24",
+            "Bandit B101@runtime/runtime.py:171#25",
+            "Bandit B101@runtime/runtime.py:252#26",
+            "Bandit B101@runtime/runtime.py:263#27",
+            "Bandit B101@runtime/runtime.py:287#28",
+            "Bandit B105@runtime/encoding.py:35#7",
+            "Bandit B105@runtime/encoding.py:36#8",
+            "Bandit B105@runtime/encoding.py:37#9",
+            "Bandit B105@runtime/encoding.py:376#10",
+            "Bandit B105@runtime/test_generate.py:14#11",
+            "Coverage-low@(repo):0#34",
+            "Vulnerable dependency@runtime/requirements.txt:0#6",
+            "data-retention@(repo):0#31",
+            "external-endpoint@model.safetensors.index.json:1#30",
+            "pii-email@runtime/runtime.py:28#29",
+            "privacy-doc@(repo):0#33",
+            "referrer-policy@(repo):0#32",
+            "weight-metadata-unavailable@(many files):0#5",
+            "weight-metadata-unavailable@model-00009-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00010-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00011-of-00048.safetensors:0#4"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:24:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runtime/encoding.py:415#12",
+            "Bandit B101@runtime/encoding.py:539#13",
+            "Bandit B101@runtime/encoding.py:540#14",
+            "Bandit B101@runtime/encoding.py:663#15",
+            "Bandit B101@runtime/encoding.py:908#16",
+            "Bandit B101@runtime/encoding.py:915#17",
+            "Bandit B101@runtime/encoding.py:921#18",
+            "Bandit B101@runtime/encoding.py:923#19",
+            "Bandit B101@runtime/encoding.py:926#20",
+            "Bandit B101@runtime/runtime.py:114#21",
+            "Bandit B101@runtime/runtime.py:152#22",
+            "Bandit B101@runtime/runtime.py:162#23",
+            "Bandit B101@runtime/runtime.py:167#24",
+            "Bandit B101@runtime/runtime.py:171#25",
+            "Bandit B101@runtime/runtime.py:252#26",
+            "Bandit B101@runtime/runtime.py:263#27",
+            "Bandit B101@runtime/runtime.py:287#28",
+            "Bandit B105@runtime/encoding.py:35#7",
+            "Bandit B105@runtime/encoding.py:36#8",
+            "Bandit B105@runtime/encoding.py:37#9",
+            "Bandit B105@runtime/encoding.py:376#10",
+            "Bandit B105@runtime/test_generate.py:14#11",
+            "Coverage-low@(repo):0#34",
+            "Vulnerable dependency@runtime/requirements.txt:0#6",
+            "data-retention@(repo):0#31",
+            "external-endpoint@model.safetensors.index.json:1#30",
+            "pii-email@runtime/runtime.py:28#29",
+            "privacy-doc@(repo):0#33",
+            "referrer-policy@(repo):0#32",
+            "weight-metadata-unavailable@(many files):0#5",
+            "weight-metadata-unavailable@model-00009-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00010-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00011-of-00048.safetensors:0#4"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:24:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runtime/encoding.py:415#12",
+            "Bandit B101@runtime/encoding.py:539#13",
+            "Bandit B101@runtime/encoding.py:540#14",
+            "Bandit B101@runtime/encoding.py:663#15",
+            "Bandit B101@runtime/encoding.py:908#16",
+            "Bandit B101@runtime/encoding.py:915#17",
+            "Bandit B101@runtime/encoding.py:921#18",
+            "Bandit B101@runtime/encoding.py:923#19",
+            "Bandit B101@runtime/encoding.py:926#20",
+            "Bandit B101@runtime/runtime.py:114#21",
+            "Bandit B101@runtime/runtime.py:152#22",
+            "Bandit B101@runtime/runtime.py:162#23",
+            "Bandit B101@runtime/runtime.py:167#24",
+            "Bandit B101@runtime/runtime.py:171#25",
+            "Bandit B101@runtime/runtime.py:252#26",
+            "Bandit B101@runtime/runtime.py:263#27",
+            "Bandit B101@runtime/runtime.py:287#28",
+            "Bandit B105@runtime/encoding.py:35#7",
+            "Bandit B105@runtime/encoding.py:36#8",
+            "Bandit B105@runtime/encoding.py:37#9",
+            "Bandit B105@runtime/encoding.py:376#10",
+            "Bandit B105@runtime/test_generate.py:14#11",
+            "Coverage-low@(repo):0#34",
+            "Vulnerable dependency@runtime/requirements.txt:0#6",
+            "data-retention@(repo):0#31",
+            "external-endpoint@model.safetensors.index.json:1#30",
+            "pii-email@runtime/runtime.py:28#29",
+            "privacy-doc@(repo):0#33",
+            "referrer-policy@(repo):0#32",
+            "weight-metadata-unavailable@(many files):0#5",
+            "weight-metadata-unavailable@model-00009-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00010-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00011-of-00048.safetensors:0#4"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:24:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REQUIRED_CHECK_FAILED",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runtime/encoding.py:415#12",
+            "Bandit B101@runtime/encoding.py:539#13",
+            "Bandit B101@runtime/encoding.py:540#14",
+            "Bandit B101@runtime/encoding.py:663#15",
+            "Bandit B101@runtime/encoding.py:908#16",
+            "Bandit B101@runtime/encoding.py:915#17",
+            "Bandit B101@runtime/encoding.py:921#18",
+            "Bandit B101@runtime/encoding.py:923#19",
+            "Bandit B101@runtime/encoding.py:926#20",
+            "Bandit B101@runtime/runtime.py:114#21",
+            "Bandit B101@runtime/runtime.py:152#22",
+            "Bandit B101@runtime/runtime.py:162#23",
+            "Bandit B101@runtime/runtime.py:167#24",
+            "Bandit B101@runtime/runtime.py:171#25",
+            "Bandit B101@runtime/runtime.py:252#26",
+            "Bandit B101@runtime/runtime.py:263#27",
+            "Bandit B101@runtime/runtime.py:287#28",
+            "Bandit B105@runtime/encoding.py:35#7",
+            "Bandit B105@runtime/encoding.py:36#8",
+            "Bandit B105@runtime/encoding.py:37#9",
+            "Bandit B105@runtime/encoding.py:376#10",
+            "Bandit B105@runtime/test_generate.py:14#11",
+            "Coverage-low@(repo):0#34",
+            "Vulnerable dependency@runtime/requirements.txt:0#6",
+            "data-retention@(repo):0#31",
+            "external-endpoint@model.safetensors.index.json:1#30",
+            "pii-email@runtime/runtime.py:28#29",
+            "privacy-doc@(repo):0#33",
+            "referrer-policy@(repo):0#32",
+            "weight-metadata-unavailable@(many files):0#5",
+            "weight-metadata-unavailable@model-00009-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00010-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00011-of-00048.safetensors:0#4"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:24:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "model-00009-of-00048.safetensors: safetensors header unreadable"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runtime/encoding.py:415#12",
+            "Bandit B101@runtime/encoding.py:539#13",
+            "Bandit B101@runtime/encoding.py:540#14",
+            "Bandit B101@runtime/encoding.py:663#15",
+            "Bandit B101@runtime/encoding.py:908#16",
+            "Bandit B101@runtime/encoding.py:915#17",
+            "Bandit B101@runtime/encoding.py:921#18",
+            "Bandit B101@runtime/encoding.py:923#19",
+            "Bandit B101@runtime/encoding.py:926#20",
+            "Bandit B101@runtime/runtime.py:114#21",
+            "Bandit B101@runtime/runtime.py:152#22",
+            "Bandit B101@runtime/runtime.py:162#23",
+            "Bandit B101@runtime/runtime.py:167#24",
+            "Bandit B101@runtime/runtime.py:171#25",
+            "Bandit B101@runtime/runtime.py:252#26",
+            "Bandit B101@runtime/runtime.py:263#27",
+            "Bandit B101@runtime/runtime.py:287#28",
+            "Bandit B105@runtime/encoding.py:35#7",
+            "Bandit B105@runtime/encoding.py:36#8",
+            "Bandit B105@runtime/encoding.py:37#9",
+            "Bandit B105@runtime/encoding.py:376#10",
+            "Bandit B105@runtime/test_generate.py:14#11",
+            "Coverage-low@(repo):0#34",
+            "Vulnerable dependency@runtime/requirements.txt:0#6",
+            "data-retention@(repo):0#31",
+            "external-endpoint@model.safetensors.index.json:1#30",
+            "pii-email@runtime/runtime.py:28#29",
+            "privacy-doc@(repo):0#33",
+            "referrer-policy@(repo):0#32",
+            "weight-metadata-unavailable@(many files):0#5",
+            "weight-metadata-unavailable@model-00009-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00010-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00011-of-00048.safetensors:0#4"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:f93c0f90c09d5806d52df29f952d7080f72ac211",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:24:04Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:24:04Z",
+      "age_seconds": 0.0,
+      "revision": "f93c0f90c09d5806d52df29f952d7080f72ac211",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 57.1,
+      "elapsed_seconds": 57.4886,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "TensorFold/DeepSeek-V4.1-Flash-MLX-2bit-MTP",
     "scanned_sha": "f93c0f90c09d5806d52df29f952d7080f72ac211",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -334,6 +6221,42 @@
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "osv-scanner",
+      "severity": "high",
+      "rule": "Vulnerable dependency",
+      "file": "runtime/requirements.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: anyio@4.9.0",
+      "snippet": "GHSA-5p39-cfhj-2xmp, GHSA-82r6-8w77-94w6, PYSEC-2026-4024, PYSEC-2026-4025",
+      "meaning": "4 known advisories (max CVSS 9.3); fixed in 4.14.2",
+      "evidence": "dependency",
+      "fixed_in": [
+        "4.14.2"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_depth": null,
+      "dependency_note": "package not found in the lockfile graph",
+      "owner": "unowned"
+    },
+    {
+      "tool": "osv-scanner",
+      "severity": "high",
+      "rule": "Vulnerable dependency",
+      "file": "runtime/requirements.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: certifi@2026.7.22",
+      "snippet": "GHSA-6q48-6c7w-9gw2, PYSEC-2026-4320",
+      "meaning": "2 known advisories (max CVSS 9.1); fixed in 2026.10.18",
+      "evidence": "dependency",
+      "fixed_in": [
+        "2026.10.18"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_depth": null,
+      "dependency_note": "package not found in the lockfile graph",
+      "owner": "unowned"
+    },
     {
       "tool": "agent-checks",
       "severity": "medium",
@@ -380,6 +6303,24 @@
       "snippet": "model-00012-of-00048.safetensors, model-00013-of-00048.safetensors, model-00014-of-00048.safetensors, ...",
       "meaning": "37 more files with the same finding (full list in --json raw_findings_count).",
       "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "osv-scanner",
+      "severity": "medium",
+      "rule": "Vulnerable dependency",
+      "file": "runtime/requirements.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: idna@3.9.0",
+      "snippet": "GHSA-65pc-fj4g-8rjx, PYSEC-2026-215",
+      "meaning": "2 known advisories (max CVSS 6.9); fixed in 3.15",
+      "evidence": "dependency",
+      "fixed_in": [
+        "3.15"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_depth": null,
+      "dependency_note": "package not found in the lockfile graph",
       "owner": "unowned"
     },
     {
@@ -868,13 +6809,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 78,
+  "raw_findings_count": 81,
   "notes": [
-    "gitleaks skipped 8 sparse file(s) over 7 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "evidence: strongest dependency",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

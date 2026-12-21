@@ -1,59 +1,63 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 4 medium, 4 low findings worth a look",
+  "why": "No critical issues; 0 high, 16 medium, 4 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 4,
+    "medium": 16,
     "low": 4,
-    "info": 8
+    "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/TensorFold/Solar-Open2-250B-MLX-6bit",
     "ref": "6a1361adde0410a46d484fdf61830cff44be8a66",
     "commit": "6a1361adde0410a46d484fdf61830cff44be8a66",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ 6a1361adde0410a46d484fdf61830cff44be8a66 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "origin": "https://huggingface.co/TensorFold/Solar-Open2-250B-MLX-6bit",
+    "resolved_revision": "6a1361adde0410a46d484fdf61830cff44be8a66",
+    "artifact_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+    "manifest_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 6a1361adde0410a46d484fdf61830cff44be8a66 + sparse checkout (0 archives/binaries listed, not downloaded) + 32 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 61,
-    "seconds": 33.7,
-    "scanned_at": "2026-12-16T16:45:05Z",
+    "seconds": 58.5,
+    "scanned_at": "2026-12-21T06:34:06Z",
     "tools": {
-      "gitleaks": {
+      "semgrep": {
         "findings": 0,
         "seconds": 4.4,
         "ok": true,
-        "version": "8.30.1"
-      },
-      "semgrep": {
-        "findings": 0,
-        "seconds": 8.8,
-        "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
-        "seconds": 0.7,
+        "seconds": 0.6,
         "ok": true,
+        "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 51,
-        "seconds": 5.9,
+        "seconds": 4.7,
         "ok": true,
-        "files": 61
+        "files": 61,
+        "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 1.8,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -64,13 +68,35 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 4,
+        "medium": 16,
         "low": 4,
-        "info": 8
+        "info": 4
       }
     },
     "capabilities": {
@@ -131,12 +157,1974 @@
           "source": "static"
         }
       ],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "action:requests_privilege:privilege",
+            "type": "action",
+            "label": "privilege",
+            "attrs": {
+              "value": "privilege"
+            }
+          },
+          {
+            "id": "action:unresolved:getattr(",
+            "type": "action",
+            "label": "getattr(",
+            "attrs": {
+              "unresolved": true
+            }
+          },
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:OMLX.md",
+            "type": "artifact",
+            "label": "OMLX.md",
+            "attrs": {
+              "path": "OMLX.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:chat_template.jinja",
+            "type": "artifact",
+            "label": "chat_template.jinja",
+            "attrs": {
+              "path": "chat_template.jinja",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:generation_config.json",
+            "type": "artifact",
+            "label": "generation_config.json",
+            "attrs": {
+              "path": "generation_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00033-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00033-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00033-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00034-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00034-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00034-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00035-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00035-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00035-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00036-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00036-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00036-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00037-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00037-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00037-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00038-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00038-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00038-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00039-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00039-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00039-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00040-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00040-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00040-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00041-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00041-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00041-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00042-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00042-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00042-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00043-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00043-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00043-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00044-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00044-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00044-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00045-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00045-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00045-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00046-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00046-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00046-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00047-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00047-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00047-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model-00048-of-00048.safetensors",
+            "type": "artifact",
+            "label": "model-00048-of-00048.safetensors",
+            "attrs": {
+              "path": "model-00048-of-00048.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:model.safetensors.index.json",
+            "type": "artifact",
+            "label": "model.safetensors.index.json",
+            "attrs": {
+              "path": "model.safetensors.index.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+            "type": "artifact",
+            "label": "omlx/install_omlx_solar_open2_patch.sh",
+            "attrs": {
+              "path": "omlx/install_omlx_solar_open2_patch.sh",
+              "scope": "code",
+              "lang": "shell"
+            }
+          },
+          {
+            "id": "artifact:omlx/solar_open2_tool_parser.py",
+            "type": "artifact",
+            "label": "omlx/solar_open2_tool_parser.py",
+            "attrs": {
+              "path": "omlx/solar_open2_tool_parser.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:solar_open2.py",
+            "type": "artifact",
+            "label": "solar_open2.py",
+            "attrs": {
+              "path": "solar_open2.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+            "type": "entry_point",
+            "label": "omlx/install_omlx_solar_open2_patch.sh",
+            "attrs": {
+              "kind": "script"
+            }
+          },
+          {
+            "id": "entry:template:chat_template.jinja",
+            "type": "entry_point",
+            "label": "chat template",
+            "attrs": {
+              "kind": "template"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:tensorfold.dev",
+            "type": "external_destination",
+            "label": "tensorfold.dev",
+            "attrs": {
+              "value": "tensorfold.dev"
+            }
+          },
+          {
+            "id": "interpreter:python",
+            "type": "interpreter",
+            "label": "python",
+            "attrs": {}
+          },
+          {
+            "id": "interpreter:sh",
+            "type": "interpreter",
+            "label": "sh",
+            "attrs": {}
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "package:external:ast",
+            "type": "package",
+            "label": "ast",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:dataclasses",
+            "type": "package",
+            "label": "dataclasses",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:json",
+            "type": "package",
+            "label": "json",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx.core",
+            "type": "package",
+            "label": "mlx.core",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx.nn",
+            "type": "package",
+            "label": "mlx.nn",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx_lm.models.base",
+            "type": "package",
+            "label": "mlx_lm.models.base",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx_lm.models.cache",
+            "type": "package",
+            "label": "mlx_lm.models.cache",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx_lm.models.gated_delta",
+            "type": "package",
+            "label": "mlx_lm.models.gated_delta",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx_lm.models.glm4_moe",
+            "type": "package",
+            "label": "mlx_lm.models.glm4_moe",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx_lm.models.kimi_linear",
+            "type": "package",
+            "label": "mlx_lm.models.kimi_linear",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:mlx_lm.models.pipeline",
+            "type": "package",
+            "label": "mlx_lm.models.pipeline",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:re",
+            "type": "package",
+            "label": "re",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:typing",
+            "type": "package",
+            "label": "typing",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:LICENSE",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LICENSE",
+              "line": 83
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:OMLX.md",
+            "dst": "action:requests_privilege:privilege",
+            "type": "requests_privilege",
+            "evidence": "inferred",
+            "rule_id": "cap-privilege",
+            "span": {
+              "file": "OMLX.md",
+              "line": 16
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:OMLX.md",
+            "dst": "action:requests_privilege:privilege",
+            "type": "requests_privilege",
+            "evidence": "inferred",
+            "rule_id": "cap-privilege",
+            "span": {
+              "file": "OMLX.md",
+              "line": 26
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:OMLX.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "OMLX.md",
+              "line": 36
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:OMLX.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "OMLX.md",
+              "line": 37
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 106
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 130
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 24
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 31
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:tensorfold.dev",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 23
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 109
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 123
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 128
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 145
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 147
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 179
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 198
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 231
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 233
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00033-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00033-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00034-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00034-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00035-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00035-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00036-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00036-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00037-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00037-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00038-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00038-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00039-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00039-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00040-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00040-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00041-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00041-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00042-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00042-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00043-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00043-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00044-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00044-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00045-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00045-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00046-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00046-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00047-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00047-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model-00048-of-00048.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model-00048-of-00048.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+            "dst": "interpreter:sh",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "omlx/install_omlx_solar_open2_patch.sh",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+            "dst": "action:requests_privilege:privilege",
+            "type": "requests_privilege",
+            "evidence": "inferred",
+            "rule_id": "cap-privilege",
+            "span": {
+              "file": "omlx/install_omlx_solar_open2_patch.sh",
+              "line": 13
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+            "dst": "action:unresolved:getattr(",
+            "type": "spawns",
+            "evidence": "inferred",
+            "rule_id": "cap-unresolved-call",
+            "span": {
+              "file": "omlx/install_omlx_solar_open2_patch.sh",
+              "line": 73
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "unresolved"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "package:external:ast",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 2
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "package:external:re",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 3
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "package:external:typing",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 22
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 33
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 41
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:omlx/solar_open2_tool_parser.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "omlx/solar_open2_tool_parser.py",
+              "line": 82
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:dataclasses",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:mlx.core",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 11
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:mlx.nn",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 12
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:mlx_lm.models.base",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 14
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:mlx_lm.models.cache",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 20
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:mlx_lm.models.gated_delta",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 21
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:mlx_lm.models.glm4_moe",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 22
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:mlx_lm.models.kimi_linear",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 23
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:mlx_lm.models.pipeline",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 24
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "package:external:typing",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 9
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 132
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 168
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 255
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 273
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 303
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 319
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 349
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:solar_open2.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "solar_open2.py",
+              "line": 91
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+            "dst": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-script-entry",
+            "span": {
+              "file": "omlx/install_omlx_solar_open2_patch.sh",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 109
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 123
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 128
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 145
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 147
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 179
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 198
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 231
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 233
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [
+          "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+          "entry:template:chat_template.jinja"
+        ],
+        "unresolved": [
+          {
+            "src": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+            "edge": "spawns",
+            "target": "action:unresolved:getattr(",
+            "file": "omlx/install_omlx_solar_open2_patch.sh",
+            "line": 73,
+            "reason": "unresolved dynamic target"
+          }
+        ],
+        "cycles": [],
+        "explanations": {
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:template:chat_template.jinja",
+              "target": "resource:filesystem",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:template:chat_template.jinja",
+                    "type": "entry_point",
+                    "label": "chat template",
+                    "attrs": {
+                      "kind": "template"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "resource:filesystem",
+                    "type": "resource",
+                    "label": "filesystem",
+                    "attrs": {
+                      "value": "filesystem"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:template:chat_template.jinja",
+                    "dst": "resource:filesystem",
+                    "type": "writes",
+                    "evidence": "inferred",
+                    "rule_id": "cap-write",
+                    "span": {
+                      "file": "chat_template.jinja",
+                      "line": 109
+                    },
+                    "confidence": "low",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                }
+              ]
+            }
+          ],
+          "spawns": [
+            {
+              "capability": "spawns",
+              "entry_point": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+              "target": "action:unresolved:getattr(",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+                    "type": "entry_point",
+                    "label": "omlx/install_omlx_solar_open2_patch.sh",
+                    "attrs": {
+                      "kind": "script"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                    "type": "artifact",
+                    "label": "omlx/install_omlx_solar_open2_patch.sh",
+                    "attrs": {
+                      "path": "omlx/install_omlx_solar_open2_patch.sh",
+                      "scope": "code",
+                      "lang": "shell"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+                    "dst": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                    "type": "invokes",
+                    "evidence": "declared",
+                    "rule_id": "cap-script-entry",
+                    "span": {
+                      "file": "omlx/install_omlx_solar_open2_patch.sh",
+                      "line": 1
+                    },
+                    "confidence": "high",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "action:unresolved:getattr(",
+                    "type": "action",
+                    "label": "getattr(",
+                    "attrs": {
+                      "unresolved": true
+                    }
+                  },
+                  "edge": {
+                    "src": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                    "dst": "action:unresolved:getattr(",
+                    "type": "spawns",
+                    "evidence": "inferred",
+                    "rule_id": "cap-unresolved-call",
+                    "span": {
+                      "file": "omlx/install_omlx_solar_open2_patch.sh",
+                      "line": 73
+                    },
+                    "confidence": "low",
+                    "scope": "code",
+                    "resolution": "unresolved"
+                  }
+                }
+              ]
+            }
+          ],
+          "requests_privilege": [
+            {
+              "capability": "requests_privilege",
+              "entry_point": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+              "target": "action:requests_privilege:privilege",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+                    "type": "entry_point",
+                    "label": "omlx/install_omlx_solar_open2_patch.sh",
+                    "attrs": {
+                      "kind": "script"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                    "type": "artifact",
+                    "label": "omlx/install_omlx_solar_open2_patch.sh",
+                    "attrs": {
+                      "path": "omlx/install_omlx_solar_open2_patch.sh",
+                      "scope": "code",
+                      "lang": "shell"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+                    "dst": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                    "type": "invokes",
+                    "evidence": "declared",
+                    "rule_id": "cap-script-entry",
+                    "span": {
+                      "file": "omlx/install_omlx_solar_open2_patch.sh",
+                      "line": 1
+                    },
+                    "confidence": "high",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "action:requests_privilege:privilege",
+                    "type": "action",
+                    "label": "privilege",
+                    "attrs": {
+                      "value": "privilege"
+                    }
+                  },
+                  "edge": {
+                    "src": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                    "dst": "action:requests_privilege:privilege",
+                    "type": "requests_privilege",
+                    "evidence": "inferred",
+                    "rule_id": "cap-privilege",
+                    "span": {
+                      "file": "omlx/install_omlx_solar_open2_patch.sh",
+                      "line": 13
+                    },
+                    "confidence": "medium",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gaps": [],
+        "totals": {
+          "nodes": 53,
+          "edges": 77,
+          "cycles": 0
+        }
+      },
+      "entry_points": [
+        "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+        "entry:template:chat_template.jinja"
+      ],
+      "explanations": {
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:template:chat_template.jinja",
+            "target": "resource:filesystem",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:template:chat_template.jinja",
+                  "type": "entry_point",
+                  "label": "chat template",
+                  "attrs": {
+                    "kind": "template"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "resource:filesystem",
+                  "type": "resource",
+                  "label": "filesystem",
+                  "attrs": {
+                    "value": "filesystem"
+                  }
+                },
+                "edge": {
+                  "src": "entry:template:chat_template.jinja",
+                  "dst": "resource:filesystem",
+                  "type": "writes",
+                  "evidence": "inferred",
+                  "rule_id": "cap-write",
+                  "span": {
+                    "file": "chat_template.jinja",
+                    "line": 109
+                  },
+                  "confidence": "low",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              }
+            ]
+          }
+        ],
+        "spawns": [
+          {
+            "capability": "spawns",
+            "entry_point": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+            "target": "action:unresolved:getattr(",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+                  "type": "entry_point",
+                  "label": "omlx/install_omlx_solar_open2_patch.sh",
+                  "attrs": {
+                    "kind": "script"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                  "type": "artifact",
+                  "label": "omlx/install_omlx_solar_open2_patch.sh",
+                  "attrs": {
+                    "path": "omlx/install_omlx_solar_open2_patch.sh",
+                    "scope": "code",
+                    "lang": "shell"
+                  }
+                },
+                "edge": {
+                  "src": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+                  "dst": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                  "type": "invokes",
+                  "evidence": "declared",
+                  "rule_id": "cap-script-entry",
+                  "span": {
+                    "file": "omlx/install_omlx_solar_open2_patch.sh",
+                    "line": 1
+                  },
+                  "confidence": "high",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              },
+              {
+                "node": {
+                  "id": "action:unresolved:getattr(",
+                  "type": "action",
+                  "label": "getattr(",
+                  "attrs": {
+                    "unresolved": true
+                  }
+                },
+                "edge": {
+                  "src": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                  "dst": "action:unresolved:getattr(",
+                  "type": "spawns",
+                  "evidence": "inferred",
+                  "rule_id": "cap-unresolved-call",
+                  "span": {
+                    "file": "omlx/install_omlx_solar_open2_patch.sh",
+                    "line": 73
+                  },
+                  "confidence": "low",
+                  "scope": "code",
+                  "resolution": "unresolved"
+                }
+              }
+            ]
+          }
+        ],
+        "requests_privilege": [
+          {
+            "capability": "requests_privilege",
+            "entry_point": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+            "target": "action:requests_privilege:privilege",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+                  "type": "entry_point",
+                  "label": "omlx/install_omlx_solar_open2_patch.sh",
+                  "attrs": {
+                    "kind": "script"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                  "type": "artifact",
+                  "label": "omlx/install_omlx_solar_open2_patch.sh",
+                  "attrs": {
+                    "path": "omlx/install_omlx_solar_open2_patch.sh",
+                    "scope": "code",
+                    "lang": "shell"
+                  }
+                },
+                "edge": {
+                  "src": "entry:script:omlx/install_omlx_solar_open2_patch.sh",
+                  "dst": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                  "type": "invokes",
+                  "evidence": "declared",
+                  "rule_id": "cap-script-entry",
+                  "span": {
+                    "file": "omlx/install_omlx_solar_open2_patch.sh",
+                    "line": 1
+                  },
+                  "confidence": "high",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              },
+              {
+                "node": {
+                  "id": "action:requests_privilege:privilege",
+                  "type": "action",
+                  "label": "privilege",
+                  "attrs": {
+                    "value": "privilege"
+                  }
+                },
+                "edge": {
+                  "src": "artifact:omlx/install_omlx_solar_open2_patch.sh",
+                  "dst": "action:requests_privilege:privilege",
+                  "type": "requests_privilege",
+                  "evidence": "inferred",
+                  "rule_id": "cap-privilege",
+                  "span": {
+                    "file": "omlx/install_omlx_solar_open2_patch.sh",
+                    "line": 13
+                  },
+                  "confidence": "medium",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "coverage": {
       "files_total": 61,
       "files_scanned": 10,
-      "bytes_total": 34431583259,
+      "bytes_total": 135496727614,
       "bytes_scanned": 251442,
       "bytes_scanned_pct": 0.0,
       "skipped": {
@@ -144,13 +2132,57 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 51
+        "unsupported": 3
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 48,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 61,
+          "inspected": 61,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 10,
+          "inspected": 10,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 48,
+          "inspected": 48,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 48,
+          "inspected": 0,
+          "partial": 48,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".safetensors",
-          48
-        ],
         [
           "(none)",
           2
@@ -170,7 +2202,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 16,
+        "static": 24,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -193,109 +2225,2060 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 61,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
-        "files": 61,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 61,
+        "files": 13,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 13,
+        "completed": 13,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 10,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 10,
+        "completed": 10,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": true,
+        "files": 2,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 2,
+        "completed": 2,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 13,
+          "items": 13,
+          "files": 13,
+          "started": 0,
+          "completed": 13,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 10,
+          "items": 10,
+          "files": 10,
+          "started": 0,
+          "completed": 10,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "bandit": {
+          "eligible": 2,
+          "items": 2,
+          "files": 2,
+          "started": 0,
+          "completed": 2,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "OMLX.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "model.safetensors.index.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "omlx/install_omlx_solar_open2_patch.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "omlx/solar_open2_tool_parser.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "solar_open2.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/TensorFold/Solar-Open2-250B-MLX-6bit",
+        "target_id": "https://huggingface.co/TensorFold/Solar-Open2-250B-MLX-6bit",
+        "ref": "6a1361adde0410a46d484fdf61830cff44be8a66",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/TensorFold/Solar-Open2-250B-MLX-6bit",
+        "ref": "6a1361adde0410a46d484fdf61830cff44be8a66",
+        "commit": "6a1361adde0410a46d484fdf61830cff44be8a66",
+        "subject_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 251442,
+        "bytes_eligible": 135496727614,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 251442
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 61,
+          "inspected": 61,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 10,
+          "inspected": 10,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 48,
+          "inspected": 48,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 48,
+          "inspected": 0,
+          "partial": 48,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "completed",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "external-endpoint@tokenizer.json:1#16",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17",
+            "weight-metadata-unavailable@model-00033-of-00048.safetensors:0#0",
+            "weight-metadata-unavailable@model-00034-of-00048.safetensors:0#1",
+            "weight-metadata-unavailable@model-00035-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00036-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00037-of-00048.safetensors:0#4",
+            "weight-metadata-unavailable@model-00038-of-00048.safetensors:0#5",
+            "weight-metadata-unavailable@model-00039-of-00048.safetensors:0#6",
+            "weight-metadata-unavailable@model-00040-of-00048.safetensors:0#7",
+            "weight-metadata-unavailable@model-00041-of-00048.safetensors:0#8",
+            "weight-metadata-unavailable@model-00042-of-00048.safetensors:0#9",
+            "weight-metadata-unavailable@model-00043-of-00048.safetensors:0#10",
+            "weight-metadata-unavailable@model-00044-of-00048.safetensors:0#11",
+            "weight-metadata-unavailable@model-00045-of-00048.safetensors:0#12",
+            "weight-metadata-unavailable@model-00046-of-00048.safetensors:0#13",
+            "weight-metadata-unavailable@model-00047-of-00048.safetensors:0#14",
+            "weight-metadata-unavailable@model-00048-of-00048.safetensors:0#15"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:34:06Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "external-endpoint@tokenizer.json:1#16",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17",
+            "weight-metadata-unavailable@model-00033-of-00048.safetensors:0#0",
+            "weight-metadata-unavailable@model-00034-of-00048.safetensors:0#1",
+            "weight-metadata-unavailable@model-00035-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00036-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00037-of-00048.safetensors:0#4",
+            "weight-metadata-unavailable@model-00038-of-00048.safetensors:0#5",
+            "weight-metadata-unavailable@model-00039-of-00048.safetensors:0#6",
+            "weight-metadata-unavailable@model-00040-of-00048.safetensors:0#7",
+            "weight-metadata-unavailable@model-00041-of-00048.safetensors:0#8",
+            "weight-metadata-unavailable@model-00042-of-00048.safetensors:0#9",
+            "weight-metadata-unavailable@model-00043-of-00048.safetensors:0#10",
+            "weight-metadata-unavailable@model-00044-of-00048.safetensors:0#11",
+            "weight-metadata-unavailable@model-00045-of-00048.safetensors:0#12",
+            "weight-metadata-unavailable@model-00046-of-00048.safetensors:0#13",
+            "weight-metadata-unavailable@model-00047-of-00048.safetensors:0#14",
+            "weight-metadata-unavailable@model-00048-of-00048.safetensors:0#15"
+          ],
+          "missing_checks": [
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:34:06Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "external-endpoint@tokenizer.json:1#16",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17",
+            "weight-metadata-unavailable@model-00033-of-00048.safetensors:0#0",
+            "weight-metadata-unavailable@model-00034-of-00048.safetensors:0#1",
+            "weight-metadata-unavailable@model-00035-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00036-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00037-of-00048.safetensors:0#4",
+            "weight-metadata-unavailable@model-00038-of-00048.safetensors:0#5",
+            "weight-metadata-unavailable@model-00039-of-00048.safetensors:0#6",
+            "weight-metadata-unavailable@model-00040-of-00048.safetensors:0#7",
+            "weight-metadata-unavailable@model-00041-of-00048.safetensors:0#8",
+            "weight-metadata-unavailable@model-00042-of-00048.safetensors:0#9",
+            "weight-metadata-unavailable@model-00043-of-00048.safetensors:0#10",
+            "weight-metadata-unavailable@model-00044-of-00048.safetensors:0#11",
+            "weight-metadata-unavailable@model-00045-of-00048.safetensors:0#12",
+            "weight-metadata-unavailable@model-00046-of-00048.safetensors:0#13",
+            "weight-metadata-unavailable@model-00047-of-00048.safetensors:0#14",
+            "weight-metadata-unavailable@model-00048-of-00048.safetensors:0#15"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:34:06Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "external-endpoint@tokenizer.json:1#16",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17",
+            "weight-metadata-unavailable@model-00033-of-00048.safetensors:0#0",
+            "weight-metadata-unavailable@model-00034-of-00048.safetensors:0#1",
+            "weight-metadata-unavailable@model-00035-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00036-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00037-of-00048.safetensors:0#4",
+            "weight-metadata-unavailable@model-00038-of-00048.safetensors:0#5",
+            "weight-metadata-unavailable@model-00039-of-00048.safetensors:0#6",
+            "weight-metadata-unavailable@model-00040-of-00048.safetensors:0#7",
+            "weight-metadata-unavailable@model-00041-of-00048.safetensors:0#8",
+            "weight-metadata-unavailable@model-00042-of-00048.safetensors:0#9",
+            "weight-metadata-unavailable@model-00043-of-00048.safetensors:0#10",
+            "weight-metadata-unavailable@model-00044-of-00048.safetensors:0#11",
+            "weight-metadata-unavailable@model-00045-of-00048.safetensors:0#12",
+            "weight-metadata-unavailable@model-00046-of-00048.safetensors:0#13",
+            "weight-metadata-unavailable@model-00047-of-00048.safetensors:0#14",
+            "weight-metadata-unavailable@model-00048-of-00048.safetensors:0#15"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:34:06Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "external-endpoint@tokenizer.json:1#16",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17",
+            "weight-metadata-unavailable@model-00033-of-00048.safetensors:0#0",
+            "weight-metadata-unavailable@model-00034-of-00048.safetensors:0#1",
+            "weight-metadata-unavailable@model-00035-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00036-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00037-of-00048.safetensors:0#4",
+            "weight-metadata-unavailable@model-00038-of-00048.safetensors:0#5",
+            "weight-metadata-unavailable@model-00039-of-00048.safetensors:0#6",
+            "weight-metadata-unavailable@model-00040-of-00048.safetensors:0#7",
+            "weight-metadata-unavailable@model-00041-of-00048.safetensors:0#8",
+            "weight-metadata-unavailable@model-00042-of-00048.safetensors:0#9",
+            "weight-metadata-unavailable@model-00043-of-00048.safetensors:0#10",
+            "weight-metadata-unavailable@model-00044-of-00048.safetensors:0#11",
+            "weight-metadata-unavailable@model-00045-of-00048.safetensors:0#12",
+            "weight-metadata-unavailable@model-00046-of-00048.safetensors:0#13",
+            "weight-metadata-unavailable@model-00047-of-00048.safetensors:0#14",
+            "weight-metadata-unavailable@model-00048-of-00048.safetensors:0#15"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:34:06Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REQUIRED_CHECK_FAILED",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "external-endpoint@tokenizer.json:1#16",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17",
+            "weight-metadata-unavailable@model-00033-of-00048.safetensors:0#0",
+            "weight-metadata-unavailable@model-00034-of-00048.safetensors:0#1",
+            "weight-metadata-unavailable@model-00035-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00036-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00037-of-00048.safetensors:0#4",
+            "weight-metadata-unavailable@model-00038-of-00048.safetensors:0#5",
+            "weight-metadata-unavailable@model-00039-of-00048.safetensors:0#6",
+            "weight-metadata-unavailable@model-00040-of-00048.safetensors:0#7",
+            "weight-metadata-unavailable@model-00041-of-00048.safetensors:0#8",
+            "weight-metadata-unavailable@model-00042-of-00048.safetensors:0#9",
+            "weight-metadata-unavailable@model-00043-of-00048.safetensors:0#10",
+            "weight-metadata-unavailable@model-00044-of-00048.safetensors:0#11",
+            "weight-metadata-unavailable@model-00045-of-00048.safetensors:0#12",
+            "weight-metadata-unavailable@model-00046-of-00048.safetensors:0#13",
+            "weight-metadata-unavailable@model-00047-of-00048.safetensors:0#14",
+            "weight-metadata-unavailable@model-00048-of-00048.safetensors:0#15"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:34:06Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "model-00033-of-00048.safetensors: safetensors header unreadable"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#19",
+            "external-endpoint@tokenizer.json:1#16",
+            "privacy-doc@(repo):0#18",
+            "referrer-policy@(repo):0#17",
+            "weight-metadata-unavailable@model-00033-of-00048.safetensors:0#0",
+            "weight-metadata-unavailable@model-00034-of-00048.safetensors:0#1",
+            "weight-metadata-unavailable@model-00035-of-00048.safetensors:0#2",
+            "weight-metadata-unavailable@model-00036-of-00048.safetensors:0#3",
+            "weight-metadata-unavailable@model-00037-of-00048.safetensors:0#4",
+            "weight-metadata-unavailable@model-00038-of-00048.safetensors:0#5",
+            "weight-metadata-unavailable@model-00039-of-00048.safetensors:0#6",
+            "weight-metadata-unavailable@model-00040-of-00048.safetensors:0#7",
+            "weight-metadata-unavailable@model-00041-of-00048.safetensors:0#8",
+            "weight-metadata-unavailable@model-00042-of-00048.safetensors:0#9",
+            "weight-metadata-unavailable@model-00043-of-00048.safetensors:0#10",
+            "weight-metadata-unavailable@model-00044-of-00048.safetensors:0#11",
+            "weight-metadata-unavailable@model-00045-of-00048.safetensors:0#12",
+            "weight-metadata-unavailable@model-00046-of-00048.safetensors:0#13",
+            "weight-metadata-unavailable@model-00047-of-00048.safetensors:0#14",
+            "weight-metadata-unavailable@model-00048-of-00048.safetensors:0#15"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:6a1361adde0410a46d484fdf61830cff44be8a66",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T06:34:06Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:34:06Z",
+      "age_seconds": 0.0,
+      "revision": "6a1361adde0410a46d484fdf61830cff44be8a66",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 58.5,
+      "elapsed_seconds": 58.6874,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "TensorFold/Solar-Open2-250B-MLX-6bit",
     "scanned_sha": "6a1361adde0410a46d484fdf61830cff44be8a66",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -314,10 +4297,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00009-of-00048.safetensors",
+      "file": "model-00033-of-00048.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:6f7eac7141a0\u2026 size 4216905630",
+      "snippet": "oid sha256:59fbed739186\u2026 size 4216905691",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -326,10 +4309,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00010-of-00048.safetensors",
+      "file": "model-00034-of-00048.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:1ffc8dc9938b\u2026 size 4216905605",
+      "snippet": "oid sha256:bb623a9f4f65\u2026 size 4216905679",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -338,10 +4321,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "model-00011-of-00048.safetensors",
+      "file": "model-00035-of-00048.safetensors",
       "line": 0,
       "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:a35c74be8d56\u2026 size 4216905765",
+      "snippet": "oid sha256:096fd0342cda\u2026 size 4216905687",
       "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
@@ -350,11 +4333,155 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "(many files)",
+      "file": "model-00036-of-00048.safetensors",
       "line": 0,
-      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected x40 total",
-      "snippet": "model-00012-of-00048.safetensors, model-00013-of-00048.safetensors, model-00014-of-00048.safetensors, ...",
-      "meaning": "37 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:e6631557e3ee\u2026 size 4193474151",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00037-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:102ce8348220\u2026 size 4216905757",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00038-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:7c9b35dfecd5\u2026 size 4216905805",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00039-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:07e2c308ace0\u2026 size 4216905681",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00040-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:47febfed2c4a\u2026 size 4193474123",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00041-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:509bfb4926ff\u2026 size 4216905697",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00042-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:bcb398baff34\u2026 size 4216905697",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00043-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:7151e7328d4a\u2026 size 4216905699",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00044-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:8699c7c7c31e\u2026 size 4193474135",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00045-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:fa1d94787c00\u2026 size 4216905685",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00046-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:13682eb1c2dc\u2026 size 4216905709",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00047-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:b58929d9eacf\u2026 size 4216905791",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model-00048-of-00048.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:591378041043\u2026 size 4759187744",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -449,70 +4576,21 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "safetensors-header",
-      "file": "model-00004-of-00048.safetensors",
+      "file": "(many files)",
       "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "37 tensor(s), metadata keys: format; 4406 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model-00005-of-00048.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "55 tensor(s), metadata keys: format; 6496 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model-00006-of-00048.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "55 tensor(s), metadata keys: format; 6462 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model-00007-of-00048.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "55 tensor(s), metadata keys: format; 6488 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model-00008-of-00048.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "37 tensor(s), metadata keys: format; 4400 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "title": "safetensors-header: JSON header inspected x32 total",
+      "snippet": "model-00004-of-00048.safetensors, model-00005-of-00048.safetensors, model-00006-of-00048.safetensors, ...",
+      "meaning": "29 more files with the same finding (full list in --json raw_findings_count).",
       "evidence": "static",
       "owner": "unowned"
     }
   ],
   "raw_findings_count": 52,
   "notes": [
-    "gitleaks skipped 8 sparse file(s) over 1 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

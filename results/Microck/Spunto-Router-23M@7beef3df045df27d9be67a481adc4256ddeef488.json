@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -7,7 +7,7 @@
     "high": 0,
     "medium": 0,
     "low": 6,
-    "info": 6
+    "info": 5
   },
   "meta": {
     "target": "https://huggingface.co/Microck/Spunto-Router-23M",
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 24,
-    "seconds": 37.9,
-    "scanned_at": "2026-12-17T12:16:09Z",
+    "seconds": 55.1,
+    "scanned_at": "2026-12-21T06:14:03Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 3.9,
+        "seconds": 15.2,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 11,
-        "seconds": 23.5,
+        "findings": 10,
+        "seconds": 26.0,
         "ok": false,
         "files": 24,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.9,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
         "medium": 0,
         "low": 6,
-        "info": 6
+        "info": 5
       }
     },
     "capabilities": {
@@ -676,7 +699,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 12,
+        "static": 11,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -724,8 +747,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -747,8 +770,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -770,8 +793,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -813,8 +836,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -856,8 +879,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -879,8 +902,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -902,8 +925,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -925,8 +948,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -948,8 +971,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 22,
-          "per-file alarm": 2
+          "deadline or skipped phase": 23,
+          "per-file alarm": 1
         },
         "ok": false
       },
@@ -1051,8 +1074,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1071,8 +1094,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1091,8 +1114,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1111,8 +1134,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1131,8 +1154,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1151,8 +1174,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1171,8 +1194,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1191,8 +1214,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1211,8 +1234,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 22,
-            "per-file alarm": 2
+            "deadline or skipped phase": 23,
+            "per-file alarm": 1
           },
           "status": "partial"
         },
@@ -1371,7 +1394,7 @@
           "check": "Code reads secrets/credentials near a network call",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "Code reads secrets/credentials near a network call",
@@ -1515,7 +1538,7 @@
           "check": "Download-and-execute",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "Download-and-execute",
@@ -1659,7 +1682,7 @@
           "check": "cookie-flags",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "cookie-flags",
@@ -1803,7 +1826,7 @@
           "check": "gha-curl-pipe-shell",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "gha-curl-pipe-shell",
@@ -1947,7 +1970,7 @@
           "check": "gha-pwn-request",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "gha-pwn-request",
@@ -2091,7 +2114,7 @@
           "check": "gha-unpinned-action",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "gha-unpinned-action",
@@ -2235,7 +2258,7 @@
           "check": "import-time-network",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "import-time-network",
@@ -2379,7 +2402,7 @@
           "check": "pii-in-url",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "pii-in-url",
@@ -2625,7 +2648,7 @@
           "check": "third-party-script",
           "item_id": "shortlist-bundle/tokenizer.json",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "third-party-script",
@@ -2743,7 +2766,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -2851,7 +2874,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:09Z",
+            "evaluated_at": "2026-12-21T06:14:03Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2897,7 +2920,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:09Z",
+            "evaluated_at": "2026-12-21T06:14:03Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2960,7 +2983,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:09Z",
+            "evaluated_at": "2026-12-21T06:14:03Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3022,7 +3045,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:09Z",
+            "evaluated_at": "2026-12-21T06:14:03Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3099,7 +3122,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:09Z",
+            "evaluated_at": "2026-12-21T06:14:03Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3164,7 +3187,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:09Z",
+            "evaluated_at": "2026-12-21T06:14:03Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3226,7 +3249,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:16:09Z",
+            "evaluated_at": "2026-12-21T06:14:03Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3344,11 +3367,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:14:03Z",
+      "age_seconds": 0.0,
+      "revision": "7beef3df045df27d9be67a481adc4256ddeef488",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 55.1,
+      "elapsed_seconds": 55.0958,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "Microck/Spunto-Router-23M",
     "scanned_sha": "7beef3df045df27d9be67a481adc4256ddeef488",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -3389,7 +3436,7 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "pii-postcode",
-      "file": "decision-bundle/tokenizer.json",
+      "file": "shortlist-bundle/tokenizer.json",
       "line": 10838,
       "title": "pii-postcode: 10690",
       "snippet": "\"postal\": 10690,",
@@ -3402,7 +3449,7 @@
       "tool": "privacy",
       "severity": "low",
       "rule": "pii-postcode",
-      "file": "decision-bundle/tokenizer.json",
+      "file": "shortlist-bundle/tokenizer.json",
       "line": 14249,
       "title": "pii-postcode: 14101",
       "snippet": "\"zip\": 14101,",
@@ -3499,18 +3546,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
-      "file": "shortlist-bundle/tokenizer.json",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
       "tool": "privacy",
       "severity": "info",
       "rule": "upload-surface",
@@ -3524,14 +3559,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 12,
+  "raw_findings_count": 11,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 2 slow file(s): decision-bundle/tokenizer.json, shortlist-bundle/tokenizer.json",
+    "agent-checks: per-file alarm skipped 1 slow file(s): decision-bundle/tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

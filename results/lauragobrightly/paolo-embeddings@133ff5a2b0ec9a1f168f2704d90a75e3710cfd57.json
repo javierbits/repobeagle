@@ -1,12 +1,12 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 5 high, 0 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 5 high, 0 medium, 0 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 5,
     "medium": 0,
-    "low": 2,
+    "low": 0,
     "info": 3
   },
   "meta": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 11,
-    "seconds": 37.4,
-    "scanned_at": "2026-12-17T12:24:41Z",
+    "seconds": 46.7,
+    "scanned_at": "2026-12-21T07:08:54Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 11.7,
+        "seconds": 15.4,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 10,
-        "seconds": 10.3,
+        "findings": 8,
+        "seconds": 10.8,
         "ok": false,
         "files": 11,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 3.2,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,12 +69,34 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 5,
         "medium": 0,
-        "low": 2,
+        "low": 0,
         "info": 3
       }
     },
@@ -595,7 +618,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 10,
+        "static": 8,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -605,17 +628,6 @@
       "required": null,
       "sufficient": true
     },
-    "privacy_summary": {
-      "trackers": {
-        "devtool": [
-          "Scarf package analytics"
-        ]
-      },
-      "transparency": [
-        "no privacy policy file"
-      ]
-    },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -1844,7 +1856,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -1936,10 +1948,7 @@
             "PARTIAL_SCOPE",
             "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [
-            "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "resource-budget"
           ],
@@ -1956,7 +1965,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:41Z",
+            "evaluated_at": "2026-12-21T07:08:54Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1984,10 +1993,7 @@
             "PARTIAL_SCOPE",
             "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [
-            "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "constrained-handoff",
             "entry-point",
@@ -2006,7 +2012,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:41Z",
+            "evaluated_at": "2026-12-21T07:08:54Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2052,10 +2058,7 @@
             "PARTIAL_SCOPE",
             "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [
-            "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "container-supported",
             "extract-plan",
@@ -2073,7 +2076,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:41Z",
+            "evaluated_at": "2026-12-21T07:08:54Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2113,10 +2116,7 @@
             "PARTIAL_SCOPE",
             "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [
-            "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "bounded-inputs",
             "disposable-state",
@@ -2139,7 +2139,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:41Z",
+            "evaluated_at": "2026-12-21T07:08:54Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2197,10 +2197,7 @@
             "PARTIAL_SCOPE",
             "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [
-            "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "bytes-verified",
             "hooks-resolved",
@@ -2220,7 +2217,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:41Z",
+            "evaluated_at": "2026-12-21T07:08:54Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2266,10 +2263,7 @@
             "PARTIAL_SCOPE",
             "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [
-            "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "digest-reconciliation",
             "loader-config",
@@ -2289,7 +2283,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:41Z",
+            "evaluated_at": "2026-12-21T07:08:54Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2335,10 +2329,7 @@
             "PARTIAL_SCOPE",
             "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [
-            "privacy-doc@(repo):0#6",
-            "telemetry-devtool@tokenizer.json:19142#5"
-          ],
+          "decisive_evidence_ids": [],
           "missing_checks": [
             "editor-surface",
             "verified-snapshot"
@@ -2355,7 +2346,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:41Z",
+            "evaluated_at": "2026-12-21T07:08:54Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2473,24 +2464,39 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:08:54Z",
+      "age_seconds": 0.0,
+      "revision": "133ff5a2b0ec9a1f168f2704d90a75e3710cfd57",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 46.7,
+      "elapsed_seconds": 46.6999,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "lauragobrightly/paolo-embeddings",
     "scanned_sha": "133ff5a2b0ec9a1f168f2704d90a75e3710cfd57",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
-  "privacy_summary": {
-    "trackers": {
-      "devtool": [
-        "Scarf package analytics"
-      ]
-    },
-    "transparency": [
-      "no privacy policy file"
-    ]
-  },
+  "privacy_summary": {},
   "ai_review": null,
   "findings": [
     {
@@ -2554,32 +2560,6 @@
       "owner": "unowned"
     },
     {
-      "tool": "telemetry",
-      "severity": "low",
-      "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19142,
-      "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
-      "evidence": "static",
-      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "privacy-doc",
-      "file": "(repo)",
-      "line": 0,
-      "title": "privacy-doc: no privacy policy file",
-      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
-      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
-      "evidence": "static",
-      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
-      "owner": "unowned"
-    },
-    {
       "tool": "agent-checks",
       "severity": "info",
       "rule": "safetensors-header",
@@ -2616,14 +2596,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 10,
+  "raw_findings_count": 8,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

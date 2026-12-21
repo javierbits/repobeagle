@@ -1,0 +1,6133 @@
+{
+  "version": "1.207.0",
+  "verdict": "YELLOW",
+  "why": "No critical issues; 2 high, 8 medium, 8 low findings worth a look",
+  "counts": {
+    "critical": 0,
+    "high": 2,
+    "medium": 8,
+    "low": 8,
+    "info": 13
+  },
+  "meta": {
+    "target": "https://huggingface.co/litert-community/LFM3-Omni-2B-LiteRT",
+    "ref": "e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+    "commit": "e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+    "origin": "https://huggingface.co/litert-community/LFM3-Omni-2B-LiteRT",
+    "resolved_revision": "e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+    "artifact_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+    "manifest_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "mode": "docker (--network none, read-only)",
+    "profile": "balanced",
+    "files": 39,
+    "seconds": 49.0,
+    "scanned_at": "2026-12-21T07:08:56Z",
+    "tools": {
+      "semgrep": {
+        "findings": 0,
+        "seconds": 16.3,
+        "ok": true,
+        "status": "completed",
+        "version": "1.189.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 4,
+        "seconds": 2.4,
+        "ok": true,
+        "status": "completed",
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 24,
+        "seconds": 5.3,
+        "ok": true,
+        "files": 39,
+        "status": "completed"
+      },
+      "osv-scanner": {
+        "findings": 2,
+        "seconds": 5.2,
+        "ok": true,
+        "version": "2.7.0"
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "complete": true,
+    "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 2,
+        "medium": 8,
+        "low": 8,
+        "info": 13
+      }
+    },
+    "capabilities": {
+      "files": 39,
+      "network": [
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 35,
+          "count": 16,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 4,
+          "count": 13,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "commons.wikimedia.org",
+          "file": "fixtures/README.md",
+          "line": 7,
+          "count": 6,
+          "doc": true,
+          "test": true,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "developers.google.com",
+          "file": "README.md",
+          "line": 275,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "upload.wikimedia.org",
+          "file": "fixtures/README.md",
+          "line": 10,
+          "count": 2,
+          "doc": true,
+          "test": true,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "git-lfs.github.com",
+          "file": "tokenizer.json",
+          "line": 1,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.apache.org",
+          "file": "fixtures/README.md",
+          "line": 15,
+          "count": 1,
+          "doc": true,
+          "test": true,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.reaganlibrary.gov",
+          "file": "fixtures/fixtures.json",
+          "line": 38,
+          "count": 1,
+          "doc": false,
+          "test": true,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+            "type": "artifact",
+            "label": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+            "attrs": {
+              "path": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+            "type": "artifact",
+            "label": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+            "attrs": {
+              "path": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LFM3-Omni-2B_int8.litertlm",
+            "type": "artifact",
+            "label": "LFM3-Omni-2B_int8.litertlm",
+            "attrs": {
+              "path": "LFM3-Omni-2B_int8.litertlm",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+            "type": "artifact",
+            "label": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+            "attrs": {
+              "path": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LFM3-Omni-2B_int8_ekv2048.litertlm",
+            "type": "artifact",
+            "label": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+            "attrs": {
+              "path": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LFM3-Omni-2B_int8_gpu.litertlm",
+            "type": "artifact",
+            "label": "LFM3-Omni-2B_int8_gpu.litertlm",
+            "attrs": {
+              "path": "LFM3-Omni-2B_int8_gpu.litertlm",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:LICENSE",
+            "type": "artifact",
+            "label": "LICENSE",
+            "attrs": {
+              "path": "LICENSE",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:examples/run_omni.py",
+            "type": "artifact",
+            "label": "examples/run_omni.py",
+            "attrs": {
+              "path": "examples/run_omni.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:fixtures/README.md",
+            "type": "artifact",
+            "label": "fixtures/README.md",
+            "attrs": {
+              "path": "fixtures/README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:fixtures/fixtures.json",
+            "type": "artifact",
+            "label": "fixtures/fixtures.json",
+            "attrs": {
+              "path": "fixtures/fixtures.json",
+              "scope": "test",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:fixtures/media/A1.wav",
+            "type": "artifact",
+            "label": "fixtures/media/A1.wav",
+            "attrs": {
+              "path": "fixtures/media/A1.wav",
+              "scope": "test",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:fixtures/media/A3.wav",
+            "type": "artifact",
+            "label": "fixtures/media/A3.wav",
+            "attrs": {
+              "path": "fixtures/media/A3.wav",
+              "scope": "test",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:litertlm_manifest.json",
+            "type": "artifact",
+            "label": "litertlm_manifest.json",
+            "attrs": {
+              "path": "litertlm_manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:requirements.txt",
+            "type": "artifact",
+            "label": "requirements.txt",
+            "attrs": {
+              "path": "requirements.txt",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:runner/contract.json",
+            "type": "artifact",
+            "label": "runner/contract.json",
+            "attrs": {
+              "path": "runner/contract.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:runner/litertlm_header.py",
+            "type": "artifact",
+            "label": "runner/litertlm_header.py",
+            "attrs": {
+              "path": "runner/litertlm_header.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runner/lm_graph.py",
+            "type": "artifact",
+            "label": "runner/lm_graph.py",
+            "attrs": {
+              "path": "runner/lm_graph.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runner/prompt.py",
+            "type": "artifact",
+            "label": "runner/prompt.py",
+            "attrs": {
+              "path": "runner/prompt.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:runner/speech.py",
+            "type": "artifact",
+            "label": "runner/speech.py",
+            "attrs": {
+              "path": "runner/speech.py",
+              "scope": "code",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:speech/codec_window_f32.npy",
+            "type": "artifact",
+            "label": "speech/codec_window_f32.npy",
+            "attrs": {
+              "path": "speech/codec_window_f32.npy",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+            "type": "artifact",
+            "label": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+            "attrs": {
+              "path": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+            "type": "artifact",
+            "label": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+            "attrs": {
+              "path": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:speech/lfm3_omni_depth_pass_cpu.tflite",
+            "type": "artifact",
+            "label": "speech/lfm3_omni_depth_pass_cpu.tflite",
+            "attrs": {
+              "path": "speech/lfm3_omni_depth_pass_cpu.tflite",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+            "type": "artifact",
+            "label": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+            "attrs": {
+              "path": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+            "type": "artifact",
+            "label": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+            "attrs": {
+              "path": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:speech/lfm3_omni_depth_proj_cpu.tflite",
+            "type": "artifact",
+            "label": "speech/lfm3_omni_depth_proj_cpu.tflite",
+            "attrs": {
+              "path": "speech/lfm3_omni_depth_proj_cpu.tflite",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:speech/lfm3_omni_frame_embed_fp32.tflite",
+            "type": "artifact",
+            "label": "speech/lfm3_omni_frame_embed_fp32.tflite",
+            "attrs": {
+              "path": "speech/lfm3_omni_frame_embed_fp32.tflite",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "entry:script:examples/run_omni.py",
+            "type": "entry_point",
+            "label": "examples/run_omni.py",
+            "attrs": {
+              "kind": "script"
+            }
+          },
+          {
+            "id": "external:commons.wikimedia.org",
+            "type": "external_destination",
+            "label": "commons.wikimedia.org",
+            "attrs": {
+              "value": "commons.wikimedia.org"
+            }
+          },
+          {
+            "id": "external:developers.google.com",
+            "type": "external_destination",
+            "label": "developers.google.com",
+            "attrs": {
+              "value": "developers.google.com"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "external:upload.wikimedia.org",
+            "type": "external_destination",
+            "label": "upload.wikimedia.org",
+            "attrs": {
+              "value": "upload.wikimedia.org"
+            }
+          },
+          {
+            "id": "external:www.apache.org",
+            "type": "external_destination",
+            "label": "www.apache.org",
+            "attrs": {
+              "value": "www.apache.org"
+            }
+          },
+          {
+            "id": "external:www.reaganlibrary.gov",
+            "type": "external_destination",
+            "label": "www.reaganlibrary.gov",
+            "attrs": {
+              "value": "www.reaganlibrary.gov"
+            }
+          },
+          {
+            "id": "interpreter:python",
+            "type": "interpreter",
+            "label": "python",
+            "attrs": {}
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "package:external:ai_edge_litert",
+            "type": "package",
+            "label": "ai_edge_litert",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:ai_edge_litert.compiled_model",
+            "type": "package",
+            "label": "ai_edge_litert.compiled_model",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:ai_edge_litert.hardware_accelerator",
+            "type": "package",
+            "label": "ai_edge_litert.hardware_accelerator",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:ai_edge_litert.options",
+            "type": "package",
+            "label": "ai_edge_litert.options",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:argparse",
+            "type": "package",
+            "label": "argparse",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:collections",
+            "type": "package",
+            "label": "collections",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:hashlib",
+            "type": "package",
+            "label": "hashlib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:importlib.util",
+            "type": "package",
+            "label": "importlib.util",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:json",
+            "type": "package",
+            "label": "json",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:litert_lm",
+            "type": "package",
+            "label": "litert_lm",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:numpy",
+            "type": "package",
+            "label": "numpy",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:os",
+            "type": "package",
+            "label": "os",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:pathlib",
+            "type": "package",
+            "label": "pathlib",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:re",
+            "type": "package",
+            "label": "re",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:shutil",
+            "type": "package",
+            "label": "shutil",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:stat",
+            "type": "package",
+            "label": "stat",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:struct",
+            "type": "package",
+            "label": "struct",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:sys",
+            "type": "package",
+            "label": "sys",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:time",
+            "type": "package",
+            "label": "time",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:tokenizers",
+            "type": "package",
+            "label": "tokenizers",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:urllib.request",
+            "type": "package",
+            "label": "urllib.request",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "package:external:wave",
+            "type": "package",
+            "label": "wave",
+            "attrs": {
+              "external": true
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LFM3-Omni-2B_int8.litertlm",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LFM3-Omni-2B_int8.litertlm",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LFM3-Omni-2B_int8_ekv2048.litertlm",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:LFM3-Omni-2B_int8_gpu.litertlm",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "LFM3-Omni-2B_int8_gpu.litertlm",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:developers.google.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 275
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 109
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 123
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 139
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 275
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 279
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 283
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 306
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 350
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 351
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 352
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 35
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 143
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 25
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 27
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 4
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 304
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 305
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 306
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "README.md",
+              "line": 55
+            },
+            "confidence": "low",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:ai_edge_litert",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 218
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:argparse",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 26
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:hashlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 27
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:importlib.util",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 28
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 29
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:litert_lm",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 160
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 143
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 149
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 190
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:os",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 30
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 31
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:re",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 32
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:struct",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 33
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:sys",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 34
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:time",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 35
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:tokenizers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 191
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:urllib.request",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 36
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "package:external:wave",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 37
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 133
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 280
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 312
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 52
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 88
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:examples/run_omni.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 97
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:commons.wikimedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 7
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:commons.wikimedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 8
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:commons.wikimedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 9
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 11
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 7
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 8
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 9
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:upload.wikimedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 10
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/README.md",
+            "dst": "external:www.apache.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/README.md",
+              "line": 15
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:commons.wikimedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 13
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:commons.wikimedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 21
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:commons.wikimedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 29
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 17
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 25
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 41
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 9
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:upload.wikimedia.org",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 37
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "external:www.reaganlibrary.gov",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 38
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/fixtures.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "fixtures/fixtures.json",
+              "line": 131
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/media/A1.wav",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/media/A1.wav",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:fixtures/media/A3.wav",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "fixtures/media/A3.wav",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:litertlm_manifest.json",
+            "dst": "external:developers.google.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "litertlm_manifest.json",
+              "line": 485
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:litertlm_manifest.json",
+            "dst": "external:developers.google.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "litertlm_manifest.json",
+              "line": 551
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:litertlm_manifest.json",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "litertlm_manifest.json",
+              "line": 198
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:litertlm_manifest.json",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "litertlm_manifest.json",
+              "line": 198
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/contract.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/contract.json",
+              "line": 198
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/contract.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/contract.json",
+              "line": 202
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/contract.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/contract.json",
+              "line": 203
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/contract.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/contract.json",
+              "line": 205
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/contract.json",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/contract.json",
+              "line": 97
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/litertlm_header.py",
+            "dst": "package:external:struct",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/litertlm_header.py",
+              "line": 8
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/litertlm_header.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runner/litertlm_header.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/litertlm_header.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/litertlm_header.py",
+              "line": 124
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/litertlm_header.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/litertlm_header.py",
+              "line": 75
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:ai_edge_litert.compiled_model",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 57
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:ai_edge_litert.hardware_accelerator",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 48
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:ai_edge_litert.options",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 49
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:importlib.util",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 31
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 39
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:os",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 32
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 33
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:shutil",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 34
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:stat",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 35
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:sys",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 36
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "package:external:time",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 37
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 229
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/lm_graph.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/lm_graph.py",
+              "line": 281
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/prompt.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/prompt.py",
+              "line": 18
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/prompt.py",
+            "dst": "package:external:tokenizers",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/prompt.py",
+              "line": 38
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/prompt.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runner/prompt.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/prompt.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/prompt.py",
+              "line": 34
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/prompt.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/prompt.py",
+              "line": 35
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/prompt.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/prompt.py",
+              "line": 54
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/prompt.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/prompt.py",
+              "line": 55
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "package:external:ai_edge_litert.compiled_model",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 48
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "package:external:ai_edge_litert.hardware_accelerator",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 49
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "package:external:collections",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 30
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "package:external:json",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 31
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "package:external:numpy",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 34
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 32
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 147
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 14
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 15
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 16
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 20
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 22
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 24
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 83
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:runner/speech.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "runner/speech.py",
+              "line": 84
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech/codec_window_f32.npy",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech/codec_window_f32.npy",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech/lfm3_omni_depth_pass_cpu.tflite",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech/lfm3_omni_depth_pass_cpu.tflite",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech/lfm3_omni_depth_proj_cpu.tflite",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech/lfm3_omni_depth_proj_cpu.tflite",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech/lfm3_omni_frame_embed_fp32.tflite",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech/lfm3_omni_frame_embed_fp32.tflite",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:script:examples/run_omni.py",
+            "dst": "artifact:examples/run_omni.py",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-script-entry",
+            "span": {
+              "file": "examples/run_omni.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [
+          "entry:script:examples/run_omni.py"
+        ],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:script:examples/run_omni.py",
+              "target": "resource:filesystem",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:script:examples/run_omni.py",
+                    "type": "entry_point",
+                    "label": "examples/run_omni.py",
+                    "attrs": {
+                      "kind": "script"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "artifact:examples/run_omni.py",
+                    "type": "artifact",
+                    "label": "examples/run_omni.py",
+                    "attrs": {
+                      "path": "examples/run_omni.py",
+                      "scope": "code",
+                      "lang": "python"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:script:examples/run_omni.py",
+                    "dst": "artifact:examples/run_omni.py",
+                    "type": "invokes",
+                    "evidence": "declared",
+                    "rule_id": "cap-script-entry",
+                    "span": {
+                      "file": "examples/run_omni.py",
+                      "line": 1
+                    },
+                    "confidence": "high",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "resource:filesystem",
+                    "type": "resource",
+                    "label": "filesystem",
+                    "attrs": {
+                      "value": "filesystem"
+                    }
+                  },
+                  "edge": {
+                    "src": "artifact:examples/run_omni.py",
+                    "dst": "resource:filesystem",
+                    "type": "writes",
+                    "evidence": "inferred",
+                    "rule_id": "cap-write",
+                    "span": {
+                      "file": "examples/run_omni.py",
+                      "line": 52
+                    },
+                    "confidence": "low",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gaps": [],
+        "totals": {
+          "nodes": 64,
+          "edges": 132,
+          "cycles": 0
+        }
+      },
+      "entry_points": [
+        "entry:script:examples/run_omni.py"
+      ],
+      "explanations": {
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:script:examples/run_omni.py",
+            "target": "resource:filesystem",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:script:examples/run_omni.py",
+                  "type": "entry_point",
+                  "label": "examples/run_omni.py",
+                  "attrs": {
+                    "kind": "script"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "artifact:examples/run_omni.py",
+                  "type": "artifact",
+                  "label": "examples/run_omni.py",
+                  "attrs": {
+                    "path": "examples/run_omni.py",
+                    "scope": "code",
+                    "lang": "python"
+                  }
+                },
+                "edge": {
+                  "src": "entry:script:examples/run_omni.py",
+                  "dst": "artifact:examples/run_omni.py",
+                  "type": "invokes",
+                  "evidence": "declared",
+                  "rule_id": "cap-script-entry",
+                  "span": {
+                    "file": "examples/run_omni.py",
+                    "line": 1
+                  },
+                  "confidence": "high",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              },
+              {
+                "node": {
+                  "id": "resource:filesystem",
+                  "type": "resource",
+                  "label": "filesystem",
+                  "attrs": {
+                    "value": "filesystem"
+                  }
+                },
+                "edge": {
+                  "src": "artifact:examples/run_omni.py",
+                  "dst": "resource:filesystem",
+                  "type": "writes",
+                  "evidence": "inferred",
+                  "rule_id": "cap-write",
+                  "span": {
+                    "file": "examples/run_omni.py",
+                    "line": 52
+                  },
+                  "confidence": "low",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "coverage": {
+      "files_total": 39,
+      "files_scanned": 12,
+      "bytes_total": 8641216,
+      "bytes_scanned": 150505,
+      "bytes_scanned_pct": 1.7,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 12
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 15,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 39,
+          "inspected": 39,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 12,
+          "inspected": 12,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 15,
+          "inspected": 15,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 15,
+          "inspected": 0,
+          "partial": 15,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "unscanned_extensions": [
+        [
+          ".litertlm",
+          6
+        ],
+        [
+          ".wav",
+          3
+        ],
+        [
+          "(none)",
+          2
+        ],
+        [
+          ".npy",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 5
+        },
+        "no_rules": {}
+      }
+    },
+    "evidence": {
+      "counts": {
+        "static": 29,
+        "manifest": 0,
+        "dependency": 2,
+        "api": 0,
+        "trace": 0
+      },
+      "strongest": "dependency",
+      "required": null,
+      "sufficient": true
+    },
+    "privacy_summary": {
+      "network": [
+        "developers.google.com",
+        "git-lfs.github.com",
+        "third-party requests with no Referrer-Policy",
+        "commons.wikimedia.org",
+        "github.com",
+        "huggingface.co",
+        "upload.wikimedia.org",
+        "www.reaganlibrary.gov"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 7 third-party host(s), 0 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "gguf-chat-template-command": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 39,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true,
+        "applicable": 39,
+        "completed": 39,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 12,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 12,
+        "completed": 12,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 1,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 1,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "partial",
+        "reasons": {
+          "guarddog: no python/npm package manifest at repo root (skipped)": 1
+        },
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": true,
+        "files": 5,
+        "hits": 4,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 5,
+        "completed": 5,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 39,
+          "items": 39,
+          "files": 39,
+          "started": 0,
+          "completed": 39,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 12,
+          "items": 12,
+          "files": 12,
+          "started": 0,
+          "completed": 12,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "guarddog": {
+          "eligible": 1,
+          "items": 1,
+          "files": 0,
+          "started": 0,
+          "completed": 0,
+          "partial": 0,
+          "skipped": 1,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {
+            "guarddog: no python/npm package manifest at repo root (skipped)": 1
+          },
+          "status": "partial"
+        },
+        "bandit": {
+          "eligible": 5,
+          "items": 5,
+          "files": 5,
+          "started": 0,
+          "completed": 5,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 4,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LFM3-Omni-2B_int8.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LFM3-Omni-2B_int8_gpu.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "examples/run_omni.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "fixtures/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "fixtures/fixtures.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "fixtures/media/A1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "fixtures/media/A3.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "fixtures/media/M1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "litertlm_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runner/contract.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runner/litertlm_header.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runner/lm_graph.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runner/prompt.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "runner/speech.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f12_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f1_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/LFM3-Omni-2B_depth_frame2_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/LFM3-Omni-2B_depth_step_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/LFM3-Omni-2B_frame_embed_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/codec_window_f32.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_depth_pass_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_depth_proj_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "speech/lfm3_omni_frame_embed_fp32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LFM3-Omni-2B_int8.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LFM3-Omni-2B_int8_gpu.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "examples/run_omni.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "fixtures/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "fixtures/fixtures.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "fixtures/media/A1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "fixtures/media/A3.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "fixtures/media/M1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "litertlm_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runner/contract.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runner/litertlm_header.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runner/lm_graph.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runner/prompt.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "runner/speech.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f12_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f1_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/LFM3-Omni-2B_depth_frame2_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/LFM3-Omni-2B_depth_step_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/LFM3-Omni-2B_frame_embed_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/codec_window_f32.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_depth_pass_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_depth_proj_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "speech/lfm3_omni_frame_embed_fp32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "examples/run_omni.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runner/litertlm_header.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runner/lm_graph.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runner/prompt.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "bandit",
+          "item_id": "runner/speech.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LFM3-Omni-2B_int8.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LFM3-Omni-2B_int8_gpu.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "examples/run_omni.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "fixtures/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "fixtures/fixtures.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "fixtures/media/A1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "fixtures/media/A3.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "fixtures/media/M1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "litertlm_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runner/contract.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runner/litertlm_header.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runner/lm_graph.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runner/prompt.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "runner/speech.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f12_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f1_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/LFM3-Omni-2B_depth_frame2_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/LFM3-Omni-2B_depth_step_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/LFM3-Omni-2B_frame_embed_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/codec_window_f32.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_depth_pass_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_depth_proj_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech/lfm3_omni_frame_embed_fp32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LFM3-Omni-2B_int8.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LFM3-Omni-2B_int8_gpu.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "examples/run_omni.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "fixtures/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "fixtures/fixtures.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "fixtures/media/A1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "fixtures/media/A3.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "fixtures/media/M1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "litertlm_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runner/contract.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runner/litertlm_header.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runner/lm_graph.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runner/prompt.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "runner/speech.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f12_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f1_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/LFM3-Omni-2B_depth_frame2_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/LFM3-Omni-2B_depth_step_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/LFM3-Omni-2B_frame_embed_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/codec_window_f32.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_depth_pass_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_depth_proj_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech/lfm3_omni_frame_embed_fp32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LFM3-Omni-2B_int8.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LFM3-Omni-2B_int8_gpu.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "examples/run_omni.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "fixtures/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "fixtures/fixtures.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "fixtures/media/A1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "fixtures/media/A3.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "fixtures/media/M1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "litertlm_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runner/contract.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runner/litertlm_header.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runner/lm_graph.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runner/prompt.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "runner/speech.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f12_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f1_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/LFM3-Omni-2B_depth_frame2_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/LFM3-Omni-2B_depth_step_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/LFM3-Omni-2B_frame_embed_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/codec_window_f32.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_depth_pass_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_depth_proj_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech/lfm3_omni_frame_embed_fp32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "guarddog",
+          "item_id": "requirements.txt",
+          "state": "skipped",
+          "reason": "guarddog: no python/npm package manifest at repo root (skipped)"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LFM3-Omni-2B_int8.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LFM3-Omni-2B_int8_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LFM3-Omni-2B_int8_ekv2048.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LFM3-Omni-2B_int8_gpu.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "LICENSE",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "examples/run_omni.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "fixtures/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "fixtures/fixtures.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "fixtures/media/A1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "fixtures/media/A3.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "fixtures/media/M1.wav",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "litertlm_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runner/contract.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runner/litertlm_header.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runner/lm_graph.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runner/prompt.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "runner/speech.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f12_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/LFM3-Omni-2B_codec_decoder_f1_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/LFM3-Omni-2B_depth_frame2_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/LFM3-Omni-2B_depth_step_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/LFM3-Omni-2B_frame_embed_f32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/codec_window_f32.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_codec_decoder_f12_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_depth_pass_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_depth_proj_cpu.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "speech/lfm3_omni_frame_embed_fp32.tflite",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "examples/run_omni.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "fixtures/README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "fixtures/fixtures.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "litertlm_manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "requirements.txt",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runner/contract.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runner/litertlm_header.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runner/lm_graph.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runner/prompt.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "runner/speech.py",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LFM3-Omni-2B_Google_Tensor_G6.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LFM3-Omni-2B_Qualcomm_SM8850.litertlm",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "LFM3-Omni-2B_int8.litertlm",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {
+        "cookie-flags": 39,
+        "pii-in-url": 39,
+        "third-party-script": 35
+      },
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/litert-community/LFM3-Omni-2B-LiteRT",
+        "target_id": "https://huggingface.co/litert-community/LFM3-Omni-2B-LiteRT",
+        "ref": "e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/litert-community/LFM3-Omni-2B-LiteRT",
+        "ref": "e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+        "commit": "e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+        "subject_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 150505,
+        "bytes_eligible": 8641216,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 150505
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 39,
+          "inspected": 39,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 12,
+          "inspected": 12,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 15,
+          "inspected": 15,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 15,
+          "inspected": 0,
+          "partial": 15,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "completed",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runner/lm_graph.py:94#12",
+            "Bandit B105@examples/run_omni.py:296#10",
+            "Bandit B105@examples/run_omni.py:361#11",
+            "Bandit B310@examples/run_omni.py:312#2",
+            "Coverage-low@(repo):0#17",
+            "external-endpoint@litertlm_manifest.json:485#13",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#16",
+            "referrer-policy@(repo):0#15",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite:0#3",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite:0#4",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_cpu.tflite:0#5",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite:0#6",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite:0#7",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_cpu.tflite:0#8",
+            "weight-metadata-unavailable@speech/lfm3_omni_frame_embed_fp32.tflite:0#9"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:08:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runner/lm_graph.py:94#12",
+            "Bandit B105@examples/run_omni.py:296#10",
+            "Bandit B105@examples/run_omni.py:361#11",
+            "Bandit B310@examples/run_omni.py:312#2",
+            "Coverage-low@(repo):0#17",
+            "external-endpoint@litertlm_manifest.json:485#13",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#16",
+            "referrer-policy@(repo):0#15",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite:0#3",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite:0#4",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_cpu.tflite:0#5",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite:0#6",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite:0#7",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_cpu.tflite:0#8",
+            "weight-metadata-unavailable@speech/lfm3_omni_frame_embed_fp32.tflite:0#9"
+          ],
+          "missing_checks": [
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:08:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runner/lm_graph.py:94#12",
+            "Bandit B105@examples/run_omni.py:296#10",
+            "Bandit B105@examples/run_omni.py:361#11",
+            "Bandit B310@examples/run_omni.py:312#2",
+            "Coverage-low@(repo):0#17",
+            "external-endpoint@litertlm_manifest.json:485#13",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#16",
+            "referrer-policy@(repo):0#15",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite:0#3",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite:0#4",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_cpu.tflite:0#5",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite:0#6",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite:0#7",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_cpu.tflite:0#8",
+            "weight-metadata-unavailable@speech/lfm3_omni_frame_embed_fp32.tflite:0#9"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:08:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runner/lm_graph.py:94#12",
+            "Bandit B105@examples/run_omni.py:296#10",
+            "Bandit B105@examples/run_omni.py:361#11",
+            "Bandit B310@examples/run_omni.py:312#2",
+            "Coverage-low@(repo):0#17",
+            "external-endpoint@litertlm_manifest.json:485#13",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#16",
+            "referrer-policy@(repo):0#15",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite:0#3",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite:0#4",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_cpu.tflite:0#5",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite:0#6",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite:0#7",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_cpu.tflite:0#8",
+            "weight-metadata-unavailable@speech/lfm3_omni_frame_embed_fp32.tflite:0#9"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:08:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runner/lm_graph.py:94#12",
+            "Bandit B105@examples/run_omni.py:296#10",
+            "Bandit B105@examples/run_omni.py:361#11",
+            "Bandit B310@examples/run_omni.py:312#2",
+            "Coverage-low@(repo):0#17",
+            "external-endpoint@litertlm_manifest.json:485#13",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#16",
+            "referrer-policy@(repo):0#15",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite:0#3",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite:0#4",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_cpu.tflite:0#5",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite:0#6",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite:0#7",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_cpu.tflite:0#8",
+            "weight-metadata-unavailable@speech/lfm3_omni_frame_embed_fp32.tflite:0#9"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:08:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runner/lm_graph.py:94#12",
+            "Bandit B105@examples/run_omni.py:296#10",
+            "Bandit B105@examples/run_omni.py:361#11",
+            "Bandit B310@examples/run_omni.py:312#2",
+            "Coverage-low@(repo):0#17",
+            "external-endpoint@litertlm_manifest.json:485#13",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#16",
+            "referrer-policy@(repo):0#15",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite:0#3",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite:0#4",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_cpu.tflite:0#5",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite:0#6",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite:0#7",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_cpu.tflite:0#8",
+            "weight-metadata-unavailable@speech/lfm3_omni_frame_embed_fp32.tflite:0#9"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:08:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "structural-inspection",
+              "status": "partial",
+              "reason": "LFM3-Omni-2B_codec_decoder_f12_f32.tflite: unknown parser unavailable"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Bandit B101@runner/lm_graph.py:94#12",
+            "Bandit B105@examples/run_omni.py:296#10",
+            "Bandit B105@examples/run_omni.py:361#11",
+            "Bandit B310@examples/run_omni.py:312#2",
+            "Coverage-low@(repo):0#17",
+            "external-endpoint@litertlm_manifest.json:485#13",
+            "external-endpoint@tokenizer.json:1#14",
+            "privacy-doc@(repo):0#16",
+            "referrer-policy@(repo):0#15",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite:0#3",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite:0#4",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_pass_cpu.tflite:0#5",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite:0#6",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite:0#7",
+            "weight-metadata-unavailable@speech/lfm3_omni_depth_proj_cpu.tflite:0#8",
+            "weight-metadata-unavailable@speech/lfm3_omni_frame_embed_fp32.tflite:0#9"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:08:56Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:08:56Z",
+      "age_seconds": 0.0,
+      "revision": "e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 49.0,
+      "elapsed_seconds": 49.0171,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
+    "scanned_repo": "litert-community/LFM3-Omni-2B-LiteRT",
+    "scanned_sha": "e3ca0c6411bd63e5ee8ca0fcfe1ac8d4e2689905",
+    "index": {
+      "name": "repobeagle",
+      "version": "1.207.0",
+      "mode": "huggingface"
+    }
+  },
+  "privacy_summary": {
+    "network": [
+      "developers.google.com",
+      "git-lfs.github.com",
+      "third-party requests with no Referrer-Policy",
+      "commons.wikimedia.org",
+      "github.com",
+      "huggingface.co",
+      "upload.wikimedia.org",
+      "www.reaganlibrary.gov"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "osv-scanner",
+      "severity": "high",
+      "rule": "Vulnerable dependency",
+      "file": "requirements.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: httpcore2@2.9.1",
+      "snippet": "GHSA-7mj9-2mp8-4m2p, PYSEC-2026-3844",
+      "meaning": "2 known advisories (max CVSS 8.1); fixed in 2.10.0",
+      "evidence": "dependency",
+      "fixed_in": [
+        "2.10.0"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_depth": null,
+      "dependency_note": "package not found in the lockfile graph",
+      "owner": "unowned"
+    },
+    {
+      "tool": "osv-scanner",
+      "severity": "high",
+      "rule": "Vulnerable dependency",
+      "file": "requirements.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: httpx2@2.9.1",
+      "snippet": "GHSA-7mj9-2mp8-4m2p, GHSA-8xx6-hgc6-gc2m, GHSA-f2fp-rgf2-35cp, GHSA-h4x7-gw46-3wm6",
+      "meaning": "10 known advisories (max CVSS 8.1); fixed in 2.10.0, 2.11.0, 2.12.0",
+      "evidence": "dependency",
+      "fixed_in": [
+        "2.10.0",
+        "2.11.0",
+        "2.12.0"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_depth": null,
+      "dependency_note": "package not found in the lockfile graph",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "medium",
+      "rule": "Bandit B310",
+      "file": "examples/run_omni.py",
+      "line": 312,
+      "title": "Bandit B310: blacklist",
+      "snippet": "311 print(f\"fetching {name} ({m['bytes']:,} B) from {m['url']}\", file=sys.stderr) 312 with urllib.request.urlopen(m[\"url\"], timeout=120) as r, open(part, \"wb\")",
+      "meaning": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "evidence": "static",
+      "remediation": "allowlist the schemes passed to `urlopen`, or use `requests` with a fixed scheme",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "speech/lfm3_omni_depth_pass_Google_Tensor_G6.tflite",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:73bf0c9f8902\u2026 size 222000928",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "speech/lfm3_omni_depth_pass_Qualcomm_SM8850.tflite",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:3b193c60804f\u2026 size 111581024",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "speech/lfm3_omni_depth_pass_cpu.tflite",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:28201ca8ed56\u2026 size 84626384",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "speech/lfm3_omni_depth_proj_Google_Tensor_G6.tflite",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:70391939ad4e\u2026 size 53722560",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "speech/lfm3_omni_depth_proj_Qualcomm_SM8850.tflite",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:09dba8cca20f\u2026 size 25609600",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "speech/lfm3_omni_depth_proj_cpu.tflite",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:adc4b05711c0\u2026 size 25363904",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "speech/lfm3_omni_frame_embed_fp32.tflite",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:d2f3c116ca40\u2026 size 198281824",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "examples/run_omni.py",
+      "line": 296,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "295 return {\"pass\": w <= check[\"max\"], \"wer\": float(f\"{w:.4f}\"), \"max\": check[\"max\"]} 296 return {\"pass\": None} 297",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "examples/run_omni.py",
+      "line": 361,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "360 \"finished\": r[\"finished\"], \"gen_s\": float(f\"{r['gen_s']:.2f}\"), \"wav\": str(wav_path) if len(r[\"wav\"]) else None, 361 \"check\": fx[\"check\"], \"pass\": None} 362",
+      "meaning": "Possible hardcoded password: 'None'",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "runner/lm_graph.py",
+      "line": 94,
+      "title": "Bandit B101: assert_used",
+      "snippet": "93 sigs = list(self.model.get_signature_list()) 94 assert len(sigs) == 1, sigs 95 signature = sigs[0]",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "evidence": "static",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "litertlm_manifest.json",
+      "line": 485,
+      "title": "external-endpoint: developers.google.com",
+      "snippet": "\"Integrate in Android applications via LiteRT-LM (Backend.NPU) and com.google.ai.edge.litert:litert-npu-runtime-google-tensor (https://developers.google.com/edg",
+      "meaning": "Unknown third-party host developers.google.com: verify what it receives and whether it sets cookies/tracks. Seen 2 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "tokenizer.json",
+      "line": 1,
+      "title": "external-endpoint: git-lfs.github.com",
+      "snippet": "version https://git-lfs.github.com/spec/v1",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "evidence": "static",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "privacy-doc",
+      "file": "(repo)",
+      "line": 0,
+      "title": "privacy-doc: no privacy policy file",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "evidence": "static",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "low",
+      "rule": "Coverage-low",
+      "file": "(repo)",
+      "line": 0,
+      "title": "Coverage-low: only 1.7% of source bytes were inspected",
+      "snippet": "12/39 files",
+      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
+      "evidence": "static",
+      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_codec_decoder_f12_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_codec_decoder_f1_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_depth_frame2_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_depth_step_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/LFM3-Omni-2B_frame_embed_f32.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 1c00000054464c331400200004000800",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/lfm3_omni_codec_decoder_f12_Google_Tensor_G6.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 2800000054464c330000000000000000",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/lfm3_omni_codec_decoder_f12_Qualcomm_SM8850.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 2800000054464c330000000000000000",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "weight-metadata",
+      "file": "speech/lfm3_omni_codec_decoder_f12_cpu.tflite",
+      "line": 0,
+      "title": "weight-metadata: model-weight header sampled",
+      "snippet": ".tflite: TensorFlow Lite flatbuffer; 2000000054464c330000000014002000",
+      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "fixtures/fixtures.json",
+      "line": 13,
+      "title": "external-endpoint: commons.wikimedia.org",
+      "snippet": "\"provenance\": \"CC0 1.0 photograph from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg, by AdinaVoicu (via Pixab",
+      "meaning": "Unknown third-party host commons.wikimedia.org: test fixture URL. Seen 3 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "litertlm_manifest.json",
+      "line": 198,
+      "title": "external-endpoint: github.com",
+      "snippet": "\"Android GPU needs LiteRT-LM 0.19.0 or later: since 2026-12-09 this file's weights sit in TFLiteWeights sections at the end of the file (LiteRT's external weigh",
+      "meaning": "Network destination github.com (known platform/infrastructure).",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "litertlm_manifest.json",
+      "line": 198,
+      "title": "external-endpoint: huggingface.co",
+      "snippet": "\"Android GPU needs LiteRT-LM 0.19.0 or later: since 2026-12-09 this file's weights sit in TFLiteWeights sections at the end of the file (LiteRT's external weigh",
+      "meaning": "Network destination huggingface.co (known platform/infrastructure). Seen 5 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "fixtures/fixtures.json",
+      "line": 37,
+      "title": "external-endpoint: upload.wikimedia.org",
+      "snippet": "\"provenance\": \"19.44 s cut (229.32-248.76 s) of File:Ronald Reagan speaks on the Challenger Space Shuttle Disaster.ogg (https://upload.wikimedia.org/wikipedia/c",
+      "meaning": "Unknown third-party host upload.wikimedia.org: test fixture URL.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "fixtures/fixtures.json",
+      "line": 38,
+      "title": "external-endpoint: www.reaganlibrary.gov",
+      "snippet": "\"transcript\": \"https://www.reaganlibrary.gov/archives/speech/address-nation-explosion-space-shuttle-challenger\"",
+      "meaning": "Unknown third-party host www.reaganlibrary.gov: test fixture URL.",
+      "evidence": "static",
+      "owner": "unowned"
+    }
+  ],
+  "raw_findings_count": 31,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "evidence: strongest dependency",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
+  ],
+  "recommended_actions": [
+    "Read the listed findings before trusting it; most may be benign, but confirm each.",
+    "Install only in an isolated environment (container/VM/throwaway user) with no secrets present.",
+    "Don't let an AI agent auto-run its install steps or MCP servers without reviewing them."
+  ]
+}

@@ -1,12 +1,12 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 4 medium, 13 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 5 high, 4 medium, 14 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
-    "high": 1,
+    "high": 5,
     "medium": 4,
-    "low": 13,
+    "low": 14,
     "info": 7
   },
   "meta": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 55,
-    "seconds": 86.6,
-    "scanned_at": "2026-12-17T12:24:41Z",
+    "seconds": 78.3,
+    "scanned_at": "2026-12-21T07:04:56Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 14.6,
+        "seconds": 6.1,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -41,22 +41,23 @@
       },
       "bandit": {
         "findings": 12,
-        "seconds": 2.3,
+        "seconds": 1.9,
         "ok": true,
         "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 12,
-        "seconds": 39.4,
+        "findings": 13,
+        "seconds": 37.7,
         "ok": false,
         "files": 55,
         "status": "partial"
       },
       "osv-scanner": {
-        "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "findings": 4,
+        "seconds": 6.9,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -67,12 +68,34 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
-        "high": 1,
+        "high": 5,
         "medium": 4,
-        "low": 13,
+        "low": 14,
         "info": 7
       }
     },
@@ -32372,19 +32395,20 @@
     },
     "evidence": {
       "counts": {
-        "static": 25,
+        "static": 26,
         "manifest": 0,
-        "dependency": 0,
+        "dependency": 4,
         "api": 0,
         "trace": 0
       },
-      "strongest": "static",
+      "strongest": "dependency",
       "required": null,
       "sufficient": true
     },
     "privacy_summary": {
       "network": [
         "api.smartrecruiters.com",
+        "jobs.smartrecruiters.com",
         "third-party requests with no Referrer-Policy",
         "huggingface.co"
       ],
@@ -32395,7 +32419,7 @@
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 2 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 3 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -34617,7 +34641,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -34710,23 +34734,24 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Bandit B101@evaluate_runtime.py:30#7",
-            "Bandit B101@train_all_categories.py:156#9",
-            "Bandit B101@train_all_categories.py:163#10",
-            "Bandit B101@train_all_categories.py:82#8",
-            "Bandit B106@classifier.py:63#5",
-            "Bandit B310@collect_ats.py:29#1",
-            "Bandit B310@download_dataset.py:26#2",
-            "Bandit B310@download_dataset.py:41#3",
-            "Bandit B310@prepare_model.py:30#4",
-            "Bandit B311@collect_ats.py:78#6",
-            "Bandit B404@train_all_categories.py:7#11",
-            "Bandit B603@train_all_categories.py:124#12",
-            "Code reads .env@.gitignore:6#13",
-            "Coverage-low@(repo):0#17",
-            "external-endpoint@collect_ats.py:51#14",
-            "privacy-doc@(repo):0#16",
-            "referrer-policy@(repo):0#15"
+            "Bandit B101@evaluate_runtime.py:30#11",
+            "Bandit B101@train_all_categories.py:156#13",
+            "Bandit B101@train_all_categories.py:163#14",
+            "Bandit B101@train_all_categories.py:82#12",
+            "Bandit B106@classifier.py:63#9",
+            "Bandit B310@collect_ats.py:29#5",
+            "Bandit B310@download_dataset.py:26#6",
+            "Bandit B310@download_dataset.py:41#7",
+            "Bandit B310@prepare_model.py:30#8",
+            "Bandit B311@collect_ats.py:78#10",
+            "Bandit B404@train_all_categories.py:7#15",
+            "Bandit B603@train_all_categories.py:124#16",
+            "Code reads .env@.gitignore:6#17",
+            "Coverage-low@(repo):0#22",
+            "external-endpoint@collect_ats.py:51#18",
+            "external-endpoint@training/data_provenance.json:12#19",
+            "privacy-doc@(repo):0#21",
+            "referrer-policy@(repo):0#20"
           ],
           "missing_checks": [
             "resource-budget"
@@ -34744,7 +34769,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:41Z",
+            "evaluated_at": "2026-12-21T07:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -34773,30 +34798,30 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Bandit B101@evaluate_runtime.py:30#7",
-            "Bandit B101@train_all_categories.py:156#9",
-            "Bandit B101@train_all_categories.py:163#10",
-            "Bandit B101@train_all_categories.py:82#8",
-            "Bandit B106@classifier.py:63#5",
-            "Bandit B310@collect_ats.py:29#1",
-            "Bandit B310@download_dataset.py:26#2",
-            "Bandit B310@download_dataset.py:41#3",
-            "Bandit B310@prepare_model.py:30#4",
-            "Bandit B311@collect_ats.py:78#6",
-            "Bandit B404@train_all_categories.py:7#11",
-            "Bandit B603@train_all_categories.py:124#12",
-            "Code reads .env@.gitignore:6#13",
-            "Coverage-low@(repo):0#17",
-            "external-endpoint@collect_ats.py:51#14",
-            "privacy-doc@(repo):0#16",
-            "referrer-policy@(repo):0#15"
+            "Bandit B101@evaluate_runtime.py:30#11",
+            "Bandit B101@train_all_categories.py:156#13",
+            "Bandit B101@train_all_categories.py:163#14",
+            "Bandit B101@train_all_categories.py:82#12",
+            "Bandit B106@classifier.py:63#9",
+            "Bandit B310@collect_ats.py:29#5",
+            "Bandit B310@download_dataset.py:26#6",
+            "Bandit B310@download_dataset.py:41#7",
+            "Bandit B310@prepare_model.py:30#8",
+            "Bandit B311@collect_ats.py:78#10",
+            "Bandit B404@train_all_categories.py:7#15",
+            "Bandit B603@train_all_categories.py:124#16",
+            "Code reads .env@.gitignore:6#17",
+            "Coverage-low@(repo):0#22",
+            "external-endpoint@collect_ats.py:51#18",
+            "external-endpoint@training/data_provenance.json:12#19",
+            "privacy-doc@(repo):0#21",
+            "referrer-policy@(repo):0#20"
           ],
           "missing_checks": [
             "constrained-handoff",
-            "dependency-closure",
             "static-checks"
           ],
-          "next_step": "Provide the missing required evidence for execute: constrained-handoff, dependency-closure, static-checks.",
+          "next_step": "Provide the missing required evidence for execute: constrained-handoff, static-checks.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "subject_digest": "git-sha1:6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
           "required_environment": {
@@ -34808,7 +34833,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:42Z",
+            "evaluated_at": "2026-12-21T07:04:57Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -34819,12 +34844,6 @@
               "check": "constrained-handoff",
               "status": "missing",
               "reason": "constrained handoff unavailable"
-            },
-            {
-              "code": "CHECK_MISSING",
-              "check": "dependency-closure",
-              "status": "missing",
-              "reason": "dependency advisory evidence missing"
             },
             {
               "code": "CHECK_MISSING",
@@ -34849,23 +34868,24 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Bandit B101@evaluate_runtime.py:30#7",
-            "Bandit B101@train_all_categories.py:156#9",
-            "Bandit B101@train_all_categories.py:163#10",
-            "Bandit B101@train_all_categories.py:82#8",
-            "Bandit B106@classifier.py:63#5",
-            "Bandit B310@collect_ats.py:29#1",
-            "Bandit B310@download_dataset.py:26#2",
-            "Bandit B310@download_dataset.py:41#3",
-            "Bandit B310@prepare_model.py:30#4",
-            "Bandit B311@collect_ats.py:78#6",
-            "Bandit B404@train_all_categories.py:7#11",
-            "Bandit B603@train_all_categories.py:124#12",
-            "Code reads .env@.gitignore:6#13",
-            "Coverage-low@(repo):0#17",
-            "external-endpoint@collect_ats.py:51#14",
-            "privacy-doc@(repo):0#16",
-            "referrer-policy@(repo):0#15"
+            "Bandit B101@evaluate_runtime.py:30#11",
+            "Bandit B101@train_all_categories.py:156#13",
+            "Bandit B101@train_all_categories.py:163#14",
+            "Bandit B101@train_all_categories.py:82#12",
+            "Bandit B106@classifier.py:63#9",
+            "Bandit B310@collect_ats.py:29#5",
+            "Bandit B310@download_dataset.py:26#6",
+            "Bandit B310@download_dataset.py:41#7",
+            "Bandit B310@prepare_model.py:30#8",
+            "Bandit B311@collect_ats.py:78#10",
+            "Bandit B404@train_all_categories.py:7#15",
+            "Bandit B603@train_all_categories.py:124#16",
+            "Code reads .env@.gitignore:6#17",
+            "Coverage-low@(repo):0#22",
+            "external-endpoint@collect_ats.py:51#18",
+            "external-endpoint@training/data_provenance.json:12#19",
+            "privacy-doc@(repo):0#21",
+            "referrer-policy@(repo):0#20"
           ],
           "missing_checks": [
             "container-supported",
@@ -34884,7 +34904,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:42Z",
+            "evaluated_at": "2026-12-21T07:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -34925,23 +34945,24 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Bandit B101@evaluate_runtime.py:30#7",
-            "Bandit B101@train_all_categories.py:156#9",
-            "Bandit B101@train_all_categories.py:163#10",
-            "Bandit B101@train_all_categories.py:82#8",
-            "Bandit B106@classifier.py:63#5",
-            "Bandit B310@collect_ats.py:29#1",
-            "Bandit B310@download_dataset.py:26#2",
-            "Bandit B310@download_dataset.py:41#3",
-            "Bandit B310@prepare_model.py:30#4",
-            "Bandit B311@collect_ats.py:78#6",
-            "Bandit B404@train_all_categories.py:7#11",
-            "Bandit B603@train_all_categories.py:124#12",
-            "Code reads .env@.gitignore:6#13",
-            "Coverage-low@(repo):0#17",
-            "external-endpoint@collect_ats.py:51#14",
-            "privacy-doc@(repo):0#16",
-            "referrer-policy@(repo):0#15"
+            "Bandit B101@evaluate_runtime.py:30#11",
+            "Bandit B101@train_all_categories.py:156#13",
+            "Bandit B101@train_all_categories.py:163#14",
+            "Bandit B101@train_all_categories.py:82#12",
+            "Bandit B106@classifier.py:63#9",
+            "Bandit B310@collect_ats.py:29#5",
+            "Bandit B310@download_dataset.py:26#6",
+            "Bandit B310@download_dataset.py:41#7",
+            "Bandit B310@prepare_model.py:30#8",
+            "Bandit B311@collect_ats.py:78#10",
+            "Bandit B404@train_all_categories.py:7#15",
+            "Bandit B603@train_all_categories.py:124#16",
+            "Code reads .env@.gitignore:6#17",
+            "Coverage-low@(repo):0#22",
+            "external-endpoint@collect_ats.py:51#18",
+            "external-endpoint@training/data_provenance.json:12#19",
+            "privacy-doc@(repo):0#21",
+            "referrer-policy@(repo):0#20"
           ],
           "missing_checks": [
             "bounded-inputs",
@@ -34965,7 +34986,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:42Z",
+            "evaluated_at": "2026-12-21T07:04:57Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -35024,32 +35045,32 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Bandit B101@evaluate_runtime.py:30#7",
-            "Bandit B101@train_all_categories.py:156#9",
-            "Bandit B101@train_all_categories.py:163#10",
-            "Bandit B101@train_all_categories.py:82#8",
-            "Bandit B106@classifier.py:63#5",
-            "Bandit B310@collect_ats.py:29#1",
-            "Bandit B310@download_dataset.py:26#2",
-            "Bandit B310@download_dataset.py:41#3",
-            "Bandit B310@prepare_model.py:30#4",
-            "Bandit B311@collect_ats.py:78#6",
-            "Bandit B404@train_all_categories.py:7#11",
-            "Bandit B603@train_all_categories.py:124#12",
-            "Code reads .env@.gitignore:6#13",
-            "Coverage-low@(repo):0#17",
-            "external-endpoint@collect_ats.py:51#14",
-            "privacy-doc@(repo):0#16",
-            "referrer-policy@(repo):0#15"
+            "Bandit B101@evaluate_runtime.py:30#11",
+            "Bandit B101@train_all_categories.py:156#13",
+            "Bandit B101@train_all_categories.py:163#14",
+            "Bandit B101@train_all_categories.py:82#12",
+            "Bandit B106@classifier.py:63#9",
+            "Bandit B310@collect_ats.py:29#5",
+            "Bandit B310@download_dataset.py:26#6",
+            "Bandit B310@download_dataset.py:41#7",
+            "Bandit B310@prepare_model.py:30#8",
+            "Bandit B311@collect_ats.py:78#10",
+            "Bandit B404@train_all_categories.py:7#15",
+            "Bandit B603@train_all_categories.py:124#16",
+            "Code reads .env@.gitignore:6#17",
+            "Coverage-low@(repo):0#22",
+            "external-endpoint@collect_ats.py:51#18",
+            "external-endpoint@training/data_provenance.json:12#19",
+            "privacy-doc@(repo):0#21",
+            "referrer-policy@(repo):0#20"
           ],
           "missing_checks": [
             "bytes-verified",
-            "dependency-closure",
             "hooks-resolved",
             "offline-consumption",
             "static-scanners"
           ],
-          "next_step": "Provide the missing required evidence for install: bytes-verified, dependency-closure, hooks-resolved, offline-consumption, static-scanners.",
+          "next_step": "Provide the missing required evidence for install: bytes-verified, hooks-resolved, offline-consumption, static-scanners.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
           "subject_digest": "git-sha1:6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
           "required_environment": {
@@ -35062,7 +35083,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:42Z",
+            "evaluated_at": "2026-12-21T07:04:57Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -35073,12 +35094,6 @@
               "check": "bytes-verified",
               "status": "missing",
               "reason": "bytes not fully verified"
-            },
-            {
-              "code": "CHECK_MISSING",
-              "check": "dependency-closure",
-              "status": "missing",
-              "reason": "dependency advisory evidence missing"
             },
             {
               "code": "CHECK_MISSING",
@@ -35115,23 +35130,24 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Bandit B101@evaluate_runtime.py:30#7",
-            "Bandit B101@train_all_categories.py:156#9",
-            "Bandit B101@train_all_categories.py:163#10",
-            "Bandit B101@train_all_categories.py:82#8",
-            "Bandit B106@classifier.py:63#5",
-            "Bandit B310@collect_ats.py:29#1",
-            "Bandit B310@download_dataset.py:26#2",
-            "Bandit B310@download_dataset.py:41#3",
-            "Bandit B310@prepare_model.py:30#4",
-            "Bandit B311@collect_ats.py:78#6",
-            "Bandit B404@train_all_categories.py:7#11",
-            "Bandit B603@train_all_categories.py:124#12",
-            "Code reads .env@.gitignore:6#13",
-            "Coverage-low@(repo):0#17",
-            "external-endpoint@collect_ats.py:51#14",
-            "privacy-doc@(repo):0#16",
-            "referrer-policy@(repo):0#15"
+            "Bandit B101@evaluate_runtime.py:30#11",
+            "Bandit B101@train_all_categories.py:156#13",
+            "Bandit B101@train_all_categories.py:163#14",
+            "Bandit B101@train_all_categories.py:82#12",
+            "Bandit B106@classifier.py:63#9",
+            "Bandit B310@collect_ats.py:29#5",
+            "Bandit B310@download_dataset.py:26#6",
+            "Bandit B310@download_dataset.py:41#7",
+            "Bandit B310@prepare_model.py:30#8",
+            "Bandit B311@collect_ats.py:78#10",
+            "Bandit B404@train_all_categories.py:7#15",
+            "Bandit B603@train_all_categories.py:124#16",
+            "Code reads .env@.gitignore:6#17",
+            "Coverage-low@(repo):0#22",
+            "external-endpoint@collect_ats.py:51#18",
+            "external-endpoint@training/data_provenance.json:12#19",
+            "privacy-doc@(repo):0#21",
+            "referrer-policy@(repo):0#20"
           ],
           "missing_checks": [
             "digest-reconciliation",
@@ -35152,7 +35168,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:42Z",
+            "evaluated_at": "2026-12-21T07:04:57Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -35199,23 +35215,24 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Bandit B101@evaluate_runtime.py:30#7",
-            "Bandit B101@train_all_categories.py:156#9",
-            "Bandit B101@train_all_categories.py:163#10",
-            "Bandit B101@train_all_categories.py:82#8",
-            "Bandit B106@classifier.py:63#5",
-            "Bandit B310@collect_ats.py:29#1",
-            "Bandit B310@download_dataset.py:26#2",
-            "Bandit B310@download_dataset.py:41#3",
-            "Bandit B310@prepare_model.py:30#4",
-            "Bandit B311@collect_ats.py:78#6",
-            "Bandit B404@train_all_categories.py:7#11",
-            "Bandit B603@train_all_categories.py:124#12",
-            "Code reads .env@.gitignore:6#13",
-            "Coverage-low@(repo):0#17",
-            "external-endpoint@collect_ats.py:51#14",
-            "privacy-doc@(repo):0#16",
-            "referrer-policy@(repo):0#15"
+            "Bandit B101@evaluate_runtime.py:30#11",
+            "Bandit B101@train_all_categories.py:156#13",
+            "Bandit B101@train_all_categories.py:163#14",
+            "Bandit B101@train_all_categories.py:82#12",
+            "Bandit B106@classifier.py:63#9",
+            "Bandit B310@collect_ats.py:29#5",
+            "Bandit B310@download_dataset.py:26#6",
+            "Bandit B310@download_dataset.py:41#7",
+            "Bandit B310@prepare_model.py:30#8",
+            "Bandit B311@collect_ats.py:78#10",
+            "Bandit B404@train_all_categories.py:7#15",
+            "Bandit B603@train_all_categories.py:124#16",
+            "Code reads .env@.gitignore:6#17",
+            "Coverage-low@(repo):0#22",
+            "external-endpoint@collect_ats.py:51#18",
+            "external-endpoint@training/data_provenance.json:12#19",
+            "privacy-doc@(repo):0#21",
+            "referrer-policy@(repo):0#20"
           ],
           "missing_checks": [
             "editor-surface",
@@ -35233,7 +35250,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:42Z",
+            "evaluated_at": "2026-12-21T07:04:57Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -35351,17 +35368,42 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:04:56Z",
+      "age_seconds": 0.0,
+      "revision": "6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 78.3,
+      "elapsed_seconds": 78.4844,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "jobicy/job-category-classifier",
     "scanned_sha": "6bfaf47b6cfc38beaecb11a4dd021a035a854b5f",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
   "privacy_summary": {
     "network": [
       "api.smartrecruiters.com",
+      "jobs.smartrecruiters.com",
       "third-party requests with no Referrer-Policy",
       "huggingface.co"
     ],
@@ -35385,6 +35427,98 @@
       "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
       "evidence": "static",
       "remediation": "verify the package name against the registry before adding it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "osv-scanner",
+      "severity": "high",
+      "rule": "Vulnerable dependency",
+      "file": "requirements-training.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: httpcore2@2.9.1",
+      "snippet": "GHSA-7mj9-2mp8-4m2p, PYSEC-2026-3844",
+      "meaning": "2 known advisories (max CVSS 8.1); fixed in 2.10.0",
+      "evidence": "dependency",
+      "fixed_in": [
+        "2.10.0"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_path": [
+        "app",
+        "httpcore2"
+      ],
+      "dependency_depth": 1,
+      "dependency_source": "requirements-lock.txt",
+      "owner": "unowned"
+    },
+    {
+      "tool": "osv-scanner",
+      "severity": "high",
+      "rule": "Vulnerable dependency",
+      "file": "requirements.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: httpcore2@2.9.1",
+      "snippet": "GHSA-7mj9-2mp8-4m2p, PYSEC-2026-3844",
+      "meaning": "2 known advisories (max CVSS 8.1); fixed in 2.10.0",
+      "evidence": "dependency",
+      "fixed_in": [
+        "2.10.0"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_path": [
+        "app",
+        "httpcore2"
+      ],
+      "dependency_depth": 1,
+      "dependency_source": "requirements-lock.txt",
+      "owner": "unowned"
+    },
+    {
+      "tool": "osv-scanner",
+      "severity": "high",
+      "rule": "Vulnerable dependency",
+      "file": "requirements-training.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: httpx2@2.9.1",
+      "snippet": "GHSA-7mj9-2mp8-4m2p, GHSA-8xx6-hgc6-gc2m, GHSA-f2fp-rgf2-35cp, GHSA-h4x7-gw46-3wm6",
+      "meaning": "10 known advisories (max CVSS 8.1); fixed in 2.10.0, 2.11.0, 2.12.0",
+      "evidence": "dependency",
+      "fixed_in": [
+        "2.10.0",
+        "2.11.0",
+        "2.12.0"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_path": [
+        "app",
+        "httpx2"
+      ],
+      "dependency_depth": 1,
+      "dependency_source": "requirements-lock.txt",
+      "owner": "unowned"
+    },
+    {
+      "tool": "osv-scanner",
+      "severity": "high",
+      "rule": "Vulnerable dependency",
+      "file": "requirements.txt",
+      "line": 0,
+      "title": "Vulnerable dependency: httpx2@2.9.1",
+      "snippet": "GHSA-7mj9-2mp8-4m2p, GHSA-8xx6-hgc6-gc2m, GHSA-f2fp-rgf2-35cp, GHSA-h4x7-gw46-3wm6",
+      "meaning": "10 known advisories (max CVSS 8.1); fixed in 2.10.0, 2.11.0, 2.12.0",
+      "evidence": "dependency",
+      "fixed_in": [
+        "2.10.0",
+        "2.11.0",
+        "2.12.0"
+      ],
+      "remediation": "upgrade to a version past the advisory range",
+      "dependency_path": [
+        "app",
+        "httpx2"
+      ],
+      "dependency_depth": 1,
+      "dependency_source": "requirements-lock.txt",
       "owner": "unowned"
     },
     {
@@ -35563,7 +35697,19 @@
       "line": 51,
       "title": "external-endpoint: api.smartrecruiters.com",
       "snippet": "url = f\"https://api.smartrecruiters.com/v1/companies/{board}/postings?limit=100&offset={offset}\"",
-      "meaning": "Unknown third-party host api.smartrecruiters.com: verify what it receives and whether it sets cookies/tracks.",
+      "meaning": "Unknown third-party host api.smartrecruiters.com: verify what it receives and whether it sets cookies/tracks. Seen 1001 times.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "training/data_provenance.json",
+      "line": 12,
+      "title": "external-endpoint: jobs.smartrecruiters.com",
+      "snippet": "\"posting_url\": \"https://jobs.smartrecruiters.com/AccorHotel/7440 **** **** 5592-purchasing-supervisor-saudi-national-only-\",",
+      "meaning": "Unknown third-party host jobs.smartrecruiters.com: verify what it receives and whether it sets cookies/tracks. Seen 1000 times.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -35692,16 +35838,16 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 25,
+  "raw_findings_count": 30,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 3 slow file(s): training/base_split_manifest.json, training/data_provenance.json, training/test_predictions.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",
+    "evidence: strongest dependency",
     "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [

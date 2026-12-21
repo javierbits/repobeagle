@@ -1,13 +1,13 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
+  "why": "No critical issues; 0 high, 6 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
-    "low": 2,
-    "info": 9
+    "medium": 6,
+    "low": 3,
+    "info": 3
   },
   "meta": {
     "target": "https://huggingface.co/senapati484/all-MiniLM-L6-v2",
@@ -17,16 +17,16 @@
     "resolved_revision": "f2670714f155235e2131a75a585efee17c520022",
     "artifact_digest": "git-sha1:f2670714f155235e2131a75a585efee17c520022",
     "manifest_digest": "git-sha1:f2670714f155235e2131a75a585efee17c520022",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ f2670714f155235e2131a75a585efee17c520022 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f2670714f155235e2131a75a585efee17c520022 + sparse checkout (0 archives/binaries listed, not downloaded) + 2 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 15,
-    "seconds": 38.6,
-    "scanned_at": "2026-12-17T12:25:48Z",
+    "seconds": 30.9,
+    "scanned_at": "2026-12-21T07:16:16Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 11.3,
+        "seconds": 8.1,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 11,
-        "seconds": 12.2,
+        "findings": 12,
+        "seconds": 11.8,
         "ok": false,
         "files": 15,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.1,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 0,
-        "low": 2,
-        "info": 9
+        "medium": 6,
+        "low": 3,
+        "info": 3
       }
     },
     "capabilities": {
@@ -148,6 +171,66 @@
             }
           },
           {
+            "id": "artifact:onnx/model_fp16.onnx",
+            "type": "artifact",
+            "label": "onnx/model_fp16.onnx",
+            "attrs": {
+              "path": "onnx/model_fp16.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_int8.onnx",
+            "type": "artifact",
+            "label": "onnx/model_int8.onnx",
+            "attrs": {
+              "path": "onnx/model_int8.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_q4.onnx",
+            "type": "artifact",
+            "label": "onnx/model_q4.onnx",
+            "attrs": {
+              "path": "onnx/model_q4.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_q4f16.onnx",
+            "type": "artifact",
+            "label": "onnx/model_q4f16.onnx",
+            "attrs": {
+              "path": "onnx/model_q4f16.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_quantized.onnx",
+            "type": "artifact",
+            "label": "onnx/model_quantized.onnx",
+            "attrs": {
+              "path": "onnx/model_quantized.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_uint8.onnx",
+            "type": "artifact",
+            "label": "onnx/model_uint8.onnx",
+            "attrs": {
+              "path": "onnx/model_uint8.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
             "id": "artifact:special_tokens_map.json",
             "type": "artifact",
             "label": "special_tokens_map.json",
@@ -185,6 +268,14 @@
               "path": "vocab.txt",
               "scope": "doc",
               "lang": null
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
             }
           },
           {
@@ -271,6 +362,90 @@
             "resolution": "resolved"
           },
           {
+            "src": "artifact:onnx/model_fp16.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_fp16.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_int8.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_int8.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_q4.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_q4.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_q4f16.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_q4f16.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_quantized.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_quantized.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_uint8.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_uint8.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
             "src": "artifact:tokenizer.json",
             "dst": "action:downloads:download",
             "type": "downloads",
@@ -305,8 +480,8 @@
         "explanations": {},
         "gaps": [],
         "totals": {
-          "nodes": 11,
-          "edges": 6,
+          "nodes": 18,
+          "edges": 12,
           "cycles": 0
         }
       },
@@ -316,9 +491,9 @@
     "coverage": {
       "files_total": 15,
       "files_scanned": 6,
-      "bytes_total": 9336162,
+      "bytes_total": 3045504,
       "bytes_scanned": 946077,
-      "bytes_scanned_pct": 10.1,
+      "bytes_scanned_pct": 31.1,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -387,7 +562,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 11,
+        "static": 12,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -403,11 +578,14 @@
           "Scarf package analytics"
         ]
       },
+      "pii": [
+        "10690"
+      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 1 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -1823,7 +2001,7 @@
         "schema": "coverage",
         "schema_version": 1,
         "bytes_inspected": 946077,
-        "bytes_eligible": 9336162,
+        "bytes_eligible": 3045504,
         "ranges": [
           {
             "start": 0,
@@ -1894,7 +2072,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -1983,9 +2161,20 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE"
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "pii-postcode@tokenizer.json:10852#7",
+            "privacy-doc@(repo):0#8",
+            "telemetry-devtool@tokenizer.json:19144#6",
+            "weight-metadata-unavailable@onnx/model_fp16.onnx:0#0",
+            "weight-metadata-unavailable@onnx/model_int8.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_q4.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_q4f16.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_quantized.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_uint8.onnx:0#5"
+          ],
           "missing_checks": [
             "resource-budget"
           ],
@@ -2002,11 +2191,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:48Z",
+            "evaluated_at": "2026-12-21T07:16:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2027,9 +2216,20 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE"
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "pii-postcode@tokenizer.json:10852#7",
+            "privacy-doc@(repo):0#8",
+            "telemetry-devtool@tokenizer.json:19144#6",
+            "weight-metadata-unavailable@onnx/model_fp16.onnx:0#0",
+            "weight-metadata-unavailable@onnx/model_int8.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_q4.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_q4f16.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_quantized.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_uint8.onnx:0#5"
+          ],
           "missing_checks": [
             "constrained-handoff",
             "entry-point",
@@ -2048,11 +2248,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:48Z",
+            "evaluated_at": "2026-12-21T07:16:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2091,9 +2291,20 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE"
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "pii-postcode@tokenizer.json:10852#7",
+            "privacy-doc@(repo):0#8",
+            "telemetry-devtool@tokenizer.json:19144#6",
+            "weight-metadata-unavailable@onnx/model_fp16.onnx:0#0",
+            "weight-metadata-unavailable@onnx/model_int8.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_q4.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_q4f16.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_quantized.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_uint8.onnx:0#5"
+          ],
           "missing_checks": [
             "container-supported",
             "extract-plan",
@@ -2111,11 +2322,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:48Z",
+            "evaluated_at": "2026-12-21T07:16:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2148,9 +2359,20 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE"
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "pii-postcode@tokenizer.json:10852#7",
+            "privacy-doc@(repo):0#8",
+            "telemetry-devtool@tokenizer.json:19144#6",
+            "weight-metadata-unavailable@onnx/model_fp16.onnx:0#0",
+            "weight-metadata-unavailable@onnx/model_int8.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_q4.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_q4f16.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_quantized.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_uint8.onnx:0#5"
+          ],
           "missing_checks": [
             "bounded-inputs",
             "disposable-state",
@@ -2173,11 +2395,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:48Z",
+            "evaluated_at": "2026-12-21T07:16:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2228,9 +2450,20 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE"
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "pii-postcode@tokenizer.json:10852#7",
+            "privacy-doc@(repo):0#8",
+            "telemetry-devtool@tokenizer.json:19144#6",
+            "weight-metadata-unavailable@onnx/model_fp16.onnx:0#0",
+            "weight-metadata-unavailable@onnx/model_int8.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_q4.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_q4f16.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_quantized.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_uint8.onnx:0#5"
+          ],
           "missing_checks": [
             "bytes-verified",
             "hooks-resolved",
@@ -2250,11 +2483,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:48Z",
+            "evaluated_at": "2026-12-21T07:16:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2293,9 +2526,20 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE"
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "pii-postcode@tokenizer.json:10852#7",
+            "privacy-doc@(repo):0#8",
+            "telemetry-devtool@tokenizer.json:19144#6",
+            "weight-metadata-unavailable@onnx/model_fp16.onnx:0#0",
+            "weight-metadata-unavailable@onnx/model_int8.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_q4.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_q4f16.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_quantized.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_uint8.onnx:0#5"
+          ],
           "missing_checks": [
             "digest-reconciliation",
             "loader-config",
@@ -2315,11 +2559,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:48Z",
+            "evaluated_at": "2026-12-21T07:16:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2358,9 +2602,20 @@
           "outcome": "INSUFFICIENT",
           "reason_codes": [
             "CHECK_MISSING",
-            "PARTIAL_SCOPE"
+            "PARTIAL_SCOPE",
+            "REVIEW_REQUIRED"
           ],
-          "decisive_evidence_ids": [],
+          "decisive_evidence_ids": [
+            "pii-postcode@tokenizer.json:10852#7",
+            "privacy-doc@(repo):0#8",
+            "telemetry-devtool@tokenizer.json:19144#6",
+            "weight-metadata-unavailable@onnx/model_fp16.onnx:0#0",
+            "weight-metadata-unavailable@onnx/model_int8.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_q4.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_q4f16.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_quantized.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_uint8.onnx:0#5"
+          ],
           "missing_checks": [
             "editor-surface",
             "verified-snapshot"
@@ -2377,11 +2632,11 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:48Z",
+            "evaluated_at": "2026-12-21T07:16:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
-          "risk": "GREEN",
+          "risk": "YELLOW",
           "details": [
             {
               "code": "CHECK_MISSING",
@@ -2495,11 +2750,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:16:16Z",
+      "age_seconds": 0.0,
+      "revision": "f2670714f155235e2131a75a585efee17c520022",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 30.9,
+      "elapsed_seconds": 30.9369,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "senapati484/all-MiniLM-L6-v2",
     "scanned_sha": "f2670714f155235e2131a75a585efee17c520022",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -2509,12 +2788,87 @@
         "Scarf package analytics"
       ]
     },
+    "pii": [
+      "10690"
+    ],
     "transparency": [
       "no privacy policy file"
     ]
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_fp16.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:2cdb5e582918\u2026 size 45297825",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_int8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:afdb6f1a0e45\u2026 size 22972370",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_q4.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:ac0f98934560\u2026 size 54578772",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_q4f16.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:eb08a666c461\u2026 size 30018257",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_quantized.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:afdb6f1a0e45\u2026 size 22972370",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_uint8.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:57097fb267dc\u2026 size 22845806",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "telemetry",
       "severity": "low",
@@ -2526,6 +2880,19 @@
       "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19144. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 10852,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -2568,78 +2935,6 @@
     {
       "tool": "agent-checks",
       "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_fp16.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080612077079746f7263681a05322e30",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_int8.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0806120d6f6e6e782e7175616e74697a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_q4.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080612077079746f7263681a05322e30",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_q4f16.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080612077079746f7263681a05322e30",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_quantized.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0806120d6f6e6e782e7175616e74697a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_uint8.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0806120d6f6e6e782e7175616e74697a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
       "rule": "Slow-file",
       "file": "tokenizer.json",
       "line": 0,
@@ -2650,14 +2945,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 11,
+  "raw_findings_count": 12,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

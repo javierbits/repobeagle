@@ -1,12 +1,12 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 5 high, 2 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 5 high, 2 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 5,
     "medium": 2,
-    "low": 5,
+    "low": 3,
     "info": 8
   },
   "meta": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 31,
-    "seconds": 57.4,
-    "scanned_at": "2026-12-17T12:19:02Z",
+    "seconds": 59.6,
+    "scanned_at": "2026-12-21T06:35:19Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 14.9,
+        "seconds": 4.5,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 17,
-        "seconds": 29.2,
+        "findings": 15,
+        "seconds": 27.9,
         "ok": false,
         "files": 31,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 3.4,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,12 +69,34 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 5,
         "medium": 2,
-        "low": 5,
+        "low": 3,
         "info": 8
       }
     },
@@ -897,7 +920,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 20,
+        "static": 18,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -913,15 +936,11 @@
           "Scarf package analytics"
         ]
       },
-      "pii": [
-        "10690",
-        "14101"
-      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -3100,7 +3119,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -3193,12 +3212,10 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#11",
+            "Coverage-low@(repo):0#9",
             "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
             "Prebuilt binary/compiled artifact@training_args.bin:0#6",
-            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
-            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
-            "privacy-doc@(repo):0#10",
+            "privacy-doc@(repo):0#8",
             "telemetry-devtool@tokenizer.json:19142#7"
           ],
           "missing_checks": [
@@ -3217,7 +3234,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:19:02Z",
+            "evaluated_at": "2026-12-21T06:35:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3246,12 +3263,10 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#11",
+            "Coverage-low@(repo):0#9",
             "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
             "Prebuilt binary/compiled artifact@training_args.bin:0#6",
-            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
-            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
-            "privacy-doc@(repo):0#10",
+            "privacy-doc@(repo):0#8",
             "telemetry-devtool@tokenizer.json:19142#7"
           ],
           "missing_checks": [
@@ -3272,7 +3287,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:19:02Z",
+            "evaluated_at": "2026-12-21T06:35:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3319,12 +3334,10 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#11",
+            "Coverage-low@(repo):0#9",
             "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
             "Prebuilt binary/compiled artifact@training_args.bin:0#6",
-            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
-            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
-            "privacy-doc@(repo):0#10",
+            "privacy-doc@(repo):0#8",
             "telemetry-devtool@tokenizer.json:19142#7"
           ],
           "missing_checks": [
@@ -3344,7 +3357,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:19:02Z",
+            "evaluated_at": "2026-12-21T06:35:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3385,12 +3398,10 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#11",
+            "Coverage-low@(repo):0#9",
             "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
             "Prebuilt binary/compiled artifact@training_args.bin:0#6",
-            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
-            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
-            "privacy-doc@(repo):0#10",
+            "privacy-doc@(repo):0#8",
             "telemetry-devtool@tokenizer.json:19142#7"
           ],
           "missing_checks": [
@@ -3415,7 +3426,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:19:02Z",
+            "evaluated_at": "2026-12-21T06:35:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3474,12 +3485,10 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#11",
+            "Coverage-low@(repo):0#9",
             "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
             "Prebuilt binary/compiled artifact@training_args.bin:0#6",
-            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
-            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
-            "privacy-doc@(repo):0#10",
+            "privacy-doc@(repo):0#8",
             "telemetry-devtool@tokenizer.json:19142#7"
           ],
           "missing_checks": [
@@ -3501,7 +3510,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:19:02Z",
+            "evaluated_at": "2026-12-21T06:35:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3548,12 +3557,10 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#11",
+            "Coverage-low@(repo):0#9",
             "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
             "Prebuilt binary/compiled artifact@training_args.bin:0#6",
-            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
-            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
-            "privacy-doc@(repo):0#10",
+            "privacy-doc@(repo):0#8",
             "telemetry-devtool@tokenizer.json:19142#7"
           ],
           "missing_checks": [
@@ -3575,7 +3582,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:19:02Z",
+            "evaluated_at": "2026-12-21T06:35:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3622,12 +3629,10 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#11",
+            "Coverage-low@(repo):0#9",
             "Prebuilt binary/compiled artifact@checkpoint-279/training_args.bin:0#5",
             "Prebuilt binary/compiled artifact@training_args.bin:0#6",
-            "pii-postcode@checkpoint-279/tokenizer.json:10850#8",
-            "pii-postcode@checkpoint-279/tokenizer.json:14261#9",
-            "privacy-doc@(repo):0#10",
+            "privacy-doc@(repo):0#8",
             "telemetry-devtool@tokenizer.json:19142#7"
           ],
           "missing_checks": [
@@ -3646,7 +3651,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:19:02Z",
+            "evaluated_at": "2026-12-21T06:35:20Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3764,11 +3769,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:35:19Z",
+      "age_seconds": 0.0,
+      "revision": "912c3a647370c9fd05b087cec2e137fa21338ac5",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 59.6,
+      "elapsed_seconds": 59.9137,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "abubin12599/autotrain-6ixx1-wa2rt",
     "scanned_sha": "912c3a647370c9fd05b087cec2e137fa21338ac5",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -3778,10 +3807,6 @@
         "Scarf package analytics"
       ]
     },
-    "pii": [
-      "10690",
-      "14101"
-    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -3883,32 +3908,6 @@
       "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 4 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "checkpoint-279/tokenizer.json",
-      "line": 10850,
-      "title": "pii-postcode: 10690",
-      "snippet": "\"postal\": 10690,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
-      "owner": "unowned"
-    },
-    {
-      "tool": "privacy",
-      "severity": "low",
-      "rule": "pii-postcode",
-      "file": "checkpoint-279/tokenizer.json",
-      "line": 14261,
-      "title": "pii-postcode: 14101",
-      "snippet": "\"zip\": 14101,",
-      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
-      "evidence": "static",
-      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -4034,14 +4033,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 20,
+  "raw_findings_count": 18,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 2 slow file(s): tokenizer.json, checkpoint-279/tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

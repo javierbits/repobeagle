@@ -1,12 +1,12 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 2,
+    "low": 4,
     "info": 5
   },
   "meta": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 19,
-    "seconds": 70.0,
-    "scanned_at": "2026-12-17T12:24:25Z",
+    "seconds": 63.5,
+    "scanned_at": "2026-12-21T07:04:10Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 14.1,
+        "seconds": 12.7,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 7,
-        "seconds": 29.1,
+        "findings": 9,
+        "seconds": 26.8,
         "ok": false,
         "files": 19,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 2.1,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,12 +69,34 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 2,
+        "low": 4,
         "info": 5
       }
     },
@@ -499,7 +522,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 7,
+        "static": 9,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -515,11 +538,15 @@
           "Scarf package analytics"
         ]
       },
+      "pii": [
+        "10690",
+        "14101"
+      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -2222,7 +2249,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -2330,7 +2357,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:25Z",
+            "evaluated_at": "2026-12-21T07:04:10Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2376,7 +2403,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:25Z",
+            "evaluated_at": "2026-12-21T07:04:10Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2439,7 +2466,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:25Z",
+            "evaluated_at": "2026-12-21T07:04:10Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2501,7 +2528,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:25Z",
+            "evaluated_at": "2026-12-21T07:04:10Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2578,7 +2605,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:25Z",
+            "evaluated_at": "2026-12-21T07:04:10Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2643,7 +2670,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:25Z",
+            "evaluated_at": "2026-12-21T07:04:10Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2705,7 +2732,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:25Z",
+            "evaluated_at": "2026-12-21T07:04:10Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2823,11 +2850,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:04:10Z",
+      "age_seconds": 0.0,
+      "revision": "13b266a617039c16d924b49a56ae978dbd8727ff",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 63.5,
+      "elapsed_seconds": 63.5617,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "isuruwijesiri/all-MiniLM-L6-v2-code-search-512",
     "scanned_sha": "13b266a617039c16d924b49a56ae978dbd8727ff",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -2837,6 +2888,10 @@
         "Scarf package analytics"
       ]
     },
+    "pii": [
+      "10690",
+      "14101"
+    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -2854,6 +2909,32 @@
       "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 4 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "onnx/tokenizer.json",
+      "line": 10850,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "onnx/tokenizer.json",
+      "line": 14261,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
       "owner": "unowned"
     },
     {
@@ -2930,14 +3011,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 7,
+  "raw_findings_count": 9,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 2 slow file(s): tokenizer.json, onnx/tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

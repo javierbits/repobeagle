@@ -1,13 +1,13 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 3 medium, 3 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 11 medium, 5 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
-    "medium": 3,
-    "low": 3,
-    "info": 9
+    "medium": 11,
+    "low": 5,
+    "info": 2
   },
   "meta": {
     "target": "https://huggingface.co/BlackKakapo/cupidon-mini-ro",
@@ -17,16 +17,16 @@
     "resolved_revision": "f4387c654261ddf6eb57cc8bbc69cbf3c39baf23",
     "artifact_digest": "git-sha1:f4387c654261ddf6eb57cc8bbc69cbf3c39baf23",
     "manifest_digest": "git-sha1:f4387c654261ddf6eb57cc8bbc69cbf3c39baf23",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ f4387c654261ddf6eb57cc8bbc69cbf3c39baf23 + sparse checkout (1 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ f4387c654261ddf6eb57cc8bbc69cbf3c39baf23 + sparse checkout (1 archives/binaries listed, not downloaded)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 22,
-    "seconds": 49.2,
-    "scanned_at": "2026-12-17T12:15:31Z",
+    "seconds": 30.5,
+    "scanned_at": "2026-12-21T05:59:46Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 14.9,
+        "seconds": 9.2,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 13,
-        "seconds": 20.8,
+        "findings": 17,
+        "seconds": 13.1,
         "ok": false,
         "files": 22,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.1,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
-        "medium": 3,
-        "low": 3,
-        "info": 9
+        "medium": 11,
+        "low": 5,
+        "info": 2
       }
     },
     "capabilities": {
@@ -158,11 +181,91 @@
             }
           },
           {
+            "id": "artifact:model.safetensors",
+            "type": "artifact",
+            "label": "model.safetensors",
+            "attrs": {
+              "path": "model.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
             "id": "artifact:modules.json",
             "type": "artifact",
             "label": "modules.json",
             "attrs": {
               "path": "modules.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model.onnx",
+            "type": "artifact",
+            "label": "onnx/model.onnx",
+            "attrs": {
+              "path": "onnx/model.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_O1.onnx",
+            "type": "artifact",
+            "label": "onnx/model_O1.onnx",
+            "attrs": {
+              "path": "onnx/model_O1.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_O2.onnx",
+            "type": "artifact",
+            "label": "onnx/model_O2.onnx",
+            "attrs": {
+              "path": "onnx/model_O2.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_O3.onnx",
+            "type": "artifact",
+            "label": "onnx/model_O3.onnx",
+            "attrs": {
+              "path": "onnx/model_O3.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_O4.onnx",
+            "type": "artifact",
+            "label": "onnx/model_O4.onnx",
+            "attrs": {
+              "path": "onnx/model_O4.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_qint8_arm64.onnx",
+            "type": "artifact",
+            "label": "onnx/model_qint8_arm64.onnx",
+            "attrs": {
+              "path": "onnx/model_qint8_arm64.onnx",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:onnx/model_qint8_avx512.onnx",
+            "type": "artifact",
+            "label": "onnx/model_qint8_avx512.onnx",
+            "attrs": {
+              "path": "onnx/model_qint8_avx512.onnx",
               "scope": "code",
               "lang": null
             }
@@ -308,6 +411,118 @@
             },
             "confidence": "medium",
             "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:model.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "model.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_O1.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_O1.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_O2.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_O2.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_O3.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_O3.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_O4.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_O4.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_qint8_arm64.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_qint8_arm64.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:onnx/model_qint8_avx512.onnx",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "onnx/model_qint8_avx512.onnx",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
             "resolution": "resolved"
           },
           {
@@ -29885,8 +30100,8 @@
         "explanations": {},
         "gaps": [],
         "totals": {
-          "nodes": 19,
-          "edges": 2114,
+          "nodes": 27,
+          "edges": 2122,
           "cycles": 0
         }
       },
@@ -29896,9 +30111,9 @@
     "coverage": {
       "files_total": 22,
       "files_scanned": 11,
-      "bytes_total": 99355197,
+      "bytes_total": 1152037,
       "bytes_scanned": 1149188,
-      "bytes_scanned_pct": 1.2,
+      "bytes_scanned_pct": 99.8,
       "skipped": {
         "archive": 0,
         "binary": 0,
@@ -29967,7 +30182,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 15,
+        "static": 18,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -29983,11 +30198,19 @@
           "Scarf package analytics"
         ]
       },
+      "pii": [
+        "10690",
+        "14101"
+      ],
+      "uploads": [
+        "uploads accepted with no size cap found",
+        "file upload"
+      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -31757,7 +31980,7 @@
         "schema": "coverage",
         "schema_version": 1,
         "bytes_inspected": 1149188,
-        "bytes_eligible": 99355197,
+        "bytes_eligible": 1152037,
         "ranges": [
           {
             "start": 0,
@@ -31828,7 +32051,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -31921,12 +32144,22 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#5",
-            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#2",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@vocab.txt:18983#3",
-            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#0",
-            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#1"
+            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#10",
+            "pii-postcode@tokenizer.json:10850#12",
+            "pii-postcode@tokenizer.json:14261#13",
+            "privacy-doc@(repo):0#15",
+            "telemetry-devtool@tokenizer.json:19142#11",
+            "upload-limit@(repo):0#14",
+            "weight-metadata-unavailable@model.safetensors:0#0",
+            "weight-metadata-unavailable@onnx/model.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_O1.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_O2.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_O3.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_O4.onnx:0#5",
+            "weight-metadata-unavailable@onnx/model_qint8_arm64.onnx:0#6",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512.onnx:0#7",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#8",
+            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#9"
           ],
           "missing_checks": [
             "resource-budget"
@@ -31944,7 +32177,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:15:31Z",
+            "evaluated_at": "2026-12-21T05:59:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -31973,12 +32206,22 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#5",
-            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#2",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@vocab.txt:18983#3",
-            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#0",
-            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#1"
+            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#10",
+            "pii-postcode@tokenizer.json:10850#12",
+            "pii-postcode@tokenizer.json:14261#13",
+            "privacy-doc@(repo):0#15",
+            "telemetry-devtool@tokenizer.json:19142#11",
+            "upload-limit@(repo):0#14",
+            "weight-metadata-unavailable@model.safetensors:0#0",
+            "weight-metadata-unavailable@onnx/model.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_O1.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_O2.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_O3.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_O4.onnx:0#5",
+            "weight-metadata-unavailable@onnx/model_qint8_arm64.onnx:0#6",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512.onnx:0#7",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#8",
+            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#9"
           ],
           "missing_checks": [
             "constrained-handoff",
@@ -31998,7 +32241,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:15:31Z",
+            "evaluated_at": "2026-12-21T05:59:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -32045,12 +32288,22 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#5",
-            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#2",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@vocab.txt:18983#3",
-            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#0",
-            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#1"
+            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#10",
+            "pii-postcode@tokenizer.json:10850#12",
+            "pii-postcode@tokenizer.json:14261#13",
+            "privacy-doc@(repo):0#15",
+            "telemetry-devtool@tokenizer.json:19142#11",
+            "upload-limit@(repo):0#14",
+            "weight-metadata-unavailable@model.safetensors:0#0",
+            "weight-metadata-unavailable@onnx/model.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_O1.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_O2.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_O3.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_O4.onnx:0#5",
+            "weight-metadata-unavailable@onnx/model_qint8_arm64.onnx:0#6",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512.onnx:0#7",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#8",
+            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#9"
           ],
           "missing_checks": [
             "container-supported",
@@ -32069,7 +32322,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:15:31Z",
+            "evaluated_at": "2026-12-21T05:59:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -32110,12 +32363,22 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#5",
-            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#2",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@vocab.txt:18983#3",
-            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#0",
-            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#1"
+            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#10",
+            "pii-postcode@tokenizer.json:10850#12",
+            "pii-postcode@tokenizer.json:14261#13",
+            "privacy-doc@(repo):0#15",
+            "telemetry-devtool@tokenizer.json:19142#11",
+            "upload-limit@(repo):0#14",
+            "weight-metadata-unavailable@model.safetensors:0#0",
+            "weight-metadata-unavailable@onnx/model.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_O1.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_O2.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_O3.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_O4.onnx:0#5",
+            "weight-metadata-unavailable@onnx/model_qint8_arm64.onnx:0#6",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512.onnx:0#7",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#8",
+            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#9"
           ],
           "missing_checks": [
             "bounded-inputs",
@@ -32139,7 +32402,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:15:31Z",
+            "evaluated_at": "2026-12-21T05:59:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -32198,12 +32461,22 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#5",
-            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#2",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@vocab.txt:18983#3",
-            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#0",
-            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#1"
+            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#10",
+            "pii-postcode@tokenizer.json:10850#12",
+            "pii-postcode@tokenizer.json:14261#13",
+            "privacy-doc@(repo):0#15",
+            "telemetry-devtool@tokenizer.json:19142#11",
+            "upload-limit@(repo):0#14",
+            "weight-metadata-unavailable@model.safetensors:0#0",
+            "weight-metadata-unavailable@onnx/model.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_O1.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_O2.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_O3.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_O4.onnx:0#5",
+            "weight-metadata-unavailable@onnx/model_qint8_arm64.onnx:0#6",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512.onnx:0#7",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#8",
+            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#9"
           ],
           "missing_checks": [
             "bytes-verified",
@@ -32224,7 +32497,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:15:31Z",
+            "evaluated_at": "2026-12-21T05:59:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -32268,15 +32541,26 @@
           "reason_codes": [
             "CHECK_MISSING",
             "PARTIAL_SCOPE",
+            "REQUIRED_CHECK_FAILED",
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#5",
-            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#2",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@vocab.txt:18983#3",
-            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#0",
-            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#1"
+            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#10",
+            "pii-postcode@tokenizer.json:10850#12",
+            "pii-postcode@tokenizer.json:14261#13",
+            "privacy-doc@(repo):0#15",
+            "telemetry-devtool@tokenizer.json:19142#11",
+            "upload-limit@(repo):0#14",
+            "weight-metadata-unavailable@model.safetensors:0#0",
+            "weight-metadata-unavailable@onnx/model.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_O1.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_O2.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_O3.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_O4.onnx:0#5",
+            "weight-metadata-unavailable@onnx/model_qint8_arm64.onnx:0#6",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512.onnx:0#7",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#8",
+            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#9"
           ],
           "missing_checks": [
             "digest-reconciliation",
@@ -32297,7 +32581,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:15:31Z",
+            "evaluated_at": "2026-12-21T05:59:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -32322,10 +32606,9 @@
               "reason": "payload not fully verified"
             },
             {
-              "code": "CHECK_MISSING",
+              "code": "REQUIRED_CHECK_FAILED",
               "check": "structural-inspection",
-              "status": "partial",
-              "reason": "model.onnx: onnx-graph parser unavailable"
+              "reason": "model.safetensors: safetensors header unreadable"
             },
             {
               "code": "PARTIAL_SCOPE",
@@ -32344,12 +32627,22 @@
             "REVIEW_REQUIRED"
           ],
           "decisive_evidence_ids": [
-            "Coverage-low@(repo):0#5",
-            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#2",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@vocab.txt:18983#3",
-            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#0",
-            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#1"
+            "Prebuilt binary/compiled artifact@openvino/openvino_model.bin:0#10",
+            "pii-postcode@tokenizer.json:10850#12",
+            "pii-postcode@tokenizer.json:14261#13",
+            "privacy-doc@(repo):0#15",
+            "telemetry-devtool@tokenizer.json:19142#11",
+            "upload-limit@(repo):0#14",
+            "weight-metadata-unavailable@model.safetensors:0#0",
+            "weight-metadata-unavailable@onnx/model.onnx:0#1",
+            "weight-metadata-unavailable@onnx/model_O1.onnx:0#2",
+            "weight-metadata-unavailable@onnx/model_O2.onnx:0#3",
+            "weight-metadata-unavailable@onnx/model_O3.onnx:0#4",
+            "weight-metadata-unavailable@onnx/model_O4.onnx:0#5",
+            "weight-metadata-unavailable@onnx/model_qint8_arm64.onnx:0#6",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512.onnx:0#7",
+            "weight-metadata-unavailable@onnx/model_qint8_avx512_vnni.onnx:0#8",
+            "weight-metadata-unavailable@onnx/model_quint8_avx2.onnx:0#9"
           ],
           "missing_checks": [
             "editor-surface",
@@ -32367,7 +32660,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:15:31Z",
+            "evaluated_at": "2026-12-21T05:59:46Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -32485,11 +32778,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T05:59:46Z",
+      "age_seconds": 0.0,
+      "revision": "f4387c654261ddf6eb57cc8bbc69cbf3c39baf23",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 30.5,
+      "elapsed_seconds": 30.4655,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "BlackKakapo/cupidon-mini-ro",
     "scanned_sha": "f4387c654261ddf6eb57cc8bbc69cbf3c39baf23",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -32499,12 +32816,116 @@
         "Scarf package analytics"
       ]
     },
+    "pii": [
+      "10690",
+      "14101"
+    ],
+    "uploads": [
+      "uploads accepted with no size cap found",
+      "file upload"
+    ],
     "transparency": [
       "no privacy policy file"
     ]
   },
   "ai_review": null,
   "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "model.safetensors",
+      "line": 0,
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:52b9830b45a0\u2026 size 90864192",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:311c54b381f4\u2026 size 90405214",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_O1.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:d1eba938f69f\u2026 size 90360328",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_O2.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:85a2674cbc4b\u2026 size 90282308",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_O3.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:e88a7479e5a7\u2026 size 90282239",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_O4.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:0de817e89733\u2026 size 45154692",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_qint8_arm64.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:a09ed5a70da6\u2026 size 23026050",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "weight-metadata-unavailable",
+      "file": "onnx/model_qint8_avx512.onnx",
+      "line": 0,
+      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:a09ed5a70da6\u2026 size 23026050",
+      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
     {
       "tool": "agent-checks",
       "severity": "medium",
@@ -32545,13 +32966,52 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "vocab.txt",
-      "line": 18983,
+      "file": "tokenizer.json",
+      "line": 19142,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "scarf",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
+      "snippet": "\"scarf\": 18982,",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 10850,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "tokenizer.json",
+      "line": 14261,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "upload-limit",
+      "file": "(repo)",
+      "line": 0,
+      "title": "upload-limit: uploads accepted with no size cap found",
+      "snippet": "no max file/body size setting in the repo",
+      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -32569,115 +33029,6 @@
     },
     {
       "tool": "agent-checks",
-      "severity": "low",
-      "rule": "Coverage-low",
-      "file": "(repo)",
-      "line": 0,
-      "title": "Coverage-low: only 1.2% of source bytes were inspected",
-      "snippet": "11/22 files",
-      "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
-      "evidence": "static",
-      "remediation": "inspect the large or unsupported files manually; the verdict does not cover them",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "model.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "103 tensor(s), metadata keys: format; 11328 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080712077079746f7263681a05322e35",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_O1.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer pytorch); 080712077079746f7263681a05322e35",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_O2.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnxruntime.transformers); 080712186f6e6e7872756e74696d652e",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_O3.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnxruntime.transformers); 080712186f6e6e7872756e74696d652e",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_O4.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnxruntime.transformers); 080712186f6e6e7872756e74696d652e",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_qint8_arm64.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0807120d6f6e6e782e7175616e74697a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "onnx/model_qint8_avx512.onnx",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".onnx: ONNX protobuf (producer onnx.quantize); 0807120d6f6e6e782e7175616e74697a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
       "file": "tokenizer.json",
@@ -32687,16 +33038,28 @@
       "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "upload-surface",
+      "file": "tokenizer.json",
+      "line": 18245,
+      "title": "upload-surface: file upload",
+      "snippet": "\"formidable\": 18085,",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
+      "evidence": "static",
+      "remediation": "check where the uploaded file is stored and who can read it",
+      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 15,
+  "raw_findings_count": 18,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

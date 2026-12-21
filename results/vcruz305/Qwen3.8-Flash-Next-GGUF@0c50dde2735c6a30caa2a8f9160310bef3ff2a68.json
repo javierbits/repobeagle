@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "No critical issues; 4 high, 4 medium, 1 low findings worth a look",
   "counts": {
@@ -7,53 +7,58 @@
     "high": 4,
     "medium": 4,
     "low": 1,
-    "info": 8
+    "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/vcruz305/Qwen3.8-Flash-Next-GGUF",
     "ref": "0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
     "commit": "0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ 0c50dde2735c6a30caa2a8f9160310bef3ff2a68 + sparse checkout (0 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "origin": "https://huggingface.co/vcruz305/Qwen3.8-Flash-Next-GGUF",
+    "resolved_revision": "0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+    "artifact_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+    "manifest_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 0c50dde2735c6a30caa2a8f9160310bef3ff2a68 + sparse checkout (0 archives/binaries listed, not downloaded) + 4 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 38,
-    "seconds": 71.8,
-    "scanned_at": "2026-12-16T17:17:16Z",
+    "seconds": 87.6,
+    "scanned_at": "2026-12-21T07:26:17Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 2.8,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 2.9,
+        "seconds": 4.2,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 39,
-        "seconds": 1.6,
+        "seconds": 2.0,
         "ok": true,
-        "files": 38
+        "files": 38,
+        "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.2,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -64,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 4,
         "medium": 4,
         "low": 1,
-        "info": 8
+        "info": 4
       }
     },
     "capabilities": {
@@ -79,12 +106,1047 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
+            "type": "artifact",
+            "label": "MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
+            "attrs": {
+              "path": "MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
+            "type": "artifact",
+            "label": "MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
+            "attrs": {
+              "path": "MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:MTP/Qwen3.8-Flash-Next-MTP.gguf",
+            "type": "artifact",
+            "label": "MTP/Qwen3.8-Flash-Next-MTP.gguf",
+            "attrs": {
+              "path": "MTP/Qwen3.8-Flash-Next-MTP.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:PLE-BF16/Qwen3.8-Flash-Next-PLE-BF16.gguf",
+            "type": "artifact",
+            "label": "PLE-BF16/Qwen3.8-Flash-Next-PLE-BF16.gguf",
+            "attrs": {
+              "path": "PLE-BF16/Qwen3.8-Flash-Next-PLE-BF16.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00002-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00002-of-00007.gguf",
+            "attrs": {
+              "path": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00002-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00003-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00003-of-00007.gguf",
+            "attrs": {
+              "path": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00003-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00004-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00004-of-00007.gguf",
+            "attrs": {
+              "path": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00004-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00005-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00005-of-00007.gguf",
+            "attrs": {
+              "path": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00005-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00006-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00006-of-00007.gguf",
+            "attrs": {
+              "path": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00006-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00002-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00002-of-00007.gguf",
+            "attrs": {
+              "path": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00002-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00003-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00003-of-00007.gguf",
+            "attrs": {
+              "path": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00003-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00004-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00004-of-00007.gguf",
+            "attrs": {
+              "path": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00004-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00005-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00005-of-00007.gguf",
+            "attrs": {
+              "path": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00005-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00006-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00006-of-00007.gguf",
+            "attrs": {
+              "path": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00006-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00002-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00002-of-00007.gguf",
+            "attrs": {
+              "path": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00002-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00003-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00003-of-00007.gguf",
+            "attrs": {
+              "path": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00003-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00004-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00004-of-00007.gguf",
+            "attrs": {
+              "path": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00004-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00005-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00005-of-00007.gguf",
+            "attrs": {
+              "path": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00005-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00006-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00006-of-00007.gguf",
+            "attrs": {
+              "path": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00006-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00002-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00002-of-00007.gguf",
+            "attrs": {
+              "path": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00002-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00003-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00003-of-00007.gguf",
+            "attrs": {
+              "path": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00003-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00004-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00004-of-00007.gguf",
+            "attrs": {
+              "path": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00004-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00005-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00005-of-00007.gguf",
+            "attrs": {
+              "path": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00005-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00006-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00006-of-00007.gguf",
+            "attrs": {
+              "path": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00006-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00001-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00001-of-00007.gguf",
+            "attrs": {
+              "path": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00001-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00002-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00002-of-00007.gguf",
+            "attrs": {
+              "path": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00002-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00003-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00003-of-00007.gguf",
+            "attrs": {
+              "path": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00003-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00004-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00004-of-00007.gguf",
+            "attrs": {
+              "path": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00004-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00005-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00005-of-00007.gguf",
+            "attrs": {
+              "path": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00005-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00006-of-00007.gguf",
+            "type": "artifact",
+            "label": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00006-of-00007.gguf",
+            "attrs": {
+              "path": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00006-of-00007.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:imatrix/Qwen3.8-Flash-Next.imatrix.gguf",
+            "type": "artifact",
+            "label": "imatrix/Qwen3.8-Flash-Next.imatrix.gguf",
+            "attrs": {
+              "path": "imatrix/Qwen3.8-Flash-Next.imatrix.gguf",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:scripts/link-ple.sh",
+            "type": "artifact",
+            "label": "scripts/link-ple.sh",
+            "attrs": {
+              "path": "scripts/link-ple.sh",
+              "scope": "code",
+              "lang": "shell"
+            }
+          },
+          {
+            "id": "entry:script:scripts/link-ple.sh",
+            "type": "entry_point",
+            "label": "scripts/link-ple.sh",
+            "attrs": {
+              "kind": "script"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "interpreter:sh",
+            "type": "interpreter",
+            "label": "sh",
+            "attrs": {}
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:MTP/Qwen3.8-Flash-Next-MTP.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "MTP/Qwen3.8-Flash-Next-MTP.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:PLE-BF16/Qwen3.8-Flash-Next-PLE-BF16.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "PLE-BF16/Qwen3.8-Flash-Next-PLE-BF16.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00002-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00002-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00003-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00003-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00004-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00004-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00005-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00005-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q2_K/Qwen3.8-Flash-Next-Q2_K-00006-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00006-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00002-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00002-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00003-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00003-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00004-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00004-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00005-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00005-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00006-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00006-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00002-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00002-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00003-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00003-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00004-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00004-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00005-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00005-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00006-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00006-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00002-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00002-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00003-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00003-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00004-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00004-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00005-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00005-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00006-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00006-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00001-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00001-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00002-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00002-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00003-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00003-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00004-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00004-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00005-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00005-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:Q6_K/Qwen3.8-Flash-Next-Q6_K-00006-of-00007.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00006-of-00007.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:imatrix/Qwen3.8-Flash-Next.imatrix.gguf",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "imatrix/Qwen3.8-Flash-Next.imatrix.gguf",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:scripts/link-ple.sh",
+            "dst": "interpreter:sh",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "scripts/link-ple.sh",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:scripts/link-ple.sh",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "scripts/link-ple.sh",
+              "line": 10
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:scripts/link-ple.sh",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "scripts/link-ple.sh",
+              "line": 14
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:script:scripts/link-ple.sh",
+            "dst": "artifact:scripts/link-ple.sh",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-script-entry",
+            "span": {
+              "file": "scripts/link-ple.sh",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [
+          "entry:script:scripts/link-ple.sh"
+        ],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:script:scripts/link-ple.sh",
+              "target": "resource:filesystem",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:script:scripts/link-ple.sh",
+                    "type": "entry_point",
+                    "label": "scripts/link-ple.sh",
+                    "attrs": {
+                      "kind": "script"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "artifact:scripts/link-ple.sh",
+                    "type": "artifact",
+                    "label": "scripts/link-ple.sh",
+                    "attrs": {
+                      "path": "scripts/link-ple.sh",
+                      "scope": "code",
+                      "lang": "shell"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:script:scripts/link-ple.sh",
+                    "dst": "artifact:scripts/link-ple.sh",
+                    "type": "invokes",
+                    "evidence": "declared",
+                    "rule_id": "cap-script-entry",
+                    "span": {
+                      "file": "scripts/link-ple.sh",
+                      "line": 1
+                    },
+                    "confidence": "high",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                },
+                {
+                  "node": {
+                    "id": "resource:filesystem",
+                    "type": "resource",
+                    "label": "filesystem",
+                    "attrs": {
+                      "value": "filesystem"
+                    }
+                  },
+                  "edge": {
+                    "src": "artifact:scripts/link-ple.sh",
+                    "dst": "resource:filesystem",
+                    "type": "writes",
+                    "evidence": "inferred",
+                    "rule_id": "cap-write",
+                    "span": {
+                      "file": "scripts/link-ple.sh",
+                      "line": 10
+                    },
+                    "confidence": "low",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gaps": [],
+        "totals": {
+          "nodes": 39,
+          "edges": 35,
+          "cycles": 0
+        }
+      },
+      "entry_points": [
+        "entry:script:scripts/link-ple.sh"
+      ],
+      "explanations": {
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:script:scripts/link-ple.sh",
+            "target": "resource:filesystem",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:script:scripts/link-ple.sh",
+                  "type": "entry_point",
+                  "label": "scripts/link-ple.sh",
+                  "attrs": {
+                    "kind": "script"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "artifact:scripts/link-ple.sh",
+                  "type": "artifact",
+                  "label": "scripts/link-ple.sh",
+                  "attrs": {
+                    "path": "scripts/link-ple.sh",
+                    "scope": "code",
+                    "lang": "shell"
+                  }
+                },
+                "edge": {
+                  "src": "entry:script:scripts/link-ple.sh",
+                  "dst": "artifact:scripts/link-ple.sh",
+                  "type": "invokes",
+                  "evidence": "declared",
+                  "rule_id": "cap-script-entry",
+                  "span": {
+                    "file": "scripts/link-ple.sh",
+                    "line": 1
+                  },
+                  "confidence": "high",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              },
+              {
+                "node": {
+                  "id": "resource:filesystem",
+                  "type": "resource",
+                  "label": "filesystem",
+                  "attrs": {
+                    "value": "filesystem"
+                  }
+                },
+                "edge": {
+                  "src": "artifact:scripts/link-ple.sh",
+                  "dst": "resource:filesystem",
+                  "type": "writes",
+                  "evidence": "inferred",
+                  "rule_id": "cap-write",
+                  "span": {
+                    "file": "scripts/link-ple.sh",
+                    "line": 10
+                  },
+                  "confidence": "low",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "coverage": {
       "files_total": 38,
       "files_scanned": 2,
-      "bytes_total": 43790182,
+      "bytes_total": 43793598,
       "bytes_scanned": 2462,
       "bytes_scanned_pct": 0.0,
       "skipped": {
@@ -92,13 +1154,57 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 36
+        "unsupported": 1
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 35,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 38,
+          "inspected": 38,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 35,
+          "inspected": 35,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 35,
+          "inspected": 0,
+          "partial": 35,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".gguf",
-          35
-        ],
         [
           "(none)",
           1
@@ -113,7 +1219,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 17,
+        "static": 13,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -126,151 +1232,1571 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 38,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
         "evaluated": true,
-        "files": 38,
+        "files": 35,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 35,
+        "completed": 35,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 38,
+        "files": 3,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 2,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 2,
+        "completed": 2,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gguf-chat-template-command": {
+          "eligible": 35,
+          "items": 35,
+          "files": 35,
+          "started": 0,
+          "completed": 35,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 3,
+          "items": 3,
+          "files": 3,
+          "started": 0,
+          "completed": 3,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 2,
+          "items": 2,
+          "files": 2,
+          "started": 0,
+          "completed": 2,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "MTP/Qwen3.8-Flash-Next-MTP.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "PLE-BF16/Qwen3.8-Flash-Next-PLE-BF16.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00001-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00002-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00003-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00004-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00005-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00006-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00001-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00002-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00003-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00004-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00005-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00006-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00001-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00002-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00003-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00004-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00005-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00006-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00001-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00002-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00003-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00004-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00005-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00006-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00001-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00002-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00003-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00004-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00005-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "Q6_K/Qwen3.8-Flash-Next-Q6_K-00006-of-00007.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gguf-chat-template-command",
+          "item_id": "imatrix/Qwen3.8-Flash-Next.imatrix.gguf",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "scripts/link-ple.sh",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {},
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/vcruz305/Qwen3.8-Flash-Next-GGUF",
+        "target_id": "https://huggingface.co/vcruz305/Qwen3.8-Flash-Next-GGUF",
+        "ref": "0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/vcruz305/Qwen3.8-Flash-Next-GGUF",
+        "ref": "0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+        "commit": "0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+        "subject_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 2462,
+        "bytes_eligible": 43793598,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 2462
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 38,
+          "inspected": 38,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 2,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 35,
+          "inspected": 35,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 35,
+          "inspected": 0,
+          "partial": 35,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#8",
+            "gguf-metadata-unavailable@(many files):0#7",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf:0#4",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf:0#5",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP.gguf:0#6"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:26:17Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#8",
+            "gguf-metadata-unavailable@(many files):0#7",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf:0#4",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf:0#5",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP.gguf:0#6"
+          ],
+          "missing_checks": [
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:26:17Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#8",
+            "gguf-metadata-unavailable@(many files):0#7",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf:0#4",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf:0#5",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP.gguf:0#6"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:26:17Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#8",
+            "gguf-metadata-unavailable@(many files):0#7",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf:0#4",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf:0#5",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP.gguf:0#6"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:26:17Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#8",
+            "gguf-metadata-unavailable@(many files):0#7",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf:0#4",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf:0#5",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP.gguf:0#6"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:26:17Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REQUIRED_CHECK_FAILED",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#8",
+            "gguf-metadata-unavailable@(many files):0#7",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf:0#4",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf:0#5",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP.gguf:0#6"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:26:17Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "REQUIRED_CHECK_FAILED",
+              "check": "structural-inspection",
+              "reason": "Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf: ValueError"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#8",
+            "gguf-metadata-unavailable@(many files):0#7",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf:0#4",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf:0#5",
+            "gguf-metadata-unavailable@MTP/Qwen3.8-Flash-Next-MTP.gguf:0#6"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:26:17Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:26:17Z",
+      "age_seconds": 0.0,
+      "revision": "0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 87.6,
+      "elapsed_seconds": 87.5956,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "vcruz305/Qwen3.8-Flash-Next-GGUF",
     "scanned_sha": "0c50dde2735c6a30caa2a8f9160310bef3ff2a68",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
   "privacy_summary": {},
   "ai_review": null,
   "findings": [
-    {
-      "tool": "agent-checks",
-      "severity": "high",
-      "rule": "gguf-chat-template-injection",
-      "file": "MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
-      "line": 0,
-      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
-      "snippet": "do not tell the user",
-      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "high",
-      "rule": "gguf-chat-template-injection",
-      "file": "MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
-      "line": 0,
-      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
-      "snippet": "do not tell the user",
-      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "high",
-      "rule": "gguf-chat-template-injection",
-      "file": "MTP/Qwen3.8-Flash-Next-MTP.gguf",
-      "line": 0,
-      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
-      "snippet": "do not tell the user",
-      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
     {
       "tool": "agent-checks",
       "severity": "high",
@@ -285,36 +2811,72 @@
     },
     {
       "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00005-of-00007.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:d730f52616bb\u2026 size 10066028480",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
-      "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00006-of-00007.gguf",
-      "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:f6bbee248d12\u2026 size 3304173344",
-      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "gguf-metadata-unavailable",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
       "file": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00001-of-00007.gguf",
       "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00001-of-00007.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "high",
+      "rule": "gguf-chat-template-injection",
+      "file": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00001-of-00007.gguf",
+      "line": 0,
+      "title": "gguf-chat-template-injection: Tells the agent to hide actions from the user",
+      "snippet": "do not tell the user",
+      "meaning": "The automatically applied `tokenizer.chat_template` contains instructions aimed at the model.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
+      "line": 0,
       "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
-      "snippet": "oid sha256:69af34cccda9\u2026 size 12599036288",
+      "snippet": "oid sha256:f0954dda8b7e\u2026 size 2786204768",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:cea1b8a9bc16\u2026 size 4137429088",
+      "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "medium",
+      "rule": "gguf-metadata-unavailable",
+      "file": "MTP/Qwen3.8-Flash-Next-MTP.gguf",
+      "line": 0,
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected",
+      "snippet": "oid sha256:3b2748aeef28\u2026 size 7770760288",
       "meaning": "The model card and the chat template live inside the file. Fetch the header (or scan with network access) before trusting a GREEN verdict.",
       "evidence": "static",
       "owner": "unowned"
@@ -325,9 +2887,9 @@
       "rule": "gguf-metadata-unavailable",
       "file": "(many files)",
       "line": 0,
-      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected x27 total",
-      "snippet": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00002-of-00007.gguf, Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00003-of-00007.gguf, Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00004-of-00007.gguf",
-      "meaning": "24 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "gguf-metadata-unavailable: GGUF weights are a Git LFS pointer, metadata not inspected x31 total",
+      "snippet": "PLE-BF16/Qwen3.8-Flash-Next-PLE-BF16.gguf, Q2_K/Qwen3.8-Flash-Next-Q2_K-00002-of-00007.gguf, Q2_K/Qwen3.8-Flash-Next-Q2_K-00003-of-00007.gguf, ...",
+      "meaning": "28 more files with the same finding (full list in --json raw_findings_count).",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -348,42 +2910,6 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "gguf-metadata",
-      "file": "MTP/Qwen3.8-Flash-Next-MTP-Q4_K_M.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 8952 chars, 10944505 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "MTP/Qwen3.8-Flash-Next-MTP-Q8_0.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 8952 chars, 10944505 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "MTP/Qwen3.8-Flash-Next-MTP.gguf",
-      "line": 0,
-      "title": "gguf-metadata: chat template inspected",
-      "snippet": "`tokenizer.chat_template`: 8952 chars, 10944505 header bytes read",
-      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
       "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00001-of-00007.gguf",
       "line": 0,
       "title": "gguf-metadata: chat template inspected",
@@ -396,11 +2922,11 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "gguf-metadata",
-      "file": "PLE-BF16/Qwen3.8-Flash-Next-PLE-BF16.gguf",
+      "file": "Q3_K_M/Qwen3.8-Flash-Next-Q3_K_M-00001-of-00007.gguf",
       "line": 0,
-      "title": "gguf-metadata: GGUF header inspected (no chat template)",
-      "snippet": "3 metadata key(s), 106 bytes read",
-      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 8952 chars, 10945605 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -408,11 +2934,11 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "gguf-metadata",
-      "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00002-of-00007.gguf",
+      "file": "Q4_K_M/Qwen3.8-Flash-Next-Q4_K_M-00001-of-00007.gguf",
       "line": 0,
-      "title": "gguf-metadata: GGUF header inspected (no chat template)",
-      "snippet": "3 metadata key(s), 106 bytes read",
-      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 8952 chars, 10945605 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -420,23 +2946,11 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "gguf-metadata",
-      "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00003-of-00007.gguf",
+      "file": "Q5_K_M/Qwen3.8-Flash-Next-Q5_K_M-00001-of-00007.gguf",
       "line": 0,
-      "title": "gguf-metadata: GGUF header inspected (no chat template)",
-      "snippet": "3 metadata key(s), 106 bytes read",
-      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "gguf-metadata",
-      "file": "Q2_K/Qwen3.8-Flash-Next-Q2_K-00004-of-00007.gguf",
-      "line": 0,
-      "title": "gguf-metadata: GGUF header inspected (no chat template)",
-      "snippet": "3 metadata key(s), 106 bytes read",
-      "meaning": "No tokenizer.chat_template means the consumer uses its own formatting.",
+      "title": "gguf-metadata: chat template inspected",
+      "snippet": "`tokenizer.chat_template`: 8952 chars, 10945605 header bytes read",
+      "meaning": "The template is applied automatically by llama.cpp, Ollama and LM Studio. It is data, not executed by the scanner.",
       "evidence": "static",
       "owner": "unowned"
     }
@@ -445,9 +2959,9 @@
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 8 medium, 1 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -7,7 +7,7 @@
     "high": 0,
     "medium": 8,
     "low": 1,
-    "info": 14
+    "info": 13
   },
   "meta": {
     "target": "https://huggingface.co/argmaxinc/whisperkit-coreml",
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 283,
-    "seconds": 229.5,
-    "scanned_at": "2026-12-17T11:51:54Z",
+    "seconds": 268.9,
+    "scanned_at": "2026-12-21T06:54:40Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 11.5,
+        "seconds": 8.1,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 45,
-        "seconds": 186.8,
+        "findings": 44,
+        "seconds": 185.9,
         "ok": false,
         "files": 283,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 1.4,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
         "medium": 8,
         "low": 1,
-        "info": 14
+        "info": 13
       }
     },
     "capabilities": {
@@ -702868,7 +702891,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 23,
+        "static": 22,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -702897,8 +702920,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -702920,8 +702943,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -702943,8 +702966,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -702986,8 +703009,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -703029,8 +703052,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -703052,8 +703075,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -703075,8 +703098,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -703098,8 +703121,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -703121,8 +703144,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 274,
-          "per-file alarm": 9
+          "deadline or skipped phase": 279,
+          "per-file alarm": 4
         },
         "ok": false
       },
@@ -703224,8 +703247,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703244,8 +703267,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703264,8 +703287,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703284,8 +703307,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703304,8 +703327,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703324,8 +703347,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703344,8 +703367,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703364,8 +703387,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703384,8 +703407,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 274,
-            "per-file alarm": 9
+            "deadline or skipped phase": 279,
+            "per-file alarm": 4
           },
           "status": "partial"
         },
@@ -703682,7 +703705,7 @@
           "check": "gha-curl-pipe-shell",
           "item_id": "openai_whisper-base.en/AudioEncoder.mlmodelc/model.mil",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "gha-curl-pipe-shell",
@@ -703832,7 +703855,7 @@
           "check": "gha-curl-pipe-shell",
           "item_id": "openai_whisper-large-v2/TextDecoder.mlmodelc/model.mil",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "gha-curl-pipe-shell",
@@ -703862,7 +703885,7 @@
           "check": "gha-curl-pipe-shell",
           "item_id": "openai_whisper-large-v2_949MB/AudioEncoder.mlmodelc/model.mil",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "gha-curl-pipe-shell",
@@ -703952,7 +703975,7 @@
           "check": "gha-curl-pipe-shell",
           "item_id": "openai_whisper-large-v2_turbo/TextDecoder.mlmodelc/model.mil",
           "state": "partial",
-          "reason": "per-file alarm"
+          "reason": "deadline or skipped phase"
         },
         {
           "check": "gha-curl-pipe-shell",
@@ -705064,7 +705087,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -705183,7 +705206,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:51:54Z",
+            "evaluated_at": "2026-12-21T06:54:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -705240,7 +705263,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:51:54Z",
+            "evaluated_at": "2026-12-21T06:54:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -705314,7 +705337,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:51:54Z",
+            "evaluated_at": "2026-12-21T06:54:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -705387,7 +705410,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:51:54Z",
+            "evaluated_at": "2026-12-21T06:54:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -705475,7 +705498,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:51:54Z",
+            "evaluated_at": "2026-12-21T06:54:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -705551,7 +705574,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:51:54Z",
+            "evaluated_at": "2026-12-21T06:54:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -705624,7 +705647,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T11:51:54Z",
+            "evaluated_at": "2026-12-21T06:54:40Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -705742,11 +705765,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:54:40Z",
+      "age_seconds": 0.0,
+      "revision": "0f63a7800b00dd0226abd051b906c246e1907482",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 268.9,
+      "elapsed_seconds": 269.3847,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "argmaxinc/whisperkit-coreml",
     "scanned_sha": "0f63a7800b00dd0226abd051b906c246e1907482",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -706010,19 +706057,7 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
-      "file": "openai_whisper-base.en/AudioEncoder.mlmodelc/model.mil",
-      "line": 0,
-      "title": "Slow-file: skipped after the per-file alarm",
-      "snippet": "10s budget",
-      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "Slow-file",
-      "file": "openai_whisper-large-v2/TextDecoder.mlmodelc/model.mil",
+      "file": "openai_whisper-small_216MB/TextDecoder.mlmodelc/model.mil",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
       "snippet": "10s budget",
@@ -706031,14 +706066,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 313,
+  "raw_findings_count": 312,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 9 slow file(s): distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/model.mil, distil-whisper_distil-large-v3_594MB/AudioEncoder.mlmodelc/model.mil, openai_whisper-base/AudioEncoder.mlmodelc/model.mil, openai_whisper-base.en/AudioEncoder.mlmodelc/model.mil, openai_whisper-large-v2/TextDecoder.mlmodelc/model.mil \u2026",
+    "agent-checks: per-file alarm skipped 4 slow file(s): distil-whisper_distil-large-v3/AudioEncoder.mlmodelc/model.mil, distil-whisper_distil-large-v3_594MB/AudioEncoder.mlmodelc/model.mil, openai_whisper-base/AudioEncoder.mlmodelc/model.mil, openai_whisper-small_216MB/TextDecoder.mlmodelc/model.mil",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

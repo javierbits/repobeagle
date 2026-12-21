@@ -1,13 +1,13 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 0 high, 2 medium, 4 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
+  "why": "No critical issues; 0 high, 2 medium, 7 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
     "critical": 0,
     "high": 0,
     "medium": 2,
-    "low": 4,
-    "info": 5
+    "low": 7,
+    "info": 6
   },
   "meta": {
     "target": "https://huggingface.co/hari-krishna-ai/text2sql-schema-retriever-minilm",
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 27,
-    "seconds": 67.3,
-    "scanned_at": "2026-12-17T12:24:19Z",
+    "seconds": 49.6,
+    "scanned_at": "2026-12-21T07:00:32Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 14.4,
+        "seconds": 7.4,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -41,22 +41,23 @@
       },
       "bandit": {
         "findings": 3,
-        "seconds": 1.5,
+        "seconds": 0.6,
         "ok": true,
         "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 7,
-        "seconds": 26.6,
+        "findings": 11,
+        "seconds": 25.5,
         "ok": false,
         "files": 27,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.6,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -67,13 +68,35 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
         "medium": 2,
-        "low": 4,
-        "info": 5
+        "low": 7,
+        "info": 6
       }
     },
     "capabilities": {
@@ -767,7 +790,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 11,
+        "static": 15,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -783,11 +806,19 @@
           "Scarf package analytics"
         ]
       },
+      "pii": [
+        "10690",
+        "14101"
+      ],
+      "uploads": [
+        "uploads accepted with no size cap found",
+        "file upload"
+      ],
       "transparency": [
         "no privacy policy file"
       ]
     },
-    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 0 PII item(s)",
+    "privacy_profile": "Privacy profile: 1 tracker vendor(s), 0 third-party host(s), 2 PII item(s)",
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
@@ -2939,7 +2970,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -3035,9 +3066,12 @@
             "Bandit B311@train.py:123#2",
             "Bandit B615@train.py:29#0",
             "Bandit B615@train.py:47#1",
-            "Coverage-low@(repo):0#5",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@tokenizer.json:19142#3"
+            "Coverage-low@(repo):0#8",
+            "pii-postcode@variants/mnrl/tokenizer.json:10850#4",
+            "pii-postcode@variants/mnrl/tokenizer.json:14261#5",
+            "privacy-doc@(repo):0#7",
+            "telemetry-devtool@tokenizer.json:19142#3",
+            "upload-limit@(repo):0#6"
           ],
           "missing_checks": [
             "resource-budget"
@@ -3055,7 +3089,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:19Z",
+            "evaluated_at": "2026-12-21T07:00:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3087,9 +3121,12 @@
             "Bandit B311@train.py:123#2",
             "Bandit B615@train.py:29#0",
             "Bandit B615@train.py:47#1",
-            "Coverage-low@(repo):0#5",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@tokenizer.json:19142#3"
+            "Coverage-low@(repo):0#8",
+            "pii-postcode@variants/mnrl/tokenizer.json:10850#4",
+            "pii-postcode@variants/mnrl/tokenizer.json:14261#5",
+            "privacy-doc@(repo):0#7",
+            "telemetry-devtool@tokenizer.json:19142#3",
+            "upload-limit@(repo):0#6"
           ],
           "missing_checks": [
             "constrained-handoff",
@@ -3107,7 +3144,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:19Z",
+            "evaluated_at": "2026-12-21T07:00:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3145,9 +3182,12 @@
             "Bandit B311@train.py:123#2",
             "Bandit B615@train.py:29#0",
             "Bandit B615@train.py:47#1",
-            "Coverage-low@(repo):0#5",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@tokenizer.json:19142#3"
+            "Coverage-low@(repo):0#8",
+            "pii-postcode@variants/mnrl/tokenizer.json:10850#4",
+            "pii-postcode@variants/mnrl/tokenizer.json:14261#5",
+            "privacy-doc@(repo):0#7",
+            "telemetry-devtool@tokenizer.json:19142#3",
+            "upload-limit@(repo):0#6"
           ],
           "missing_checks": [
             "container-supported",
@@ -3166,7 +3206,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:19Z",
+            "evaluated_at": "2026-12-21T07:00:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3210,9 +3250,12 @@
             "Bandit B311@train.py:123#2",
             "Bandit B615@train.py:29#0",
             "Bandit B615@train.py:47#1",
-            "Coverage-low@(repo):0#5",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@tokenizer.json:19142#3"
+            "Coverage-low@(repo):0#8",
+            "pii-postcode@variants/mnrl/tokenizer.json:10850#4",
+            "pii-postcode@variants/mnrl/tokenizer.json:14261#5",
+            "privacy-doc@(repo):0#7",
+            "telemetry-devtool@tokenizer.json:19142#3",
+            "upload-limit@(repo):0#6"
           ],
           "missing_checks": [
             "bounded-inputs",
@@ -3236,7 +3279,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:19Z",
+            "evaluated_at": "2026-12-21T07:00:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3298,9 +3341,12 @@
             "Bandit B311@train.py:123#2",
             "Bandit B615@train.py:29#0",
             "Bandit B615@train.py:47#1",
-            "Coverage-low@(repo):0#5",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@tokenizer.json:19142#3"
+            "Coverage-low@(repo):0#8",
+            "pii-postcode@variants/mnrl/tokenizer.json:10850#4",
+            "pii-postcode@variants/mnrl/tokenizer.json:14261#5",
+            "privacy-doc@(repo):0#7",
+            "telemetry-devtool@tokenizer.json:19142#3",
+            "upload-limit@(repo):0#6"
           ],
           "missing_checks": [
             "bytes-verified",
@@ -3321,7 +3367,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:19Z",
+            "evaluated_at": "2026-12-21T07:00:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3371,9 +3417,12 @@
             "Bandit B311@train.py:123#2",
             "Bandit B615@train.py:29#0",
             "Bandit B615@train.py:47#1",
-            "Coverage-low@(repo):0#5",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@tokenizer.json:19142#3"
+            "Coverage-low@(repo):0#8",
+            "pii-postcode@variants/mnrl/tokenizer.json:10850#4",
+            "pii-postcode@variants/mnrl/tokenizer.json:14261#5",
+            "privacy-doc@(repo):0#7",
+            "telemetry-devtool@tokenizer.json:19142#3",
+            "upload-limit@(repo):0#6"
           ],
           "missing_checks": [
             "digest-reconciliation",
@@ -3394,7 +3443,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:19Z",
+            "evaluated_at": "2026-12-21T07:00:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3444,9 +3493,12 @@
             "Bandit B311@train.py:123#2",
             "Bandit B615@train.py:29#0",
             "Bandit B615@train.py:47#1",
-            "Coverage-low@(repo):0#5",
-            "privacy-doc@(repo):0#4",
-            "telemetry-devtool@tokenizer.json:19142#3"
+            "Coverage-low@(repo):0#8",
+            "pii-postcode@variants/mnrl/tokenizer.json:10850#4",
+            "pii-postcode@variants/mnrl/tokenizer.json:14261#5",
+            "privacy-doc@(repo):0#7",
+            "telemetry-devtool@tokenizer.json:19142#3",
+            "upload-limit@(repo):0#6"
           ],
           "missing_checks": [
             "editor-surface",
@@ -3464,7 +3516,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:24:19Z",
+            "evaluated_at": "2026-12-21T07:00:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -3582,11 +3634,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:00:32Z",
+      "age_seconds": 0.0,
+      "revision": "a5e73d9501152ad2396a9f2c0dc16c0223181916",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 49.6,
+      "elapsed_seconds": 49.6054,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "hari-krishna-ai/text2sql-schema-retriever-minilm",
     "scanned_sha": "a5e73d9501152ad2396a9f2c0dc16c0223181916",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -3596,6 +3672,14 @@
         "Scarf package analytics"
       ]
     },
+    "pii": [
+      "10690",
+      "14101"
+    ],
+    "uploads": [
+      "uploads accepted with no size cap found",
+      "file upload"
+    ],
     "transparency": [
       "no privacy policy file"
     ]
@@ -3652,6 +3736,45 @@
       "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 4 times; first at tokenizer.json:19142. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "variants/mnrl/tokenizer.json",
+      "line": 10850,
+      "title": "pii-postcode: 10690",
+      "snippet": "\"postal\": 10690,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-postcode",
+      "file": "variants/mnrl/tokenizer.json",
+      "line": 14261,
+      "title": "pii-postcode: 14101",
+      "snippet": "\"zip\": 14101,",
+      "meaning": "Postal/ZIP code next to a postal keyword: narrows down where the user is.",
+      "evidence": "static",
+      "remediation": "move the value to config/env, or mark it as an example so the rule can ignore it",
+      "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "upload-limit",
+      "file": "(repo)",
+      "line": 0,
+      "title": "upload-limit: uploads accepted with no size cap found",
+      "snippet": "no max file/body size setting in the repo",
+      "meaning": "Unbounded request bodies can carry more data than intended; check the server/framework default.",
+      "evidence": "static",
+      "remediation": "state and enforce the upload size/type limit",
       "owner": "unowned"
     },
     {
@@ -3739,15 +3862,27 @@
       "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
       "evidence": "static",
       "owner": "unowned"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "upload-surface",
+      "file": "variants/mnrl/tokenizer.json",
+      "line": 18245,
+      "title": "upload-surface: file upload",
+      "snippet": "\"formidable\": 18085,",
+      "meaning": "Accepts user-supplied files or request bodies: data enters the service.",
+      "evidence": "static",
+      "remediation": "check where the uploaded file is stored and who can read it",
+      "owner": "unowned"
     }
   ],
-  "raw_findings_count": 11,
+  "raw_findings_count": 15,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 2 slow file(s): tokenizer.json, variants/mnrl/tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

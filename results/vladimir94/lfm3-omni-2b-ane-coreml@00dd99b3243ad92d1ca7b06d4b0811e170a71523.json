@@ -1,59 +1,64 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
-  "why": "No critical issues; 1 high, 8 medium, 4 low findings worth a look",
+  "why": "No critical issues; 1 high, 7 medium, 4 low findings worth a look",
   "counts": {
     "critical": 0,
     "high": 1,
-    "medium": 8,
+    "medium": 7,
     "low": 4,
-    "info": 8
+    "info": 4
   },
   "meta": {
     "target": "https://huggingface.co/vladimir94/lfm3-omni-2b-ane-coreml",
     "ref": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
     "commit": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
-    "fetched_via": "git clone --depth 1 --filter=blob:none @ 00dd99b3243ad92d1ca7b06d4b0811e170a71523 + sparse checkout (32 archives/binaries listed, not downloaded) + 8 model header(s) fetched",
+    "origin": "https://huggingface.co/vladimir94/lfm3-omni-2b-ane-coreml",
+    "resolved_revision": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+    "artifact_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+    "manifest_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+    "fetched_via": "git clone --depth 1 --filter=blob:none @ 00dd99b3243ad92d1ca7b06d4b0811e170a71523 + sparse checkout (32 archives/binaries listed, not downloaded) + 32 model header(s) fetched",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 76,
-    "seconds": 31.1,
-    "scanned_at": "2026-12-16T17:18:36Z",
+    "seconds": 39.0,
+    "scanned_at": "2026-12-21T07:28:46Z",
     "tools": {
-      "gitleaks": {
-        "findings": 0,
-        "seconds": 5.7,
-        "ok": true,
-        "version": "8.30.1"
-      },
       "semgrep": {
         "findings": 0,
-        "seconds": 11.8,
+        "seconds": 10.3,
         "ok": true,
-        "version": "1.188.0"
+        "status": "completed",
+        "version": "1.189.0"
       },
       "guarddog": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "guarddog: no python/npm package manifest at repo root (skipped)",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 0,
         "seconds": 0.0,
         "ok": true,
+        "status": "skipped",
+        "reason": "bandit: no Python files (skipped)",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 39,
-        "seconds": 1.4,
+        "seconds": 1.3,
         "ok": true,
-        "files": 76
+        "files": 76,
+        "status": "completed"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
-        "ok": false
+        "seconds": 1.5,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -64,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": true,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 1,
-        "medium": 8,
+        "medium": 7,
         "low": 4,
-        "info": 8
+        "info": 4
       }
     },
     "capabilities": {
@@ -110,30 +137,949 @@
       "filesystem": [],
       "processes": [],
       "environment": [],
-      "storage": []
+      "storage": [],
+      "graph": {
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "nodes": [
+          {
+            "id": "artifact:.gitattributes",
+            "type": "artifact",
+            "label": ".gitattributes",
+            "attrs": {
+              "path": ".gitattributes",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:README.md",
+            "type": "artifact",
+            "label": "README.md",
+            "attrs": {
+              "path": "README.md",
+              "scope": "doc",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:audio_encoder.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "audio_encoder.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "audio_encoder.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:chat_template.jinja",
+            "type": "artifact",
+            "label": "chat_template.jinja",
+            "attrs": {
+              "path": "chat_template.jinja",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:codec.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "codec.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "codec.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:config.json",
+            "type": "artifact",
+            "label": "config.json",
+            "attrs": {
+              "path": "config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:depth_decoder.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "depth_decoder.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "depth_decoder.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:embed_tokens.npy",
+            "type": "artifact",
+            "label": "embed_tokens.npy",
+            "attrs": {
+              "path": "embed_tokens.npy",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:final_norm.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "final_norm.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "final_norm.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:generation_config.json",
+            "type": "artifact",
+            "label": "generation_config.json",
+            "attrs": {
+              "path": "generation_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer0_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer0_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer0_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer10_full.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer10_full.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer10_full.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer11_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer11_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer11_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer12_slide.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer12_slide.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer12_slide.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer13_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer13_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer13_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer14_full.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer14_full.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer14_full.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer15_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer15_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer15_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer16_slide.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer16_slide.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer16_slide.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer17_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer17_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer17_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer18_full.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer18_full.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer18_full.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer19_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer19_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer19_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer1_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer1_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer1_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer20_slide.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer20_slide.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer20_slide.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer21_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer21_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer21_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer22_full.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer22_full.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer22_full.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer23_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer23_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer23_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer2_full.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer2_full.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer2_full.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer3_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer3_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer3_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer4_slide.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer4_slide.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer4_slide.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer5_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer5_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer5_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer6_full.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer6_full.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer6_full.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer7_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer7_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer7_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer8_slide.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer8_slide.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer8_slide.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer9_conv.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "layer9_conv.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "layer9_conv.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:layer_types.json",
+            "type": "artifact",
+            "label": "layer_types.json",
+            "attrs": {
+              "path": "layer_types.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:lm_head.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "lm_head.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "lm_head.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:lm_head_a.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "lm_head_a.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "lm_head_a.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:lm_head_b.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "lm_head_b.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "lm_head_b.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:speech_tables.npz",
+            "type": "artifact",
+            "label": "speech_tables.npz",
+            "attrs": {
+              "path": "speech_tables.npz",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer.json",
+            "type": "artifact",
+            "label": "tokenizer.json",
+            "attrs": {
+              "path": "tokenizer.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:tokenizer_config.json",
+            "type": "artifact",
+            "label": "tokenizer_config.json",
+            "attrs": {
+              "path": "tokenizer_config.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:towers.safetensors",
+            "type": "artifact",
+            "label": "towers.safetensors",
+            "attrs": {
+              "path": "towers.safetensors",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:vision.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+            "type": "artifact",
+            "label": "vision.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+            "attrs": {
+              "path": "vision.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "artifact:vision.mlpackage/Manifest.json",
+            "type": "artifact",
+            "label": "vision.mlpackage/Manifest.json",
+            "attrs": {
+              "path": "vision.mlpackage/Manifest.json",
+              "scope": "code",
+              "lang": null
+            }
+          },
+          {
+            "id": "entry:model-loader:config.json",
+            "type": "entry_point",
+            "label": "model custom loader",
+            "attrs": {
+              "kind": "model-loader"
+            }
+          },
+          {
+            "id": "entry:template:chat_template.jinja",
+            "type": "entry_point",
+            "label": "chat template",
+            "attrs": {
+              "kind": "template"
+            }
+          },
+          {
+            "id": "external:git-lfs.github.com",
+            "type": "external_destination",
+            "label": "git-lfs.github.com",
+            "attrs": {
+              "value": "git-lfs.github.com"
+            }
+          },
+          {
+            "id": "external:github.com",
+            "type": "external_destination",
+            "label": "github.com",
+            "attrs": {
+              "value": "github.com"
+            }
+          },
+          {
+            "id": "external:huggingface.co",
+            "type": "external_destination",
+            "label": "huggingface.co",
+            "attrs": {
+              "value": "huggingface.co"
+            }
+          },
+          {
+            "id": "package:.",
+            "type": "package",
+            "label": "src",
+            "attrs": {
+              "path": "",
+              "kind": "package"
+            }
+          },
+          {
+            "id": "resource:filesystem",
+            "type": "resource",
+            "label": "filesystem",
+            "attrs": {
+              "value": "filesystem"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 22
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 50
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 19
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:README.md",
+            "dst": "external:huggingface.co",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "README.md",
+              "line": 4
+            },
+            "confidence": "medium",
+            "scope": "doc",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 124
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 176
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 211
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 254
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 290
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:embed_tokens.npy",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "embed_tokens.npy",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:speech_tables.npz",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "speech_tables.npz",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tokenizer.json",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "tokenizer.json",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:towers.safetensors",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "towers.safetensors",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:vision.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+            "dst": "external:git-lfs.github.com",
+            "type": "contacts",
+            "evidence": "inferred",
+            "rule_id": "cap-network-host",
+            "span": {
+              "file": "vision.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+              "line": 1
+            },
+            "confidence": "medium",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 124
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 176
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 211
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 254
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "entry:template:chat_template.jinja",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "chat_template.jinja",
+              "line": 290
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          }
+        ],
+        "entry_points": [
+          "entry:model-loader:config.json",
+          "entry:template:chat_template.jinja"
+        ],
+        "unresolved": [],
+        "cycles": [],
+        "explanations": {
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:template:chat_template.jinja",
+              "target": "resource:filesystem",
+              "path": [
+                {
+                  "node": {
+                    "id": "entry:template:chat_template.jinja",
+                    "type": "entry_point",
+                    "label": "chat template",
+                    "attrs": {
+                      "kind": "template"
+                    }
+                  },
+                  "edge": null
+                },
+                {
+                  "node": {
+                    "id": "resource:filesystem",
+                    "type": "resource",
+                    "label": "filesystem",
+                    "attrs": {
+                      "value": "filesystem"
+                    }
+                  },
+                  "edge": {
+                    "src": "entry:template:chat_template.jinja",
+                    "dst": "resource:filesystem",
+                    "type": "writes",
+                    "evidence": "inferred",
+                    "rule_id": "cap-write",
+                    "span": {
+                      "file": "chat_template.jinja",
+                      "line": 124
+                    },
+                    "confidence": "low",
+                    "scope": "code",
+                    "resolution": "resolved"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gaps": [],
+        "totals": {
+          "nodes": 51,
+          "edges": 19,
+          "cycles": 0
+        }
+      },
+      "entry_points": [
+        "entry:model-loader:config.json",
+        "entry:template:chat_template.jinja"
+      ],
+      "explanations": {
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:template:chat_template.jinja",
+            "target": "resource:filesystem",
+            "path": [
+              {
+                "node": {
+                  "id": "entry:template:chat_template.jinja",
+                  "type": "entry_point",
+                  "label": "chat template",
+                  "attrs": {
+                    "kind": "template"
+                  }
+                },
+                "edge": null
+              },
+              {
+                "node": {
+                  "id": "resource:filesystem",
+                  "type": "resource",
+                  "label": "filesystem",
+                  "attrs": {
+                    "value": "filesystem"
+                  }
+                },
+                "edge": {
+                  "src": "entry:template:chat_template.jinja",
+                  "dst": "resource:filesystem",
+                  "type": "writes",
+                  "evidence": "inferred",
+                  "rule_id": "cap-write",
+                  "span": {
+                    "file": "chat_template.jinja",
+                    "line": 124
+                  },
+                  "confidence": "low",
+                  "scope": "code",
+                  "resolution": "resolved"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "coverage": {
       "files_total": 76,
       "files_scanned": 38,
-      "bytes_total": 879017719,
+      "bytes_total": 2329011,
       "bytes_scanned": 31566,
-      "bytes_scanned_pct": 0.0,
+      "bytes_scanned_pct": 1.4,
       "skipped": {
         "archive": 0,
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 38
+        "unsupported": 3
+      },
+      "deferred": 0,
+      "excluded": 0,
+      "model_files": 35,
+      "model_prefix_bytes": 0,
+      "dimensions": {
+        "manifest": {
+          "eligible": 76,
+          "inspected": 76,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 38,
+          "inspected": 38,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 35,
+          "inspected": 35,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 35,
+          "inspected": 0,
+          "partial": 35,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
       },
       "unscanned_extensions": [
-        [
-          ".mlmodel",
-          32
-        ],
-        [
-          ".npz",
-          2
-        ],
         [
           "(none)",
           1
@@ -145,10 +1091,6 @@
         [
           ".npy",
           1
-        ],
-        [
-          ".safetensors",
-          1
         ]
       ],
       "languages": {
@@ -158,7 +1100,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 21,
+        "static": 16,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -181,109 +1123,2764 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-unpinned-action": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gha-pwn-request": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "npm lifecycle script 'postinstall' runs automatically on install": {
-        "evaluated": true,
-        "files": 76,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no npm lifecycle hook runs automatically on install",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Download-and-execute": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "gguf-chat-template-command": {
-        "evaluated": true,
-        "files": 76,
+        "evaluated": false,
+        "files": 0,
         "hits": 0,
         "suppressed": 0,
         "negative": "no GGUF chat template makes the model print a shell command",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
-        "documented": false
+        "documented": false,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "import-time-network": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "third-party-script": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "cookie-flags": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
       },
       "pii-in-url": {
         "evaluated": true,
-        "files": 76,
+        "files": 75,
         "hits": 0,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
-        "documented": true
+        "documented": true,
+        "applicable": 75,
+        "completed": 75,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "semgrep": {
+        "evaluated": true,
+        "files": 38,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 38,
+        "completed": 38,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "complete",
+        "reasons": {},
+        "ok": true
+      },
+      "guarddog": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "bandit": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      },
+      "agent-checks": {
+        "evaluated": false,
+        "files": 0,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "",
+        "family": "other",
+        "documented": false,
+        "applicable": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "timed_out": 0,
+        "not_applicable": 0,
+        "status": "not_applicable",
+        "reasons": {},
+        "ok": false
+      }
+    },
+    "evidence_events": {
+      "checks": {
+        "gha-curl-pipe-shell": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-unpinned-action": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "gha-pwn-request": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Download-and-execute": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "Code reads secrets/credentials near a network call": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "import-time-network": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "third-party-script": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "cookie-flags": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "pii-in-url": {
+          "eligible": 75,
+          "items": 75,
+          "files": 75,
+          "started": 0,
+          "completed": 75,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        },
+        "semgrep": {
+          "eligible": 38,
+          "items": 38,
+          "files": 38,
+          "started": 0,
+          "completed": 38,
+          "partial": 0,
+          "skipped": 0,
+          "unavailable": 0,
+          "failed": 0,
+          "timed_out": 0,
+          "not_applicable": 0,
+          "hits": 0,
+          "suppressed": 0,
+          "reasons": {},
+          "status": "complete"
+        }
+      },
+      "details": [
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "audio_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "audio_encoder.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "codec.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "codec.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "depth_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "depth_decoder.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "embed_tokens.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "final_norm.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "final_norm.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer0_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer0_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer10_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer10_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer11_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer11_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer12_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer12_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer13_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer13_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer14_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer14_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer15_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer15_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer16_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer16_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer17_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer17_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer18_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer18_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer19_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer19_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer1_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer1_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer20_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer20_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer21_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer21_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer22_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer22_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer23_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer23_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer2_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer2_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer3_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer3_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer4_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer4_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer5_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer5_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer6_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer6_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer7_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer7_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer8_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer8_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer9_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer9_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "layer_types.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "lm_head.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "lm_head.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "lm_head_a.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "lm_head_a.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "lm_head_b.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "lm_head_b.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "rope.npz",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "speech_tables.npz",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "vision.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "vision.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "audio_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "audio_encoder.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "codec.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "codec.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "depth_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "depth_decoder.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "embed_tokens.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "final_norm.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "final_norm.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer0_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer0_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer10_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer10_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer11_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer11_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer12_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer12_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer13_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer13_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer14_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer14_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer15_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer15_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer16_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer16_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer17_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer17_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer18_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer18_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer19_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer19_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer1_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer1_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer20_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer20_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer21_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer21_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer22_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer22_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer23_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer23_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer2_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer2_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer3_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer3_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer4_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer4_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer5_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer5_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer6_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer6_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer7_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer7_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer8_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer8_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer9_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer9_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "layer_types.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "lm_head.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "rope.npz",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "speech_tables.npz",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitattributes",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "audio_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "audio_encoder.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "chat_template.jinja",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "codec.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "codec.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "depth_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "depth_decoder.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "embed_tokens.npy",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "final_norm.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "final_norm.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer0_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer0_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer10_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer10_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer11_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer11_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer12_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer12_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer13_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer13_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer14_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer14_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer15_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer15_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer16_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer16_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer17_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer17_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer18_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer18_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer19_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer19_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer1_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer1_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer20_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer20_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer21_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer21_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer22_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer22_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer23_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer23_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer2_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer2_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer3_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer3_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer4_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer4_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer5_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer5_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer6_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer6_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer7_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer7_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer8_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer8_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer9_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer9_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "layer_types.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "lm_head.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "lm_head.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "lm_head_a.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "lm_head_a.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "lm_head_b.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "lm_head_b.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "rope.npz",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "speech_tables.npz",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "vision.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "vision.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "audio_encoder.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "codec.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "depth_decoder.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "final_norm.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "generation_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer0_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer10_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer11_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer12_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer13_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer14_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer15_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer16_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer17_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer18_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer19_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer1_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer20_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer21_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer22_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer23_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer2_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer3_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer4_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer5_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer6_full.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer7_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer8_slide.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer9_conv.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "layer_types.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "lm_head.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "lm_head_a.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "lm_head_b.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "tokenizer_config.json",
+          "state": "completed",
+          "reason": ""
+        },
+        {
+          "check": "semgrep",
+          "item_id": "vision.mlpackage/Manifest.json",
+          "state": "completed",
+          "reason": ""
+        }
+      ],
+      "omitted_detail_counts": {
+        "Code reads secrets/credentials near a network call": 75,
+        "Download-and-execute": 75,
+        "cookie-flags": 75,
+        "gha-pwn-request": 7,
+        "import-time-network": 75,
+        "pii-in-url": 75,
+        "third-party-script": 75
+      },
+      "detail_limit": 256
+    },
+    "safety": {
+      "schema": "report-safety",
+      "schema_version": 1,
+      "request": {
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "git",
+        "origin": "https://huggingface.co/vladimir94/lfm3-omni-2b-ane-coreml",
+        "target_id": "https://huggingface.co/vladimir94/lfm3-omni-2b-ane-coreml",
+        "ref": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+        "paths": [],
+        "action": "execute",
+        "loader": null,
+        "runner": null,
+        "target_os": "linux",
+        "arch": "x86_64",
+        "abi": null,
+        "features": [],
+        "extras": [],
+        "network": "restricted",
+        "policy_id": "builtin",
+        "budget": {},
+        "report_mode": "legacy"
+      },
+      "requested_action": "execute",
+      "identity": {
+        "target": "https://huggingface.co/vladimir94/lfm3-omni-2b-ane-coreml",
+        "ref": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+        "commit": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+        "subject_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523"
+      },
+      "coverage": {
+        "schema": "coverage",
+        "schema_version": 1,
+        "bytes_inspected": 31566,
+        "bytes_eligible": 2329011,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 31566
+          }
+        ],
+        "omitted_detail_counts": {},
+        "unknown_totals": [],
+        "manifest": {
+          "eligible": 76,
+          "inspected": 76,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "text": {
+          "eligible": 38,
+          "inspected": 38,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "archive": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "model": {
+          "eligible": 35,
+          "inspected": 35,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        },
+        "payload": {
+          "eligible": 35,
+          "inspected": 0,
+          "partial": 35,
+          "skipped": 0,
+          "failed": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "tools": {
+        "semgrep": {
+          "status": "completed",
+          "version": "1.189.0"
+        },
+        "guarddog": {
+          "status": "skipped",
+          "version": "3.2.0"
+        },
+        "bandit": {
+          "status": "skipped",
+          "version": "1.9.4"
+        },
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "osv-scanner": {
+          "status": null,
+          "version": "2.7.0"
+        }
+      },
+      "policy": {
+        "id": "builtin",
+        "organization": "",
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "source": "builtin",
+        "trusted": true,
+        "consumer": false,
+        "enforcement": "advisory",
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "denied_actions": [],
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "limits": {},
+        "rule_overrides": {},
+        "suppressions": 0,
+        "allow_target_waivers": false,
+        "validity": {},
+        "signer": "",
+        "annotations": {},
+        "diagnostics": [],
+        "hold_reason": "",
+        "permitted_exception_issuers": [],
+        "max_exception_lifetime_seconds": 0
+      },
+      "decisions": {
+        "download": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "download",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#11",
+            "Prebuilt binary/compiled artifact@(many files):0#7",
+            "Prebuilt binary/compiled artifact@audio_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#4",
+            "Prebuilt binary/compiled artifact@codec.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#5",
+            "Prebuilt binary/compiled artifact@depth_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#6",
+            "external-endpoint@tokenizer.json:1#8",
+            "privacy-doc@(repo):0#10",
+            "referrer-policy@(repo):0#9",
+            "weight-metadata-unavailable@speech_tables.npz:0#1",
+            "weight-metadata-unavailable@towers.safetensors:0#3",
+            "weight-metadata-unavailable@vision.mlpackage/Data/com.apple.CoreML/model.mlmodel:0#2"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+          "required_environment": {
+            "quarantine_only": true,
+            "network": "restricted",
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:28:46Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        },
+        "execute": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "execute",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#11",
+            "Prebuilt binary/compiled artifact@(many files):0#7",
+            "Prebuilt binary/compiled artifact@audio_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#4",
+            "Prebuilt binary/compiled artifact@codec.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#5",
+            "Prebuilt binary/compiled artifact@depth_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#6",
+            "external-endpoint@tokenizer.json:1#8",
+            "privacy-doc@(repo):0#10",
+            "referrer-policy@(repo):0#9",
+            "weight-metadata-unavailable@speech_tables.npz:0#1",
+            "weight-metadata-unavailable@towers.safetensors:0#3",
+            "weight-metadata-unavailable@vision.mlpackage/Data/com.apple.CoreML/model.mlmodel:0#2"
+          ],
+          "missing_checks": [
+            "entry-point",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: entry-point, runtime-identity, static-checks.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+          "required_environment": {
+            "constrained_handoff": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:28:46Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "entry-point",
+              "status": "missing",
+              "reason": "no inspected code or executable entry point"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "runtime-identity",
+              "status": "missing",
+              "reason": "no declared interpreter or runtime"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-checks",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "extract": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "extract",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#11",
+            "Prebuilt binary/compiled artifact@(many files):0#7",
+            "Prebuilt binary/compiled artifact@audio_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#4",
+            "Prebuilt binary/compiled artifact@codec.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#5",
+            "Prebuilt binary/compiled artifact@depth_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#6",
+            "external-endpoint@tokenizer.json:1#8",
+            "privacy-doc@(repo):0#10",
+            "referrer-policy@(repo):0#9",
+            "weight-metadata-unavailable@speech_tables.npz:0#1",
+            "weight-metadata-unavailable@towers.safetensors:0#3",
+            "weight-metadata-unavailable@vision.mlpackage/Data/com.apple.CoreML/model.mlmodel:0#2"
+          ],
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+          "required_environment": {
+            "private_root": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:28:46Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "container-supported",
+              "status": "missing",
+              "reason": "no supported container"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "extract-plan",
+              "status": "missing",
+              "reason": "bounded extraction plan unavailable"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "member-inventory",
+              "status": "missing",
+              "reason": "no container inventory"
+            }
+          ]
+        },
+        "inspect-isolated": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "inspect-isolated",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#11",
+            "Prebuilt binary/compiled artifact@(many files):0#7",
+            "Prebuilt binary/compiled artifact@audio_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#4",
+            "Prebuilt binary/compiled artifact@codec.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#5",
+            "Prebuilt binary/compiled artifact@depth_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#6",
+            "external-endpoint@tokenizer.json:1#8",
+            "privacy-doc@(repo):0#10",
+            "referrer-policy@(repo):0#9",
+            "weight-metadata-unavailable@speech_tables.npz:0#1",
+            "weight-metadata-unavailable@towers.safetensors:0#3",
+            "weight-metadata-unavailable@vision.mlpackage/Data/com.apple.CoreML/model.mlmodel:0#2"
+          ],
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+          "required_environment": {
+            "sandbox": "required",
+            "network": "denied",
+            "disposable": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:28:46Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "bounded-inputs",
+              "status": "missing",
+              "reason": "no isolated input plan"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "disposable-state",
+              "status": "missing",
+              "reason": "no disposable observation state"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "isolation-opt-in",
+              "status": "missing",
+              "reason": "isolated observation was not requested"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "network-policy",
+              "status": "missing",
+              "reason": "no isolated network policy"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "pinned-environment",
+              "status": "missing",
+              "reason": "no pinned observation environment"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "sandbox-available",
+              "status": "missing",
+              "reason": "no approved sandbox selected"
+            }
+          ]
+        },
+        "install": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "install",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#11",
+            "Prebuilt binary/compiled artifact@(many files):0#7",
+            "Prebuilt binary/compiled artifact@audio_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#4",
+            "Prebuilt binary/compiled artifact@codec.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#5",
+            "Prebuilt binary/compiled artifact@depth_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#6",
+            "external-endpoint@tokenizer.json:1#8",
+            "privacy-doc@(repo):0#10",
+            "referrer-policy@(repo):0#9",
+            "weight-metadata-unavailable@speech_tables.npz:0#1",
+            "weight-metadata-unavailable@towers.safetensors:0#3",
+            "weight-metadata-unavailable@vision.mlpackage/Data/com.apple.CoreML/model.mlmodel:0#2"
+          ],
+          "missing_checks": [
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: static-scanners.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+          "required_environment": {
+            "offline_consumption": true,
+            "fresh_resolution": false,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:28:46Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "static-scanners",
+              "status": "missing",
+              "reason": "gitleaks did not run"
+            }
+          ]
+        },
+        "load": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "load",
+          "outcome": "INSUFFICIENT",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#11",
+            "Prebuilt binary/compiled artifact@(many files):0#7",
+            "Prebuilt binary/compiled artifact@audio_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#4",
+            "Prebuilt binary/compiled artifact@codec.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#5",
+            "Prebuilt binary/compiled artifact@depth_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#6",
+            "external-endpoint@tokenizer.json:1#8",
+            "privacy-doc@(repo):0#10",
+            "referrer-policy@(repo):0#9",
+            "weight-metadata-unavailable@speech_tables.npz:0#1",
+            "weight-metadata-unavailable@towers.safetensors:0#3",
+            "weight-metadata-unavailable@vision.mlpackage/Data/com.apple.CoreML/model.mlmodel:0#2"
+          ],
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+          "required_environment": {
+            "loader": null,
+            "data_only": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:28:46Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": [
+            {
+              "code": "CHECK_MISSING",
+              "check": "digest-reconciliation",
+              "status": "missing",
+              "reason": "expected digest reconciliation incomplete"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "loader-config",
+              "status": "missing",
+              "reason": "loader not named"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "model-assets",
+              "status": "partial",
+              "reason": "payload not fully verified"
+            },
+            {
+              "code": "CHECK_MISSING",
+              "check": "structural-inspection",
+              "status": "partial",
+              "reason": "rope.npz: unknown parser unavailable"
+            }
+          ]
+        },
+        "open": {
+          "schema": "decision",
+          "schema_version": 1,
+          "action": "open",
+          "outcome": "REVIEW",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "decisive_evidence_ids": [
+            "Coverage-low@(repo):0#11",
+            "Prebuilt binary/compiled artifact@(many files):0#7",
+            "Prebuilt binary/compiled artifact@audio_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#4",
+            "Prebuilt binary/compiled artifact@codec.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#5",
+            "Prebuilt binary/compiled artifact@depth_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin:0#6",
+            "external-endpoint@tokenizer.json:1#8",
+            "privacy-doc@(repo):0#10",
+            "referrer-policy@(repo):0#9",
+            "weight-metadata-unavailable@speech_tables.npz:0#1",
+            "weight-metadata-unavailable@towers.safetensors:0#3",
+            "weight-metadata-unavailable@vision.mlpackage/Data/com.apple.CoreML/model.mlmodel:0#2"
+          ],
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "subject_digest": "git-sha1:00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+          "required_environment": {
+            "editor_checks": true,
+            "target_platform": {
+              "os": "linux",
+              "arch": "x86_64"
+            },
+            "selected_paths": []
+          },
+          "validity": {
+            "evaluated_at": "2026-12-21T07:28:46Z",
+            "not_after": null
+          },
+          "enforcement": "advisory",
+          "risk": "YELLOW",
+          "details": []
+        }
+      },
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "exceptions": [],
+      "enforcement": "advisory",
+      "risk": "YELLOW",
+      "truncated_inputs": false
+    },
+    "policy": {
+      "id": "builtin",
+      "organization": "",
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "source": "builtin",
+      "trusted": true,
+      "consumer": false,
+      "enforcement": "advisory",
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "denied_actions": [],
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "limits": {},
+      "rule_overrides": {},
+      "suppressions": 0,
+      "allow_target_waivers": false,
+      "validity": {},
+      "signer": "",
+      "annotations": {},
+      "diagnostics": [],
+      "hold_reason": "",
+      "permitted_exception_issuers": [],
+      "max_exception_lifetime_seconds": 0
+    },
+    "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:28:46Z",
+      "age_seconds": 0.0,
+      "revision": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 39.0,
+      "elapsed_seconds": 39.1229,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
       }
     },
     "scanned_repo": "vladimir94/lfm3-omni-2b-ane-coreml",
     "scanned_sha": "00dd99b3243ad92d1ca7b06d4b0811e170a71523",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -314,10 +3911,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "layer10_full.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "file": "speech_tables.npz",
       "line": 0,
       "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:0ae003d0de4f\u2026 size 38827",
+      "snippet": "oid sha256:d72228cf187e\u2026 size 297431766",
       "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
       "evidence": "static",
       "owner": "unowned"
@@ -326,10 +3923,10 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "layer11_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "file": "vision.mlpackage/Data/com.apple.CoreML/model.mlmodel",
       "line": 0,
       "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:89a444cc1a34\u2026 size 19415",
+      "snippet": "oid sha256:08e734a6b854\u2026 size 228824",
       "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
       "evidence": "static",
       "owner": "unowned"
@@ -338,23 +3935,11 @@
       "tool": "agent-checks",
       "severity": "medium",
       "rule": "weight-metadata-unavailable",
-      "file": "layer12_slide.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "file": "towers.safetensors",
       "line": 0,
-      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected",
-      "snippet": "oid sha256:34b44a22aea0\u2026 size 38806",
-      "meaning": "The header (and any embedded metadata) was not read; fetch it before trusting a GREEN verdict.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "medium",
-      "rule": "weight-metadata-unavailable",
-      "file": "(many files)",
-      "line": 0,
-      "title": "weight-metadata-unavailable: model weights are a Git LFS pointer, header not inspected x27 total",
-      "snippet": "layer13_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel, layer14_full.mlpackage/Data/com.apple.CoreML/model.mlmodel, layer15_conv.mlpackage/Data/com.apple.Co",
-      "meaning": "24 more files with the same finding (full list in --json raw_findings_count).",
+      "title": "weight-metadata-unavailable: safetensors weights are a Git LFS pointer, header not inspected",
+      "snippet": "oid sha256:a1dfffe66a60\u2026 size 876301552",
+      "meaning": "Fetch the header (or scan with network access) before trusting a GREEN verdict on a model repo.",
       "evidence": "static",
       "owner": "unowned"
     },
@@ -450,7 +4035,7 @@
       "rule": "Coverage-low",
       "file": "(repo)",
       "line": 0,
-      "title": "Coverage-low: only 0.0% of source bytes were inspected",
+      "title": "Coverage-low: only 1.4% of source bytes were inspected",
       "snippet": "38/76 files",
       "meaning": "Large or unsupported files are skipped, so a GREEN verdict over them is not evidence of safety.",
       "evidence": "static",
@@ -465,18 +4050,6 @@
       "line": 0,
       "title": "weight-metadata: model-weight header sampled",
       "snippet": ".npz: ZIP container (PyTorch checkpoint / archive); 504b03042d000000000000002100c6bd",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "speech_tables.npz",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".npz: ZIP container (PyTorch checkpoint / archive); 504b03042d000000000000002100202a",
       "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
       "evidence": "static",
       "owner": "unowned"
@@ -509,59 +4082,22 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "weight-metadata",
-      "file": "depth_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "file": "(many files)",
       "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".mlmodel: Core ML protobuf; 080912ec010a150a0668696464656e1a",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "final_norm.mlpackage/Data/com.apple.CoreML/model.mlmodel",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".mlmodel: Core ML protobuf; 080912d6010a140a03696e301a0d2a0b",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "weight-metadata",
-      "file": "layer0_conv.mlpackage/Data/com.apple.CoreML/model.mlmodel",
-      "line": 0,
-      "title": "weight-metadata: model-weight header sampled",
-      "snippet": ".mlmodel: Core ML protobuf; 08091286020a140a03696e301a0d2a0b",
-      "meaning": "Only the header was read; the tensor payload is not parsed as source and cannot hide text instructions.",
-      "evidence": "static",
-      "owner": "unowned"
-    },
-    {
-      "tool": "agent-checks",
-      "severity": "info",
-      "rule": "safetensors-header",
-      "file": "towers.safetensors",
-      "line": 0,
-      "title": "safetensors-header: JSON header inspected",
-      "snippet": "379 tensor(s), metadata keys: none; 47856 bytes",
-      "meaning": "The header names tensors, dtypes, shapes and offsets. The payload is not read.",
+      "title": "weight-metadata: model-weight header sampled x32 total",
+      "snippet": "depth_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel, final_norm.mlpackage/Data/com.apple.CoreML/model.mlmodel, layer0_conv.mlpackage/Data/com.apple.Core",
+      "meaning": "29 more files with the same finding (full list in --json raw_findings_count).",
       "evidence": "static",
       "owner": "unowned"
     }
   ],
   "raw_findings_count": 72,
   "notes": [
-    "gitleaks skipped 1 sparse file(s) over 2 MB (holes are not data)",
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
-    "owners: no CODEOWNERS found; every finding is unowned"
+    "owners: no CODEOWNERS found; every finding is unowned",
+    "report-only v1 output: limited evidence; safety decisions are advisory and grant no automatic authorization (use --consumer for an enforced decision)"
   ],
   "recommended_actions": [
     "Read the listed findings before trusting it; most may be benign, but confirm each.",

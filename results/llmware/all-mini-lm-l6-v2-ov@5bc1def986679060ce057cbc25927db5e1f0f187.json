@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "No critical issues; 0 high, 2 medium, 2 low findings worth a look (scan incomplete: --max-seconds deadline reached)",
   "counts": {
@@ -7,7 +7,7 @@
     "high": 0,
     "medium": 2,
     "low": 2,
-    "info": 1
+    "info": 2
   },
   "meta": {
     "target": "https://huggingface.co/llmware/all-mini-lm-l6-v2-ov",
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 49.1,
-    "scanned_at": "2026-12-17T12:25:05Z",
+    "seconds": 50.7,
+    "scanned_at": "2026-12-21T07:08:56Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 11.1,
+        "seconds": 11.3,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -48,16 +48,17 @@
         "version": "1.9.4"
       },
       "agent-checks": {
-        "findings": 3,
-        "seconds": 23.2,
+        "findings": 4,
+        "seconds": 28.0,
         "ok": false,
         "files": 9,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.1,
-        "ok": false
+        "seconds": 0.7,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,13 +69,35 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
         "high": 0,
         "medium": 2,
         "low": 2,
-        "info": 1
+        "info": 2
       }
     },
     "capabilities": {
@@ -57973,7 +57996,7 @@
     },
     "evidence": {
       "counts": {
-        "static": 5,
+        "static": 6,
         "manifest": 0,
         "dependency": 0,
         "api": 0,
@@ -58013,8 +58036,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58036,8 +58059,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58059,8 +58082,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58102,8 +58125,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58145,8 +58168,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58168,8 +58191,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58191,8 +58214,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58214,8 +58237,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58237,8 +58260,8 @@
         "not_applicable": 0,
         "status": "partial",
         "reasons": {
-          "deadline or skipped phase": 8,
-          "per-file alarm": 1
+          "deadline or skipped phase": 7,
+          "per-file alarm": 2
         },
         "ok": false
       },
@@ -58340,8 +58363,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58360,8 +58383,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58380,8 +58403,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58400,8 +58423,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58420,8 +58443,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58440,8 +58463,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58460,8 +58483,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58480,8 +58503,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58500,8 +58523,8 @@
           "hits": 0,
           "suppressed": 0,
           "reasons": {
-            "deadline or skipped phase": 8,
-            "per-file alarm": 1
+            "deadline or skipped phase": 7,
+            "per-file alarm": 2
           },
           "status": "partial"
         },
@@ -58546,7 +58569,7 @@
           "check": "Code reads secrets/credentials near a network call",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "Code reads secrets/credentials near a network call",
@@ -58600,7 +58623,7 @@
           "check": "Download-and-execute",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "Download-and-execute",
@@ -58654,7 +58677,7 @@
           "check": "cookie-flags",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "cookie-flags",
@@ -58708,7 +58731,7 @@
           "check": "gha-curl-pipe-shell",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "gha-curl-pipe-shell",
@@ -58762,7 +58785,7 @@
           "check": "gha-pwn-request",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "gha-pwn-request",
@@ -58816,7 +58839,7 @@
           "check": "gha-unpinned-action",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "gha-unpinned-action",
@@ -58870,7 +58893,7 @@
           "check": "import-time-network",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "import-time-network",
@@ -58924,7 +58947,7 @@
           "check": "pii-in-url",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "pii-in-url",
@@ -59026,7 +59049,7 @@
           "check": "third-party-script",
           "item_id": "openvino_model.xml",
           "state": "partial",
-          "reason": "deadline or skipped phase"
+          "reason": "per-file alarm"
         },
         {
           "check": "third-party-script",
@@ -59168,7 +59191,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -59264,7 +59287,7 @@
             "Prebuilt binary/compiled artifact@openvino_model.bin:0#0",
             "Prebuilt binary/compiled artifact@openvino_tokenizer.bin:0#1",
             "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19144#2"
+            "telemetry-devtool@vocab.txt:18983#2"
           ],
           "missing_checks": [
             "resource-budget"
@@ -59282,7 +59305,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:05Z",
+            "evaluated_at": "2026-12-21T07:08:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -59314,7 +59337,7 @@
             "Prebuilt binary/compiled artifact@openvino_model.bin:0#0",
             "Prebuilt binary/compiled artifact@openvino_tokenizer.bin:0#1",
             "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19144#2"
+            "telemetry-devtool@vocab.txt:18983#2"
           ],
           "missing_checks": [
             "constrained-handoff",
@@ -59334,7 +59357,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:05Z",
+            "evaluated_at": "2026-12-21T07:08:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -59384,7 +59407,7 @@
             "Prebuilt binary/compiled artifact@openvino_model.bin:0#0",
             "Prebuilt binary/compiled artifact@openvino_tokenizer.bin:0#1",
             "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19144#2"
+            "telemetry-devtool@vocab.txt:18983#2"
           ],
           "missing_checks": [
             "container-supported",
@@ -59403,7 +59426,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:05Z",
+            "evaluated_at": "2026-12-21T07:08:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -59447,7 +59470,7 @@
             "Prebuilt binary/compiled artifact@openvino_model.bin:0#0",
             "Prebuilt binary/compiled artifact@openvino_tokenizer.bin:0#1",
             "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19144#2"
+            "telemetry-devtool@vocab.txt:18983#2"
           ],
           "missing_checks": [
             "bounded-inputs",
@@ -59471,7 +59494,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:05Z",
+            "evaluated_at": "2026-12-21T07:08:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -59533,7 +59556,7 @@
             "Prebuilt binary/compiled artifact@openvino_model.bin:0#0",
             "Prebuilt binary/compiled artifact@openvino_tokenizer.bin:0#1",
             "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19144#2"
+            "telemetry-devtool@vocab.txt:18983#2"
           ],
           "missing_checks": [
             "bytes-verified",
@@ -59554,7 +59577,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:05Z",
+            "evaluated_at": "2026-12-21T07:08:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -59604,7 +59627,7 @@
             "Prebuilt binary/compiled artifact@openvino_model.bin:0#0",
             "Prebuilt binary/compiled artifact@openvino_tokenizer.bin:0#1",
             "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19144#2"
+            "telemetry-devtool@vocab.txt:18983#2"
           ],
           "missing_checks": [
             "digest-reconciliation",
@@ -59625,7 +59648,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:05Z",
+            "evaluated_at": "2026-12-21T07:08:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -59675,7 +59698,7 @@
             "Prebuilt binary/compiled artifact@openvino_model.bin:0#0",
             "Prebuilt binary/compiled artifact@openvino_tokenizer.bin:0#1",
             "privacy-doc@(repo):0#3",
-            "telemetry-devtool@tokenizer.json:19144#2"
+            "telemetry-devtool@vocab.txt:18983#2"
           ],
           "missing_checks": [
             "editor-surface",
@@ -59693,7 +59716,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:05Z",
+            "evaluated_at": "2026-12-21T07:08:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -59811,11 +59834,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:08:56Z",
+      "age_seconds": 0.0,
+      "revision": "5bc1def986679060ce057cbc25927db5e1f0f187",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 50.7,
+      "elapsed_seconds": 50.6929,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "llmware/all-mini-lm-l6-v2-ov",
     "scanned_sha": "5bc1def986679060ce057cbc25927db5e1f0f187",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -59859,11 +59906,11 @@
       "tool": "telemetry",
       "severity": "low",
       "rule": "telemetry-devtool",
-      "file": "tokenizer.json",
-      "line": 19144,
+      "file": "vocab.txt",
+      "line": 18983,
       "title": "telemetry-devtool: Scarf package analytics",
-      "snippet": "\"scarf\": 18982,",
-      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Seen 2 times; first at tokenizer.json:19144. Disable with the env var named in the rule.",
+      "snippet": "scarf",
+      "meaning": "Developer-tool telemetry: the CLI/build tool reports usage; usually disabled with an env var. Detected in this file. Disable with the env var named in the rule.",
       "evidence": "static",
       "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
       "owner": "unowned"
@@ -59885,6 +59932,18 @@
       "tool": "agent-checks",
       "severity": "info",
       "rule": "Slow-file",
+      "file": "openvino_model.xml",
+      "line": 0,
+      "title": "Slow-file: skipped after the per-file alarm",
+      "snippet": "10s budget",
+      "meaning": "The regex checks on this file exceeded the per-file budget; the rest of the scan continued. Exclude generated files or split the file if findings are expected there.",
+      "evidence": "static",
+      "owner": "unowned"
+    },
+    {
+      "tool": "agent-checks",
+      "severity": "info",
+      "rule": "Slow-file",
       "file": "tokenizer.json",
       "line": 0,
       "title": "Slow-file: skipped after the per-file alarm",
@@ -59894,14 +59953,13 @@
       "owner": "unowned"
     }
   ],
-  "raw_findings_count": 5,
+  "raw_findings_count": 6,
   "notes": [
     "guarddog: no python/npm package manifest at repo root (skipped)",
     "bandit: no Python files (skipped)",
     "agent-checks: stopped at the --max-seconds deadline",
-    "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
+    "agent-checks: per-file alarm skipped 2 slow file(s): openvino_model.xml, tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

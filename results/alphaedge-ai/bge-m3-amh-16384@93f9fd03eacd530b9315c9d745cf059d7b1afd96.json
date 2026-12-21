@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 9,
-    "seconds": 38.3,
-    "scanned_at": "2026-12-17T12:18:44Z",
+    "seconds": 42.5,
+    "scanned_at": "2026-12-21T06:35:31Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 14.2,
+        "seconds": 10.1,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -56,8 +56,9 @@
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 3.2,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,6 +69,28 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
@@ -1485,7 +1508,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -1593,7 +1616,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:18:44Z",
+            "evaluated_at": "2026-12-21T06:35:31Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1639,7 +1662,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:18:44Z",
+            "evaluated_at": "2026-12-21T06:35:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1702,7 +1725,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:18:44Z",
+            "evaluated_at": "2026-12-21T06:35:31Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1764,7 +1787,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:18:44Z",
+            "evaluated_at": "2026-12-21T06:35:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1841,7 +1864,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:18:44Z",
+            "evaluated_at": "2026-12-21T06:35:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1905,7 +1928,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:18:44Z",
+            "evaluated_at": "2026-12-21T06:35:32Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1961,7 +1984,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:18:44Z",
+            "evaluated_at": "2026-12-21T06:35:31Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2079,11 +2102,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T06:35:31Z",
+      "age_seconds": 0.0,
+      "revision": "93f9fd03eacd530b9315c9d745cf059d7b1afd96",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 42.5,
+      "elapsed_seconds": 42.6033,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "alphaedge-ai/bge-m3-amh-16384",
     "scanned_sha": "93f9fd03eacd530b9315c9d745cf059d7b1afd96",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -2122,7 +2169,6 @@
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",

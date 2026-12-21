@@ -1,5 +1,5 @@
 {
-  "version": "1.205.1",
+  "version": "1.207.0",
   "verdict": "YELLOW",
   "why": "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven.",
   "counts": {
@@ -21,12 +21,12 @@
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 10,
-    "seconds": 38.7,
-    "scanned_at": "2026-12-17T12:25:08Z",
+    "seconds": 34.2,
+    "scanned_at": "2026-12-21T07:11:16Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 8.9,
+        "seconds": 5.3,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -49,15 +49,16 @@
       },
       "agent-checks": {
         "findings": 5,
-        "seconds": 14.4,
+        "seconds": 15.4,
         "ok": false,
         "files": 10,
         "status": "partial"
       },
       "osv-scanner": {
         "findings": 0,
-        "seconds": 0.0,
-        "ok": false
+        "seconds": 0.8,
+        "ok": true,
+        "version": "2.7.0"
       }
     },
     "suppressed": 0,
@@ -68,6 +69,28 @@
     "ruleset_version": "1.0.0",
     "complete": false,
     "cache": "miss",
+    "scan_options": {
+      "docker": true,
+      "no_osv": false,
+      "no_trust": false,
+      "privacy_mode": "full",
+      "fast": false,
+      "secrets": false,
+      "verify_deps": false,
+      "attest": false,
+      "trace": false,
+      "ai_demote": false,
+      "judge": false,
+      "since": null,
+      "no_redact": false,
+      "persona": null,
+      "release_assets": null,
+      "policy_file": false,
+      "offline_vulnerabilities": false
+    },
+    "image_ref": "ghcr.io/javierbits/repobeagle@sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_digest": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
+    "image_id": "sha256:27f5fe25625b0a0da8666cad4d531bf75bf5191776dca32bcfbc375b3bf87e74",
     "owners": {
       "unowned": {
         "critical": 0,
@@ -1612,7 +1635,7 @@
         },
         "osv-scanner": {
           "status": null,
-          "version": null
+          "version": "2.7.0"
         }
       },
       "policy": {
@@ -1720,7 +1743,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:08Z",
+            "evaluated_at": "2026-12-21T07:11:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1766,7 +1789,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:08Z",
+            "evaluated_at": "2026-12-21T07:11:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1829,7 +1852,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:08Z",
+            "evaluated_at": "2026-12-21T07:11:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1891,7 +1914,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:08Z",
+            "evaluated_at": "2026-12-21T07:11:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -1968,7 +1991,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:08Z",
+            "evaluated_at": "2026-12-21T07:11:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2033,7 +2056,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:08Z",
+            "evaluated_at": "2026-12-21T07:11:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2095,7 +2118,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-17T12:25:08Z",
+            "evaluated_at": "2026-12-21T07:11:16Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -2213,11 +2236,35 @@
       "max_exception_lifetime_seconds": 0
     },
     "maintainer_annotations": null,
+    "provenance": {
+      "source": "live",
+      "verified": false,
+      "verification": "live-scan",
+      "signer_identity": null,
+      "issuer": null,
+      "index_url": null,
+      "report_sha256": null,
+      "scanned_at": "2026-12-21T07:11:16Z",
+      "age_seconds": 0.0,
+      "revision": "831ed9cada9f7ae5a520ecea49db6c0a94a2090e",
+      "revision_kind": "commit",
+      "lookup_seconds": 0.0,
+      "scan_seconds": 34.2,
+      "elapsed_seconds": 34.1771,
+      "cache": "miss",
+      "analysis_cache": "miss",
+      "fresh": false,
+      "index_attempt": {
+        "eligible": false,
+        "reason": "disabled by --no-index",
+        "seconds": 0.0
+      }
+    },
     "scanned_repo": "n24q02m/fr-cross-encoder-ms-marco-MiniLM-L6-v2",
     "scanned_sha": "831ed9cada9f7ae5a520ecea49db6c0a94a2090e",
     "index": {
       "name": "repobeagle",
-      "version": "1.205.1",
+      "version": "1.207.0",
       "mode": "huggingface"
     }
   },
@@ -2303,7 +2350,6 @@
     "agent-checks: stopped at the --max-seconds deadline",
     "agent-checks: per-file alarm skipped 1 slow file(s): tokenizer.json",
     "scan incomplete: --max-seconds deadline reached; findings cover only the phases that finished",
-    "osv-scanner not installed (skipped)",
     "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)",
     "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN",
     "owners: no CODEOWNERS found; every finding is unowned",
