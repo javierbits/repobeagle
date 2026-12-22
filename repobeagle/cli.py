@@ -6746,9 +6746,10 @@ def _finish_skills_install_run(a, argv, doc, repo, skills_call, run_policy_ctx, 
     meta_doc = doc.get("meta") if isinstance(doc.get("meta"), dict) else {}
     subject = str(meta_doc.get("artifact_digest") or meta_doc.get("resolved_revision") or "")
     if not subject:
-        subject = "sha256:" + hashlib.sha256(
-            json.dumps([repo, argv], sort_keys=True).encode()
-        ).hexdigest()
+        subject = (
+            "sha256:"
+            + hashlib.sha256(json.dumps([repo, argv], sort_keys=True).encode()).hexdigest()
+        )
     consumer = bool(getattr(a, "consumer", False))
     policy_digest = getattr(run_policy_ctx, "digest", "")
     if requested_action != "execute":

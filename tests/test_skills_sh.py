@@ -546,9 +546,7 @@ def test_well_known_fetch():
     oversize = root / "oversize" / ".well-known" / "agent-skills"
     (oversize / "big").mkdir(parents=True)
     (oversize / "big" / "SKILL.md").write_text("# big\n")
-    (oversize / "big" / "large.bin").write_bytes(
-        b"x" * (skills_wellknown.MAX_FILE + 1)
-    )
+    (oversize / "big" / "large.bin").write_bytes(b"x" * (skills_wellknown.MAX_FILE + 1))
     (oversize / "index.json").write_text(
         json.dumps(
             {
@@ -894,8 +892,17 @@ def test_run_skills_cli():
         (skill / "SKILL.md").write_text("# demo\nHarmless skill.\n")
         report = Path(td) / "report.json"
         proc = run_cli(
-            "run", "--dry-run", *FLAGS, "--json", str(report), "--",
-            "npx", "-y", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "-y",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 0, (proc.returncode, proc.stderr[-400:])
         assert "skills source" in proc.stderr and "registry lookup" not in proc.stderr, proc.stderr
@@ -921,17 +928,22 @@ def test_run_skills_cli():
             ["add-skill", "add", str(skill)],
             ["npx", "--", "skills", "add", str(skill)],
         ):
-            proc = run_cli(
-                "run", "--dry-run", *FLAGS, "--json", str(report), "--", *argv
-            )
+            proc = run_cli("run", "--dry-run", *FLAGS, "--json", str(report), "--", *argv)
             assert proc.returncode == 0, (argv, proc.returncode, proc.stderr[-400:])
             doc = json.loads(report.read_text())
             assert doc["verdict"] == "GREEN" and doc["would_execute"] is False, (argv, doc)
             assert "SKILLS_HANDOFF_REQUIRED" in doc["reason_codes"], (argv, doc)
 
         proc = run_cli(
-            "run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", "./tests/fixtures/trap-skill",
+            "run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            "./tests/fixtures/trap-skill",
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
@@ -941,8 +953,15 @@ def test_run_skills_cli():
         assert "REVIEW_REQUIRED" in doc["reason_codes"], doc
 
         proc = run_cli(
-            "run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", "./tests/fixtures/trap-markdown",
+            "run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            "./tests/fixtures/trap-markdown",
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
@@ -950,8 +969,17 @@ def test_run_skills_cli():
         assert doc["would_execute"] is False, doc
 
         proc = run_cli(
-            "run", "--repo", str(skill), "--force", *FLAGS, "--json", str(report), "--",
-            "skills", "add", str(skill),
+            "run",
+            "--repo",
+            str(skill),
+            "--force",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
@@ -959,87 +987,157 @@ def test_run_skills_cli():
         assert doc.get("forced") is True and doc.get("override_refused"), doc
 
         proc = run_cli(
-            "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "env", "--", "A=1", "npx", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "env",
+            "--",
+            "A=1",
+            "npx",
+            "skills",
+            "add",
+            str(skill),
+        )
+        assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
+        doc = json.loads(report.read_text())
+        assert doc["would_execute"] is False and "REPO_OVERRIDE_MISMATCH" in doc["reason_codes"], (
+            doc
+        )
+
+        proc = run_cli(
+            "run",
+            "--dry-run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "env",
+            "npx",
+            "skills",
+            "add",
+            str(skill),
+        )
+        assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
+        doc = json.loads(report.read_text())
+        assert doc["would_execute"] is False and "REPO_OVERRIDE_MISMATCH" in doc["reason_codes"], (
+            doc
+        )
+
+        proc = run_cli(
+            "run",
+            "--dry-run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "pnpm",
+            "--dir",
+            "/tmp",
+            "dlx",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert (
-            doc["would_execute"] is False
-            and "REPO_OVERRIDE_MISMATCH" in doc["reason_codes"]
+            doc["would_execute"] is False and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
         ), doc
 
         proc = run_cli(
-            "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "env", "npx", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "pnpm",
+            "exec",
+            "env",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert (
-            doc["would_execute"] is False
-            and "REPO_OVERRIDE_MISMATCH" in doc["reason_codes"]
+            doc["would_execute"] is False and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
         ), doc
 
         proc = run_cli(
-            "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "pnpm", "--dir", "/tmp", "dlx", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "pnpm",
+            "exec",
+            "npx",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert (
-            doc["would_execute"] is False
-            and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
+            doc["would_execute"] is False and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
         ), doc
 
         proc = run_cli(
-            "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "pnpm", "exec", "env", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "env",
+            "-Sskills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert (
-            doc["would_execute"] is False
-            and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
+            doc["would_execute"] is False and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
         ), doc
 
         proc = run_cli(
-            "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "pnpm", "exec", "npx", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "pnpm",
+            "exec",
+            "timeout",
+            "60",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert (
-            doc["would_execute"] is False
-            and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
-        ), doc
-
-        proc = run_cli(
-            "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "env", "-Sskills", "add", str(skill),
-        )
-        assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
-        doc = json.loads(report.read_text())
-        assert (
-            doc["would_execute"] is False
-            and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
-        ), doc
-
-        proc = run_cli(
-            "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "pnpm", "exec", "timeout", "60", "skills", "add", str(skill),
-        )
-        assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
-        doc = json.loads(report.read_text())
-        assert (
-            doc["would_execute"] is False
-            and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
+            doc["would_execute"] is False and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
         ), doc
 
         for argv in (
@@ -1048,32 +1146,52 @@ def test_run_skills_cli():
             ["time", "npx", "skills", "add", str(skill)],
         ):
             proc = run_cli(
-                "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-                *FLAGS, "--json", str(report), "--", *argv,
+                "run",
+                "--dry-run",
+                "--repo",
+                "tests/fixtures/control-clean",
+                *FLAGS,
+                "--json",
+                str(report),
+                "--",
+                *argv,
             )
             assert proc.returncode == 1, (argv, proc.returncode, proc.stderr[-400:])
             doc = json.loads(report.read_text())
             assert (
-                doc["would_execute"] is False
-                and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
+                doc["would_execute"] is False and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
             ), (argv, doc)
 
         proc = run_cli(
-            "run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "skills", "list",
+            "run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "skills",
+            "list",
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert (
-            doc["would_execute"] is False
-            and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
+            doc["would_execute"] is False and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
         ), doc
 
         proc = run_cli(
-            "run", "--dry-run", "--action", "install",
-            *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            "--action",
+            "install",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 3, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
@@ -1081,19 +1199,34 @@ def test_run_skills_cli():
         assert "ACTION_MISMATCH" in doc["reason_codes"], doc
 
         proc = run_cli(
-            "run", "--dry-run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", "https://example.com:bad/x",
+            "run",
+            "--dry-run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            "https://example.com:bad/x",
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
-        assert (
-            doc["status"] == "refused"
-            and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"]
-        ), doc
+        assert doc["status"] == "refused" and "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"], (
+            doc
+        )
 
         proc = run_cli(
-            "run", "--dry-run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", "https://127.0.0.1/.well-known/agent-skills/demo",
+            "run",
+            "--dry-run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            "https://127.0.0.1/.well-known/agent-skills/demo",
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
@@ -1102,27 +1235,50 @@ def test_run_skills_cli():
         assert doc.get("source") == "https://127.0.0.1/.well-known/agent-skills/demo", doc
 
         proc = run_cli(
-            "run", "--consumer", "--dry-run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", "https://127.0.0.1/.well-known/agent-skills/demo",
+            "run",
+            "--consumer",
+            "--dry-run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            "https://127.0.0.1/.well-known/agent-skills/demo",
         )
         assert proc.returncode == 3, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
-        assert (
-            doc["status"] == "refused"
-            and "SKILLS_SOURCE_SCAN_FAILED" in doc["reason_codes"]
-        ), doc
+        assert doc["status"] == "refused" and "SKILLS_SOURCE_SCAN_FAILED" in doc["reason_codes"], (
+            doc
+        )
 
         proc = run_cli(
-            "run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", str(skill),
+            "run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert doc["status"] == "refused" and doc["would_execute"] is False, doc
 
         proc = run_cli(
-            "run", "--dry-run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", "./tests/fixtures/trap-skill",
+            "run",
+            "--dry-run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            "./tests/fixtures/trap-skill",
         )
         assert proc.returncode == 0, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
@@ -1130,55 +1286,93 @@ def test_run_skills_cli():
         assert "SKILLS_HANDOFF_REQUIRED" in doc["reason_codes"], doc
 
         proc = run_cli(
-            "run", "--dry-run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "install",
+            "run",
+            "--dry-run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "install",
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert (
-            doc["would_execute"] is False
-            and "SKILLS_LOCKFILE_UNSUPPORTED" in doc["reason_codes"]
+            doc["would_execute"] is False and "SKILLS_LOCKFILE_UNSUPPORTED" in doc["reason_codes"]
         ), doc
 
         proc = run_cli(
-            "run", "--dry-run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "update",
+            "run",
+            "--dry-run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "update",
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert "SKILLS_SOURCE_UNSUPPORTED" in doc["reason_codes"], doc
 
         proc = run_cli(
-            "run", "--dry-run", "--repo", "tests/fixtures/control-clean",
-            *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            "--repo",
+            "tests/fixtures/control-clean",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 1, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
-        assert (
-            doc["would_execute"] is False
-            and "REPO_OVERRIDE_MISMATCH" in doc["reason_codes"]
-        ), doc
+        assert doc["would_execute"] is False and "REPO_OVERRIDE_MISMATCH" in doc["reason_codes"], (
+            doc
+        )
 
         proc = run_cli(
-            "run", "--dry-run", "--repo", str(skill),
-            *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", str(skill),
+            "run",
+            "--dry-run",
+            "--repo",
+            str(skill),
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 0, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
         assert doc["verdict"] == "GREEN" and doc["would_execute"] is False, doc
 
         proc = run_cli(
-            "run", "--consumer", "--dry-run", *FLAGS, "--json", str(report), "--",
-            "npx", "skills", "add", str(skill),
+            "run",
+            "--consumer",
+            "--dry-run",
+            *FLAGS,
+            "--json",
+            str(report),
+            "--",
+            "npx",
+            "skills",
+            "add",
+            str(skill),
         )
         assert proc.returncode == 3, (proc.returncode, proc.stderr[-400:])
         doc = json.loads(report.read_text())
-        assert (
-            doc["would_execute"] is False
-            and "SKILLS_HANDOFF_REQUIRED" in doc["reason_codes"]
-        ), doc
+        assert doc["would_execute"] is False and "SKILLS_HANDOFF_REQUIRED" in doc["reason_codes"], (
+            doc
+        )
     print("PASS run skills CLI gate")
 
 
@@ -1189,9 +1383,7 @@ def test_skip_dirs_skill():
         (root / "build" / "SKILL.md").write_bytes(
             (ROOT / "tests" / "fixtures" / "trap-skill" / "SKILL.md").read_bytes()
         )
-        assert [p.relative_to(root).as_posix() for p in core.iter_files(root)] == [
-            "build/SKILL.md"
-        ]
+        assert [p.relative_to(root).as_posix() for p in core.iter_files(root)] == ["build/SKILL.md"]
         report = root.parent / (root.name + "-report.json")
         proc = run_cli("scan", str(root), *FLAGS, "--json", str(report))
         try:

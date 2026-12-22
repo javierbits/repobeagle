@@ -180,9 +180,7 @@ def _normalize_index(doc, index_url: str):
                 u = urllib.parse.urlsplit(artifact)
                 _ = u.port
             except ValueError as ex:
-                raise SkillsFetchError(
-                    f"skill {name!r}: invalid artifact URL {artifact!r}"
-                ) from ex
+                raise SkillsFetchError(f"skill {name!r}: invalid artifact URL {artifact!r}") from ex
             if u.username or u.password or u.scheme not in ("https", "http"):
                 raise SkillsFetchError(f"skill {name!r}: unsupported artifact URL {artifact!r}")
             if u.scheme == "http" and urllib.parse.urlsplit(index_url).scheme != "http":
@@ -243,9 +241,7 @@ class _Budget:
 
     @property
     def files(self) -> int:
-        return self.downloaded_files + int(
-            self.extract_budget.used.get("entry_count", 0)
-        )
+        return self.downloaded_files + int(self.extract_budget.used.get("entry_count", 0))
 
     @property
     def extracted_bytes(self) -> int:
@@ -361,9 +357,7 @@ def _fetch_v1(transport, base: str, kind: str, entry, dest: Path, state: _Budget
         except TransportError as ex:
             raise SkillsFetchError(f"skill {name!r}: file {rel!r} failed: {ex}") from ex
         if not _same_origin(resp.url, base):
-            raise SkillsFetchError(
-                f"skill {name!r}: file {rel!r} redirected off the source origin"
-            )
+            raise SkillsFetchError(f"skill {name!r}: file {rel!r} redirected off the source origin")
         state.add_bytes(len(resp.body))
         out = skill_dir / Path(*rel.split("/"))
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -426,9 +420,7 @@ def _fetch_v2(transport, entry, dest: Path, state: _Budget, artifacts: list) -> 
     return int(res.get("extracted") or 0)
 
 
-def fetch_well_known(
-    target: str, dest, *, transport=None, policy_ctx=None
-) -> tuple[str, dict]:
+def fetch_well_known(target: str, dest, *, transport=None, policy_ctx=None) -> tuple[str, dict]:
     """Fetch a well-known skills source into `dest`; returns (how, metadata)."""
     parsed = well_known_url(target)
     if parsed is None:

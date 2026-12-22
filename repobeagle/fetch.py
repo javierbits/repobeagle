@@ -563,9 +563,10 @@ def fetch_repo(target, work, ref=None, since=None, *, policy_ctx=None, transport
             json.dumps(skills_meta, indent=2, sort_keys=True), encoding="utf-8"
         )
         return dest, how, None
-    if target.startswith(("http://", "https://")) and "/.well-known/" in urllib.parse.urlsplit(
-        target
-    ).path:
+    if (
+        target.startswith(("http://", "https://"))
+        and "/.well-known/" in urllib.parse.urlsplit(target).path
+    ):
         raise SystemExit(
             "unsupported well-known skills URL: use https://<host>/.well-known/agent-skills/<skill>"
         )

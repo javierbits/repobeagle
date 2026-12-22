@@ -197,9 +197,7 @@ def _expanded_tokens(tokens: list[str]) -> list[str]:
 
 def _mentions_skills(tokens: list[str]) -> bool:
     joined = " ".join(_expanded_tokens(tokens))
-    return bool(
-        re.search(r"(?<![A-Za-z0-9_.-])(?:skills|add-skill)(?![A-Za-z0-9_.-])", joined)
-    )
+    return bool(re.search(r"(?<![A-Za-z0-9_.-])(?:skills|add-skill)(?![A-Za-z0-9_.-])", joined))
 
 
 def _looks_like_skills_command(tokens: list[str]) -> bool:
@@ -275,9 +273,7 @@ def _strip_env_prefix(
                     effective_env.pop(value, None)
                 else:
                     p = Path(value)
-                    effective_cwd = str(
-                        p if p.is_absolute() else Path(effective_cwd) / p
-                    )
+                    effective_cwd = str(p if p.is_absolute() else Path(effective_cwd) / p)
                 i += 2
                 continue
             if token.startswith("--unset="):
@@ -323,9 +319,7 @@ def _strip_env_prefix(
     return raw, False, effective_env, effective_cwd
 
 
-def _alias_index(
-    raw: list[str], names: set[str], value_opts: set[str] | None = None
-) -> int | None:
+def _alias_index(raw: list[str], names: set[str], value_opts: set[str] | None = None) -> int | None:
     value_opts = NPM_GLOBAL_VALUE if value_opts is None else value_opts
     i = 1
     while i < len(raw):
@@ -357,9 +351,7 @@ def _is_sensitive_option(token: str, sensitive: set[str]) -> bool:
     return False
 
 
-def _filter_runner_options(
-    tokens: list[str], sensitive: set[str]
-) -> list[str] | None:
+def _filter_runner_options(tokens: list[str], sensitive: set[str]) -> list[str] | None:
     out: list[str] = []
     i = 0
     while i < len(tokens):
@@ -394,9 +386,7 @@ def _drop_separator_before_skills(raw: list[str]) -> list[str]:
     if sep + 1 >= len(raw) or raw[sep + 1] not in ("skills", "add-skill"):
         return raw
     prefix = raw[:sep]
-    if any(
-        tok in ("-p", "--package") or tok.startswith("--package=") for tok in prefix[1:]
-    ):
+    if any(tok in ("-p", "--package") or tok.startswith("--package=") for tok in prefix[1:]):
         return raw
     return raw[:sep] + raw[sep + 1 :]
 
@@ -668,10 +658,7 @@ def parse_skills_cli(
     if not raw:
         return None
     if any(
-        tok == "--call"
-        or tok.startswith("--call=")
-        or tok == "-c"
-        or tok.startswith("-c=")
+        tok == "--call" or tok.startswith("--call=") or tok == "-c" or tok.startswith("-c=")
         for tok in raw
     ) and _mentions_skills(raw):
         return SkillsCliCall(
@@ -682,9 +669,7 @@ def parse_skills_cli(
             None,
             "unsupported skills CLI invocation: --call shell commands are not parsed",
         )
-    norm, ambiguous_env, effective_env, effective_cwd = _normalize_skills_argv(
-        raw, cwd, env
-    )
+    norm, ambiguous_env, effective_env, effective_cwd = _normalize_skills_argv(raw, cwd, env)
     if norm is None:
         if ambiguous_env:
             return SkillsCliCall(
@@ -731,9 +716,7 @@ def parse_skills_cli(
     package_name = Path(inv.package or "").name
     if package_name not in ("skills", "add-skill"):
         if package_name == "env":
-            stripped, amb, _env, _cwd = _strip_env_prefix(
-                ["env", *inv.args], None, None
-            )
+            stripped, amb, _env, _cwd = _strip_env_prefix(["env", *inv.args], None, None)
             if stripped is None and amb:
                 return SkillsCliCall(
                     "unsupported",

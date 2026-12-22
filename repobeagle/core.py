@@ -283,9 +283,7 @@ def iter_files(root, gaps=None):
                             relpath = generated_path.relative_to(root).as_posix()
                         except ValueError:
                             relpath = str(generated_path)
-                        gaps.append(
-                            {"kind": "generated_dir_discovery_limit", "path": relpath}
-                        )
+                        gaps.append({"kind": "generated_dir_discovery_limit", "path": relpath})
         dns[:] = kept
         for fn in sorted(fns):
             p = dp_path / fn

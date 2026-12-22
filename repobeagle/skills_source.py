@@ -408,9 +408,7 @@ def _resolve_url(
         if repo_path.lower().endswith(".git"):
             repo_path = repo_path[:-4]
         selector = _validate_selector(selector)
-        return SkillsSource(
-            source, f"https://gitlab.com/{repo_path}.git", "git", ref, selector
-        )
+        return SkillsSource(source, f"https://gitlab.com/{repo_path}.git", "git", ref, selector)
     if host == "dev.azure.com":
         if "_git" not in segments:
             raise SkillsSourceError(f"Azure Repos source URL {source!r} needs /_git/<repo>")
@@ -557,9 +555,7 @@ def resolve_skills_source(
             "http://",
             "https://",
         )
-        if before.startswith(git_like) or (
-            "/" in before and not before.startswith(("./", "../"))
-        ):
+        if before.startswith(git_like) or ("/" in before and not before.startswith(("./", "../"))):
             base = before
             fragment_ref, fragment_selector = _parse_fragment(fragment)
         else:
