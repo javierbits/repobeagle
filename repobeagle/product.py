@@ -18,9 +18,10 @@ from .local_inventory import LocalInventory
 
 # Recognition is a convenience for common literal shell commands, never a sandbox.
 DIRECT = re.compile(
-    r"(?<![\w.-])(?:npx|bunx|uvx|pip[3]?\s+install|pipx\s+(?:run|install)|"
+    r"(?<![\w.-])(?:npx|bunx|bun\s+x|uvx|pip[3]?\s+install|pipx\s+(?:run|install)|"
     r"(?:npm|pnpm|yarn|bun)\s+(?:i|install|add|ci|dlx|exec)|cargo\s+install|"
     r"uv\s+(?:run|add|sync)|git\s+clone|docker\s+pull|"
+    r"(?:skills|add-skill)\s+(?:add|a|use|install|i|update|upgrade|sync)|"
     r"(?:hf|huggingface-cli|modelscope)\s+download|openface\s+pull)(?=\s|$|[;&|])"
 )
 REASON = "Direct acquisition held. Use repobeagle get for quarantine or repobeagle run --consumer -- for a supported runner."

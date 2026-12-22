@@ -687,7 +687,8 @@ def scan_coverage(root):
         "dependency": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
     }
     model_prefix_bytes = 0
-    for p in iter_files(root):
+    discovery_gaps = []
+    for p in iter_files(root, gaps=discovery_gaps):
         total += 1
         dims["manifest"]["eligible"] += 1
         try:
@@ -757,7 +758,7 @@ def scan_coverage(root):
             bucket = languages["inspected"]
             bucket[lang] = bucket.get(lang, 0) + 1
     pct = round(100.0 * bytes_scanned / bytes_total, 1) if bytes_total else 100.0
-    return {
+    out = {
         "files_total": total,
         "files_scanned": scanned,
         "bytes_total": bytes_total,
@@ -775,6 +776,9 @@ def scan_coverage(root):
             for k, v in languages.items()
         },
     }
+    if discovery_gaps:
+        out["discovery_gaps"] = discovery_gaps
+    return out
 
 
 # --- Content-addressed analysis cache -------------------------------------------------
@@ -782,7 +786,7 @@ CACHE_VERSION = 3
 CACHE_SCHEMA = 2
 
 
-def tree_digest(root, full=True, ranges=None):
+def tree_digest(root, full=True, ranges=None, gaps=None):
     """sha256 identity of a local tree.
 
     With `full=True` (default) every byte of every regular file is hashed: a same-size
@@ -795,7 +799,7 @@ def tree_digest(root, full=True, ranges=None):
         return range_digest(root, ranges or [])
     h = hashlib.sha256()
     root = Path(root)
-    for p in sorted(iter_files(root)):
+    for p in sorted(iter_files(root, gaps=gaps)):
         try:
             st = p.lstat()
         except OSError:
@@ -810,6 +814,9 @@ def tree_digest(root, full=True, ranges=None):
         except OSError:
             h.update(b"<unreadable>")
         h.update(b"\0")
+    if gaps:
+        h.update(b"\0discovery-gaps\0")
+        h.update(json.dumps(sorted(gaps, key=lambda g: str(g)), sort_keys=True).encode())
     return h.hexdigest()
 
 
@@ -876,11 +883,14 @@ def analysis_cache_key(
         if use_docker
         else (image_digest or IMAGE)
     )
+    discovery_gaps: list[dict[str, Any]] = []
+    tree = commit or tree_digest(src, full=True, gaps=discovery_gaps)
     parts = {
         "v": CACHE_VERSION,
         "schema": CACHE_SCHEMA,
-        "tree": commit or tree_digest(src, full=True),
+        "tree": tree,
         "tree_kind": "git-commit" if commit else "full-content-sha256",
+        "discovery_gaps": discovery_gaps,
         "ruleset": RULESET,
         "image": image_part,
         "docker": bool(use_docker),
@@ -1277,6 +1287,13 @@ def inner(
             with _scan_alarm(_deadline_left(deadline)):
                 cov = scan_coverage(src)
             result["coverage"] = cov
+            gaps = cov.get("discovery_gaps") or []
+            if gaps:
+                shown = ", ".join(str(g.get("path")) for g in gaps[:5])
+                incomplete(
+                    "generated-directory discovery",
+                    f"bounded search exhausted for {shown}; nested skills may be missed",
+                )
             if cov["files_total"] >= 20 and cov["bytes_scanned_pct"] < 60:
                 result["findings"].append(
                     finding(

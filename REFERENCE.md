@@ -87,6 +87,17 @@ the experimental isolated path. Model download commands use verified acquisition
 An explicit `--repo` and an unrelated arbitrary command in legacy mode can run
 on the host. Never treat this compatibility mode as a sandbox.
 
+`npx skills add|use|install <source>` (also `pnpm dlx`, `yarn dlx`, `bunx`,
+`bun x`, `npm exec`, bare `skills` and `env`-prefixed forms) is gated on the
+skill source, not the `skills` CLI package. The source resolves to a GitHub/git
+URL, a local path or a well-known skill index; `run` scans it and refuses
+execution with `SKILLS_HANDOFF_REQUIRED` (dry-run reports `would_execute: false`).
+Every verdict emits a structured refusal; `--force` cannot override the handoff,
+and `--action` values other than `execute` return `ACTION_MISMATCH`. `--repo`
+must match the resolved source. Unsupported skills subcommands, `skills install`
+without a source, `update`/`upgrade`/`sync`, direct download URLs and skills.sh
+packs are refused.
+
 ## Commit-time gate (`repobeagle hook`)
 `repobeagle hook install` appends a marker-delimited block to the repository's `pre-commit` hook. The block runs `repobeagle hook check`, which materializes the **staged index** with `git checkout-index` into a temp tree and scans that: a staged `curl|sh` blocks, a change that is only in the working tree does not. A pre-existing hook stays in front and still runs.
 - Blocks findings at/above `--min-severity` (default **high**), honours `--no-docker`, `--fast` and `--max-seconds` (default 300), and is offline by default (`--no-osv --no-trust`); pass `--with-network` to include those stages. Findings are listed with file:line; the commit is refused unless `git commit --no-verify` is used, which is why this pairs with CI, not replaces it.
@@ -235,7 +246,7 @@ repobeagle compliance <report.json> [--framework gdpr|ccpa|soc2] [--mapping FILE
 repobeagle feedback <report.json> (--false-positive|--miss) [--rule RULE] [--file FILE[:LINE]] [--attach] [--no-open] [--repo OWNER/NAME]
 repobeagle scan <archive.zip|archive.tar.gz> [scan flags]
 repobeagle rules lint|test <pack-file-or-dir>...
-repobeagle run [--dry-run|--yes|--force] [--repo TARGET] [scan flags] -- <npx|pnpm dlx|yarn dlx|bunx|pipx run|uvx|cargo install|hf download|modelscope download|openface pull ...>
+repobeagle run [--dry-run|--yes|--force] [--repo TARGET] [scan flags] -- <npx|pnpm dlx|yarn dlx|bunx|pipx run|uvx|cargo install|hf download|modelscope download|openface pull ... | npx skills add|use|install ...>
 repobeagle hook install [--uninstall] [--hook-file PATH] [--min-severity high] [--no-docker] [--fast] [--max-seconds 300] [--with-network]
 repobeagle hook check [--tree DIR] [--min-severity high] [--no-docker] [--fast] [--with-network]
 repobeagle map <git-url | local-dir | --report r.json> [--strict|--relaxed] [--network]
@@ -260,6 +271,9 @@ accepts a target. Explicit forms remain unchanged.
 | Shorthand | Explicit equivalent | Commands |
 | --- | --- | --- |
 | `owner/repo`, `github:owner/repo`, `github.com/owner/repo` | `https://github.com/owner/repo.git` | `scan`, `privacy`, `map`, `run --repo`, `batch` |
+| `https://skills.sh/<owner>/<repo>[/<skill>]`, `skills.sh/<owner>/<repo>[/<skill>]` | `https://github.com/owner/repo.git` | `scan`, `privacy`, `map`, `run --repo`, `batch` |
+| `https://skills.sh/site/<host>/<skill>` | `https://<host>/.well-known/agent-skills/<skill>` | `scan`, `privacy`, `map`, `run --repo`, `batch` |
+| `https://skills.sh/<owner>/<repo>[/<skill>]` | `owner/repo` | `head`, `gate`, `verify`, `trend` |
 | `hf:owner/model`, `hf:datasets/owner/model` | `https://huggingface.co/owner/model` (scan) or `hf://owner/model` (get) | `scan`, `privacy`, `map`, `get` |
 | `npm:pkg@1.0.0` | `npm://pkg@1.0.0` | `get` |
 | `pypi:pkg==1.0.0` | `pypi://pkg==1.0.0` | `get` |
@@ -275,6 +289,22 @@ and traversal segments are rejected before any network or filesystem work. Only
 Hugging Face model URLs (`hf:owner/model` or `https://huggingface.co/owner/model`)
 are index-first eligible; datasets, spaces, studios, extra paths and lookalike
 hosts still scan live but never query the public index.
+
+skills.sh pages resolve to the source they install from: a GitHub repository for
+`/<owner>/<repo>[/<skill>]`, or the RFC 8615 well-known endpoint for
+`/site/<host>/<skill>` (`head` learns only the GitHub form). The well-known
+fetcher tries the `agent-skills` and `skills` indexes (refusing conflicting ones),
+supports v0.1 file lists and v0.2 `skill-md`/`archive` artifacts with `sha256:`
+digest verification, uses the bounded `Transport` with the active policy's
+allowed hosts, and fails closed on missing files, unsafe paths, oversize files
+(above the 1,500,000-byte scanner limit), symlinks, excluded directories,
+truncated/encrypted archives, nested extraction over the shared 25 MiB budget,
+or a tree without `SKILL.md`. Only bare domains, root URLs and explicit
+`/.well-known/` URLs are accepted; direct or ambiguous download URLs are refused.
+`meta.target` is the resolved source (so policy host checks see the real host),
+and the fetch details are recorded under `meta.skills_source`. skills.sh packs
+(`/p/...`), direct download URLs, `skills install` without a source and
+`update`/`upgrade`/`sync` are refused rather than scanned partially.
 
 The default scan console view is compact and responsive: header, target,
 provenance, action verdict (or risk headline), concise finding-specific why,

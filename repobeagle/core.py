@@ -133,6 +133,12 @@ SKIP_DIRS = {
     ".mypy_cache",
 }
 
+# Generated-output names that are skipped by default, but a skill directory may use any
+# of them as its name or keep supporting files there; never hide a SKILL.md tree.
+GENERATED_DIRS = {"dist", "build", "target"}
+GENERATED_SCAN_DEPTH = 6
+GENERATED_SCAN_ENTRIES = 2000
+
 
 # strictness: verdict thresholds
 PROFILES: dict[str, dict[str, Any]] = {
@@ -163,14 +169,126 @@ def finding(tool, sev, file, line, title, snippet="", meaning="", evidence=None)
 # ----------------------------------------------------------------------------
 # File helpers
 # ----------------------------------------------------------------------------
-def iter_files(root):
+def _has_skill_md(directory):
+    try:
+        return (directory / "SKILL.md").is_file() or (directory / "skill.md").is_file()
+    except OSError:
+        return False
+
+
+def _generated_contains_skill(directory, has_skill_md, cache):
+    """Bounded descendant search; returns found/absent/exhausted."""
+    key = Path(directory)
+    if key in cache:
+        return cache[key]
+    if key.is_symlink():
+        cache[key] = "absent"
+        return "absent"
+    status = "absent"
+    seen = 0
+    stack = [(key, 0)]
+    while stack:
+        current, depth = stack.pop()
+        if has_skill_md(current):
+            status = "found"
+            break
+        if depth >= GENERATED_SCAN_DEPTH:
+            try:
+                with os.scandir(current) as it:
+                    for entry in it:
+                        seen += 1
+                        if seen > GENERATED_SCAN_ENTRIES:
+                            status = "exhausted"
+                            break
+                        try:
+                            if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                                continue
+                        except OSError:
+                            status = "exhausted"
+                            break
+                        status = "exhausted"
+                        break
+            except OSError:
+                status = "exhausted"
+            if status == "exhausted":
+                break
+            continue
+        try:
+            with os.scandir(current) as it:
+                for entry in it:
+                    seen += 1
+                    if seen > GENERATED_SCAN_ENTRIES:
+                        status = "exhausted"
+                        break
+                    try:
+                        if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                            continue
+                    except OSError:
+                        status = "exhausted"
+                        break
+                    if entry.name in SKIP_DIRS and entry.name not in GENERATED_DIRS:
+                        continue
+                    stack.append((Path(entry.path), depth + 1))
+        except OSError:
+            status = "exhausted"
+        if status == "exhausted":
+            break
+    cache[key] = status
+    return status
+
+
+def iter_files(root, gaps=None):
     """Walk the tree in a stable (sorted) order: findings that aggregate per rule/key keep the
     same first file:line and snippet regardless of the filesystem's readdir order."""
     root = Path(root)
+    skill_cache = {}
+    generated_cache = {}
+
+    def has_skill_md(directory):
+        cached = skill_cache.get(directory)
+        if cached is None:
+            cached = _has_skill_md(directory)
+            skill_cache[directory] = cached
+        return cached
+
+    def inside_skill_root(directory):
+        current = directory
+        while True:
+            if has_skill_md(current):
+                return True
+            if current == root or current.parent == current:
+                return False
+            current = current.parent
+
     for dp, dns, fns in os.walk(root, followlinks=False):
-        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
+        dp_path = Path(dp)
+        kept = []
+        for d in sorted(dns):
+            if d not in SKIP_DIRS:
+                kept.append(d)
+            elif d in GENERATED_DIRS:
+                generated_path = dp_path / d
+                if generated_path.is_symlink():
+                    continue
+                if has_skill_md(generated_path) or inside_skill_root(dp_path):
+                    kept.append(d)
+                else:
+                    status = _generated_contains_skill(
+                        generated_path, has_skill_md, generated_cache
+                    )
+                    if status == "found":
+                        kept.append(d)
+                    elif status == "exhausted" and gaps is not None:
+                        try:
+                            relpath = generated_path.relative_to(root).as_posix()
+                        except ValueError:
+                            relpath = str(generated_path)
+                        gaps.append(
+                            {"kind": "generated_dir_discovery_limit", "path": relpath}
+                        )
+        dns[:] = kept
         for fn in sorted(fns):
-            p = Path(dp) / fn
+            p = dp_path / fn
             if p.is_symlink():
                 continue
             yield p

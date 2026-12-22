@@ -537,7 +537,7 @@ def materialize_model_headers(root, target):
     return done
 
 
-def fetch_repo(target, work, ref=None, since=None):
+def fetch_repo(target, work, ref=None, since=None, *, policy_ctx=None, transport=None):
     from .targets import TargetError, resolve_scan_target
 
     try:
@@ -545,6 +545,30 @@ def fetch_repo(target, work, ref=None, since=None):
     except TargetError as ex:
         raise SystemExit(str(ex))
     dest = Path(work) / "src"
+    from .skills_wellknown import SkillsFetchError, fetch_well_known, is_well_known_url
+
+    if is_well_known_url(target):
+        for flag, value in (("--ref", ref), ("--since", since)):
+            if value:
+                raise SystemExit(
+                    f"{flag} {value!r} needs a git URL; a well-known skill source is fetched as-is"
+                )
+        try:
+            how, skills_meta = fetch_well_known(
+                target, dest, policy_ctx=policy_ctx, transport=transport
+            )
+        except SkillsFetchError as ex:
+            raise SystemExit(str(ex))
+        (Path(work) / "skills-source.json").write_text(
+            json.dumps(skills_meta, indent=2, sort_keys=True), encoding="utf-8"
+        )
+        return dest, how, None
+    if target.startswith(("http://", "https://")) and "/.well-known/" in urllib.parse.urlsplit(
+        target
+    ).path:
+        raise SystemExit(
+            "unsupported well-known skills URL: use https://<host>/.well-known/agent-skills/<skill>"
+        )
     if os.path.isfile(target):
         for flag, value in (("--ref", ref), ("--since", since)):
             if value:

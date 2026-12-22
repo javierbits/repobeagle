@@ -6689,6 +6689,135 @@ def _emit_run_result(a, payload):
         print(f"run: {payload['reason']}", file=sys.stderr)
 
 
+def _same_scan_target(a, b):
+    a, b = str(a), str(b)
+    if a == b:
+        return True
+    if os.path.exists(a) and os.path.exists(b):
+        return os.path.realpath(a) == os.path.realpath(b)
+    return False
+
+
+def _skills_run_refusal(
+    a,
+    argv,
+    requested_action,
+    reason,
+    codes,
+    policy_digest,
+    *,
+    verdict=None,
+    target=None,
+    source=None,
+    decision=None,
+    dry_run_ok=True,
+):
+    dry_run = bool(getattr(a, "dry_run", False))
+    payload: dict[str, Any] = {
+        "schema": "run-result",
+        "schema_version": 1,
+        "status": "dry_run" if dry_run and dry_run_ok else "refused",
+        "dry_run": dry_run,
+        "executed": False,
+        "would_execute": False,
+        "action": requested_action,
+        "argv": argv,
+        "reason": reason,
+        "reason_codes": list(codes),
+        "policy_digest": policy_digest,
+    }
+    if verdict is not None:
+        payload["verdict"] = verdict
+    if target is not None:
+        payload["target"] = target
+    if source is not None:
+        payload["source"] = source
+    if decision is not None:
+        payload["decision"] = decision
+    _emit_run_result(a, payload)
+    if getattr(a, "consumer", False):
+        return OUTCOME_EXIT["INSUFFICIENT"]
+    return 0 if dry_run and dry_run_ok else 1
+
+
+def _finish_skills_install_run(a, argv, doc, repo, skills_call, run_policy_ctx, requested_action):
+    """Gate a skills CLI install on the skill source; run never executes it."""
+    verdict = doc.get("verdict")
+    meta_doc = doc.get("meta") if isinstance(doc.get("meta"), dict) else {}
+    subject = str(meta_doc.get("artifact_digest") or meta_doc.get("resolved_revision") or "")
+    if not subject:
+        subject = "sha256:" + hashlib.sha256(
+            json.dumps([repo, argv], sort_keys=True).encode()
+        ).hexdigest()
+    consumer = bool(getattr(a, "consumer", False))
+    policy_digest = getattr(run_policy_ctx, "digest", "")
+    if requested_action != "execute":
+        payload = {
+            "schema": "run-result",
+            "schema_version": 1,
+            "status": "refused",
+            "executed": False,
+            "would_execute": False,
+            "action": requested_action,
+            "argv": argv,
+            "reason": f"skills install operation is execute, not {requested_action}",
+            "reason_codes": ["ACTION_MISMATCH"],
+            "policy_digest": policy_digest,
+        }
+        _emit_run_result(a, payload)
+        return OUTCOME_EXIT.get("INSUFFICIENT", 3)
+    decision = decide(
+        requested_action,
+        {"digest": subject},
+        _run_scan_facts(doc, checks={}, action=requested_action),
+        run_policy_ctx,
+        None,
+    )
+    decision_doc = decision.to_dict()
+    reason = (
+        "skills installs are not executed by run: scanned the skill source; install a "
+        "reviewed, pinned copy (GitHub commit or the fetched well-known tree) or inspect it "
+        "with repobeagle scan"
+    )
+    source_text = skills_call.source.original if skills_call.source else ""
+    codes = ["SKILLS_HANDOFF_REQUIRED"]
+    if verdict != "GREEN":
+        codes.append("REVIEW_REQUIRED")
+    ev_meta = meta_doc.get("evidence")
+    ev = ev_meta if isinstance(ev_meta, dict) else {}
+    if ev.get("required") and not ev.get("sufficient"):
+        codes.append("EVIDENCE_INSUFFICIENT")
+    if consumer and decision.outcome != "ALLOW":
+        codes = list(decision.reason_codes) + codes
+    dry_run = bool(getattr(a, "dry_run", False))
+    payload = {
+        "schema": "run-result",
+        "schema_version": 1,
+        "status": "dry_run" if dry_run else "refused",
+        "dry_run": dry_run,
+        "executed": False,
+        "would_execute": False,
+        "action": requested_action,
+        "argv": argv,
+        "verdict": verdict,
+        "target": repo,
+        "source": source_text,
+        "decision": decision_doc,
+        "reason_codes": codes,
+        "policy_digest": policy_digest,
+        "reason": ("dry-run: " if dry_run else "") + reason,
+    }
+    if getattr(a, "force", False):
+        payload["forced"] = True
+        payload["override_refused"] = "skills installs are never executed by run"
+    _emit_run_result(a, payload)
+    if consumer:
+        if decision.outcome != "ALLOW":
+            return decision.exit_code()
+        return OUTCOME_EXIT["INSUFFICIENT"]
+    return 0 if dry_run else 1
+
+
 def cmd_run(a):
     """Install interceptor: scan the package behind a runner command, then run it (or refuse)."""
     from .acquisition_validation import canonical_model_identity, validate_get_result
@@ -6746,7 +6875,71 @@ def cmd_run(a):
             file=sys.stderr,
         )
         return 3
-    if inv_initial.is_model:
+    from .skills_cli import parse_skills_cli
+
+    skills_call = parse_skills_cli(argv)
+    if skills_call is not None and skills_call.action in ("unsupported", "lockfile"):
+        reason = skills_call.reason or "unsupported skills CLI invocation"
+        codes = [
+            "SKILLS_SOURCE_UNSUPPORTED"
+            if skills_call.action == "unsupported"
+            else "SKILLS_LOCKFILE_UNSUPPORTED"
+        ]
+        if getattr(a, "consumer", False):
+            print(f"run: {reason}", file=sys.stderr)
+        return _skills_run_refusal(
+            a,
+            argv,
+            requested_action,
+            reason,
+            codes,
+            getattr(run_policy_ctx, "digest", ""),
+            dry_run_ok=False,
+        )
+    skills_install = None
+    skills_ref = None
+    if skills_call is not None and skills_call.action == "install":
+        source = skills_call.source
+        assert source is not None
+        if a.repo:
+            try:
+                override = resolve_scan_target(a.repo).value
+            except TargetError as ex:
+                reason = f"--repo {a.repo!r} cannot be resolved: {ex}"
+                if getattr(a, "consumer", False):
+                    print(f"run: {reason}", file=sys.stderr)
+                return _skills_run_refusal(
+                    a,
+                    argv,
+                    requested_action,
+                    reason,
+                    ["REPO_OVERRIDE_MISMATCH"],
+                    getattr(run_policy_ctx, "digest", ""),
+                    dry_run_ok=False,
+                )
+            if not _same_scan_target(override, source.target):
+                reason = (
+                    f"--repo {a.repo!r} resolves to {override}, but the skills source "
+                    f"{source.original!r} resolves to {source.target}; refusing to scan a "
+                    "different target"
+                )
+                if getattr(a, "consumer", False):
+                    print(f"run: {reason}", file=sys.stderr)
+                return _skills_run_refusal(
+                    a,
+                    argv,
+                    requested_action,
+                    reason,
+                    ["REPO_OVERRIDE_MISMATCH"],
+                    getattr(run_policy_ctx, "digest", ""),
+                    dry_run_ok=False,
+                )
+        skills_install = skills_call
+        eco, pkg = "npm", "skills"
+        repo = source.target
+        skills_ref = source.ref
+        print(f"run: skills source {source.original} -> scanning {repo} ...", file=sys.stderr)
+    elif inv_initial.is_model:
         eco = inv_initial.ecosystem
         if eco == "huggingface":
             spec = _hf_download_spec(argv)
@@ -6836,6 +7029,8 @@ def cmd_run(a):
     flags = ["--json", "", "--no-color", "--no-index"]
     if model_spec and model_spec[1]:
         flags += ["--ref", str(model_spec[1])]
+    elif skills_ref:
+        flags += ["--ref", str(skills_ref)]
     for flag in RUN_PASSTHROUGH:
         if getattr(a, flag, False):
             flags.append("--" + flag.replace("_", "-"))
@@ -6855,23 +7050,58 @@ def cmd_run(a):
         report = Path(td) / "report.json"
         flags[1] = str(report)
         print(f"run: scanning {repo} ({eco or 'explicit target'}) ...", file=sys.stderr)
-        scan = subprocess.run(
-            entry_command() + ["scan", repo, *flags],
-            capture_output=True,
-            text=True,
-            timeout=3600,
-            env={**os.environ, **_org_policy_env(a)},
-        )
+        try:
+            scan = subprocess.run(
+                entry_command() + ["scan", repo, *flags],
+                capture_output=True,
+                text=True,
+                timeout=3600,
+                env={**os.environ, **_org_policy_env(a)},
+            )
+        except (subprocess.TimeoutExpired, OSError) as ex:
+            if skills_install is not None:
+                reason = f"skills source scan failed: {type(ex).__name__}: {ex}"
+                return _skills_run_refusal(
+                    a,
+                    argv,
+                    requested_action,
+                    reason,
+                    ["SKILLS_SOURCE_SCAN_FAILED"],
+                    getattr(run_policy_ctx, "digest", ""),
+                    target=repo,
+                    source=skills_install.source.original if skills_install.source else None,
+                    dry_run_ok=False,
+                )
+            print(f"run: the scan could not run: {type(ex).__name__}: {ex}", file=sys.stderr)
+            return 1
         try:
             doc = json.loads(report.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            tail = ((scan.stderr or scan.stdout or "")[-400:]).strip()
+            if skills_install is not None:
+                reason = "skills source scan failed: " + (tail or "no report")
+                return _skills_run_refusal(
+                    a,
+                    argv,
+                    requested_action,
+                    reason,
+                    ["SKILLS_SOURCE_SCAN_FAILED"],
+                    getattr(run_policy_ctx, "digest", ""),
+                    target=repo,
+                    source=skills_install.source.original if skills_install.source else None,
+                    dry_run_ok=False,
+                )
             print("run: the scan produced no report; refusing to run", file=sys.stderr)
-            print("  " + ((scan.stderr or scan.stdout or "")[-400:]).strip(), file=sys.stderr)
+            print("  " + tail, file=sys.stderr)
             return 1
     _print_run_report(doc, repo)
     verdict = doc.get("verdict")
     ev_meta = (doc.get("meta") or {}).get("evidence")
     ev: dict[str, Any] = ev_meta if isinstance(ev_meta, dict) else {}
+    if skills_install is not None:
+        return _finish_skills_install_run(
+            a, argv, doc, repo, skills_install, run_policy_ctx, requested_action
+        )
     if ev.get("required") and not ev.get("sufficient"):
         print(
             f"run: insufficient evidence (strongest {ev.get('strongest')}, required {ev.get('required')}); "
@@ -8711,11 +8941,19 @@ def cmd_scan(a):
             work,
             pinned_ref or getattr(a, "ref", None),
             getattr(a, "since", None),
+            policy_ctx=policy_ctx,
         )
         _progress_event(progress, "fetched", commit=commit, via=how)
         archive_summary = None
         try:
             archive_summary = json.loads((Path(work) / "archive.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        skills_source_meta = None
+        try:
+            skills_source_meta = json.loads(
+                (Path(work) / "skills-source.json").read_text(encoding="utf-8")
+            )
         except (OSError, ValueError):
             pass
         consumer_annotations: dict[str, Any] = {}
@@ -9355,6 +9593,13 @@ def cmd_scan(a):
             }
         if archive_summary:
             meta["archive"] = archive_summary
+        if skills_source_meta:
+            meta["skills_source"] = skills_source_meta
+            names = ", ".join(skills_source_meta.get("skills") or [])
+            notes.append(
+                f"skills source: well-known index v{skills_source_meta.get('schema')} "
+                f"({names}); scanned the fetched copy"
+            )
         if release_meta:
             meta["release_assets"] = release_meta
         if packs:

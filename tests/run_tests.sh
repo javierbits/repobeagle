@@ -158,6 +158,7 @@ python3 tests/test_decisions.py || fail=1
 python3 tests/test_safety_surfaces.py || fail=1
 python3 tests/test_product.py || fail=1
 python3 tests/test_targets.py || fail=1
+python3 tests/test_skills_sh.py || fail=1
 python3 tests/test_latency_cache.py || fail=1
 python3 tests/test_protect.py || fail=1
 python3 tests/test_protect_clients.py || fail=1

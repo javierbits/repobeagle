@@ -22,6 +22,8 @@ import re
 import urllib.parse
 from dataclasses import dataclass
 
+from .skills_source import SkillsSourceError, skills_sh_target
+
 GITHUB_OWNER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,38}$")
 GITHUB_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 SLUG_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.-]{0,38})/([A-Za-z0-9_.-]{1,100})$")
@@ -101,6 +103,13 @@ def github_slug(value: str) -> str | None:
         t = _clean(value)
     except TargetError:
         return None
+    try:
+        sh = skills_sh_target(t)
+    except SkillsSourceError:
+        return None
+    if sh is not None:
+        kind, target = sh
+        return target if kind == "github" else None
     for prefix in ("github://", "github:", "gh:"):
         if t.lower().startswith(prefix):
             return _valid_github(t[len(prefix) :])
@@ -344,6 +353,15 @@ def resolve_scan_target(raw, *, cwd=None) -> ResolvedTarget:
     t = _clean(raw, allow_spaces=True)
     low = t.lower()
     base = cwd if cwd is not None else os.getcwd()
+    try:
+        sh = skills_sh_target(t)
+    except SkillsSourceError as ex:
+        raise TargetError(str(ex)) from ex
+    if sh is not None:
+        kind, target = sh
+        if kind == "github":
+            return ResolvedTarget(f"https://github.com/{target}.git", "github")
+        return ResolvedTarget(target, "url")
     for prefix in ("github:", "gh:"):
         if low.startswith(prefix):
             slug = github_slug(t)
@@ -403,6 +421,17 @@ def resolve_head_target(raw, *, cwd=None) -> ResolvedTarget:
     t = _clean(raw, allow_spaces=True)
     low = t.lower()
     base = cwd if cwd is not None else os.getcwd()
+    try:
+        sh = skills_sh_target(t)
+    except SkillsSourceError as ex:
+        raise TargetError(str(ex)) from ex
+    if sh is not None:
+        kind, target = sh
+        if kind == "github":
+            return ResolvedTarget(target, "github")
+        raise TargetError(
+            "head reads GitHub metadata or a local directory; use scan for skills.sh site skills"
+        )
     if low.startswith(("hf:", "huggingface:")):
         raise TargetError(
             "head reads GitHub metadata or a local directory; use scan for Hugging Face"

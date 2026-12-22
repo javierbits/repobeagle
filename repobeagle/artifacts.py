@@ -618,7 +618,17 @@ def _maybe_recurse(
         result["gaps"].append({"code": "nesting_depth_limit", "path": logical, "depth": depth})
         return
     nested_dir = out_path.parent / (out_path.name + ".extracted")
-    if nested_dir.exists():
+    if nested_dir.exists() or nested_dir.is_symlink():
+        result["gaps"].append(
+            {
+                "code": "nested_destination_collision",
+                "path": logical,
+                "reason": "nested extraction destination exists",
+            }
+        )
+        result["unmaterialized"].append(
+            {"path": logical, "reason": "nested extraction destination exists"}
+        )
         return
     nested = extract_archive(
         out_path,

@@ -1550,7 +1550,7 @@ with tempfile.TemporaryDirectory() as td:
     }
     pinned_calls = []
 
-    def fake_hf_fetch(target, work, ref=None, since=None):
+    def fake_hf_fetch(target, work, ref=None, since=None, **kwargs):
         pinned_calls.append((target, ref, since))
         raise RuntimeError("stop-before-fetch")
 
