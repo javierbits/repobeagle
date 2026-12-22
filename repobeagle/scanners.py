@@ -687,7 +687,7 @@ def scan_coverage(root):
         "dependency": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
     }
     model_prefix_bytes = 0
-    discovery_gaps = []
+    discovery_gaps: list[dict[str, str]] = []
     for p in iter_files(root, gaps=discovery_gaps):
         total += 1
         dims["manifest"]["eligible"] += 1

@@ -241,8 +241,8 @@ def iter_files(root, gaps=None):
     """Walk the tree in a stable (sorted) order: findings that aggregate per rule/key keep the
     same first file:line and snippet regardless of the filesystem's readdir order."""
     root = Path(root)
-    skill_cache = {}
-    generated_cache = {}
+    skill_cache: dict[Path, bool] = {}
+    generated_cache: dict[Path, str] = {}
 
     def has_skill_md(directory):
         cached = skill_cache.get(directory)
