@@ -178,7 +178,7 @@ def _normalize_index(doc, index_url: str):
             artifact = urllib.parse.urljoin(index_url, url)
             try:
                 u = urllib.parse.urlsplit(artifact)
-                port = u.port
+                _ = u.port
             except ValueError as ex:
                 raise SkillsFetchError(
                     f"skill {name!r}: invalid artifact URL {artifact!r}"

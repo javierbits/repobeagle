@@ -1235,9 +1235,8 @@ def test_skip_dirs_skill():
             root = Path(td) / "repo"
             root.mkdir()
             (root / "a.txt").write_text("x\n")
-            from repobeagle.scanners import analysis_cache_key
+            from repobeagle.scanners import analysis_cache_key, scan_coverage
             from repobeagle.scanners import inner as scan_inner
-            from repobeagle.scanners import scan_coverage
 
             key_before = analysis_cache_key(root, None, False, tool_versions={})
             for i in range(8):
