@@ -57,6 +57,13 @@ malicious:
     expect:
       - gha-curl-pipe-shell
       - gha-unpinned-action
+      - rule: gha-secret-echo
+        file: .github/workflows/ci.yml
+        line: 13
+    locations:
+      - rule: gha-curl-pipe-shell
+        file: .github/workflows/ci.yml
+        line: 14
     verdict: YELLOW|RED
 """,
         encoding="utf-8",
@@ -68,7 +75,8 @@ malicious:
         r.returncode == 0
         and base.get("honest")
         and base.get("detection")
-        and base["detection"][0]["missing"] == [],
+        and base["detection"][0]["missing"] == []
+        and base["detection"][0]["missing_locations"] == [],
         (r.stderr or r.stdout)[-500:],
     )
     check(
@@ -118,6 +126,34 @@ malicious:
     check(
         "a lost detection fails the scoreboard",
         r.returncode == 1 and "not-a-real-rule" in r.stderr,
+        (r.stderr or r.stdout)[-400:],
+    )
+
+    # Location assertions: the finding must be at the declared file:line.
+    wrong_loc = td / "corpus-wrong-location.yml"
+    wrong_loc.write_text(
+        corpus.read_text(encoding="utf-8").replace("line: 13", "line: 99"),
+        encoding="utf-8",
+    )
+    r = run(wrong_loc, baseline)
+    check(
+        "a wrong expected location fails the scoreboard",
+        r.returncode == 1
+        and "expected locations missing" in r.stderr
+        and "gha-secret-echo@.github/workflows/ci.yml:99" in r.stderr,
+        (r.stderr or r.stdout)[-400:],
+    )
+
+    # Negative expectations: a look-alike fixture must not fire a rule.
+    forbidden = td / "corpus-forbid.yml"
+    forbidden.write_text(
+        corpus.read_text(encoding="utf-8") + "    forbid:\n      - gha-curl-pipe-shell\n",
+        encoding="utf-8",
+    )
+    r = run(forbidden, baseline)
+    check(
+        "a forbidden rule firing fails the scoreboard",
+        r.returncode == 1 and "forbidden rule" in r.stderr and "gha-curl-pipe-shell" in r.stderr,
         (r.stderr or r.stdout)[-400:],
     )
 

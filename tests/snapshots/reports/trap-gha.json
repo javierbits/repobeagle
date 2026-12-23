@@ -338,20 +338,6 @@
             "type": "downloads"
           },
           {
-            "confidence": "low",
-            "dst": "resource:filesystem",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-write",
-            "scope": "code",
-            "span": {
-              "file": ".github/workflows/ci.yml",
-              "line": 13
-            },
-            "src": "artifact:.github/workflows/ci.yml",
-            "type": "writes"
-          },
-          {
             "confidence": "high",
             "dst": "package:external:action:actions/github-script@v7",
             "evidence": "declared",
@@ -728,7 +714,7 @@
         "schema_version": 1,
         "totals": {
           "cycles": 0,
-          "edges": 9,
+          "edges": 8,
           "nodes": 12
         },
         "unresolved": []
@@ -1108,7 +1094,8 @@
       "files_total": 3,
       "languages": {
         "inspected": {},
-        "no_rules": {}
+        "no_rules": {},
+        "not_read": {}
       },
       "model_files": 0,
       "model_prefix_bytes": 0,

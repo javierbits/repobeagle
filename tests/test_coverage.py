@@ -87,7 +87,7 @@ check(
     and cov["bytes_total"] == 0
     and cov["bytes_scanned_pct"] == 100.0
     and cov["skipped"]["unsupported"] == 1  # the .gitkeep itself has no language rules
-    and cov["languages"] == {"inspected": {}, "no_rules": {}},
+    and cov["languages"] == {"inspected": {}, "no_rules": {}, "not_read": {}},
 )
 
 # binary-only repository
@@ -133,6 +133,25 @@ with tempfile.TemporaryDirectory() as td:
         and "no language rules for:" in printed.stdout
         and "Elixir (1)" in printed.stdout
         and "unsupported extension(s)" in printed.stdout,
+    )
+
+# A skipped file in a language we do have rules for is "not read", not "no rules".
+with tempfile.TemporaryDirectory() as td:
+    tree(td, {"small.py": "x = 1\n", "big.py": "x = " + ("1" * 1_600_000) + "\n"})
+    report, printed = scan(td)
+    cov = report["meta"]["coverage"]
+    check(
+        "oversize Python is not_read, not no_rules",
+        cov["skipped"]["oversize"] == 1
+        and cov["languages"]["not_read"].get("Python") == 1
+        and cov["languages"]["no_rules"] == {}
+        and cov["languages"]["inspected"].get("Python") == 1,
+    )
+    check(
+        "printed report keeps skipped and no-rules languages separate",
+        "not read:" in printed.stdout
+        and "oversize" in printed.stdout
+        and "no language rules for:" not in printed.stdout,
     )
 
 # Luau is Lua, CSS is inspectable text, and binary media never dilutes source coverage

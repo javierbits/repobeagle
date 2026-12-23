@@ -77,53 +77,11 @@
             "rule_id": "cap-network-host",
             "scope": "code",
             "span": {
-              "file": "packages/a/index.html",
-              "line": 1
-            },
-            "src": "artifact:packages/a/index.html",
-            "type": "contacts"
-          },
-          {
-            "confidence": "low",
-            "dst": "resource:filesystem",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-write",
-            "scope": "code",
-            "span": {
-              "file": "packages/a/index.html",
-              "line": 1
-            },
-            "src": "artifact:packages/a/index.html",
-            "type": "writes"
-          },
-          {
-            "confidence": "medium",
-            "dst": "external:a.example.com",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-network-host",
-            "scope": "code",
-            "span": {
               "file": "packages/a/index.js",
               "line": 1
             },
             "src": "artifact:packages/a/index.js",
             "type": "contacts"
-          },
-          {
-            "confidence": "medium",
-            "dst": "action:downloads:download",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-download",
-            "scope": "code",
-            "span": {
-              "file": "packages/a/index.js",
-              "line": 1
-            },
-            "src": "artifact:packages/a/index.js",
-            "type": "downloads"
           },
           {
             "confidence": "high",
@@ -138,62 +96,12 @@
             },
             "src": "artifact:packages/a/index.js",
             "type": "invokes"
-          },
-          {
-            "confidence": "low",
-            "dst": "resource:filesystem",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-write",
-            "scope": "code",
-            "span": {
-              "file": "packages/a/index.js",
-              "line": 1
-            },
-            "src": "artifact:packages/a/index.js",
-            "type": "writes"
-          },
-          {
-            "confidence": "medium",
-            "dst": "external:a.example.com",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-network-host",
-            "scope": "code",
-            "span": {
-              "file": "packages/b/index.html",
-              "line": 1
-            },
-            "src": "artifact:packages/b/index.html",
-            "type": "contacts"
-          },
-          {
-            "confidence": "low",
-            "dst": "resource:filesystem",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-write",
-            "scope": "code",
-            "span": {
-              "file": "packages/b/index.html",
-              "line": 1
-            },
-            "src": "artifact:packages/b/index.html",
-            "type": "writes"
           }
         ],
         "entry_points": [],
         "explanations": {},
         "gaps": [],
         "nodes": [
-          {
-            "attrs": {
-              "value": "download"
-            },
-            "id": "action:downloads:download",
-            "label": "download",
-            "type": "action"
-          },
           {
             "attrs": {
               "lang": null,
@@ -303,22 +211,14 @@
             "id": "package:packages/b",
             "label": "@acme/b",
             "type": "package"
-          },
-          {
-            "attrs": {
-              "value": "filesystem"
-            },
-            "id": "resource:filesystem",
-            "label": "filesystem",
-            "type": "resource"
           }
         ],
         "schema": "capability-graph",
         "schema_version": 1,
         "totals": {
           "cycles": 0,
-          "edges": 8,
-          "nodes": 14
+          "edges": 2,
+          "nodes": 12
         },
         "unresolved": []
       },
@@ -701,7 +601,8 @@
         "inspected": {
           "JavaScript": 1
         },
-        "no_rules": {}
+        "no_rules": {},
+        "not_read": {}
       },
       "model_files": 0,
       "model_prefix_bytes": 0,

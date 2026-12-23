@@ -174,11 +174,215 @@
     "artifact_digest": "sha256:838019fdb4329e492e6f6408789db46ec0497f22ad4c67c65b8a098546e5cdb6",
     "capabilities": {
       "entry_points": [
+        "entry:build:Makefile",
         "entry:build:pyproject.toml",
         "entry:build:setup.cfg"
       ],
       "environment": [],
-      "explanations": {},
+      "explanations": {
+        "contacts": [
+          {
+            "capability": "contacts",
+            "entry_point": "entry:build:Makefile",
+            "path": [
+              {
+                "edge": null,
+                "node": {
+                  "attrs": {
+                    "kind": "build"
+                  },
+                  "id": "entry:build:Makefile",
+                  "label": "makefile build",
+                  "type": "entry_point"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "medium",
+                  "dst": "external:x.example.invalid",
+                  "evidence": "declared",
+                  "resolution": "resolved",
+                  "rule_id": "cap-network-host",
+                  "scope": "code",
+                  "span": {
+                    "file": "Makefile",
+                    "line": 2
+                  },
+                  "src": "entry:build:Makefile",
+                  "type": "contacts"
+                },
+                "node": {
+                  "attrs": {
+                    "value": "x.example.invalid"
+                  },
+                  "id": "external:x.example.invalid",
+                  "label": "x.example.invalid",
+                  "type": "external_destination"
+                }
+              }
+            ],
+            "target": "external:x.example.invalid"
+          }
+        ],
+        "downloads": [
+          {
+            "capability": "downloads",
+            "entry_point": "entry:build:Makefile",
+            "path": [
+              {
+                "edge": null,
+                "node": {
+                  "attrs": {
+                    "kind": "build"
+                  },
+                  "id": "entry:build:Makefile",
+                  "label": "makefile build",
+                  "type": "entry_point"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "medium",
+                  "dst": "action:downloads:download",
+                  "evidence": "declared",
+                  "resolution": "resolved",
+                  "rule_id": "cap-download",
+                  "scope": "code",
+                  "span": {
+                    "file": "Makefile",
+                    "line": 2
+                  },
+                  "src": "entry:build:Makefile",
+                  "type": "downloads"
+                },
+                "node": {
+                  "attrs": {
+                    "value": "download"
+                  },
+                  "id": "action:downloads:download",
+                  "label": "download",
+                  "type": "action"
+                }
+              }
+            ],
+            "target": "action:downloads:download"
+          }
+        ],
+        "spawns": [
+          {
+            "capability": "spawns",
+            "entry_point": "entry:build:setup.cfg",
+            "path": [
+              {
+                "edge": null,
+                "node": {
+                  "attrs": {
+                    "kind": "build"
+                  },
+                  "id": "entry:build:setup.cfg",
+                  "label": "build setup.cfg",
+                  "type": "entry_point"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "high",
+                  "dst": "artifact:setup.cfg",
+                  "evidence": "declared",
+                  "resolution": "resolved",
+                  "rule_id": "cap-build-entry",
+                  "scope": "code",
+                  "span": {
+                    "file": "setup.cfg",
+                    "line": 1
+                  },
+                  "src": "entry:build:setup.cfg",
+                  "type": "invokes"
+                },
+                "node": {
+                  "attrs": {
+                    "lang": null,
+                    "path": "setup.cfg",
+                    "scope": "code"
+                  },
+                  "id": "artifact:setup.cfg",
+                  "label": "setup.cfg",
+                  "type": "artifact"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "medium",
+                  "dst": "action:spawns:subprocess.call(",
+                  "evidence": "inferred",
+                  "resolution": "resolved",
+                  "rule_id": "cap-spawn",
+                  "scope": "code",
+                  "span": {
+                    "file": "setup.cfg",
+                    "line": 3
+                  },
+                  "src": "artifact:setup.cfg",
+                  "type": "spawns"
+                },
+                "node": {
+                  "attrs": {
+                    "value": "subprocess.call("
+                  },
+                  "id": "action:spawns:subprocess.call(",
+                  "label": "subprocess.call(",
+                  "type": "action"
+                }
+              }
+            ],
+            "target": "action:spawns:subprocess.call("
+          }
+        ],
+        "writes": [
+          {
+            "capability": "writes",
+            "entry_point": "entry:build:Makefile",
+            "path": [
+              {
+                "edge": null,
+                "node": {
+                  "attrs": {
+                    "kind": "build"
+                  },
+                  "id": "entry:build:Makefile",
+                  "label": "makefile build",
+                  "type": "entry_point"
+                }
+              },
+              {
+                "edge": {
+                  "confidence": "low",
+                  "dst": "resource:filesystem",
+                  "evidence": "declared",
+                  "resolution": "resolved",
+                  "rule_id": "cap-write",
+                  "scope": "code",
+                  "span": {
+                    "file": "Makefile",
+                    "line": 2
+                  },
+                  "src": "entry:build:Makefile",
+                  "type": "writes"
+                },
+                "node": {
+                  "attrs": {
+                    "value": "filesystem"
+                  },
+                  "id": "resource:filesystem",
+                  "label": "filesystem",
+                  "type": "resource"
+                }
+              }
+            ],
+            "target": "resource:filesystem"
+          }
+        ]
+      },
       "files": 8,
       "filesystem": [],
       "graph": {
@@ -213,20 +417,6 @@
             "type": "downloads"
           },
           {
-            "confidence": "low",
-            "dst": "resource:filesystem",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-write",
-            "scope": "code",
-            "span": {
-              "file": "Makefile",
-              "line": 2
-            },
-            "src": "artifact:Makefile",
-            "type": "writes"
-          },
-          {
             "confidence": "medium",
             "dst": "external:x.example.invalid",
             "evidence": "inferred",
@@ -252,34 +442,6 @@
               "line": 1
             },
             "src": "artifact:binding.gyp",
-            "type": "downloads"
-          },
-          {
-            "confidence": "medium",
-            "dst": "external:x.example.invalid",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-network-host",
-            "scope": "code",
-            "span": {
-              "file": "build.rs",
-              "line": 2
-            },
-            "src": "artifact:build.rs",
-            "type": "contacts"
-          },
-          {
-            "confidence": "medium",
-            "dst": "action:downloads:download",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-download",
-            "scope": "code",
-            "span": {
-              "file": "build.rs",
-              "line": 2
-            },
-            "src": "artifact:build.rs",
             "type": "downloads"
           },
           {
@@ -381,6 +543,62 @@
             "type": "invokes"
           },
           {
+            "confidence": "medium",
+            "dst": "action:spawns:subprocess.call(",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-spawn",
+            "scope": "code",
+            "span": {
+              "file": "setup.cfg",
+              "line": 3
+            },
+            "src": "artifact:setup.cfg",
+            "type": "spawns"
+          },
+          {
+            "confidence": "medium",
+            "dst": "external:x.example.invalid",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "Makefile",
+              "line": 2
+            },
+            "src": "entry:build:Makefile",
+            "type": "contacts"
+          },
+          {
+            "confidence": "medium",
+            "dst": "action:downloads:download",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-download",
+            "scope": "code",
+            "span": {
+              "file": "Makefile",
+              "line": 2
+            },
+            "src": "entry:build:Makefile",
+            "type": "downloads"
+          },
+          {
+            "confidence": "low",
+            "dst": "resource:filesystem",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-write",
+            "scope": "code",
+            "span": {
+              "file": "Makefile",
+              "line": 2
+            },
+            "src": "entry:build:Makefile",
+            "type": "writes"
+          },
+          {
             "confidence": "high",
             "dst": "artifact:pyproject.toml",
             "evidence": "declared",
@@ -410,10 +628,214 @@
           }
         ],
         "entry_points": [
+          "entry:build:Makefile",
           "entry:build:pyproject.toml",
           "entry:build:setup.cfg"
         ],
-        "explanations": {},
+        "explanations": {
+          "contacts": [
+            {
+              "capability": "contacts",
+              "entry_point": "entry:build:Makefile",
+              "path": [
+                {
+                  "edge": null,
+                  "node": {
+                    "attrs": {
+                      "kind": "build"
+                    },
+                    "id": "entry:build:Makefile",
+                    "label": "makefile build",
+                    "type": "entry_point"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "medium",
+                    "dst": "external:x.example.invalid",
+                    "evidence": "declared",
+                    "resolution": "resolved",
+                    "rule_id": "cap-network-host",
+                    "scope": "code",
+                    "span": {
+                      "file": "Makefile",
+                      "line": 2
+                    },
+                    "src": "entry:build:Makefile",
+                    "type": "contacts"
+                  },
+                  "node": {
+                    "attrs": {
+                      "value": "x.example.invalid"
+                    },
+                    "id": "external:x.example.invalid",
+                    "label": "x.example.invalid",
+                    "type": "external_destination"
+                  }
+                }
+              ],
+              "target": "external:x.example.invalid"
+            }
+          ],
+          "downloads": [
+            {
+              "capability": "downloads",
+              "entry_point": "entry:build:Makefile",
+              "path": [
+                {
+                  "edge": null,
+                  "node": {
+                    "attrs": {
+                      "kind": "build"
+                    },
+                    "id": "entry:build:Makefile",
+                    "label": "makefile build",
+                    "type": "entry_point"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "medium",
+                    "dst": "action:downloads:download",
+                    "evidence": "declared",
+                    "resolution": "resolved",
+                    "rule_id": "cap-download",
+                    "scope": "code",
+                    "span": {
+                      "file": "Makefile",
+                      "line": 2
+                    },
+                    "src": "entry:build:Makefile",
+                    "type": "downloads"
+                  },
+                  "node": {
+                    "attrs": {
+                      "value": "download"
+                    },
+                    "id": "action:downloads:download",
+                    "label": "download",
+                    "type": "action"
+                  }
+                }
+              ],
+              "target": "action:downloads:download"
+            }
+          ],
+          "spawns": [
+            {
+              "capability": "spawns",
+              "entry_point": "entry:build:setup.cfg",
+              "path": [
+                {
+                  "edge": null,
+                  "node": {
+                    "attrs": {
+                      "kind": "build"
+                    },
+                    "id": "entry:build:setup.cfg",
+                    "label": "build setup.cfg",
+                    "type": "entry_point"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "high",
+                    "dst": "artifact:setup.cfg",
+                    "evidence": "declared",
+                    "resolution": "resolved",
+                    "rule_id": "cap-build-entry",
+                    "scope": "code",
+                    "span": {
+                      "file": "setup.cfg",
+                      "line": 1
+                    },
+                    "src": "entry:build:setup.cfg",
+                    "type": "invokes"
+                  },
+                  "node": {
+                    "attrs": {
+                      "lang": null,
+                      "path": "setup.cfg",
+                      "scope": "code"
+                    },
+                    "id": "artifact:setup.cfg",
+                    "label": "setup.cfg",
+                    "type": "artifact"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "medium",
+                    "dst": "action:spawns:subprocess.call(",
+                    "evidence": "inferred",
+                    "resolution": "resolved",
+                    "rule_id": "cap-spawn",
+                    "scope": "code",
+                    "span": {
+                      "file": "setup.cfg",
+                      "line": 3
+                    },
+                    "src": "artifact:setup.cfg",
+                    "type": "spawns"
+                  },
+                  "node": {
+                    "attrs": {
+                      "value": "subprocess.call("
+                    },
+                    "id": "action:spawns:subprocess.call(",
+                    "label": "subprocess.call(",
+                    "type": "action"
+                  }
+                }
+              ],
+              "target": "action:spawns:subprocess.call("
+            }
+          ],
+          "writes": [
+            {
+              "capability": "writes",
+              "entry_point": "entry:build:Makefile",
+              "path": [
+                {
+                  "edge": null,
+                  "node": {
+                    "attrs": {
+                      "kind": "build"
+                    },
+                    "id": "entry:build:Makefile",
+                    "label": "makefile build",
+                    "type": "entry_point"
+                  }
+                },
+                {
+                  "edge": {
+                    "confidence": "low",
+                    "dst": "resource:filesystem",
+                    "evidence": "declared",
+                    "resolution": "resolved",
+                    "rule_id": "cap-write",
+                    "scope": "code",
+                    "span": {
+                      "file": "Makefile",
+                      "line": 2
+                    },
+                    "src": "entry:build:Makefile",
+                    "type": "writes"
+                  },
+                  "node": {
+                    "attrs": {
+                      "value": "filesystem"
+                    },
+                    "id": "resource:filesystem",
+                    "label": "filesystem",
+                    "type": "resource"
+                  }
+                }
+              ],
+              "target": "resource:filesystem"
+            }
+          ]
+        },
         "gaps": [],
         "nodes": [
           {
@@ -430,6 +852,14 @@
             },
             "id": "action:spawns:Command::new(",
             "label": "Command::new(",
+            "type": "action"
+          },
+          {
+            "attrs": {
+              "value": "subprocess.call("
+            },
+            "id": "action:spawns:subprocess.call(",
+            "label": "subprocess.call(",
             "type": "action"
           },
           {
@@ -516,6 +946,14 @@
             "attrs": {
               "kind": "build"
             },
+            "id": "entry:build:Makefile",
+            "label": "makefile build",
+            "type": "entry_point"
+          },
+          {
+            "attrs": {
+              "kind": "build"
+            },
             "id": "entry:build:pyproject.toml",
             "label": "build pyproject.toml",
             "type": "entry_point"
@@ -592,8 +1030,8 @@
         "schema_version": 1,
         "totals": {
           "cycles": 0,
-          "edges": 16,
-          "nodes": 20
+          "edges": 17,
+          "nodes": 22
         },
         "unresolved": []
       },
@@ -617,7 +1055,17 @@
           "line": 2,
           "source": "static",
           "test": false,
-          "value": "command::new",
+          "value": "command::new(",
+          "verified": false
+        },
+        {
+          "count": 1,
+          "doc": false,
+          "file": "setup.cfg",
+          "line": 3,
+          "source": "static",
+          "test": false,
+          "value": "subprocess.call(",
           "verified": false
         }
       ],
@@ -991,7 +1439,8 @@
           "Python": 1,
           "Rust": 1
         },
-        "no_rules": {}
+        "no_rules": {},
+        "not_read": {}
       },
       "model_files": 0,
       "model_prefix_bytes": 0,

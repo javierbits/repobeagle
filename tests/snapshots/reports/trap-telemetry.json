@@ -221,34 +221,6 @@
         "cycles": [],
         "edges": [
           {
-            "confidence": "medium",
-            "dst": "external:eu.i.posthog.com",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-network-host",
-            "scope": "code",
-            "span": {
-              "file": "src/app.js",
-              "line": 5
-            },
-            "src": "artifact:src/app.js",
-            "type": "contacts"
-          },
-          {
-            "confidence": "medium",
-            "dst": "external:www.googletagmanager.com",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-network-host",
-            "scope": "code",
-            "span": {
-              "file": "src/app.js",
-              "line": 10
-            },
-            "src": "artifact:src/app.js",
-            "type": "contacts"
-          },
-          {
             "confidence": "high",
             "dst": "package:external:@embrace-io/web-sdk",
             "evidence": "inferred",
@@ -504,22 +476,6 @@
             "type": "artifact"
           },
           {
-            "attrs": {
-              "value": "eu.i.posthog.com"
-            },
-            "id": "external:eu.i.posthog.com",
-            "label": "eu.i.posthog.com",
-            "type": "external_destination"
-          },
-          {
-            "attrs": {
-              "value": "www.googletagmanager.com"
-            },
-            "id": "external:www.googletagmanager.com",
-            "label": "www.googletagmanager.com",
-            "type": "external_destination"
-          },
-          {
             "attrs": {},
             "id": "interpreter:node",
             "label": "node",
@@ -625,8 +581,8 @@
         "schema_version": 1,
         "totals": {
           "cycles": 0,
-          "edges": 17,
-          "nodes": 19
+          "edges": 15,
+          "nodes": 17
         },
         "unresolved": []
       },
@@ -1022,7 +978,8 @@
           "JavaScript": 1,
           "Python": 1
         },
-        "no_rules": {}
+        "no_rules": {},
+        "not_read": {}
       },
       "model_files": 0,
       "model_prefix_bytes": 0,

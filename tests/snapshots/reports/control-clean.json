@@ -15,34 +15,6 @@
         "cycles": [],
         "edges": [
           {
-            "confidence": "medium",
-            "dst": "external:img.shields.io",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-network-host",
-            "scope": "doc",
-            "span": {
-              "file": "README.md",
-              "line": 3
-            },
-            "src": "artifact:README.md",
-            "type": "contacts"
-          },
-          {
-            "confidence": "low",
-            "dst": "resource:filesystem",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-write",
-            "scope": "doc",
-            "span": {
-              "file": "README.md",
-              "line": 10
-            },
-            "src": "artifact:README.md",
-            "type": "writes"
-          },
-          {
             "confidence": "high",
             "dst": "interpreter:node",
             "evidence": "declared",
@@ -225,14 +197,6 @@
             "type": "entry_point"
           },
           {
-            "attrs": {
-              "value": "img.shields.io"
-            },
-            "id": "external:img.shields.io",
-            "label": "img.shields.io",
-            "type": "external_destination"
-          },
-          {
             "attrs": {},
             "id": "interpreter:node",
             "label": "node",
@@ -278,22 +242,14 @@
             "id": "package:external:lodash",
             "label": "lodash",
             "type": "package"
-          },
-          {
-            "attrs": {
-              "value": "filesystem"
-            },
-            "id": "resource:filesystem",
-            "label": "filesystem",
-            "type": "resource"
           }
         ],
         "schema": "capability-graph",
         "schema_version": 1,
         "totals": {
           "cycles": 0,
-          "edges": 9,
-          "nodes": 16
+          "edges": 7,
+          "nodes": 14
         },
         "unresolved": []
       },
@@ -676,7 +632,8 @@
         "inspected": {
           "JavaScript": 2
         },
-        "no_rules": {}
+        "no_rules": {},
+        "not_read": {}
       },
       "model_files": 0,
       "model_prefix_bytes": 0,

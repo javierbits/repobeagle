@@ -52,6 +52,24 @@ def parse_args():
     return ap.parse_args()
 
 
+def _location(raw):
+    if not isinstance(raw, dict):
+        return None
+    rule = str(raw.get("rule") or "").strip()
+    file = str(raw.get("file") or "").strip()
+    if not rule or not file:
+        return None
+    line = raw.get("line")
+    if line not in (None, ""):
+        try:
+            line = int(line)
+        except (TypeError, ValueError):
+            return None
+    else:
+        line = None
+    return {"rule": rule, "file": file, "line": line}
+
+
 def load_corpus(path):
     try:
         data = rb.parse_yaml_subset(Path(path).read_text(encoding="utf-8"))
@@ -66,13 +84,46 @@ def load_corpus(path):
         honest.append(item)
     malicious = []
     for item in data.get("malicious") or []:
-        if not isinstance(item, dict) or not (item.get("path") and item.get("expect")):
+        if (
+            not isinstance(item, dict)
+            or not item.get("path")
+            or not (item.get("expect") or item.get("locations"))
+        ):
             raise SystemExit(f"corpus: malicious entry needs path and expect: {item!r}")
-        expect = item["expect"] if isinstance(item["expect"], list) else [item["expect"]]
+        raw_expect = item.get("expect") or []
+        expect = raw_expect if isinstance(raw_expect, list) else [raw_expect]
+        rules: list[str] = []
+        locations: list[dict[str, object]] = []
+        for entry in expect:
+            if isinstance(entry, dict):
+                loc = _location(entry)
+                if not loc:
+                    raise SystemExit(f"corpus: bad expected location: {entry!r}")
+                locations.append(loc)
+                if loc["rule"] not in rules:
+                    rules.append(str(loc["rule"]))
+            else:
+                rules.append(str(entry))
+        raw_locations = item.get("locations") or []
+        if isinstance(raw_locations, dict):
+            raw_locations = [raw_locations]
+        for raw in raw_locations:
+            loc = _location(raw)
+            if not loc:
+                raise SystemExit(f"corpus: bad expected location: {raw!r}")
+            locations.append(loc)
+            if loc["rule"] not in rules:
+                rules.append(str(loc["rule"]))
+        forbid = item.get("forbid") or []
+        if not isinstance(forbid, list):
+            forbid = [forbid]
+        forbid = [str(x.get("rule") if isinstance(x, dict) else x) for x in forbid]
         malicious.append(
             {
                 "path": item["path"],
-                "expect": [str(x) for x in expect],
+                "expect": rules,
+                "locations": locations,
+                "forbid": [x for x in forbid if x],
                 "verdict": str(item.get("verdict") or "YELLOW|RED"),
             }
         )
@@ -165,28 +216,48 @@ def scan_malicious(args, entry):
             "error": report["error"],
             "fired": [],
             "missing": entry["expect"],
+            "missing_locations": [],
         }
-    fired = sorted(
+    findings = [
         {
-            rb._rule_of(f)
-            for f in report.get("findings") or []
-            if isinstance(f, dict) and not f.get("suppressed")
+            "rule": rb._rule_of(f),
+            "file": str(f.get("file") or ""),
+            "line": int(f.get("line") or 0),
         }
-    )
+        for f in report.get("findings") or []
+        if isinstance(f, dict) and not f.get("suppressed")
+    ]
+    fired = sorted({f["rule"] for f in findings})
     examples = examples_from(report, "fixture:" + str(entry["path"]), "worktree")
     verdict = str(report.get("verdict") or "?")
     missing = [rule for rule in entry["expect"] if rule not in fired]
+    missing_locations = []
+    for loc in entry.get("locations") or []:
+        found = any(
+            f["rule"] == loc["rule"]
+            and f["file"] == loc["file"]
+            and (loc["line"] is None or f["line"] == loc["line"])
+            for f in findings
+        )
+        if not found:
+            suffix = f":{loc['line']}" if loc["line"] is not None else ""
+            missing_locations.append(f"{loc['rule']}@{loc['file']}{suffix}")
     try:
         verdict_ok = re.search(entry["verdict"], verdict) is not None
     except re.error:
         verdict_ok = False
+    forbidden = sorted(rule for rule in entry.get("forbid") or [] if rule in fired)
     return {
         "path": entry["path"],
         "verdict": verdict,
         "fired": fired,
         "missing": missing,
+        "missing_locations": missing_locations,
+        "forbidden": forbidden,
         "verdict_ok": verdict_ok,
         "expected": entry["expect"],
+        "locations": entry.get("locations") or [],
+        "forbid": entry.get("forbid") or [],
         "examples": examples,
     }
 
@@ -292,6 +363,15 @@ def regressions(current, baseline):
             )
         if det.get("missing"):
             problems.append(f"{det.get('path')}: expected rules did not fire: {det.get('missing')}")
+        if det.get("missing_locations"):
+            problems.append(
+                f"{det.get('path')}: expected locations missing: "
+                f"{', '.join(det['missing_locations'])}"
+            )
+        if det.get("forbidden"):
+            problems.append(
+                f"{det.get('path')}: forbidden rule(s) fired: {', '.join(det['forbidden'])}"
+            )
         if not det.get("verdict_ok"):
             problems.append(
                 f"{det.get('path')}: verdict {det.get('verdict')} does not match the corpus label"
@@ -328,14 +408,15 @@ def markdown(score, problems):
         "",
         f"**Detection cohort:** {score['cohorts']['detection']} labeled fixtures",
         "",
-        "| fixture | verdict | expected rules | missing |",
-        "|---|---|---|---|",
+        "| fixture | verdict | expected rules | missing | missing locations |",
+        "|---|---|---|---|---|",
     ]
     for det in score["detection"]:
         missing = ", ".join(det.get("missing") or []) or "—"
+        missing_locations = ", ".join(det.get("missing_locations") or []) or "—"
         lines.append(
             f"| {det.get('path')} | {det.get('verdict', 'error')} | "
-            f"{len(det.get('expected') or [])} | {missing} |"
+            f"{len(det.get('expected') or [])} | {missing} | {missing_locations} |"
         )
     lines += ["", f"**Result:** {'FAIL' if problems else 'PASS'}", ""]
     for problem in problems:

@@ -336,4 +336,134 @@ with tempfile.TemporaryDirectory() as td:
     )
     check("legacy capability sections preserved", isinstance(caps.get("network"), list))
 
+# Lua/Luau: imports, host APIs, and operation semantics
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    tree(
+        td,
+        {
+            "init.luau": (
+                "local u = require(script.Parent.lib.updates)\n"
+                'local c = require("config.app")\n'
+                "local m = require(script.Parent.lib.missing)\n"
+                'local url = "https://literal.example.org/help"\n'
+                'local path = ".ssh/id_rsa"\n'
+                "if current > minimum then render() end\n"
+                "task.spawn(function() end)\n"
+                'tern.process.run("x")\n'
+                'tern.fs.readFile("a")\n'
+                'tern.kv.set("k", "v")\n'
+                'os.execute("x")\n'
+                'io.popen("y")\n'
+                'tern.kv.get("k")\n'
+                'tern.unknown.call("x")\n'
+            ),
+            "lib/updates.luau": 'local f = tern.fs.readFile("~/.ssh/id_rsa")\n',
+            "config/app.luau": "return {}\n",
+        },
+    )
+    d = cg.build_capability_graph(td).to_dict()
+    edges = [e for e in d["edges"] if e["span"]["file"] in ("init.luau", "lib/updates.luau")]
+    imports = [e for e in edges if e["type"] == "imports"]
+    spawns = [e for e in edges if e["type"] == "spawns"]
+    reads = [e for e in edges if e["type"] == "reads"]
+    writes = [e for e in edges if e["type"] == "writes"]
+    check(
+        "Lua script.Parent import resolves to the sibling module",
+        any(
+            e["src"] == "artifact:init.luau"
+            and e["dst"] == "artifact:lib/updates.luau"
+            and e["resolution"] == "resolved"
+            for e in imports
+        ),
+        imports,
+    )
+    check(
+        "Lua dotted require resolves from the repo root",
+        any(e["dst"] == "artifact:config/app.luau" for e in imports),
+        imports,
+    )
+    check(
+        "missing Lua relative import stays unresolved",
+        any(
+            e["dst"] == "artifact:unresolved:script.Parent.lib.missing"
+            and e["resolution"] == "unresolved"
+            for e in imports
+        ),
+        imports,
+    )
+    check(
+        "Lua host process API is a spawn",
+        any(e["dst"] == "action:spawns:tern.process.run" for e in spawns),
+        spawns,
+    )
+    check(
+        "Lua os.execute and io.popen are spawns",
+        any("os.execute" in e["dst"] for e in spawns)
+        and any("io.popen" in e["dst"] for e in spawns),
+        spawns,
+    )
+    check(
+        "Lua task.spawn is not a process spawn",
+        not any("task.spawn" in e["dst"] or e["dst"].endswith("spawn(") for e in spawns),
+        spawns,
+    )
+    check(
+        "Lua host fs read is a read and kv set/get are write/read",
+        any("tern.fs.readFile" in e["dst"] for e in reads)
+        and any("tern.kv.get" in e["dst"] for e in reads)
+        and any("tern.kv.set" in e["dst"] for e in writes),
+        (reads, writes),
+    )
+    check(
+        "unknown Lua host calls are recorded as a visible gap",
+        any(g.get("code") == "unmodeled_lua_host" for g in d["gaps"]),
+        d["gaps"],
+    )
+    check(
+        "URL and sensitive path literals alone produce no operation edges",
+        not any("literal.example.org" in e["dst"] for e in edges)
+        and not any(e["type"] == "reads" and e["span"]["line"] == 5 for e in edges),
+        edges,
+    )
+    check(
+        "comparison > is not a filesystem write",
+        not any(e["type"] == "writes" and e["span"]["line"] == 6 for e in edges),
+        writes,
+    )
+    check(
+        "Lua init.luau is an entry point with an explanation path",
+        any("init.luau" in e for e in d["entry_points"])
+        and any(
+            p["entry_point"] and p["target"].endswith("tern.process.run")
+            for p in (d["explanations"].get("spawns") or [])
+        ),
+        d["entry_points"],
+    )
+
+# Python relative imports and JS relative paths stay inside the scan root
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    tree(
+        td,
+        {
+            "pkg/__init__.py": "",
+            "pkg/helper.py": "x = 1\n",
+            "pkg/main.py": "from .helper import x\n",
+            "web/src/app.js": 'import { core } from "../core";\n',
+            "web/core.js": "export const core = 1;\n",
+        },
+    )
+    d = cg.build_capability_graph(td).to_dict()
+    check(
+        "Python relative import resolves",
+        any(e["dst"] == "artifact:pkg/helper.py" for e in d["edges"] if e["type"] == "imports"),
+        [e for e in d["edges"] if e["type"] == "imports"],
+    )
+    check(
+        "JS parent-relative import resolves to a normalized path",
+        any(e["dst"] == "artifact:web/core.js" for e in d["edges"] if e["type"] == "imports"),
+        [e for e in d["edges"] if e["type"] == "imports"],
+    )
+
 sys.exit(fail)

@@ -308,12 +308,80 @@ def rel(root, p):
     return str(Path(p).relative_to(root))
 
 
-def _is_comment(line):
-    return line.lstrip().startswith(("//", "#", "*", "/*", "<!--", ";", "--"))
+def _is_comment(line, ext=""):
+    """True only when the line is a comment, not code that merely starts with a marker.
+
+    ``/**/ require(...)`` and ``;require(...)`` are code; an empty comment or an empty
+    statement must not hide the rest of the line. Language-aware callers pass the file
+    extension so ``#`` and ``--`` are not treated as comments in languages where they are
+    operators or preprocessor directives.
+    """
+    s = line.lstrip()
+    if not s:
+        return False
+    e = (ext or "").lower()
+    if s.startswith("<!--"):
+        return True
+    if s.startswith("/*"):
+        end = s.find("*/", 2)
+        return end != -1 and not s[end + 2 :].strip()
+    if s.startswith("//"):
+        return True
+    if s.startswith("*"):
+        return True
+    if s.startswith("--"):
+        if not e:
+            return True
+        return e in (".lua", ".luau", ".sql", ".ini", ".cfg", ".conf")
+    if s.startswith("#"):
+        if not e:
+            return True
+        if e in (
+            ".c",
+            ".h",
+            ".cc",
+            ".cpp",
+            ".cxx",
+            ".hpp",
+            ".lua",
+            ".luau",
+            ".go",
+            ".rs",
+            ".js",
+            ".mjs",
+            ".cjs",
+            ".jsx",
+            ".ts",
+            ".tsx",
+            ".java",
+            ".kt",
+            ".cs",
+            ".swift",
+        ):
+            return False
+        return True
+    if s.startswith(";"):
+        if not e:
+            return len(s) == 1 or s[1].isspace()
+        if e in CODE_EXT:
+            return len(s) == 1 or s[1].isspace()
+        return True
+    return False
 
 
-def _in_line_comment(line, pos):
+def _in_line_comment(line, pos, ext=""):
     """True when the host at pos sits in an inline comment (URLs contain // after the scheme colon)."""
+    from .sourceviews import lang_for_suffix, source_views
+
+    lang = lang_for_suffix(ext)
+    if lang:
+        views = source_views(line, lang)
+        if not views.complete:
+            return False
+        idx = min(max(pos, 0), len(line) - 1) if line else 0
+        if idx < len(views.no_comments):
+            return views.no_comments[idx] == " " and line[idx] != " "
+        return False
     before = line[:pos]
     if "#" in before:
         return True
@@ -427,8 +495,9 @@ DECODE_EXEC = re.compile(
 )
 
 # Lua/Luau payloads are commonly rebuilt from gsub/char tables before loadstring().
+# The window is joined over at most three physical lines by check_patterns.
 LUA_DECODE_EXEC = re.compile(
-    r"(?i)\b(?:loadstring|load)\s*\([^\n]{0,200}(?::gsub\s*\(|string\.char|utf8\.char|base64)"
+    r"(?i)\b(?:loadstring|load)\s*\([\s\S]{0,300}(?::gsub\s*\(|string\.char|utf8\.char|base64)"
 )
 
 

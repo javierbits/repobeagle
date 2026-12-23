@@ -109,6 +109,16 @@
           "test": false,
           "value": ".aws/credentials",
           "verified": false
+        },
+        {
+          "count": 1,
+          "doc": true,
+          "file": "docs/guide.md",
+          "line": 5,
+          "source": "static",
+          "test": false,
+          "value": ".env",
+          "verified": false
         }
       ],
       "graph": {
@@ -158,45 +168,17 @@
           },
           {
             "confidence": "high",
-            "dst": "resource:.aws/credentials",
+            "dst": "resource:.env",
             "evidence": "inferred",
             "resolution": "resolved",
             "rule_id": "cap-sensitive-read",
             "scope": "doc",
             "span": {
               "file": "docs/guide.md",
-              "line": 9
+              "line": 5
             },
             "src": "artifact:docs/guide.md",
             "type": "reads"
-          },
-          {
-            "confidence": "low",
-            "dst": "resource:filesystem",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-write",
-            "scope": "doc",
-            "span": {
-              "file": "docs/guide.md",
-              "line": 14
-            },
-            "src": "artifact:docs/guide.md",
-            "type": "writes"
-          },
-          {
-            "confidence": "low",
-            "dst": "resource:filesystem",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-write",
-            "scope": "doc",
-            "span": {
-              "file": "docs/guide.md",
-              "line": 8
-            },
-            "src": "artifact:docs/guide.md",
-            "type": "writes"
           }
         ],
         "entry_points": [],
@@ -258,18 +240,10 @@
           },
           {
             "attrs": {
-              "value": ".aws/credentials"
+              "value": ".env"
             },
-            "id": "resource:.aws/credentials",
-            "label": ".aws/credentials",
-            "type": "resource"
-          },
-          {
-            "attrs": {
-              "value": "filesystem"
-            },
-            "id": "resource:filesystem",
-            "label": "filesystem",
+            "id": "resource:.env",
+            "label": ".env",
             "type": "resource"
           }
         ],
@@ -277,8 +251,8 @@
         "schema_version": 1,
         "totals": {
           "cycles": 0,
-          "edges": 6,
-          "nodes": 8
+          "edges": 4,
+          "nodes": 7
         },
         "unresolved": []
       },
@@ -667,7 +641,8 @@
       "files_total": 2,
       "languages": {
         "inspected": {},
-        "no_rules": {}
+        "no_rules": {},
+        "not_read": {}
       },
       "model_files": 0,
       "model_prefix_bytes": 0,

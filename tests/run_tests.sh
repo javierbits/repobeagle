@@ -108,6 +108,7 @@ rm -f "$j"
 python3 tests/test_trust.py || fail=1
 python3 tests/test_banner.py || fail=1
 python3 tests/test_privacy.py || fail=1
+python3 tests/test_sourceviews.py || fail=1
 python3 tests/test_update.py || fail=1
 python3 tests/test_toolchain.py || fail=1
 python3 tests/test_explain.py || fail=1

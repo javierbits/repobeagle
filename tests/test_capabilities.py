@@ -172,4 +172,29 @@ check(
     m.returncode != 0 and "needs a git URL" in (m.stderr + m.stdout),
 )
 
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "main.luau").write_text(
+        "task.spawn(function() end)\n"
+        "local re = /x/\n"
+        're.exec("line")\n'
+        'tern.process.run("installer")\n'
+        'tern.kv.set("k", "v")\n'
+        'os.execute("x")\n'
+    )
+    caps = rb.scan_capabilities(root)
+    procs = {e["value"] for e in caps["processes"]}
+    check(
+        "Lua host process API and os.execute are processes",
+        "tern.process.run" in procs and any(v.startswith("os.execute") for v in procs),
+    )
+    check(
+        "task.spawn and regex.exec are not process spawns",
+        not any("task.spawn" in v or v.endswith("exec(") for v in procs),
+    )
+    check(
+        "Lua host kv storage is recorded",
+        any("tern.kv.set" in e["value"] for e in caps["storage"]),
+    )
+
 sys.exit(fail)

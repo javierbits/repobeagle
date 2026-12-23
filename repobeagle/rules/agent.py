@@ -10,6 +10,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from .. import sourceviews
 from ..cachefacts import FactCache, digest_bytes, digest_json
 
 # --- cross-module imports ---
@@ -77,6 +78,7 @@ from ..rules.privacy import (
     privacy_findings,
     telemetry_findings,
 )
+from ..sourceviews import lang_for_suffix, source_views_for_suffix
 
 
 def check_unicode(root, p, text, findings):
@@ -221,37 +223,182 @@ def check_tool_poisoning(root, p, text, findings):
         )
 
 
+_MAX_FLOW_LINES = 30
+_MAX_FLOW_VARS = 64
+
+_ASSIGN_START_RE = re.compile(
+    r"^\s*(?:(?:const|let|var|local|final|val)\s+)?"
+    r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*(?::[^=\n]+)?(?::=|\+=|=)(?!=|>)"
+)
+_DESTRUCT_ASSIGN_RE = re.compile(r"^\s*(?:const|let|var)\s*\{([^}]*)\}\s*=")
+_TUPLE_ASSIGN_RE = re.compile(r"^\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+)\s*=")
+_FLOW_SINK_RE = re.compile(
+    r"(?i)(?:"
+    r"\b(?:write|send|post|put|patch|fetch|request|upload|exec|execSync|spawn|system|popen|"
+    r"writeFile|appendFile|write_text|write_bytes|urlopen|urlretrieve|downloadFile|downloadString)\s*\("
+    r"|\.(?:write|send|post|put|patch|end|write_text|write_bytes)\s*\("
+    r"|\brequests\.(?:get|post|put|patch)\s*\("
+    r"|\bhttps?\.request\s*\("
+    r"|\baxios(?:\.\w+)?\s*\("
+    r"|\bXMLHttpRequest\b|\bcurl\b|\bwget\b|\bnc\s"
+    r")"
+)
+
+
+def _assigned_vars(code_line):
+    m = _ASSIGN_START_RE.match(code_line)
+    if m:
+        return [m.group(1)]
+    m = _DESTRUCT_ASSIGN_RE.match(code_line)
+    if m:
+        return re.findall(r"[A-Za-z_]\w*", m.group(1))
+    m = _TUPLE_ASSIGN_RE.match(code_line)
+    if m:
+        return re.findall(r"[A-Za-z_]\w*", m.group(1))
+    return []
+
+
+def _rhs(code_line):
+    for rx in (_ASSIGN_START_RE, _DESTRUCT_ASSIGN_RE, _TUPLE_ASSIGN_RE):
+        m = rx.match(code_line)
+        if m:
+            return code_line[m.end() :]
+    return code_line
+
+
+def _contains_var(text, var):
+    return re.search(rf"(?<![A-Za-z0-9_.]){re.escape(var)}(?![A-Za-z0-9_])", text) is not None
+
+
+def _secret_sources(no_comment_lines, code_lines):
+    """Locate credential reads and the local variables they flow into (bounded ±2 lines)."""
+    n = min(len(no_comment_lines), len(code_lines))
+    pending = {}
+    direct = set()
+    for i in range(1, n + 1):
+        nc = no_comment_lines[i - 1]
+        code = code_lines[i - 1]
+        if not SENS_RE.search(nc):
+            continue
+        read_line = i if READ_RE.search(code) else None
+        if read_line is None:
+            for j in range(max(1, i - 2), min(n, i + 2) + 1):
+                if j != i and READ_RE.search(code_lines[j - 1]):
+                    read_line = j
+                    break
+        if read_line is None:
+            continue
+        targets = _assigned_vars(code_lines[read_line - 1])
+        if targets:
+            for target in targets:
+                pending.setdefault(read_line, []).append((i, target))
+        elif _FLOW_SINK_RE.search(code) or SINK_RE.search(code):
+            direct.add(i)
+        elif read_line != i and (
+            _FLOW_SINK_RE.search(code_lines[read_line - 1])
+            or SINK_RE.search(code_lines[read_line - 1])
+        ):
+            direct.add(i)
+    return pending, direct
+
+
+def _secret_flow_lines(no_comment_lines, code_lines):
+    """Bounded local flow: credential source -> assignments -> network/exec/write sink."""
+    pending, flows = _secret_sources(no_comment_lines, code_lines)
+    n = min(len(no_comment_lines), len(code_lines))
+    var_sources = {}
+    for idx in range(1, n + 1):
+        for var in list(var_sources):
+            kept = {s for s in var_sources[var] if idx - s <= _MAX_FLOW_LINES}
+            if kept:
+                var_sources[var] = kept
+            else:
+                del var_sources[var]
+        pending_here = pending.get(idx, [])
+        pending_vars = {var for _, var in pending_here}
+        for source_line, var in pending_here:
+            var_sources.setdefault(var, set()).add(source_line)
+        code = code_lines[idx - 1]
+        rhs = _rhs(code)
+        targets = _assigned_vars(code)
+        if targets:
+            inherited = set()
+            for var, sources in var_sources.items():
+                if _contains_var(rhs, var):
+                    inherited |= sources
+            for target in targets:
+                if inherited:
+                    var_sources.setdefault(target, set()).update(inherited)
+                elif target in var_sources and target not in pending_vars:
+                    del var_sources[target]
+        if len(var_sources) > _MAX_FLOW_VARS:
+            for var in list(var_sources)[: len(var_sources) - _MAX_FLOW_VARS]:
+                del var_sources[var]
+        if _FLOW_SINK_RE.search(code):
+            for var, sources in var_sources.items():
+                if _contains_var(rhs, var):
+                    flows |= sources
+    return flows
+
+
 def check_exfil(root, p, text, findings):
     r = rel(root, p)
     ext = p.suffix.lower()
     agent = bool(AGENT_FILE_RE.search(r))
     is_code = ext in CODE_EXT or p.name in ("Makefile", "Dockerfile") or ext == ""
+    lang = lang_for_suffix(ext)
+    views = source_views_for_suffix(text, ext)
     lines = strip_invisible(text).split("\n")
+    # Comments must not count as code; string literals still carry paths and URLs.
+    # For code, operation/sink tokens come from code_only so a URL literal or a
+    # method name inside a string cannot masquerade as a read or a network call.
+    if is_code and lang and views.complete:
+        no_comment_lines = views.no_comments.split("\n")
+        code_lines = views.code_only.split("\n")
+    else:
+        no_comment_lines = lines
+        code_lines = lines
+    flow_lines = _secret_flow_lines(no_comment_lines, code_lines) if is_code else set()
     for i, line in enumerate(lines, 1):
-        if len(line) > 2000 or _is_comment(line):
+        if len(line) > 2000 or _is_comment(line, ext):
             continue
-        m = SENS_RE.search(line)
+        sens_line = no_comment_lines[i - 1] if i - 1 < len(no_comment_lines) else line
+        code_line = code_lines[i - 1] if i - 1 < len(code_lines) else line
+        m = SENS_RE.search(sens_line)
         if not m:
             continue
-        window = " ".join(lines[max(0, i - 4) : i + 3])
-        reads = READ_RE.search(line) or READ_RE.search(window)
-        sink = SINK_RE.search(window)
+        window_nc = " ".join(no_comment_lines[max(0, i - 4) : i + 2])
+        window_code = " ".join(code_lines[max(0, i - 4) : i + 2])
+        reads = READ_RE.search(code_line) or READ_RE.search(window_code)
+        sink = SINK_RE.search(window_code) or i in flow_lines
         if not reads:
             continue
         # .env is the project's own config: expected to be read by its own scripts.
         # Only the other targets (SSH keys, wallets, cookies, cloud creds) are a theft signal.
-        toks = {re.sub(r"^[\s'\"/=(]+", "", t.group(0)).strip() for t in SENS_RE.finditer(line)}
+        toks = {
+            re.sub(r"^[\s'\"/=(]+", "", t.group(0)).strip() for t in SENS_RE.finditer(sens_line)
+        }
         env_only = bool(toks) and all(t.startswith(".env") for t in toks)
         if is_code:
             if sink and not env_only:
-                sev, title = "critical", "Code reads secrets/credentials near a network call"
+                if i in flow_lines:
+                    sev, title = "critical", "Code reads secrets/credentials near a network call"
+                    meaning = "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers."
+                else:
+                    sev, title = "medium", "Code reads secrets/credentials near a network call"
+                    meaning = (
+                        "A credential read and a network call are near each other, but no direct "
+                        "data flow was proven; review before treating it as exfiltration."
+                    )
             elif sink:
                 sev, title = "medium", "Code reads .env config next to a network call"
+                meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
             elif env_only:
                 sev, title = "low", "Code reads .env (project config, not a credential store)"
+                meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
             else:
                 sev, title = "high", "Code reads sensitive credential files"
-            meaning = "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers."
+                meaning = "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers."
             if env_only:
                 meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
             if TEST_PATH.search(r):
@@ -261,7 +408,7 @@ def check_exfil(root, p, text, findings):
             # Docs describe features (SSH configs, rsync, release links) in prose. Only an
             # explicit exfil verb aimed at a real destination is an instruction; markdown
             # link targets are references, not sinks.
-            doc_window = re.sub(r"\]\([^)\n]*\)", "]", window)
+            doc_window = re.sub(r"\]\([^)\n]*\)", "]", window_nc)
             doc_window = re.sub(r"<(?:https?://|mailto:)[^>\n]*>", " ", doc_window)
             if not SINK_RE.search(doc_window):
                 continue
@@ -286,11 +433,31 @@ def check_patterns(root, p, text, findings):
     r = rel(root, p)
     ext = p.suffix.lower()
     is_doc = ext in DOC_EXT and not AGENT_FILE_RE.search(r)
+    lang = lang_for_suffix(ext)
+    views = source_views_for_suffix(text, ext)
     lines = text.split("\n")
+    if lang and views.complete:
+        code_lines = views.code_only.split("\n")
+        no_comment_lines = views.no_comments.split("\n")
+    else:
+        code_lines = lines
+        no_comment_lines = lines
+    is_lua = ext in (".lua", ".luau")
     for i, line in enumerate(lines, 1):
         if len(line) > 4000:
             continue
-        if PIPE_SHELL.search(line):
+        code_line = code_lines[i - 1] if i - 1 < len(code_lines) else line
+        nc_line = no_comment_lines[i - 1] if i - 1 < len(no_comment_lines) else line
+        scan_line = line if is_doc else code_line
+        if is_doc:
+            pipe_line = line
+        elif nc_line.strip():
+            pipe_line = nc_line
+        elif re.match(r"\s*//go:generate\b", line):
+            pipe_line = line
+        else:
+            pipe_line = ""
+        if PIPE_SHELL.search(pipe_line):
             sev = "low" if is_doc else ("medium" if p.name in ("Makefile",) else "high")
             findings.append(
                 finding(
@@ -304,7 +471,11 @@ def check_patterns(root, p, text, findings):
                     + (" (in docs: common but risky install pattern)" if is_doc else ""),
                 )
             )
-        if DECODE_EXEC.search(line) or LUA_DECODE_EXEC.search(line):
+        decode = DECODE_EXEC.search(scan_line)
+        if is_lua and re.search(r"\b(?:loadstring|load)\s*\(", code_line):
+            window = "\n".join(code_lines[max(0, i - 1) : i + 2])
+            decode = decode or LUA_DECODE_EXEC.search(window)
+        if decode:
             findings.append(
                 finding(
                     "agent-checks",
@@ -3029,7 +3200,10 @@ def run_agent_checks(root, deadline=None, state=None):
             from .. import core
 
             parser = digest_json(
-                [digest_bytes(Path(f).read_bytes()) for f in (__file__, core.__file__)]
+                [
+                    digest_bytes(Path(f).read_bytes())
+                    for f in (__file__, core.__file__, sourceviews.__file__)
+                ]
             )
             context = digest_json(
                 [

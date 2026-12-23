@@ -16,6 +16,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from .capability_patterns import host_api_matches, spawn_matches
+
 # --- cross-module imports ---
 from .core import (
     AI_CLASSIFICATIONS,
@@ -35,7 +37,6 @@ from .core import (
     _cache_root,
     _cache_write,
     _deadline_left,
-    _is_comment,
     _json_file,
     _scan_alarm,
     entry_command,
@@ -54,6 +55,7 @@ from .evidence import (
 )
 from .fetch import WEB_UA, _local_image_digest, _web_get, docker_ok, safe_extract
 from .modelmeta import WEIGHT_EXT
+from .sourceviews import lang_for_suffix, source_views_for_suffix
 
 # ----------------------------------------------------------------------------
 # External scanners (run inside container or locally): gitleaks, semgrep, guarddog
@@ -456,11 +458,6 @@ def scan_bandit(src, out):
 CAP_NET = re.compile(r"https?://([A-Za-z0-9._-]+\.[A-Za-z]{2,})")
 
 
-CAP_PROC = re.compile(
-    r"(?i)(subprocess\.(?:run|Popen|call|check_output|check_call)|os\.(?:system|popen|execute)|\bchild_process\b|\.execFile\(|\bexec\s*\(|Runtime\.getRuntime\(\)\.exec|Command::new|\bio\.popen\s*\()"
-)
-
-
 CAP_STORE = re.compile(r"(?i)(localStorage|sessionStorage|document\.cookie|indexedDB|Set-Cookie)")
 
 
@@ -470,7 +467,7 @@ CAP_ENV = re.compile(
 
 
 CAP_FS = re.compile(
-    r"(?i)(~?/\.ssh|(?<![\w.-])id_(rsa|ed25519)|(?<![\w.-])\.env(?!\.example|\.sample|\.template)|(?<![\w.-])\.aws/credentials|(?<![\w.-])\.npmrc|(?<![\w.-])\.netrc|(?<![\w.-])\.pypirc|(?<![\w.-])\.docker/config\.json|(?<![\w.-])\.kube/config|\.gnupg|wallet\.dat|Login\s+Data|cookies\.sqlite|\$HOME|expanduser|homedir\(\))"
+    r"(?i)(~?/\.ssh|(?<![\w.-])id_(rsa|ed25519)|(?<![\w.-])\.env(?!\.example|\.sample|\.template)|(?<![\w.-])\.aws/credentials|(?<![\w.-])\.npmrc|(?<![\w.-])\.netrc|(?<![\w.-])\.pypirc|(?<![\w.-])\.docker/config\.json|(?<![\w.-])\.kube/config|\.gnupg|wallet\.dat|Login\s+Data|cookies\.sqlite)"
 )
 
 
@@ -531,20 +528,41 @@ def scan_capabilities(root, trace=None):
         if text is None:
             continue
         r = rel(root, p)
-        doc = p.suffix.lower() in DOC_EXT or r.lower().startswith(("docs/", "doc/"))
+        suffix = p.suffix.lower()
+        lang = lang_for_suffix(suffix)
+        views = source_views_for_suffix(text, suffix)
+        raw_lines = text.splitlines()
+        if lang and views.complete:
+            nc_lines = views.no_comments.splitlines()
+            code_lines = views.code_only.splitlines()
+        else:
+            nc_lines = code_lines = raw_lines
+        doc = suffix in DOC_EXT or r.lower().startswith(("docs/", "doc/"))
         test = bool(TEST_PATH_RE.search(r))
-        for i, line in enumerate(text.splitlines(), 1):
-            if len(line) > 2000 or _is_comment(line):
+        for idx, raw_line in enumerate(raw_lines):
+            if len(raw_line) > 2000:
                 continue
-            for m in CAP_NET.finditer(line):
+            nc = nc_lines[idx] if idx < len(nc_lines) else raw_line
+            code = code_lines[idx] if idx < len(code_lines) else raw_line
+            if not nc.strip() and raw_line.strip():
+                continue
+            i = idx + 1
+            for m in CAP_NET.finditer(nc):
                 add("network", m.group(1).lower(), r, i, doc, test)
-            for m in CAP_PROC.finditer(line):
-                add("processes", m.group(0).lower(), r, i, doc, test)
-            for m in CAP_STORE.finditer(line):
+            for value in sorted(set(spawn_matches(code, lang))):
+                add("processes", value.lower(), r, i, doc, test)
+            for host_api in host_api_matches(code, lang):
+                if host_api["kind"] == "spawns":
+                    add("processes", host_api["api"].lower(), r, i, doc, test)
+                elif host_api["resource"] == "storage":
+                    add("storage", host_api["api"], r, i, doc, test)
+                else:
+                    add("filesystem", host_api["api"], r, i, doc, test)
+            for m in CAP_STORE.finditer(nc):
                 add("storage", m.group(0), r, i, doc, test)
-            for m in CAP_FS.finditer(line):
+            for m in CAP_FS.finditer(nc):
                 add("filesystem", m.group(0).lstrip("/"), r, i, doc, test)
-            for m in CAP_ENV.finditer(line):
+            for m in CAP_ENV.finditer(nc):
                 add("environment", next(g for g in m.groups() if g), r, i, doc, test)
     if trace:
         for section in CAP_SECTIONS:
@@ -717,6 +735,8 @@ def scan_coverage(root):
     """What the scan actually inspected: source bytes, skip reasons, language blind spots.
 
     Language inspection is counted only after a file is actually read and parsed as text.
+    A language whose file was skipped (archive, binary, oversize, unreadable) is reported in
+    `not_read`, not `no_rules`: the language may have rules, but the file was not inspected.
     Model containers are tracked in their own dimension and never inflate text or payload
     coverage. The legacy keys stay stable for existing readers; the separated dimensions
     are exposed under `dimensions`.
@@ -728,7 +748,7 @@ def scan_coverage(root):
     excluded = 0
     model_files = 0
     exts: dict[str, int] = {}
-    languages: dict[str, dict[str, int]] = {"inspected": {}, "no_rules": {}}
+    languages: dict[str, dict[str, int]] = {"inspected": {}, "no_rules": {}, "not_read": {}}
     dims = {
         "manifest": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
         "text": {"eligible": 0, "inspected": 0, "partial": 0, "skipped": 0, "failed": 0},
@@ -757,13 +777,13 @@ def scan_coverage(root):
             dims["archive"]["skipped"] += 1
             dims["manifest"]["inspected"] += 1
             if lang:
-                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
+                languages["not_read"][lang] = languages["not_read"].get(lang, 0) + 1
             continue
         if ext in BINARY_EXT or ext in MEDIA_EXT:
             reasons["binary"] += 1
             dims["manifest"]["inspected"] += 1
             if lang:
-                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
+                languages["not_read"][lang] = languages["not_read"].get(lang, 0) + 1
             continue
         if ext in WEIGHT_EXT:
             model_files += 1
@@ -773,7 +793,7 @@ def scan_coverage(root):
             dims["payload"]["partial" if size > 0 else "inspected"] += 1
             dims["manifest"]["inspected"] += 1
             if lang:
-                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
+                languages["not_read"][lang] = languages["not_read"].get(lang, 0) + 1
             continue
         bytes_total += size
         if ext not in COVERAGE_EXTS:
@@ -789,7 +809,7 @@ def scan_coverage(root):
             dims["text"]["skipped"] += 1
             dims["manifest"]["inspected"] += 1
             if lang:
-                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
+                languages["not_read"][lang] = languages["not_read"].get(lang, 0) + 1
             continue
         text = read_text(p)
         if text is None:
@@ -798,7 +818,7 @@ def scan_coverage(root):
             dims["text"]["skipped"] += 1
             dims["manifest"]["inspected"] += 1
             if lang:
-                languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
+                languages["not_read"][lang] = languages["not_read"].get(lang, 0) + 1
             continue
         scanned += 1
         bytes_scanned += size
@@ -833,7 +853,7 @@ def scan_coverage(root):
 
 
 # --- Content-addressed analysis cache -------------------------------------------------
-CACHE_VERSION = 3
+CACHE_VERSION = 5
 CACHE_SCHEMA = 2
 
 

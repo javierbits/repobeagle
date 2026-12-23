@@ -124,34 +124,6 @@
         "cycles": [],
         "edges": [
           {
-            "confidence": "medium",
-            "dst": "external:github.com",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-network-host",
-            "scope": "code",
-            "span": {
-              "file": ".gitmodules",
-              "line": 3
-            },
-            "src": "artifact:.gitmodules",
-            "type": "contacts"
-          },
-          {
-            "confidence": "medium",
-            "dst": "external:registry.example.com",
-            "evidence": "inferred",
-            "resolution": "resolved",
-            "rule_id": "cap-network-host",
-            "scope": "code",
-            "span": {
-              "file": "package.json",
-              "line": 5
-            },
-            "src": "artifact:package.json",
-            "type": "contacts"
-          },
-          {
             "confidence": "high",
             "dst": "package:external:leftpad",
             "evidence": "declared",
@@ -226,22 +198,6 @@
           },
           {
             "attrs": {
-              "value": "github.com"
-            },
-            "id": "external:github.com",
-            "label": "github.com",
-            "type": "external_destination"
-          },
-          {
-            "attrs": {
-              "value": "registry.example.com"
-            },
-            "id": "external:registry.example.com",
-            "label": "registry.example.com",
-            "type": "external_destination"
-          },
-          {
-            "attrs": {
               "kind": "package",
               "path": ""
             },
@@ -270,12 +226,22 @@
         "schema_version": 1,
         "totals": {
           "cycles": 0,
-          "edges": 4,
-          "nodes": 9
+          "edges": 2,
+          "nodes": 7
         },
         "unresolved": []
       },
       "network": [
+        {
+          "count": 1,
+          "doc": true,
+          "file": "requirements.txt",
+          "line": 1,
+          "source": "static",
+          "test": false,
+          "value": "pypi.example.com",
+          "verified": false
+        },
         {
           "count": 1,
           "doc": false,
@@ -652,7 +618,8 @@
       "files_total": 4,
       "languages": {
         "inspected": {},
-        "no_rules": {}
+        "no_rules": {},
+        "not_read": {}
       },
       "model_files": 0,
       "model_prefix_bytes": 0,

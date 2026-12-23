@@ -716,7 +716,7 @@ def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
             optouts.add("Do-Not-Track")
             if not prose:
                 optouts_code.add("Do-Not-Track")
-        if prose or _is_comment(line):
+        if prose or _is_comment(line, suffix):
             continue  # a comment mentioning a vendor is a note, not a request
         if skip_vendor_scan:
             continue  # test/i18n/generated files list words that happen to match vendor names
@@ -874,12 +874,12 @@ def check_privacy(root, p, text, privacy, own=()):
             for scheme, host, pos in hosts:
                 if host in NON_NET_HOSTS or _endpoint_noise(host):
                     continue
-                if _in_line_comment(line, pos):
+                if _in_line_comment(line, pos, ext):
                     continue  # inline comment: "256 # https://dev.mysql.com/..." or "// http://..."
 
                 if any(rx.search(host) for _, _, _, rx in TELEMETRY_RULES):
                     continue  # already reported by the telemetry check
-                if _is_comment(line):
+                if _is_comment(line, ext):
                     continue  # a reference URL in a comment is not a request
                 xml_ref = re.search(
                     r"(?i)(xmlns|schemaLocation|setFeature|DOCTYPE|noNamespaceSchemaLocation)", line
@@ -1225,7 +1225,7 @@ def check_privacy(root, p, text, privacy, own=()):
                 line,
                 "Data stored in the browser: survives reloads (localStorage) and can be used to track the user.",
             )
-        if not _is_comment(line) and re.search(r"(?i)\bpartitioned\b", line):
+        if not _is_comment(line, ext) and re.search(r"(?i)\bpartitioned\b", line):
             _priv_add(
                 privacy,
                 "cookie-flags",
@@ -1442,7 +1442,7 @@ def check_privacy(root, p, text, privacy, own=()):
                 line,
                 "URL carries campaign/tracking parameters (utm_*, fbclid, gclid, …): links leak referrer and campaign identity.",
             )
-        if not _is_comment(line):
+        if not _is_comment(line, ext):
             m = VENDOR_PII_SAFE_RE.search(line)
             if m:
                 _priv_add(
@@ -1467,7 +1467,7 @@ def check_privacy(root, p, text, privacy, own=()):
                     line,
                     "SDK configured to attach personal data (IP, user profiles) to its telemetry; check the vendor's defaults.",
                 )
-        if not _is_comment(line):
+        if not _is_comment(line, ext):
             m = PII_URL_RE.search(line)
             if m:
                 _priv_add(
@@ -2267,14 +2267,21 @@ RETENTION_RE = re.compile(
 
 UPLOAD_SINK_RE = re.compile(
     r"(?i)(multipart/form-data|UploadFile|FileUpload|MultipartFile|req\.files\b|request\.FILES|multer|"
-    r"formidable|busboy|\bupload\b|files\[\])"
+    r"formidable|busboy|files\[\]|upload\s*\(|\.upload\b|uploadFile\b)"
 )
 
 
+# A generic `limit` is only an upload cap in an upload/body context, and a disabled or
+# zero cap (None/null/false/0) is not a protection. Broad keys such as `limit =` matched
+# UI, redirect, pagination and dependency-automation limits.
 UPLOAD_LIMIT_RE = re.compile(
-    r"(?i)(max[_-]?(?:file|upload|content|body)[_-]?(?:size|length)?|client_max_body_size|"
-    r"MAX_CONTENT_LENGTH|limits?\s*[:=]|fileSizeLimit|maxBytes|sizeLimit|body[_-]?limit|"
-    r"LimitRequestBody)"
+    r"(?i)(?:"
+    r"(?:client_max_body_size|MAX_CONTENT_LENGTH|LimitRequestBody|fileSizeLimit|bodyLimit|"
+    r"max[_-]?(?:file|upload|content|body)(?:[_-]?(?:size|length))?\b)"
+    r"|^(?=.*(?:express\.json|bodyParser|urlencoded|multipart|upload|form\(|form-data|"
+    r"req\.files|request\.files|files\[|\bbody\b)).*\blimits?\s*[:=]"
+    r")"
+    r"(?![\"']?\s*[:=]\s*[\"']?(?:none|null|nil|false|0)\b)"
 )
 
 
@@ -2606,7 +2613,7 @@ def check_privacy_signals(root, p, text, privacy, masks):
     for i, line in enumerate(lines, 1):
         if len(line) > 2000:
             continue
-        comment = _is_comment(line)
+        comment = _is_comment(line, ext)
         if is_js and not comment:
             for key, sev, rx, _meaning in FINGERPRINT_RULES:
                 if re.search(rx, line):
@@ -2943,7 +2950,7 @@ def check_privacy_signals(root, p, text, privacy, masks):
                 )
     # import-time network and IP logging: line-scoped, cheap enough to do in one more pass
     for i, line in enumerate(text.split("\n"), 1):
-        if not line or line[0] in " \t" or _is_comment(line):
+        if not line or line[0] in " \t" or _is_comment(line, ext):
             continue
         if line.lstrip().startswith(("import ", "from ", "export ")):
             continue

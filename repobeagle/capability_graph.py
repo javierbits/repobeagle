@@ -19,6 +19,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .capability_patterns import (
+    DOWNLOAD_OP_RE,
+    NET_OP_RE,
+    READ_OP_RE,
+    dynamic_matches,
+    host_api_matches,
+    spawn_matches,
+    unknown_host_api_matches,
+    write_matches,
+)
+from .sourceviews import source_views
+
 MAX_NODES = 20000
 MAX_EDGES = 50000
 MAX_DEPTH = 12
@@ -51,28 +63,17 @@ URL_RE = re.compile(r"https?://([A-Za-z0-9._-]+\.[A-Za-z]{2,})")
 SENSITIVE_RE = re.compile(
     r"(?i)(~/\.ssh|\.ssh/|\bid_rsa\b|\bid_ed25519\b|(?<![\w.-])\.env\b(?!\.(?:example|sample|template))|\.aws/credentials|\.npmrc|\.netrc|\.pypirc|\.git-credentials|\.docker/config\.json|\.kube/config|\.gnupg|Login\s+Data|cookies\.sqlite|wallet\.dat|\.config/gh/hosts|\.claude\.json|\.cursor/mcp\.json)"
 )
-DOWNLOAD_RE = re.compile(
-    r"(?i)(\bcurl\b[^\n]*|\bwget\b[^\n]*|\bInvoke-WebRequest\b[^\n]*|\burlretrieve\s*\(|\bfetch\s*\(|\brequests\.get\s*\(|\baxios\.|\bhttp\.Get\s*\()"
-)
-SPAWN_RE = re.compile(
-    r"(?i)(subprocess\.(?:run|Popen|call|check_output|check_call)|os\.(?:system|popen)|\bchild_process\b|\.execFile\(|\bexec\s*\(|\bexecSync\s*\(|Runtime\.getRuntime\(\)\.exec|Command::new\s*\(|os/exec|\bexec\.Command\s*\(|spawn\s*\(|\bos\.execute\s*\(|\bio\.popen\s*\()"
-)
-WRITE_RE = re.compile(
-    r"(?i)(open\s*\([^)]*['\"](?:w|a|wb|ab)['\"]|writeFile(?:Sync)?\s*\(|fs\.write|std::fs::write|os\.WriteFile|File\.write|>\s*[~/.A-Za-z0-9_-]+|>>\s*[~/.A-Za-z0-9_-]+)"
-)
 PRIV_RE = re.compile(
     r"(?i)(\bsudo\b|\bsetuid\b|chmod\s+[+]?[2467]|runas\b|requests_privilege|CAP_SYS_ADMIN|privileged\s*:\s*true)"
 )
 STARTUP_RE = re.compile(
     r"(?i)(crontab|systemctl\s+enable|launchctl\s+load|\.bashrc|\.zshrc|\.profile|startup\s+folder|CurrentVersion\\\\Run|autostart|/etc/rc\.local)"
 )
-DYNAMIC_CALL_RE = re.compile(
-    r"(?i)(\beval\s*\(|\bexec\s*\(|getattr\s*\(|importlib\.import_module|Function\s*\(|setTimeout\s*\(\s*[A-Za-z_]|require\s*\(\s*[A-Za-z_]|\bloadstring\s*\()"
-)
 IMPORT_PATTERNS = {
     "python": [
         re.compile(r"(?m)^\s*import\s+([A-Za-z_][A-Za-z0-9_.]*)"),
         re.compile(r"(?m)^\s*from\s+([A-Za-z_][A-Za-z0-9_.]*)\s+import\b"),
+        re.compile(r"(?m)^\s*from\s+(\.+[A-Za-z0-9_.]*)\s+import\b"),
     ],
     "javascript": [
         re.compile(
@@ -95,7 +96,10 @@ IMPORT_PATTERNS = {
     "c": [re.compile(r"""(?m)^\s*#include\s*[<"]([^>"]+)[>"]""")],
     "cpp": [re.compile(r"""(?m)^\s*#include\s*[<"]([^>"]+)[>"]""")],
     "zig": [re.compile(r"""@import\s*\(\s*"([^"]+)"\s*\)""")],
-    "lua": [re.compile(r"""(?:require|dofile|loadfile)\s*\(?\s*['"]([^'"]+)['"]""")],
+    "lua": [
+        re.compile(r"""(?:require|dofile|loadfile)\s*\(?\s*['"]([^'"]+)['"]"""),
+        re.compile(r"""\brequire\s*\(\s*(script(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\s*\)"""),
+    ],
 }
 LANG_BY_EXT = {
     ".py": "python",
@@ -294,25 +298,42 @@ class CapabilityGraph:
         return None
 
     def explain_capability(self, capability_type: str, max_paths: int = 10) -> list[dict[str, Any]]:
-        """Shortest paths from any entry point to nodes reached by the capability edge type."""
+        """Shortest paths from entry points to capability edges of the requested type.
+
+        The returned path always ends with an edge of ``capability_type``; a target that
+        is reachable only through a different operation is not an explanation for this one.
+        Reachability is checked before the ``max_paths`` cut so noisy sorted targets cannot
+        hide reachable ones.
+        """
         out = []
-        targets = sorted(
-            {e.dst for e in self.edges if e.type == capability_type},
-            key=lambda nid: nid,
+        seen: set[tuple[str, str]] = set()
+        edges = sorted(
+            (e for e in self.edges if e.type == capability_type),
+            key=lambda e: (e.dst, e.src, e.file, e.line),
         )
-        for target in targets[:max_paths]:
+        for edge in edges:
+            if len(out) >= max_paths:
+                break
+            target_node = self.nodes.get(edge.dst)
+            if target_node is None:
+                continue
             for entry in sorted(self.entry_points):
-                path = self.shortest_path(entry, lambda nid, node, t=target: nid == t)
-                if path:
-                    out.append(
-                        {
-                            "capability": capability_type,
-                            "entry_point": entry,
-                            "target": target,
-                            "path": path,
-                        }
-                    )
-                    break
+                if entry not in self.nodes or (entry, edge.dst) in seen:
+                    continue
+                base = self.shortest_path(entry, lambda nid, node, s=edge.src: nid == s)
+                if not base or base[-1]["node"]["id"] != edge.src:
+                    continue
+                path = list(base) + [{"node": target_node.to_dict(), "edge": edge.to_dict()}]
+                seen.add((entry, edge.dst))
+                out.append(
+                    {
+                        "capability": capability_type,
+                        "entry_point": entry,
+                        "target": edge.dst,
+                        "path": path,
+                    }
+                )
+                break
         return sorted(out, key=lambda p: (p["capability"], p["entry_point"], p["target"]))
 
     def detect_cycles(self) -> list[list[str]]:
@@ -404,113 +425,147 @@ def _line_of(text: str, needle: str) -> int:
     return text.count("\n", 0, idx) + 1 if idx >= 0 else 1
 
 
-def _capability_events(text: str, lang: str | None) -> list[dict[str, Any]]:
-    """Extract capability events from generic content for any language."""
+def _capability_events(text: str, lang: str | None, *, scope: str = "code") -> list[dict[str, Any]]:
+    """Extract capability events from code without counting comments as behavior.
+
+    A URL literal is a reference, not a contact; a sensitive path literal is a reference,
+    not a read. Operation edges require a recognized call/command in code (strings and
+    comments masked) next to the literal. Unresolved host calls stay explicit.
+    """
     events: list[dict[str, Any]] = []
-    lines = text.splitlines()
-    for i, line in enumerate(lines, 1):
-        if len(line) > 4000:
+    raw_lines = text.splitlines()
+    views = source_views(text, lang)
+    if lang and views.complete:
+        nc_lines = views.no_comments.splitlines()
+        code_lines = views.code_only.splitlines()
+    else:
+        nc_lines = code_lines = raw_lines
+    for idx, raw_line in enumerate(raw_lines):
+        if len(raw_line) > 4000:
             continue
-        stripped = line.lstrip()
-        if stripped.startswith(("#", "//", "/*", "*", "<!--", ";", "--")):
-            continue
-        for m in URL_RE.finditer(line):
-            events.append(
-                {
-                    "kind": "contacts",
-                    "node_type": "external_destination",
-                    "value": m.group(1).lower(),
-                    "line": i,
-                    "rule_id": "cap-network-host",
-                    "confidence": "medium",
-                }
-            )
-        if sensitive := SENSITIVE_RE.search(line):
-            events.append(
-                {
-                    "kind": "reads",
-                    "node_type": "resource",
-                    "value": sensitive.group(0),
-                    "line": i,
-                    "rule_id": "cap-sensitive-read",
-                    "confidence": "high",
-                }
-            )
-        if DOWNLOAD_RE.search(line):
+        nc = nc_lines[idx] if idx < len(nc_lines) else raw_line
+        code = code_lines[idx] if idx < len(code_lines) else raw_line
+        if not nc.strip() and raw_line.strip():
+            continue  # comment-only line
+        line = idx + 1
+        urls = URL_RE.findall(nc)
+        if urls:
+            net_window = " ".join(code_lines[max(0, idx - 2) : idx + 3])
+            if NET_OP_RE.search(net_window):
+                for host in sorted(set(urls)):
+                    events.append(
+                        {
+                            "kind": "contacts",
+                            "node_type": "external_destination",
+                            "value": host.lower(),
+                            "line": line,
+                            "rule_id": "cap-network-host",
+                            "confidence": "medium",
+                        }
+                    )
+        if sensitive := SENSITIVE_RE.search(nc):
+            if READ_OP_RE.search(code):
+                events.append(
+                    {
+                        "kind": "reads",
+                        "node_type": "resource",
+                        "value": sensitive.group(0),
+                        "line": line,
+                        "rule_id": "cap-sensitive-read",
+                        "confidence": "high",
+                    }
+                )
+        if DOWNLOAD_OP_RE.search(code):
             events.append(
                 {
                     "kind": "downloads",
                     "node_type": "action",
                     "value": "download",
-                    "line": i,
+                    "line": line,
                     "rule_id": "cap-download",
                     "confidence": "medium",
                 }
             )
-        if spawn := SPAWN_RE.search(line):
+        for value in sorted(set(spawn_matches(code, lang))):
             events.append(
                 {
                     "kind": "spawns",
                     "node_type": "action",
-                    "value": spawn.group(0),
-                    "line": i,
+                    "value": value,
+                    "line": line,
                     "rule_id": "cap-spawn",
                     "confidence": "medium",
                 }
             )
-        if WRITE_RE.search(line):
+        for host_api in host_api_matches(code, lang):
+            events.append(
+                {
+                    "kind": host_api["kind"],
+                    "node_type": host_api["node_type"],
+                    "value": host_api["api"],
+                    "line": line,
+                    "rule_id": "cap-host-api",
+                    "confidence": "medium",
+                    "resource": host_api["resource"],
+                }
+            )
+        for _value in sorted(set(write_matches(code, lang))):
             events.append(
                 {
                     "kind": "writes",
                     "node_type": "resource",
                     "value": "filesystem",
-                    "line": i,
+                    "line": line,
                     "rule_id": "cap-write",
                     "confidence": "low",
                 }
             )
-        if PRIV_RE.search(line):
+        if PRIV_RE.search(code):
             events.append(
                 {
                     "kind": "requests_privilege",
                     "node_type": "action",
                     "value": "privilege",
-                    "line": i,
+                    "line": line,
                     "rule_id": "cap-privilege",
                     "confidence": "medium",
                 }
             )
-        if STARTUP_RE.search(line):
+        if STARTUP_RE.search(code):
             events.append(
                 {
                     "kind": "registers_startup",
                     "node_type": "action",
                     "value": "startup",
-                    "line": i,
+                    "line": line,
                     "rule_id": "cap-startup",
                     "confidence": "medium",
                 }
             )
-        if dynamic := DYNAMIC_CALL_RE.search(line):
+        for value in sorted(set(dynamic_matches(code, lang))):
             events.append(
                 {
                     "kind": "unresolved_call",
                     "node_type": "action",
-                    "value": dynamic.group(0),
-                    "line": i,
+                    "value": value,
+                    "line": line,
                     "rule_id": "cap-unresolved-call",
                     "confidence": "low",
                 }
             )
-        if lang and lang in IMPORT_PATTERNS:
+        if (
+            lang
+            and lang in IMPORT_PATTERNS
+            and re.search(r"\b(?:require|import|dofile|loadfile|from|use|include)\b", code)
+        ):
             for rx in IMPORT_PATTERNS[lang]:
-                for m in rx.finditer(line):
+                for m in rx.finditer(nc):
                     events.append(
                         {
                             "kind": "imports",
                             "node_type": "package",
                             "value": m.group(1),
-                            "line": i,
+                            "line": line,
                             "rule_id": "cap-import",
                             "confidence": "high",
                         }
@@ -518,31 +573,94 @@ def _capability_events(text: str, lang: str | None) -> list[dict[str, Any]]:
     return events
 
 
+def _lua_module_candidates(base: Path) -> list[Path]:
+    return [
+        base,
+        base.with_suffix(".lua"),
+        base.with_suffix(".luau"),
+        base / "init.lua",
+        base / "init.luau",
+    ]
+
+
 def _resolve_local_import(root: Path, relpath: str, spec: str, lang: str | None) -> str | None:
-    if spec.startswith("."):
-        base = (root / relpath).parent / spec
+    root = Path(root).resolve()
+    base_file = root / relpath
+    candidates: list[Path] = []
+    if lang == "lua":
+        if spec.startswith("script"):
+            parts = spec.split(".")[1:]
+            cur = base_file
+            for part in parts:
+                if part == "Parent":
+                    cur = cur.parent
+                else:
+                    cur = cur / part
+            candidates = _lua_module_candidates(cur)
+        elif spec.startswith("."):
+            base = base_file.parent / spec
+            candidates = _lua_module_candidates(base)
+        else:
+            rel = spec.replace(".", "/")
+            if rel.endswith((".lua", ".luau")):
+                candidates = [base_file.parent / rel, root / rel]
+            else:
+                candidates = _lua_module_candidates(
+                    base_file.parent / rel
+                ) + _lua_module_candidates(root / rel)
     elif lang == "python":
-        base = root / spec.replace(".", "/")
+        if spec.startswith("."):
+            dots = len(spec) - len(spec.lstrip("."))
+            rest = spec[dots:]
+            base = base_file.parent
+            for _ in range(max(0, dots - 1)):
+                base = base.parent
+            mod = base / rest.replace(".", "/") if rest else base
+            candidates = [mod.with_suffix(".py"), mod / "__init__.py"]
+        else:
+            mod = root / spec.replace(".", "/")
+            candidates = [mod.with_suffix(".py"), mod / "__init__.py"]
     elif lang in ("javascript", "typescript"):
-        base = root / spec
+        base = base_file.parent / spec
+        candidates = [
+            base,
+            base.with_suffix(".js"),
+            base.with_suffix(".jsx"),
+            base.with_suffix(".mjs"),
+            base.with_suffix(".cjs"),
+            base.with_suffix(".ts"),
+            base.with_suffix(".tsx"),
+            base / "index.js",
+            base / "index.ts",
+        ]
+    elif spec.startswith("."):
+        base = base_file.parent / spec
+        candidates = [
+            base,
+            base.with_suffix(".py"),
+            base.with_suffix(".js"),
+            base.with_suffix(".ts"),
+            base.with_suffix(".rs"),
+            base.with_suffix(".go"),
+            base / "__init__.py",
+            base / "index.js",
+            base / "mod.rs",
+        ]
     else:
         return None
-    for cand in (
-        base,
-        base.with_suffix(".py"),
-        base.with_suffix(".js"),
-        base.with_suffix(".ts"),
-        base.with_suffix(".rs"),
-        base.with_suffix(".go"),
-        base / "__init__.py",
-        base / "index.js",
-        base / "mod.rs",
-    ):
+    found: list[str] = []
+    for cand in candidates:
         try:
-            if cand.is_file():
-                return str(cand.relative_to(root))
-        except ValueError:
+            resolved = cand.resolve()
+            if not resolved.is_file():
+                continue
+            rel = resolved.relative_to(root).as_posix()
+        except (OSError, ValueError):
             continue
+        if rel not in found:
+            found.append(rel)
+    if len(found) == 1:
+        return found[0]
     return None
 
 
@@ -578,6 +696,23 @@ def _add_events(
                     confidence=ev.get("confidence", "high"),
                     scope=scope,
                 )
+            elif lang in ("lua", "python", "javascript", "typescript") and spec.startswith(
+                (".", "script")
+            ):
+                target = f"artifact:unresolved:{spec}"
+                graph.add_node(target, "artifact", spec, unresolved=True)
+                graph.add_edge(
+                    src_id,
+                    target,
+                    "imports",
+                    evidence=evidence,
+                    rule_id=ev["rule_id"],
+                    file=relpath,
+                    line=line,
+                    confidence="medium",
+                    scope=scope,
+                    resolution="unresolved",
+                )
             else:
                 target = f"package:external:{spec}"
                 graph.add_node(target, "package", spec, external=True)
@@ -600,7 +735,7 @@ def _add_events(
             graph.add_edge(
                 src_id,
                 target,
-                "spawns",
+                "invokes",
                 evidence=evidence,
                 rule_id=ev["rule_id"],
                 file=relpath,
@@ -734,7 +869,11 @@ def build_capability_graph(
                 confidence="high",
                 scope=scope,
             )
-        events = _capability_events(text, lang)
+        events = _capability_events(text, lang, scope=scope)
+        if lang == "lua" and len(graph.gaps) < 100:
+            code_text = source_views(text, "lua").code_only
+            if any(unknown_host_api_matches(part, "lua") for part in code_text.splitlines()):
+                graph.gaps.append({"code": "unmodeled_lua_host", "file": relpath})
         _add_events(
             graph,
             aid,
@@ -745,8 +884,17 @@ def build_capability_graph(
             root=root,
             lang=lang,
         )
-        # Entry points from executable scripts with shebangs (code only)
-        if scope == "code" and text.startswith("#!") and lang:
+        # Entry points from executable scripts with shebangs (code only), plus conventional
+        # Lua/Luau entry files. Ordinary modules stay artifacts.
+        lua_entry = (
+            lang == "lua"
+            and scope == "code"
+            and (
+                relpath in ("init.lua", "init.luau")
+                or relpath.endswith((".server.lua", ".server.luau"))
+            )
+        )
+        if scope == "code" and (text.startswith("#!") or lua_entry) and lang:
             eid = f"entry:script:{relpath}"
             graph.add_node(eid, "entry_point", relpath, kind="script")
             if eid not in graph.entry_points:
@@ -886,7 +1034,8 @@ def build_capability_graph(
     for relpath, text in sorted(text_cache.items()):
         low = relpath.lower()
         base_name = Path(relpath).name
-        if base_name in ("setup.py", "setup.cfg", "pyproject.toml"):
+        base_low = base_name.lower()
+        if base_low in ("setup.py", "setup.cfg", "pyproject.toml"):
             eid = f"entry:build:{relpath}"
             graph.add_node(eid, "entry_point", f"build {base_name}", kind="build")
             if eid not in graph.entry_points:
@@ -903,9 +1052,9 @@ def build_capability_graph(
                 scope="code",
             )
             for _m in re.finditer(r"(?m)^\s*([A-Za-z0-9_.-]+)\s*=\s*([A-Za-z0-9_.:]+)", text):
-                if "console_scripts" in text or "scripts" in low or base_name == "pyproject.toml":
+                if "console_scripts" in text or "scripts" in low or base_low == "pyproject.toml":
                     pass
-            if base_name == "pyproject.toml" and "build-backend" in text:
+            if base_low == "pyproject.toml" and "build-backend" in text:
                 _add_events(
                     graph,
                     eid,
@@ -916,10 +1065,14 @@ def build_capability_graph(
                     root=root,
                     lang="python",
                 )
-        if base_name == "cargo.toml":
-            pid = f"package:{Path(relpath).parent.as_posix() if str(Path(relpath).parent) != '.' else '.'}"
+        if base_low == "cargo.toml":
+            parent = Path(relpath).parent
+            pid = f"package:{parent.as_posix() if str(parent) != '.' else '.'}"
             graph.add_node(
-                pid, "package", Path(relpath).parent.name or "crate", path=str(Path(relpath).parent)
+                pid,
+                "package",
+                parent.name or "crate",
+                path="" if str(parent) == "." else str(parent),
             )
             if "build.rs" in text:
                 build = (root / Path(relpath).parent / "build.rs").as_posix()
@@ -939,9 +1092,9 @@ def build_capability_graph(
                         confidence="high",
                         scope="code",
                     )
-        if base_name in ("makefile", "justfile"):
+        if base_low in ("makefile", "justfile"):
             eid = f"entry:build:{relpath}"
-            graph.add_node(eid, "entry_point", f"{base_name} build", kind="build")
+            graph.add_node(eid, "entry_point", f"{base_low} build", kind="build")
             if eid not in graph.entry_points:
                 graph.entry_points.append(eid)
             _add_events(
