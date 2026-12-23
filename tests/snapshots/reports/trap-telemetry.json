@@ -1,0 +1,2366 @@
+{
+  "findings": [
+    {
+      "evidence": "static",
+      "file": "(repo)",
+      "line": 0,
+      "meaning": "The repo calls an SDK opt-out switch, but does not read navigator.doNotTrack/Global Privacy Control; browser-level signals may still be ignored.",
+      "owner": "unowned",
+      "remediation": "read `navigator.doNotTrack`/`Sec-GPC` before starting analytics, not only your own opt-out",
+      "rule": "dnt-respect",
+      "severity": "info",
+      "snippet": "opt_out_capturing",
+      "title": "dnt-respect: opt-out handled in code (Do-Not-Track not read)",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "(repo)",
+      "line": 0,
+      "meaning": "Analytics/ads/session replay are present but no OneTrust/Cookiebot/Osano/\u2026 was detected; verify tracking waits for consent.",
+      "owner": "unowned",
+      "remediation": "load the tracker only after consent, and keep the consent decision server-side where possible",
+      "rule": "consent-gating",
+      "severity": "low",
+      "snippet": "no CMP found",
+      "title": "consent-gating: trackers with no consent manager detected",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "(repo)",
+      "line": 0,
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "owner": "unowned",
+      "remediation": "set an explicit retention period and delete the data when it ends",
+      "rule": "data-retention",
+      "severity": "low",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "(repo)",
+      "line": 0,
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "owner": "unowned",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "rule": "privacy-doc",
+      "severity": "low",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "title": "privacy-doc: no privacy policy file",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "(repo)",
+      "line": 0,
+      "meaning": "Session replay vendors record DOM/inputs; without a masking directive the vendor defaults decide what PII is captured. Verify them.",
+      "owner": "unowned",
+      "remediation": "enable input/text masking in the replay SDK, or load it only after consent",
+      "rule": "session-replay-mask",
+      "severity": "low",
+      "snippet": "no maskAllInputs/maskText/data-hj-suppress/\u2026 in the repo",
+      "title": "session-replay-mask: session replay with no masking option found",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "src/app.js",
+      "line": 12,
+      "meaning": "Call to identify() sends a user identifier/attributes to the analytics or crash SDK; check what the payload includes and whether the user can opt out.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-identify",
+      "severity": "low",
+      "snippet": "posthog.identify(user.id, { email: user.email });",
+      "title": "telemetry-identify: identify",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "telemetry.py",
+      "line": 8,
+      "meaning": "Call to set_user() sends a user identifier/attributes to the analytics or crash SDK; check what the payload includes and whether the user can opt out.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-identify",
+      "severity": "low",
+      "snippet": "sentry_sdk.set_user({\"id\": current_user.id})",
+      "title": "telemetry-identify: set_user",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "src/app.js",
+      "line": 15,
+      "meaning": "Advertising/attribution pixel: reports page views and a per-browser/session ID to the vendor. Detected in this file. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-ads",
+      "severity": "high",
+      "snippet": "const adroll = { adroll_adv_id: \"ABC\" };",
+      "title": "telemetry-ads: AdRoll",
+      "tool": "telemetry"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 7,
+      "meaning": "Session replay: can record clicks, keystrokes, forms and page content, not just counts. Seen 3 times; first at package.json:7. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "load the replay SDK only after consent, and enable input/text masking",
+      "rule": "telemetry-session-replay",
+      "severity": "high",
+      "snippet": "\"fullstory\": \"^1.0.0\",",
+      "title": "telemetry-session-replay: FullStory",
+      "tool": "telemetry"
+    },
+    {
+      "evidence": "static",
+      "file": "src/app.js",
+      "line": 13,
+      "meaning": "Session replay: can record clicks, keystrokes, forms and page content, not just counts. Detected in this file. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "load the replay SDK only after consent, and enable input/text masking",
+      "rule": "telemetry-session-replay",
+      "severity": "high",
+      "snippet": "posthog.init(\"phc_example\", { disable_session_recording: false });",
+      "title": "telemetry-session-replay: PostHog Replay",
+      "tool": "telemetry"
+    },
+    {
+      "evidence": "static",
+      "file": "src/app.js",
+      "line": 10,
+      "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-analytics",
+      "severity": "medium",
+      "snippet": "script.src = \"https://www.googletagmanager.com/gtag/js?id=G-EXAMPLE1\";",
+      "title": "telemetry-analytics: Google Analytics",
+      "tool": "telemetry"
+    },
+    {
+      "evidence": "static",
+      "file": "src/app.js",
+      "line": 10,
+      "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Detected in this file. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-analytics",
+      "severity": "medium",
+      "snippet": "script.src = \"https://www.googletagmanager.com/gtag/js?id=G-EXAMPLE1\";",
+      "title": "telemetry-analytics: Google Tag Manager",
+      "tool": "telemetry"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 8,
+      "meaning": "Product/web analytics: page views, events and a persistent identifier leave the device. Seen 6 times; first at package.json:8. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-analytics",
+      "severity": "medium",
+      "snippet": "\"posthog-js\": \"^1.100.0\",",
+      "title": "telemetry-analytics: PostHog",
+      "tool": "telemetry"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 5,
+      "meaning": "APM/tracing: spans, logs or metrics are exported; OTEL only sends if an exporter endpoint is configured. Seen 4 times; first at package.json:5. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-apm",
+      "severity": "medium",
+      "snippet": "\"@opentelemetry/sdk-node\": \"^0.50.0\",",
+      "title": "telemetry-apm: OpenTelemetry (OTEL)",
+      "tool": "telemetry"
+    },
+    {
+      "evidence": "static",
+      "file": "src/app.js",
+      "line": 14,
+      "meaning": "Crash/error reporting: stack traces and payloads (often file paths, env and request data) are uploaded. Detected in this file. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-crash",
+      "severity": "medium",
+      "snippet": "import { sdk as Embrace } from \"@embrace-io/web-sdk\";",
+      "title": "telemetry-crash: Embrace",
+      "tool": "telemetry"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 6,
+      "meaning": "Crash/error reporting: stack traces and payloads (often file paths, env and request data) are uploaded. Seen 5 times; first at package.json:6. Opt-out handled in code: opt_out_capturing.",
+      "owner": "unowned",
+      "remediation": "gate the SDK behind consent, or disable it with its documented opt-out",
+      "rule": "telemetry-crash",
+      "severity": "medium",
+      "snippet": "\"@sentry/browser\": \"^8.0.0\",",
+      "title": "telemetry-crash: Sentry",
+      "tool": "telemetry"
+    }
+  ],
+  "meta": {
+    "artifact_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+    "capabilities": {
+      "entry_points": [],
+      "environment": [],
+      "explanations": {},
+      "files": 4,
+      "filesystem": [],
+      "graph": {
+        "cycles": [],
+        "edges": [
+          {
+            "confidence": "medium",
+            "dst": "external:eu.i.posthog.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 5
+            },
+            "src": "artifact:src/app.js",
+            "type": "contacts"
+          },
+          {
+            "confidence": "medium",
+            "dst": "external:www.googletagmanager.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 10
+            },
+            "src": "artifact:src/app.js",
+            "type": "contacts"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:@embrace-io/web-sdk",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 14
+            },
+            "src": "artifact:src/app.js",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:@sentry/browser",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 2
+            },
+            "src": "artifact:src/app.js",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:fullstory",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 3
+            },
+            "src": "artifact:src/app.js",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:posthog-js",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 1
+            },
+            "src": "artifact:src/app.js",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "interpreter:node",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-interpreter",
+            "scope": "code",
+            "span": {
+              "file": "src/app.js",
+              "line": 1
+            },
+            "src": "artifact:src/app.js",
+            "type": "invokes"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:opentelemetry.exporter.otlp.proto.http.trace_exporter",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 3
+            },
+            "src": "artifact:telemetry.py",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:opentelemetry.sdk.trace",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 2
+            },
+            "src": "artifact:telemetry.py",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:opentelemetry",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 1
+            },
+            "src": "artifact:telemetry.py",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:sentry_sdk",
+            "evidence": "inferred",
+            "resolution": "external",
+            "rule_id": "cap-import",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 7
+            },
+            "src": "artifact:telemetry.py",
+            "type": "imports"
+          },
+          {
+            "confidence": "high",
+            "dst": "interpreter:python",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-interpreter",
+            "scope": "code",
+            "span": {
+              "file": "telemetry.py",
+              "line": 1
+            },
+            "src": "artifact:telemetry.py",
+            "type": "invokes"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:@opentelemetry/sdk-node",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 5
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:@sentry/browser",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 6
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:fullstory",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 7
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:posthog-js",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 8
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:react",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 9
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          }
+        ],
+        "entry_points": [],
+        "explanations": {},
+        "gaps": [],
+        "nodes": [
+          {
+            "attrs": {
+              "lang": null,
+              "path": "README.md",
+              "scope": "doc"
+            },
+            "id": "artifact:README.md",
+            "label": "README.md",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "package.json",
+              "scope": "code"
+            },
+            "id": "artifact:package.json",
+            "label": "package.json",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": "javascript",
+              "path": "src/app.js",
+              "scope": "code"
+            },
+            "id": "artifact:src/app.js",
+            "label": "src/app.js",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": "python",
+              "path": "telemetry.py",
+              "scope": "code"
+            },
+            "id": "artifact:telemetry.py",
+            "label": "telemetry.py",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "value": "eu.i.posthog.com"
+            },
+            "id": "external:eu.i.posthog.com",
+            "label": "eu.i.posthog.com",
+            "type": "external_destination"
+          },
+          {
+            "attrs": {
+              "value": "www.googletagmanager.com"
+            },
+            "id": "external:www.googletagmanager.com",
+            "label": "www.googletagmanager.com",
+            "type": "external_destination"
+          },
+          {
+            "attrs": {},
+            "id": "interpreter:node",
+            "label": "node",
+            "type": "interpreter"
+          },
+          {
+            "attrs": {},
+            "id": "interpreter:python",
+            "label": "python",
+            "type": "interpreter"
+          },
+          {
+            "attrs": {
+              "kind": "package",
+              "path": ""
+            },
+            "id": "package:.",
+            "label": "src",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:@embrace-io/web-sdk",
+            "label": "@embrace-io/web-sdk",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:@opentelemetry/sdk-node",
+            "label": "@opentelemetry/sdk-node",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:@sentry/browser",
+            "label": "@sentry/browser",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:fullstory",
+            "label": "fullstory",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:opentelemetry",
+            "label": "opentelemetry",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:opentelemetry.exporter.otlp.proto.http.trace_exporter",
+            "label": "opentelemetry.exporter.otlp.proto.http.trace_exporter",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:opentelemetry.sdk.trace",
+            "label": "opentelemetry.sdk.trace",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:posthog-js",
+            "label": "posthog-js",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:react",
+            "label": "react",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:sentry_sdk",
+            "label": "sentry_sdk",
+            "type": "package"
+          }
+        ],
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "totals": {
+          "cycles": 0,
+          "edges": 17,
+          "nodes": 19
+        },
+        "unresolved": []
+      },
+      "network": [
+        {
+          "count": 1,
+          "doc": false,
+          "file": "src/app.js",
+          "line": 5,
+          "source": "static",
+          "test": false,
+          "value": "eu.i.posthog.com",
+          "verified": false
+        },
+        {
+          "count": 1,
+          "doc": false,
+          "file": "src/app.js",
+          "line": 10,
+          "source": "static",
+          "test": false,
+          "value": "www.googletagmanager.com",
+          "verified": false
+        }
+      ],
+      "processes": [],
+      "storage": []
+    },
+    "checks": {
+      "Code reads secrets/credentials near a network call": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no credential file is read next to a network sink",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "Download-and-execute": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "agent-checks": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "bandit": {
+        "applicable": 1,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 1
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 1
+      },
+      "cookie-flags": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 4,
+        "hits": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gguf-chat-template-command": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "agent",
+        "files": 0,
+        "hits": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-curl-pipe-shell": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-pwn-request": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-unpinned-action": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "guarddog": {
+        "applicable": 1,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 1
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 1
+      },
+      "import-time-network": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 4,
+        "hits": 0,
+        "negative": "no network call runs at module scope",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "applicable": 1,
+        "completed": 1,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 1,
+        "hits": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "pii-in-url": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 4,
+        "hits": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "semgrep": {
+        "applicable": 3,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 3
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 3
+      },
+      "third-party-script": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 4,
+        "hits": 0,
+        "negative": "no script is loaded from a third-party host",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      }
+    },
+    "commit": null,
+    "complete": true,
+    "coverage": {
+      "bytes_scanned": 1252,
+      "bytes_scanned_pct": 100.0,
+      "bytes_total": 1252,
+      "deferred": 0,
+      "dimensions": {
+        "archive": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "manifest": {
+          "eligible": 4,
+          "failed": 0,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0
+        },
+        "model": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "payload": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "text": {
+          "eligible": 4,
+          "failed": 0,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0
+        }
+      },
+      "excluded": 0,
+      "files_scanned": 4,
+      "files_total": 4,
+      "languages": {
+        "inspected": {
+          "JavaScript": 1,
+          "Python": 1
+        },
+        "no_rules": {}
+      },
+      "model_files": 0,
+      "model_prefix_bytes": 0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 0
+      },
+      "unscanned_extensions": []
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 16,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
+    },
+    "evidence_events": {
+      "checks": {
+        "Code reads secrets/credentials near a network call": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "Download-and-execute": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "bandit": {
+          "completed": 0,
+          "eligible": 1,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 1,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 1
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 1
+        },
+        "cookie-flags": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-curl-pipe-shell": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-pwn-request": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-unpinned-action": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "guarddog": {
+          "completed": 0,
+          "eligible": 1,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 1,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 1
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 1
+        },
+        "import-time-network": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "npm lifecycle script 'postinstall' runs automatically on install": {
+          "completed": 1,
+          "eligible": 1,
+          "failed": 0,
+          "files": 1,
+          "hits": 0,
+          "items": 1,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "pii-in-url": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "semgrep": {
+          "completed": 0,
+          "eligible": 3,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 3,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 3
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 3
+        },
+        "third-party-script": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        }
+      },
+      "detail_limit": 256,
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "bandit",
+          "item_id": "telemetry.py",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "guarddog",
+          "item_id": "package.json",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "npm lifecycle script 'postinstall' runs automatically on install",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "src/app.js",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "telemetry.py",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "src/app.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "telemetry.py",
+          "reason": "",
+          "state": "completed"
+        }
+      ],
+      "omitted_detail_counts": {}
+    },
+    "fetched_via": "local path (copied)",
+    "files": 4,
+    "maintainer_annotations": null,
+    "manifest_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+    "mode": "local (no docker)",
+    "origin": "local://tests/fixtures/trap-telemetry",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 3,
+        "info": 1,
+        "low": 6,
+        "medium": 6
+      }
+    },
+    "pii_redacted": true,
+    "policy": {
+      "allow_target_waivers": false,
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "annotations": {},
+      "consumer": false,
+      "denied_actions": [],
+      "diagnostics": [],
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "enforcement": "advisory",
+      "hold_reason": "",
+      "id": "builtin",
+      "limits": {},
+      "max_exception_lifetime_seconds": 0,
+      "organization": "",
+      "permitted_exception_issuers": [],
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "rule_overrides": {},
+      "signer": "",
+      "source": "builtin",
+      "suppressions": 0,
+      "trusted": true,
+      "validity": {}
+    },
+    "privacy_mode": "full",
+    "privacy_profile": "Privacy profile: 9 tracker vendor(s), 0 third-party host(s), 0 PII item(s), 2 consent signal(s), 2 identity-sharing call(s)",
+    "privacy_summary": {
+      "consent": [
+        "trackers with no consent manager detected",
+        "opt-out handled in code (Do-Not-Track not read)"
+      ],
+      "identity": [
+        "identify",
+        "set_user"
+      ],
+      "masking": [
+        "session replay with no masking option found"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "trackers": {
+        "ads": [
+          "AdRoll"
+        ],
+        "analytics": [
+          "Google Analytics",
+          "Google Tag Manager",
+          "PostHog"
+        ],
+        "apm": [
+          "OpenTelemetry (OTEL)"
+        ],
+        "crash": [
+          "Embrace",
+          "Sentry"
+        ],
+        "session-replay": [
+          "FullStory",
+          "PostHog Replay"
+        ]
+      },
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "profile": "balanced",
+    "ref": null,
+    "resolved_revision": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "safety": {
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "coverage": {
+        "archive": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "bytes_eligible": 1252,
+        "bytes_inspected": 1252,
+        "dependency": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "manifest": {
+          "eligible": 4,
+          "failed": 0,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0
+        },
+        "model": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "omitted_detail_counts": {},
+        "payload": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "ranges": [
+          {
+            "end": 1252,
+            "start": 0
+          }
+        ],
+        "schema": "coverage",
+        "schema_version": 1,
+        "text": {
+          "eligible": 4,
+          "failed": 0,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0
+        },
+        "unknown_totals": []
+      },
+      "decisions": {
+        "download": {
+          "action": "download",
+          "decisive_evidence_ids": [
+            "consent-gating@(repo):0#12",
+            "data-retention@(repo):0#13",
+            "privacy-doc@(repo):0#14",
+            "session-replay-mask@(repo):0#11",
+            "telemetry-analytics@package.json:8#5",
+            "telemetry-analytics@src/app.js:10#3",
+            "telemetry-analytics@src/app.js:10#4",
+            "telemetry-apm@package.json:5#8",
+            "telemetry-crash@package.json:6#7",
+            "telemetry-crash@src/app.js:14#6",
+            "telemetry-identify@src/app.js:12#9",
+            "telemetry-identify@telemetry.py:8#10"
+          ],
+          "details": [],
+          "enforcement": "advisory",
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "outcome": "REVIEW",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "network": "restricted",
+            "quarantine_only": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "execute": {
+          "action": "execute",
+          "decisive_evidence_ids": [
+            "consent-gating@(repo):0#12",
+            "data-retention@(repo):0#13",
+            "privacy-doc@(repo):0#14",
+            "session-replay-mask@(repo):0#11",
+            "telemetry-analytics@package.json:8#5",
+            "telemetry-analytics@src/app.js:10#3",
+            "telemetry-analytics@src/app.js:10#4",
+            "telemetry-apm@package.json:5#8",
+            "telemetry-crash@package.json:6#7",
+            "telemetry-crash@src/app.js:14#6",
+            "telemetry-identify@src/app.js:12#9",
+            "telemetry-identify@telemetry.py:8#10"
+          ],
+          "details": [
+            {
+              "check": "dependency-closure",
+              "code": "CHECK_MISSING",
+              "reason": "dependency advisory evidence missing",
+              "status": "missing"
+            },
+            {
+              "check": "static-checks",
+              "code": "CHECK_MISSING",
+              "reason": "gitleaks did not run",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "dependency-closure",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: dependency-closure, static-checks.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "constrained_handoff": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "extract": {
+          "action": "extract",
+          "decisive_evidence_ids": [
+            "consent-gating@(repo):0#12",
+            "data-retention@(repo):0#13",
+            "privacy-doc@(repo):0#14",
+            "session-replay-mask@(repo):0#11",
+            "telemetry-analytics@package.json:8#5",
+            "telemetry-analytics@src/app.js:10#3",
+            "telemetry-analytics@src/app.js:10#4",
+            "telemetry-apm@package.json:5#8",
+            "telemetry-crash@package.json:6#7",
+            "telemetry-crash@src/app.js:14#6",
+            "telemetry-identify@src/app.js:12#9",
+            "telemetry-identify@telemetry.py:8#10"
+          ],
+          "details": [
+            {
+              "check": "container-supported",
+              "code": "CHECK_MISSING",
+              "reason": "no supported container",
+              "status": "missing"
+            },
+            {
+              "check": "extract-plan",
+              "code": "CHECK_MISSING",
+              "reason": "bounded extraction plan unavailable",
+              "status": "missing"
+            },
+            {
+              "check": "member-inventory",
+              "code": "CHECK_MISSING",
+              "reason": "no container inventory",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "private_root": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "inspect-isolated": {
+          "action": "inspect-isolated",
+          "decisive_evidence_ids": [
+            "consent-gating@(repo):0#12",
+            "data-retention@(repo):0#13",
+            "privacy-doc@(repo):0#14",
+            "session-replay-mask@(repo):0#11",
+            "telemetry-analytics@package.json:8#5",
+            "telemetry-analytics@src/app.js:10#3",
+            "telemetry-analytics@src/app.js:10#4",
+            "telemetry-apm@package.json:5#8",
+            "telemetry-crash@package.json:6#7",
+            "telemetry-crash@src/app.js:14#6",
+            "telemetry-identify@src/app.js:12#9",
+            "telemetry-identify@telemetry.py:8#10"
+          ],
+          "details": [
+            {
+              "check": "bounded-inputs",
+              "code": "CHECK_MISSING",
+              "reason": "no isolated input plan",
+              "status": "missing"
+            },
+            {
+              "check": "disposable-state",
+              "code": "CHECK_MISSING",
+              "reason": "no disposable observation state",
+              "status": "missing"
+            },
+            {
+              "check": "isolation-opt-in",
+              "code": "CHECK_MISSING",
+              "reason": "isolated observation was not requested",
+              "status": "missing"
+            },
+            {
+              "check": "network-policy",
+              "code": "CHECK_MISSING",
+              "reason": "no isolated network policy",
+              "status": "missing"
+            },
+            {
+              "check": "pinned-environment",
+              "code": "CHECK_MISSING",
+              "reason": "no pinned observation environment",
+              "status": "missing"
+            },
+            {
+              "check": "sandbox-available",
+              "code": "CHECK_MISSING",
+              "reason": "no approved sandbox selected",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "disposable": true,
+            "network": "denied",
+            "sandbox": "required",
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "install": {
+          "action": "install",
+          "decisive_evidence_ids": [
+            "consent-gating@(repo):0#12",
+            "data-retention@(repo):0#13",
+            "privacy-doc@(repo):0#14",
+            "session-replay-mask@(repo):0#11",
+            "telemetry-analytics@package.json:8#5",
+            "telemetry-analytics@src/app.js:10#3",
+            "telemetry-analytics@src/app.js:10#4",
+            "telemetry-apm@package.json:5#8",
+            "telemetry-crash@package.json:6#7",
+            "telemetry-crash@src/app.js:14#6",
+            "telemetry-identify@src/app.js:12#9",
+            "telemetry-identify@telemetry.py:8#10"
+          ],
+          "details": [
+            {
+              "check": "dependency-closure",
+              "code": "CHECK_MISSING",
+              "reason": "dependency advisory evidence missing",
+              "status": "missing"
+            },
+            {
+              "check": "static-scanners",
+              "code": "CHECK_MISSING",
+              "reason": "gitleaks did not run",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "dependency-closure",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: dependency-closure, static-scanners.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "fresh_resolution": false,
+            "offline_consumption": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "load": {
+          "action": "load",
+          "decisive_evidence_ids": [
+            "consent-gating@(repo):0#12",
+            "data-retention@(repo):0#13",
+            "privacy-doc@(repo):0#14",
+            "session-replay-mask@(repo):0#11",
+            "telemetry-analytics@package.json:8#5",
+            "telemetry-analytics@src/app.js:10#3",
+            "telemetry-analytics@src/app.js:10#4",
+            "telemetry-apm@package.json:5#8",
+            "telemetry-crash@package.json:6#7",
+            "telemetry-crash@src/app.js:14#6",
+            "telemetry-identify@src/app.js:12#9",
+            "telemetry-identify@telemetry.py:8#10"
+          ],
+          "details": [
+            {
+              "check": "digest-reconciliation",
+              "code": "CHECK_MISSING",
+              "reason": "expected digest reconciliation incomplete",
+              "status": "missing"
+            },
+            {
+              "check": "loader-config",
+              "code": "CHECK_MISSING",
+              "reason": "loader not named",
+              "status": "missing"
+            },
+            {
+              "check": "model-assets",
+              "code": "CHECK_MISSING",
+              "reason": "no model assets selected",
+              "status": "missing"
+            },
+            {
+              "check": "structural-inspection",
+              "code": "CHECK_MISSING",
+              "reason": "no model assets selected",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "data_only": true,
+            "loader": null,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "open": {
+          "action": "open",
+          "decisive_evidence_ids": [
+            "consent-gating@(repo):0#12",
+            "data-retention@(repo):0#13",
+            "privacy-doc@(repo):0#14",
+            "session-replay-mask@(repo):0#11",
+            "telemetry-analytics@package.json:8#5",
+            "telemetry-analytics@src/app.js:10#3",
+            "telemetry-analytics@src/app.js:10#4",
+            "telemetry-apm@package.json:5#8",
+            "telemetry-crash@package.json:6#7",
+            "telemetry-crash@src/app.js:14#6",
+            "telemetry-identify@src/app.js:12#9",
+            "telemetry-identify@telemetry.py:8#10"
+          ],
+          "details": [],
+          "enforcement": "advisory",
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "outcome": "REVIEW",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "editor_checks": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+          "validity": {
+            "not_after": null
+          }
+        }
+      },
+      "enforcement": "advisory",
+      "exceptions": [],
+      "identity": {
+        "commit": null,
+        "ref": null,
+        "subject_digest": "sha256:8e3e29bfed7f360f2d01651d6afd0741565dc4e9ce533406f8beca273d405b0c",
+        "target": "tests/fixtures/trap-telemetry"
+      },
+      "policy": {
+        "allow_target_waivers": false,
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "annotations": {},
+        "consumer": false,
+        "denied_actions": [],
+        "diagnostics": [],
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "enforcement": "advisory",
+        "hold_reason": "",
+        "id": "builtin",
+        "limits": {},
+        "max_exception_lifetime_seconds": 0,
+        "organization": "",
+        "permitted_exception_issuers": [],
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "rule_overrides": {},
+        "signer": "",
+        "source": "builtin",
+        "suppressions": 0,
+        "trusted": true,
+        "validity": {}
+      },
+      "request": {
+        "abi": null,
+        "action": "execute",
+        "arch": "<host-arch>",
+        "budget": {},
+        "extras": [],
+        "features": [],
+        "loader": null,
+        "network": "restricted",
+        "origin": "tests/fixtures/trap-telemetry",
+        "paths": [],
+        "policy_id": "builtin",
+        "ref": null,
+        "report_mode": "legacy",
+        "runner": null,
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "local",
+        "target_id": "tests/fixtures/trap-telemetry",
+        "target_os": "<host-os>"
+      },
+      "requested_action": "execute",
+      "risk": "YELLOW",
+      "schema": "report-safety",
+      "schema_version": 1,
+      "tools": {
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "bandit": {
+          "status": "unavailable",
+          "version": null
+        },
+        "guarddog": {
+          "status": "unavailable",
+          "version": null
+        },
+        "semgrep": {
+          "status": "unavailable",
+          "version": null
+        }
+      },
+      "truncated_inputs": false
+    },
+    "scan_options": {
+      "ai_demote": false,
+      "attest": false,
+      "docker": false,
+      "fast": false,
+      "judge": false,
+      "no_osv": true,
+      "no_redact": false,
+      "no_trust": true,
+      "offline_vulnerabilities": false,
+      "persona": null,
+      "policy_file": false,
+      "privacy_mode": "full",
+      "release_assets": null,
+      "secrets": false,
+      "since": null,
+      "trace": false,
+      "verify_deps": false
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "target": "tests/fixtures/trap-telemetry"
+  },
+  "privacy_summary": {
+    "consent": [
+      "trackers with no consent manager detected",
+      "opt-out handled in code (Do-Not-Track not read)"
+    ],
+    "identity": [
+      "identify",
+      "set_user"
+    ],
+    "masking": [
+      "session replay with no masking option found"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "trackers": {
+      "ads": [
+        "AdRoll"
+      ],
+      "analytics": [
+        "Google Analytics",
+        "Google Tag Manager",
+        "PostHog"
+      ],
+      "apm": [
+        "OpenTelemetry (OTEL)"
+      ],
+      "crash": [
+        "Embrace",
+        "Sentry"
+      ],
+      "session-replay": [
+        "FullStory",
+        "PostHog Replay"
+      ]
+    },
+    "transparency": [
+      "no privacy policy file"
+    ]
+  }
+}

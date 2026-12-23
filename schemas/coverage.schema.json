@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repobeagle.dev/schemas/coverage.schema.json",
+  "title": "RepoBeagle Coverage",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "manifest", "text", "archive", "model", "payload", "dependency", "bytes_inspected", "bytes_eligible", "ranges", "omitted_detail_counts", "unknown_totals"],
+  "definitions": {
+    "counters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eligible", "inspected", "partial", "skipped", "failed"],
+      "properties": {
+        "eligible": {"type": "integer", "minimum": 0},
+        "inspected": {"type": "integer", "minimum": 0},
+        "partial": {"type": "integer", "minimum": 0},
+        "skipped": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "properties": {
+    "schema": {"const": "coverage"},
+    "schema_version": {"const": 1},
+    "manifest": {"$ref": "#/definitions/counters"},
+    "text": {"$ref": "#/definitions/counters"},
+    "archive": {"$ref": "#/definitions/counters"},
+    "model": {"$ref": "#/definitions/counters"},
+    "payload": {"$ref": "#/definitions/counters"},
+    "dependency": {"$ref": "#/definitions/counters"},
+    "bytes_inspected": {"type": "integer", "minimum": 0},
+    "bytes_eligible": {"type": "integer", "minimum": 0},
+    "ranges": {"type": "array", "items": {"type": "object"}},
+    "omitted_detail_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "unknown_totals": {"type": "array", "items": {"type": "string"}}
+  }
+}

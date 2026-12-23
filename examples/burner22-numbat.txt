@@ -1,0 +1,37 @@
+RepoBeagle safety scan: huggingface[.]co/burner22/numbat
+FROM X: posts by @mmastrac (https://x.com/mmastrac/status/2116915298385395780), @doth4580 (https://x.com/doth4580/status/2116992859865743583), @cutetoxicguy (https://x.com/cutetoxicguy/status/2117240316369510455) flag this fake "Anthropic Mythos 14T leak" as a trust_remote_code risk and a hoax. Still LIVE.
+Scanned: 2026-11-28 22:5x Europe/Lisbon (UTC+0). HEAD 6b7f8fc548cbafe9bec441f03af2d92a55cb4012, 5,736 downloads, 412 likes, disabled=False, gated=False. Account burner22 created 2026-10-16 (1 model). Repo created 2026-10-23 01:37.
+
+================================================================================
+TOOL
+================================================================================
+Tool: RepoBeagle v1.201.0 (tag v1.201.0, commit cf86783c1b3d04e787ae0ce1a194763d1ebca8e9, pinned image ghcr.io/javierbits/repobeagle:v1.201.0)
+Updater: [redacted]/repobeagle-update.sh exit 0; releases API 403 -> git ls-remote fallback; already current (image signature verified when v1.201.0 was installed 28 Nov 2026 15:30 Europe/Lisbon).
+mode: local (no docker) -- host-tools mode, not sandboxed (Docker not installed; not installed).
+HF access: unauthenticated (HF_TOKEN/HUGGING_FACE_HUB_TOKEN/HF_HUB_TOKEN unset). Nothing executed, loaded, unpickled or imported. No archive extracted to disk.
+Fetch: the URL scan failed ("fatal: expected 'packfile' ... promisor remote": 784 files, 7.72 TB, a 151 MB index.json). I did a pointer-only clone (env -i, hooks off, --filter=blob:none --no-checkout), sparse-checked-out only the 11 small text/JSON/py files, and scanned that local folder. The 772 shards were never fetched except one Range header (below).
+Tool time: 2.9s   files: 11
+Tool verdict: GREEN
+  critical 0  high 0  medium 0  low 3 (all privacy: ckpt_metadata.json:12 "lm-eval-harness@v0.4.13" looks like an email; repo-level retention/privacy-doc) -- false positives.
+  Raw tool JSON: burner22-numbat.json
+
+================================================================================
+FINAL VERDICT
+================================================================================
+YELLOW -- not malware found, but unsafe to load: a hoax with fabricated provenance that asks you to run its own Python (trust_remote_code), and its code can change at any time.
+Raised one step from GREEN for intent-to-deceive + code-on-load; the current Python files are clean.
+
+KEY FINDINGS
+1) Code-on-load surface (booby-trap potential, not exercised): config.json:6-9 auto_map -> configuration_numbat.NumbatConfig / modeling_numbat.NumbatModel / modeling_numbat.NumbatForCausalLM. README.md:30 tells users to load with AutoModelForCausalLM.from_pretrained(..., trust_remote_code=True).
+   I read configuration_numbat.py (3,166 B) and modeling_numbat.py (22,280 B) as text: imports are only math, typing, torch, torch.nn, transformers (modeling_numbat.py:33-45, configuration_numbat.py:3). No network, subprocess, os, open, eval/exec, pickle, base64 or URLs. No hidden Unicode in any text file. Matches independent reads by sysnote and MACCUS. A later commit could change that.
+2) Deceptive provenance: README.md:3-7 claims "Anthropic's next Mythos-class training run ... checkpoint pulled mid-pretraining"; README.md:50-62 "Why believe this?". Independent analyses (sysnote, MACCUS, Nov 2026) show the norm tensors look like 1+0.06*randn and 43 tensors regenerate bit-for-bit from a SHA-256 seed: a fake. ckpt_metadata.json:21-40 and training_log_tail.txt are fabricated-looking eval/log data.
+3) Weights: model.safetensors.index.json (151,599,743 B) lists 772 shards, 7.72 TB (README.md:22). Shard 1 header read via Range (bytes 0-16351 of 10,006,339,128 B, HTTP 206): 142 tensors, dtypes F32/BF16/F8_E4M3/U8, __metadata__ = {"format":"pt"} only. Clean. The other 771 shards were not checked.
+4) No pickle, no GGUF, no scripts besides the two model files, no archives.
+
+RECOMMENDED ACTIONS
+- Do not load with trust_remote_code=True. If you must, pin the revision (6b7f8fc...), read the .py first, run in an isolated container with no secrets.
+- It would need ~8 TB of accelerator memory to run anyway.
+- Not a malware find: do not describe it as such.
+
+CLEANUP / TIME
+  Throwaway clone deleted; nothing executed.

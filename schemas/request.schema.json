@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repobeagle.dev/schemas/request.schema.json",
+  "title": "RepoBeagle Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "scheme", "origin", "target_id", "action", "network", "report_mode"],
+  "properties": {
+    "schema": {"const": "request"},
+    "schema_version": {"const": 1},
+    "scheme": {"type": "string", "minLength": 1},
+    "origin": {"type": "string", "minLength": 1},
+    "target_id": {"type": "string", "minLength": 1},
+    "ref": {"type": ["string", "null"]},
+    "paths": {"type": "array", "items": {"type": "string"}},
+    "action": {"enum": ["download", "extract", "open", "install", "load", "execute", "inspect-isolated"]},
+    "loader": {"type": ["string", "null"]},
+    "runner": {"type": ["string", "null"]},
+    "target_os": {"type": ["string", "null"]},
+    "arch": {"type": ["string", "null"]},
+    "abi": {"type": ["string", "null"]},
+    "features": {"type": "array", "items": {"type": "string"}},
+    "extras": {"type": "array", "items": {"type": "string"}},
+    "network": {"enum": ["denied", "restricted", "allowed"]},
+    "policy_id": {"type": ["string", "null"]},
+    "budget": {"type": "object"},
+    "report_mode": {"enum": ["consumer", "maintainer", "legacy"]}
+  }
+}

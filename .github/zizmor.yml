@@ -1,0 +1,10 @@
+# zizmor policy: every third-party action is pinned to a commit hash
+# (.github/workflows/*.yml). The one exception is this repository's own reusable
+# workflow, which consumers and self-scan.yml follow by release tag on purpose: that tag
+# is the scanner version the reports are signed under.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": hash-pin
+        "javierbits/repobeagle/*": ref-pin

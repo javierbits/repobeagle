@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url("file:///home/jvr0x/.local/share/fonts/Inter-Regular.ttf");font-weight:400}
+@font-face{font-family:Inter;src:url("file:///home/jvr0x/.local/share/fonts/Inter-SemiBold.ttf");font-weight:600}
+@font-face{font-family:Inter;src:url("file:///home/jvr0x/.local/share/fonts/Inter-Bold.ttf");font-weight:800}
+@font-face{font-family:"JetBrains Mono";src:url("file:///home/jvr0x/.fonts/JM-500.ttf");font-weight:500}
+@font-face{font-family:"JetBrains Mono";src:url("file:///home/jvr0x/.fonts/JM-700.ttf");font-weight:700}
+:root{--bg:#07090E;--text:#F3F1EA;--dim:#8A93A3;--mute:#5C6573;--cyan:#19D7C8;--cyan-hi:#7CFFF5;--magenta:#DC5AC8;--magenta-hi:#DC2BD7;--green:#00F5A0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1080px;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.plate{position:relative;width:1080px;height:1080px;overflow:hidden;background:
+ radial-gradient(760px 600px at 0% 0%,rgba(25,140,200,.30),rgba(25,140,200,0) 70%),
+ radial-gradient(760px 600px at 100% 100%,rgba(220,43,180,.26),rgba(220,43,180,0) 70%),
+ radial-gradient(900px 600px at 50% 35%,rgba(0,245,160,.05),transparent 70%),var(--bg)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(25,215,200,.06) 1px,transparent 1px),linear-gradient(to bottom,rgba(25,215,200,.06) 1px,transparent 1px);background-size:54px 54px;opacity:.55;mask-image:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.3),rgba(0,0,0,1) 88%)}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.18) 2px 3px);opacity:.2}
+.edge{position:absolute;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--cyan),var(--cyan) 40%,var(--magenta-hi))}
+.top{top:0;opacity:.85}.bot{bottom:0;opacity:.85}
+.br{position:absolute;width:40px;height:40px}.tl{left:26px;top:26px;border-top:3px solid var(--cyan);border-left:3px solid var(--cyan);filter:drop-shadow(0 0 6px var(--cyan))}.brc{right:26px;bottom:26px;border-bottom:3px solid var(--magenta);border-right:3px solid var(--magenta);filter:drop-shadow(0 0 6px var(--magenta))}
+.wrap{position:absolute;inset:58px;display:flex;flex-direction:column}
+.cmd{font-family:"JetBrains Mono";font-size:21px;color:var(--magenta);letter-spacing:.01em}
+.brandline{margin-top:12px;font-weight:800;font-size:62px;line-height:1;letter-spacing:-.035em;color:var(--cyan-hi);filter:drop-shadow(0 0 18px rgba(25,215,200,.32))}
+.brandline .vnum{color:var(--magenta-hi);font-weight:800}
+.verline{font-family:"JetBrains Mono";font-size:24px;line-height:1.2;color:var(--dim);margin-top:12px;letter-spacing:.01em}
+.head{display:flex;align-items:center;justify-content:space-between;margin-top:6px;min-height:270px}
+.title{font-weight:800;font-size:76px;line-height:.98;letter-spacing:-.035em;color:var(--cyan-hi);filter:drop-shadow(0 0 20px rgba(25,215,200,.28))}
+.sub{font-family:"JetBrains Mono";font-size:22px;color:var(--dim);margin-top:10px}
+.beagle{width:270px;height:270px;border-radius:14px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 52% 50%,#000 62%,transparent 74%)}
+.dash{display:flex;gap:12px;margin:20px 0 14px}.dash i{display:block;height:4px;border-radius:2px}.dash i:first-child{width:58px;background:var(--magenta)}.dash i:last-child{width:18px;background:var(--cyan)}
+.list{display:flex;flex-direction:column;gap:9px}
+.row{display:flex;align-items:baseline;gap:14px;font-size:27px;line-height:1.16}
+.b{color:var(--magenta);font-family:"JetBrains Mono";font-weight:700;font-size:23px}
+.k{font-weight:600;color:var(--text);white-space:nowrap}
+.v{font-size:18px;color:var(--dim);white-space:nowrap}
+.ft{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid rgba(25,215,200,.24);padding-top:14px}
+.fl{display:flex;flex-direction:column;gap:5px}
+.meta{font-family:"JetBrains Mono";font-size:17px;color:var(--dim)}
+.link{font-family:"JetBrains Mono";font-size:18px;color:var(--cyan)}
+.pill{border:1px solid var(--cyan);border-radius:999px;padding:9px 20px;font-weight:600;font-size:18px;box-shadow:0 0 14px rgba(25,215,200,.2)}
+.cardhint{font-family:"JetBrains Mono";font-size:16px;color:var(--muted);margin-top:6px}
+</style></head><body><div class="plate"><div class="grid"></div><div class="scan"></div><div class="edge top"></div><div class="edge bot"></div><div class="br tl"></div><div class="br brc"></div>
+<div class="wrap">
+ <div class="cmd">&gt; repobeagle --version</div>
+ <div class="brandline">RepoBeagle <span class="vnum">v1.204.0</span></div>
+ <div class="verline">feature release · signed image</div>
+ <div class="head"><div><div class="title">What's new</div><div class="sub">a public index, weight-level checks, signed waivers.</div></div><img class="beagle" src="file:///home/jvr0x/dev/repobeagle/cards/assets/official-circuit-beagle-512.png"></div>
+ <div class="dash"><i></i><i></i></div>
+ <div class="list">
+  <div class="row"><span class="b">•</span><span class="k">Public index</span><span class="v">repobeagle.javierbits.com</span></div>
+  <div class="row"><span class="b">•</span><span class="k">Hugging Face verdicts</span><span class="v">model repos · weights</span></div>
+  <div class="row"><span class="b">•</span><span class="k">Safetensors audit</span><span class="v">headers · payload coverage</span></div>
+  <div class="row"><span class="b">•</span><span class="k">Paginated index</span><span class="v">25 per page · filters</span></div>
+  <div class="row"><span class="b">•</span><span class="k">Phone layout</span><span class="v">cards, no side scroll</span></div>
+  <div class="row"><span class="b">•</span><span class="k">Signed policy waivers</span><span class="v">rationale · expiry</span></div>
+  <div class="row"><span class="b">•</span><span class="k">Verdict watch</span><span class="v">webhook · Slack · RSS</span></div>
+  <div class="row"><span class="b">•</span><span class="k">CI hardening</span><span class="v">lint · format · coverage</span></div>
+ </div>
+ <div class="ft"><div class="fl"><div class="meta">8 changes · offline suite green · signed reports</div><div class="link">github.com/javierbits/repobeagle</div><div class="cardhint">1:1 card: repobeagle card report.json</div></div><div class="pill">@javierbits</div></div>
+</div></div></body></html>

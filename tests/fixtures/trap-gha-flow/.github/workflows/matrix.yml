@@ -1,0 +1,30 @@
+name: matrix-actions
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        action:
+          - actions/checkout@v4
+          - acme/deploy@v1
+    steps:
+      - uses: ${{ matrix.action }}
+        with:
+          token: ${{ secrets.DEPLOY_TOKEN }}
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.REPO_TOKEN }}
+      - run: |
+          echo "deploying"
+          ./deploy.sh ${{ secrets.DEPLOY_KEY }}
+  pinned:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        action:
+          - actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          - acme/deploy@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    steps:
+      - uses: ${{ matrix.action }}

@@ -1,0 +1,50 @@
+# Precision corpus (R7): nightly scoreboard over an honest cohort pinned by SHA and the
+# labeled trap-fixture detection cohort. Fails when a rule adds honest-cohort hits, a
+# verdict worsens, the honest median finding count rises, or an expected detection is lost.
+# Network is needed to clone the cohort; this is intentionally not a PR check.
+name: corpus
+on:
+  schedule:
+    - cron: "23 4 * * *"     # nightly
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: corpus
+  cancel-in-progress: true
+jobs:
+  scoreboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the pinned scanner image
+        run: docker build -t repobeagle:corpus .
+
+      - name: Scoreboard against the committed baseline
+        env:
+          BEAGLE_IMAGE: repobeagle:corpus
+          BEAGLE_MEMORY: 3g
+        run: |
+          set +e
+          python3 tools/scoreboard.py --corpus tests/corpus.yml \
+            --baseline tests/corpus-baseline.json --jobs 4 \
+            --out scoreboard.md --json scoreboard.json
+          rc=$?
+          { echo '## RepoBeagle corpus scoreboard'; cat scoreboard.md; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: corpus-scoreboard
+          path: |
+            scoreboard.md
+            scoreboard.json
+          if-no-files-found: ignore

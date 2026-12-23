@@ -1,0 +1,256 @@
+# Public precomputed index (T8): build the static site, sign every report with the
+# official index workflow identity, verify every report BEFORE publishing, then deploy
+# to GitHub Pages. Results accumulate on the `index` branch (refresh-by-SHA: an unchanged
+# HEAD is skipped, and an existing signed result is reused). Scans run in the pinned image.
+name: index
+on:
+  # Temporary fallback only. Remove this schedule at service handover,
+  # drain any active publication, then enable the service as sole writer.
+  schedule:
+    - cron: "43 5 * * 1"     # weekly (Mon 05:43 UTC)
+  workflow_dispatch:
+  pull_request:
+    paths: ["repobeagle.py", "tests/test_index.py", "tests/test_index_first.py", "tests/fixtures/**", "repobeagle/**", "tools/index-repos.txt", "tools/index-huggingface.txt", "tools/index-modelscope.txt", "assets/og-index.png", ".github/workflows/index.yml", "VERSION"]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('index-pr-{0}', github.event.number) || 'index' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+        with:
+          cosign-release: v3.1.3   # matches the CLI (fetch.py COSIGN_FALLBACK, install.sh)
+
+      - name: Check fixture history, signing and tamper rejection
+        run: |
+          command -v cosign
+          python3 tests/test_index.py
+          python3 tests/test_index_first.py
+
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240     # acceptance: 1k repos in under 4 h with --jobs 20
+    permissions:
+      contents: write        # persist results on the index branch
+      id-token: write        # keyless Sigstore signing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+        with:
+          cosign-release: v3.1.3   # matches the CLI (fetch.py COSIGN_FALLBACK, install.sh)
+
+      - name: Verify the pinned release scanner image
+        id: scanner
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "invalid VERSION: $VERSION" >&2
+            exit 1
+          fi
+          IMAGE_TAG="ghcr.io/javierbits/repobeagle:$VERSION"
+          DIGEST="$(docker buildx imagetools inspect "$IMAGE_TAG" --format '{{.Manifest.Digest}}')"
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "release image has no valid digest: $DIGEST" >&2
+            exit 1
+          fi
+          IMAGE_REF="ghcr.io/javierbits/repobeagle@$DIGEST"
+          cosign verify "$IMAGE_REF" \
+            --certificate-identity-regexp '^https://github\.com/javierbits/repobeagle/\.github/workflows/image\.yml@refs/(heads/main|tags/v[0-9]+\.[0-9]+\.[0-9]+)$' \
+            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com'
+          docker pull "$IMAGE_REF"
+          echo "ref=$IMAGE_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Restore previous results (refresh by SHA only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/prev-index"
+          mkdir -p _site
+          if git ls-remote --exit-code --heads origin index >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch index \
+              "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$P"
+            cp -a "$P/results" _site/
+            echo "restored $(find _site/results -name '*.json' | wc -l) previous result file(s)"
+          else
+            echo "no index branch yet: first build"
+          fi
+
+      - name: Install host osv-scanner
+        run: |
+          set -euo pipefail
+          OSV_VERSION=2.7.0
+          name="osv-scanner_linux_amd64"
+          want="$(awk -v n="$name" '$2==n {print $1; exit}' checksums.txt)"
+          if [ -z "$want" ]; then
+            echo "no checksum for $name in checksums.txt: refusing unverified artifact" >&2
+            exit 1
+          fi
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          tmp="$(mktemp)"
+          trap 'rm -f "$tmp"' EXIT
+          curl -fsSL -o "$tmp" "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/${name}"
+          got="$(sha256sum "$tmp" | awk '{print $1}')"
+          if [ "$got" != "$want" ]; then
+            echo "checksum mismatch for $name: expected $want, got $got" >&2
+            exit 1
+          fi
+          install -m 0755 "$tmp" "$bin/osv-scanner"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/osv-scanner" --version
+
+      - name: Scan, sign and verify the index
+        env:
+          BEAGLE_IMAGE: ${{ steps.scanner.outputs.ref }}
+          BEAGLE_MEMORY: 2g
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}   # avoids Hub clone/API rate limits
+          MODELSCOPE_API_TOKEN: ${{ secrets.MODELSCOPE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 repobeagle.py index --repos tools/index-repos.txt --out _site \
+            --jobs 20 --cap 1000 --sign | tee "$RUNNER_TEMP/index.log"
+          python3 repobeagle.py index --repos tools/index-huggingface.txt --out _site \
+          --jobs 20 --cap 1200 --sign | tee -a "$RUNNER_TEMP/index.log"
+          python3 repobeagle.py index --repos tools/index-modelscope.txt --out _site \
+            --jobs 20 --cap 1000 --sign | tee -a "$RUNNER_TEMP/index.log"
+          # Acceptance: every published report must verify before anything deploys.
+          # Verify concurrently: each cosign check does a Rekor lookup, and the index branch
+          # accumulates every scan, so a serial loop grows with history.
+          python3 - <<'PY'
+          import concurrent.futures
+          import os
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+          import threading
+          from pathlib import Path
+
+          files = sorted(
+              p
+              for p in Path("_site/results").glob("*/*.json")
+              if not p.name.endswith(".sigstore.json")
+          )
+          if not files:
+              print("no reports to verify")
+              sys.exit(1)
+          identity = (
+              r"^https://github\.com/javierbits/repobeagle/\.github/workflows/index\.yml"
+              r"@refs/heads/main$"
+          )
+
+          # cosign refreshes the TUF root under $HOME/.sigstore on every verify; concurrent
+          # workers sharing one HOME race on those metadata writes ("failed to persist
+          # metadata"). Give each worker thread its own HOME so refreshes stay serial.
+          homes = {}
+          homes_lock = threading.Lock()
+
+          def home_for_worker():
+              with homes_lock:
+                  tid = threading.get_ident()
+                  if tid not in homes:
+                      homes[tid] = tempfile.mkdtemp(prefix="repobeagle-tuf-")
+                  return homes[tid]
+
+          def verify(report):
+              bundle = report.with_name(report.name[:-5] + ".sigstore.json")
+              if not bundle.is_file():
+                  return f"missing bundle for {report}"
+              proc = subprocess.run(
+                  [
+                      sys.executable,
+                      "repobeagle.py",
+                      "verify",
+                      "--report",
+                      str(report),
+                      "--bundle",
+                      str(bundle),
+                      "--identity-regexp",
+                      identity,
+                  ],
+                  capture_output=True,
+                  text=True,
+                  env=dict(os.environ, HOME=home_for_worker()),
+              )
+              if proc.returncode == 0:
+                  return None
+              tail = (proc.stderr or proc.stdout).strip()[-300:]
+              return f"verification failed: {report}: {tail}"
+
+          errors = []
+          try:
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                  for error in pool.map(verify, files):
+                      if error:
+                          errors.append(error)
+          finally:
+              for home in homes.values():
+                  shutil.rmtree(home, ignore_errors=True)
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"verified {len(files)} signed report(s)")
+          PY
+
+      - name: Add the site custom domain and social card
+        run: |
+          set -euo pipefail
+          printf 'repobeagle.javierbits.com\n' > _site/CNAME
+          cp assets/og-index.png _site/og.png
+
+      - name: Persist results on the index branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/prev-index"
+          if [ ! -d "$P/.git" ]; then
+            mkdir -p "$P"
+            git -C "$P" init -q
+            git -C "$P" checkout -q --orphan index
+            git -C "$P" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+          cp -a _site/. "$P"/
+          cd "$P"
+          git add -A
+          git -c user.name="repobeagle-index" -c user.email="repobeagle[bot]@users.noreply.github.com" \
+            commit -qm "repobeagle: index $(date -u +%F)" || echo "no new results"
+          git push -q origin HEAD:index
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write           # deploy the static site
+      id-token: write        # keyless Sigstore signing
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4

@@ -1,0 +1,93 @@
+# Compliance mapping for RepoBeagle privacy findings.
+#
+# Signals, not legal advice. A control is:
+#   met      a positive signal exists and no mapped risk signal fired
+#   partial  both a positive signal and a mapped risk signal fired
+#   unmet    a mapped risk signal fired and no positive signal exists
+#   unknown  the static scan found neither signal
+#
+# `signal: met` entries are positive evidence (something exists); `signal: unmet`
+# entries are risk evidence (something is missing or observed). `match` optionally
+# narrows an entry to findings whose title contains that text (case-insensitive),
+# because a few rule ids cover both the positive and the negative case.
+# Every mapped control cites the actual file:line of the signal in the report.
+version: 1
+disclaimer: "Signals from a static scan, not legal advice. A control marked met means the repository shows the expected positive signal; an auditor still reviews the substance. unmet/partial are triage pointers, not findings of non-compliance."
+frameworks:
+  gdpr: "GDPR"
+  ccpa: "CCPA/CPRA"
+  soc2: "SOC 2"
+
+rules:
+  consent-manager:
+    - framework: gdpr
+      control: "Art. 7 (consent)"
+      signal: met
+      note: "a consent manager is present"
+  consent-order:
+    - framework: gdpr
+      control: "Art. 7 (consent)"
+      signal: unmet
+      note: "storage/tracker write happens before the consent manager"
+  tracking-cookie:
+    - framework: gdpr
+      control: "Art. 7 (consent)"
+      signal: unmet
+      note: "a tracking cookie is set"
+  privacy-doc:
+    - framework: gdpr
+      control: "Art. 12-13 (transparency)"
+      signal: met
+      match: "policy present"
+      note: "a privacy policy file is present"
+  undisclosed-vendor:
+    - framework: gdpr
+      control: "Art. 12-13 (transparency)"
+      signal: unmet
+      note: "a detected tracker is not named in the privacy docs"
+  data-retention:
+    - framework: gdpr
+      control: "Art. 5(1)(e) (storage limitation)"
+      signal: met
+      note: "a retention period is declared"
+  pii-log:
+    - framework: gdpr
+      control: "Art. 5(1)(e) (storage limitation)"
+      signal: unmet
+      note: "PII appears in logs with no stated retention"
+  third-party-cdn:
+    - framework: gdpr
+      control: "Art. 44 (cross-border transfer)"
+      signal: unmet
+      note: "assets load from a third-party CDN host"
+  external-endpoint:
+    - framework: gdpr
+      control: "Art. 44 (cross-border transfer)"
+      signal: unmet
+      note: "remote host in code/config can receive data"
+  dnt-respect:
+    - framework: ccpa
+      control: "§1798.120 (opt-out)"
+      signal: met
+      note: "Do-Not-Track / an opt-out is honored"
+  tracking-params:
+    - framework: ccpa
+      control: "§1798.120 (opt-out)"
+      signal: unmet
+      note: "campaign/tracking parameters are used"
+  permissions-policy:
+    - framework: soc2
+      control: "CC6.1 (logical access)"
+      signal: unmet
+      note: "some browser sensor APIs run with no Permissions-Policy"
+  referrer-policy:
+    - framework: soc2
+      control: "CC6.1 (logical access)"
+      signal: met
+      match: ": policy"
+      note: "a Referrer-Policy is declared"
+  insecure-endpoint:
+    - framework: soc2
+      control: "CC6.7 (transmission)"
+      signal: unmet
+      note: "a plaintext http/ws endpoint is used"

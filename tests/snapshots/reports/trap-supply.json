@@ -1,0 +1,1887 @@
+{
+  "findings": [
+    {
+      "evidence": "static",
+      "file": ".gitmodules",
+      "line": 1,
+      "meaning": "Fetch runs with `--no-recurse-submodules`, so only `.gitmodules` is inspected: this code was not scanned.",
+      "owner": "unowned",
+      "rule": "submodule-uninspected",
+      "severity": "info",
+      "snippet": "vendor/thing",
+      "title": "submodule-uninspected: 1 submodule(s) not fetched",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 7,
+      "meaning": "Yarn resolutions/overrides replace the registry metadata resolution; review that the forced version is intended.",
+      "owner": "unowned",
+      "rule": "dependency-confusion",
+      "severity": "low",
+      "snippet": "resolutions",
+      "title": "dependency-confusion: resolutions override present",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "Dockerfile",
+      "line": 1,
+      "meaning": "No version tag or digest: the base image can change under you. Pin a tag and prefer `@sha256:` for reproducibility.",
+      "owner": "unowned",
+      "rule": "dockerfile-base-unpinned",
+      "severity": "low",
+      "snippet": "FROM ubuntu",
+      "title": "dockerfile-base-unpinned: FROM ubuntu",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": ".gitmodules",
+      "line": 1,
+      "meaning": "The superproject records a commit, but a branch ref drifts; `--remote` updates follow it. Pin the commit and avoid branch tracking in CI.",
+      "owner": "unowned",
+      "rule": "submodule-unpinned",
+      "severity": "low",
+      "snippet": "https://github.com/other-owner/thing.git branch=main",
+      "title": "submodule-unpinned: vendor/thing tracks branch 'main'",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 5,
+      "meaning": "A dependency is fetched over plaintext HTTP from an arbitrary host; pin it to https and a known registry.",
+      "owner": "unowned",
+      "rule": "dependency-confusion",
+      "severity": "medium",
+      "snippet": "http://registry.example.com/leftpad-1.0.0.tgz",
+      "title": "dependency-confusion: npm http tarball leftpad",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "requirements.txt",
+      "line": 1,
+      "meaning": "An extra index is searched alongside PyPI; an attacker can publish a higher version of a name you already use on it. Pin versions and hashes, or use a single index.",
+      "owner": "unowned",
+      "rule": "dependency-confusion",
+      "severity": "medium",
+      "snippet": "https://pypi.example.com/simple",
+      "title": "dependency-confusion: pip --extra-index-url",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 5,
+      "meaning": "Plaintext http:// to registry.example.com: reference URL, not a request in this line.",
+      "owner": "unowned",
+      "remediation": "use https:// / wss://",
+      "rule": "insecure-endpoint",
+      "severity": "low",
+      "snippet": "\"leftpad\": \"http://registry.example.com/leftpad-1.0.0.tgz\"",
+      "title": "insecure-endpoint: registry.example.com",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "(repo)",
+      "line": 0,
+      "meaning": "The repo collects/transmits data but ships no privacy policy/manifest file.",
+      "owner": "unowned",
+      "remediation": "add a PRIVACY.md/policy (or link one) and state what is collected",
+      "rule": "privacy-doc",
+      "severity": "low",
+      "snippet": "expected PRIVACY.md or PrivacyInfo.xcprivacy",
+      "title": "privacy-doc: no privacy policy file",
+      "tool": "privacy"
+    },
+    {
+      "evidence": "static",
+      "file": "(repo)",
+      "line": 0,
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "owner": "unowned",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)",
+      "rule": "referrer-policy",
+      "severity": "low",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "tool": "privacy"
+    }
+  ],
+  "meta": {
+    "artifact_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+    "capabilities": {
+      "entry_points": [],
+      "environment": [],
+      "explanations": {},
+      "files": 4,
+      "filesystem": [],
+      "graph": {
+        "cycles": [],
+        "edges": [
+          {
+            "confidence": "medium",
+            "dst": "external:github.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": ".gitmodules",
+              "line": 3
+            },
+            "src": "artifact:.gitmodules",
+            "type": "contacts"
+          },
+          {
+            "confidence": "medium",
+            "dst": "external:registry.example.com",
+            "evidence": "inferred",
+            "resolution": "resolved",
+            "rule_id": "cap-network-host",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 5
+            },
+            "src": "artifact:package.json",
+            "type": "contacts"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:leftpad",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 5
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:submodule:vendor/thing",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-submodule",
+            "scope": "code",
+            "span": {
+              "file": ".gitmodules",
+              "line": 2
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          }
+        ],
+        "entry_points": [],
+        "explanations": {},
+        "gaps": [],
+        "nodes": [
+          {
+            "attrs": {
+              "lang": null,
+              "path": ".gitmodules",
+              "scope": "code"
+            },
+            "id": "artifact:.gitmodules",
+            "label": ".gitmodules",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "Dockerfile",
+              "scope": "code"
+            },
+            "id": "artifact:Dockerfile",
+            "label": "Dockerfile",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "package.json",
+              "scope": "code"
+            },
+            "id": "artifact:package.json",
+            "label": "package.json",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "requirements.txt",
+              "scope": "doc"
+            },
+            "id": "artifact:requirements.txt",
+            "label": "requirements.txt",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "value": "github.com"
+            },
+            "id": "external:github.com",
+            "label": "github.com",
+            "type": "external_destination"
+          },
+          {
+            "attrs": {
+              "value": "registry.example.com"
+            },
+            "id": "external:registry.example.com",
+            "label": "registry.example.com",
+            "type": "external_destination"
+          },
+          {
+            "attrs": {
+              "kind": "package",
+              "path": ""
+            },
+            "id": "package:.",
+            "label": "src",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:leftpad",
+            "label": "leftpad",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "submodule": true
+            },
+            "id": "package:submodule:vendor/thing",
+            "label": "vendor/thing",
+            "type": "package"
+          }
+        ],
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "totals": {
+          "cycles": 0,
+          "edges": 4,
+          "nodes": 9
+        },
+        "unresolved": []
+      },
+      "network": [
+        {
+          "count": 1,
+          "doc": false,
+          "file": "package.json",
+          "line": 5,
+          "source": "static",
+          "test": false,
+          "value": "registry.example.com",
+          "verified": false
+        }
+      ],
+      "processes": [],
+      "storage": []
+    },
+    "checks": {
+      "Code reads secrets/credentials near a network call": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no credential file is read next to a network sink",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "Download-and-execute": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "agent-checks": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "bandit": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "cookie-flags": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 4,
+        "hits": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gguf-chat-template-command": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "agent",
+        "files": 0,
+        "hits": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-curl-pipe-shell": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-pwn-request": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-unpinned-action": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 4,
+        "hits": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "guarddog": {
+        "applicable": 2,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 2
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 2
+      },
+      "import-time-network": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 4,
+        "hits": 0,
+        "negative": "no network call runs at module scope",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "applicable": 1,
+        "completed": 1,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 1,
+        "hits": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "pii-in-url": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 4,
+        "hits": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "semgrep": {
+        "applicable": 1,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 1
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 1
+      },
+      "third-party-script": {
+        "applicable": 4,
+        "completed": 4,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 4,
+        "hits": 0,
+        "negative": "no script is loaded from a third-party host",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      }
+    },
+    "commit": null,
+    "complete": true,
+    "coverage": {
+      "bytes_scanned": 248,
+      "bytes_scanned_pct": 50.0,
+      "bytes_total": 496,
+      "deferred": 0,
+      "dimensions": {
+        "archive": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "manifest": {
+          "eligible": 4,
+          "failed": 0,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0
+        },
+        "model": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "payload": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "text": {
+          "eligible": 2,
+          "failed": 0,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0
+        }
+      },
+      "excluded": 0,
+      "files_scanned": 2,
+      "files_total": 4,
+      "languages": {
+        "inspected": {},
+        "no_rules": {}
+      },
+      "model_files": 0,
+      "model_prefix_bytes": 0,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 2
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          2
+        ]
+      ]
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 9,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
+    },
+    "evidence_events": {
+      "checks": {
+        "Code reads secrets/credentials near a network call": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "Download-and-execute": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "cookie-flags": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-curl-pipe-shell": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-pwn-request": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-unpinned-action": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "guarddog": {
+          "completed": 0,
+          "eligible": 2,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 2,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 2
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 2
+        },
+        "import-time-network": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "npm lifecycle script 'postinstall' runs automatically on install": {
+          "completed": 1,
+          "eligible": 1,
+          "failed": 0,
+          "files": 1,
+          "hits": 0,
+          "items": 1,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "pii-in-url": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "semgrep": {
+          "completed": 0,
+          "eligible": 1,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 1,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 1
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 1
+        },
+        "third-party-script": {
+          "completed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "files": 4,
+          "hits": 0,
+          "items": 4,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        }
+      },
+      "detail_limit": 256,
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "guarddog",
+          "item_id": "package.json",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "guarddog",
+          "item_id": "requirements.txt",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "npm lifecycle script 'postinstall' runs automatically on install",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "requirements.txt",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": ".gitmodules",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Dockerfile",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        }
+      ],
+      "omitted_detail_counts": {}
+    },
+    "fetched_via": "local path (copied)",
+    "files": 4,
+    "maintainer_annotations": null,
+    "manifest_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+    "mode": "local (no docker)",
+    "origin": "local://tests/fixtures/trap-supply",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 0,
+        "info": 1,
+        "low": 6,
+        "medium": 2
+      }
+    },
+    "pii_redacted": true,
+    "policy": {
+      "allow_target_waivers": false,
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "annotations": {},
+      "consumer": false,
+      "denied_actions": [],
+      "diagnostics": [],
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "enforcement": "advisory",
+      "hold_reason": "",
+      "id": "builtin",
+      "limits": {},
+      "max_exception_lifetime_seconds": 0,
+      "organization": "",
+      "permitted_exception_issuers": [],
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "rule_overrides": {},
+      "signer": "",
+      "source": "builtin",
+      "suppressions": 0,
+      "trusted": true,
+      "validity": {}
+    },
+    "privacy_mode": "full",
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 1 third-party host(s), 0 PII item(s)",
+    "privacy_summary": {
+      "network": [
+        "registry.example.com",
+        "third-party requests with no Referrer-Policy"
+      ],
+      "transparency": [
+        "no privacy policy file"
+      ]
+    },
+    "profile": "balanced",
+    "ref": null,
+    "resolved_revision": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "safety": {
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "coverage": {
+        "archive": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "bytes_eligible": 496,
+        "bytes_inspected": 248,
+        "dependency": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "manifest": {
+          "eligible": 4,
+          "failed": 0,
+          "inspected": 4,
+          "partial": 0,
+          "skipped": 0
+        },
+        "model": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "omitted_detail_counts": {},
+        "payload": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "ranges": [
+          {
+            "end": 248,
+            "start": 0
+          }
+        ],
+        "schema": "coverage",
+        "schema_version": 1,
+        "text": {
+          "eligible": 2,
+          "failed": 0,
+          "inspected": 2,
+          "partial": 0,
+          "skipped": 0
+        },
+        "unknown_totals": []
+      },
+      "decisions": {
+        "download": {
+          "action": "download",
+          "decisive_evidence_ids": [
+            "dependency-confusion@package.json:5#0",
+            "dependency-confusion@package.json:7#4",
+            "dependency-confusion@requirements.txt:1#1",
+            "dockerfile-base-unpinned@Dockerfile:1#3",
+            "insecure-endpoint@package.json:5#5",
+            "privacy-doc@(repo):0#7",
+            "referrer-policy@(repo):0#6",
+            "submodule-unpinned@.gitmodules:1#2"
+          ],
+          "details": [],
+          "enforcement": "advisory",
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "outcome": "REVIEW",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "network": "restricted",
+            "quarantine_only": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "execute": {
+          "action": "execute",
+          "decisive_evidence_ids": [
+            "dependency-confusion@package.json:5#0",
+            "dependency-confusion@package.json:7#4",
+            "dependency-confusion@requirements.txt:1#1",
+            "dockerfile-base-unpinned@Dockerfile:1#3",
+            "insecure-endpoint@package.json:5#5",
+            "privacy-doc@(repo):0#7",
+            "referrer-policy@(repo):0#6",
+            "submodule-unpinned@.gitmodules:1#2"
+          ],
+          "details": [
+            {
+              "check": "dependency-closure",
+              "code": "CHECK_MISSING",
+              "reason": "dependency advisory evidence missing",
+              "status": "missing"
+            },
+            {
+              "check": "runtime-identity",
+              "code": "CHECK_MISSING",
+              "reason": "no declared interpreter or runtime",
+              "status": "missing"
+            },
+            {
+              "check": "static-checks",
+              "code": "CHECK_MISSING",
+              "reason": "gitleaks did not run",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "dependency-closure",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: dependency-closure, runtime-identity, static-checks.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "constrained_handoff": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "extract": {
+          "action": "extract",
+          "decisive_evidence_ids": [
+            "dependency-confusion@package.json:5#0",
+            "dependency-confusion@package.json:7#4",
+            "dependency-confusion@requirements.txt:1#1",
+            "dockerfile-base-unpinned@Dockerfile:1#3",
+            "insecure-endpoint@package.json:5#5",
+            "privacy-doc@(repo):0#7",
+            "referrer-policy@(repo):0#6",
+            "submodule-unpinned@.gitmodules:1#2"
+          ],
+          "details": [
+            {
+              "check": "container-supported",
+              "code": "CHECK_MISSING",
+              "reason": "no supported container",
+              "status": "missing"
+            },
+            {
+              "check": "extract-plan",
+              "code": "CHECK_MISSING",
+              "reason": "bounded extraction plan unavailable",
+              "status": "missing"
+            },
+            {
+              "check": "member-inventory",
+              "code": "CHECK_MISSING",
+              "reason": "no container inventory",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "private_root": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "inspect-isolated": {
+          "action": "inspect-isolated",
+          "decisive_evidence_ids": [
+            "dependency-confusion@package.json:5#0",
+            "dependency-confusion@package.json:7#4",
+            "dependency-confusion@requirements.txt:1#1",
+            "dockerfile-base-unpinned@Dockerfile:1#3",
+            "insecure-endpoint@package.json:5#5",
+            "privacy-doc@(repo):0#7",
+            "referrer-policy@(repo):0#6",
+            "submodule-unpinned@.gitmodules:1#2"
+          ],
+          "details": [
+            {
+              "check": "bounded-inputs",
+              "code": "CHECK_MISSING",
+              "reason": "no isolated input plan",
+              "status": "missing"
+            },
+            {
+              "check": "disposable-state",
+              "code": "CHECK_MISSING",
+              "reason": "no disposable observation state",
+              "status": "missing"
+            },
+            {
+              "check": "isolation-opt-in",
+              "code": "CHECK_MISSING",
+              "reason": "isolated observation was not requested",
+              "status": "missing"
+            },
+            {
+              "check": "network-policy",
+              "code": "CHECK_MISSING",
+              "reason": "no isolated network policy",
+              "status": "missing"
+            },
+            {
+              "check": "pinned-environment",
+              "code": "CHECK_MISSING",
+              "reason": "no pinned observation environment",
+              "status": "missing"
+            },
+            {
+              "check": "sandbox-available",
+              "code": "CHECK_MISSING",
+              "reason": "no approved sandbox selected",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "disposable": true,
+            "network": "denied",
+            "sandbox": "required",
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "install": {
+          "action": "install",
+          "decisive_evidence_ids": [
+            "dependency-confusion@package.json:5#0",
+            "dependency-confusion@package.json:7#4",
+            "dependency-confusion@requirements.txt:1#1",
+            "dockerfile-base-unpinned@Dockerfile:1#3",
+            "insecure-endpoint@package.json:5#5",
+            "privacy-doc@(repo):0#7",
+            "referrer-policy@(repo):0#6",
+            "submodule-unpinned@.gitmodules:1#2"
+          ],
+          "details": [
+            {
+              "check": "dependency-closure",
+              "code": "CHECK_MISSING",
+              "reason": "dependency advisory evidence missing",
+              "status": "missing"
+            },
+            {
+              "check": "static-scanners",
+              "code": "CHECK_MISSING",
+              "reason": "gitleaks did not run",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "dependency-closure",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: dependency-closure, static-scanners.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "fresh_resolution": false,
+            "offline_consumption": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "load": {
+          "action": "load",
+          "decisive_evidence_ids": [
+            "dependency-confusion@package.json:5#0",
+            "dependency-confusion@package.json:7#4",
+            "dependency-confusion@requirements.txt:1#1",
+            "dockerfile-base-unpinned@Dockerfile:1#3",
+            "insecure-endpoint@package.json:5#5",
+            "privacy-doc@(repo):0#7",
+            "referrer-policy@(repo):0#6",
+            "submodule-unpinned@.gitmodules:1#2"
+          ],
+          "details": [
+            {
+              "check": "digest-reconciliation",
+              "code": "CHECK_MISSING",
+              "reason": "expected digest reconciliation incomplete",
+              "status": "missing"
+            },
+            {
+              "check": "loader-config",
+              "code": "CHECK_MISSING",
+              "reason": "loader not named",
+              "status": "missing"
+            },
+            {
+              "check": "model-assets",
+              "code": "CHECK_MISSING",
+              "reason": "no model assets selected",
+              "status": "missing"
+            },
+            {
+              "check": "structural-inspection",
+              "code": "CHECK_MISSING",
+              "reason": "no model assets selected",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "data_only": true,
+            "loader": null,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "open": {
+          "action": "open",
+          "decisive_evidence_ids": [
+            "dependency-confusion@package.json:5#0",
+            "dependency-confusion@package.json:7#4",
+            "dependency-confusion@requirements.txt:1#1",
+            "dockerfile-base-unpinned@Dockerfile:1#3",
+            "insecure-endpoint@package.json:5#5",
+            "privacy-doc@(repo):0#7",
+            "referrer-policy@(repo):0#6",
+            "submodule-unpinned@.gitmodules:1#2"
+          ],
+          "details": [],
+          "enforcement": "advisory",
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "outcome": "REVIEW",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "editor_checks": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+          "validity": {
+            "not_after": null
+          }
+        }
+      },
+      "enforcement": "advisory",
+      "exceptions": [],
+      "identity": {
+        "commit": null,
+        "ref": null,
+        "subject_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
+        "target": "tests/fixtures/trap-supply"
+      },
+      "policy": {
+        "allow_target_waivers": false,
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "annotations": {},
+        "consumer": false,
+        "denied_actions": [],
+        "diagnostics": [],
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "enforcement": "advisory",
+        "hold_reason": "",
+        "id": "builtin",
+        "limits": {},
+        "max_exception_lifetime_seconds": 0,
+        "organization": "",
+        "permitted_exception_issuers": [],
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "rule_overrides": {},
+        "signer": "",
+        "source": "builtin",
+        "suppressions": 0,
+        "trusted": true,
+        "validity": {}
+      },
+      "request": {
+        "abi": null,
+        "action": "execute",
+        "arch": "<host-arch>",
+        "budget": {},
+        "extras": [],
+        "features": [],
+        "loader": null,
+        "network": "restricted",
+        "origin": "tests/fixtures/trap-supply",
+        "paths": [],
+        "policy_id": "builtin",
+        "ref": null,
+        "report_mode": "legacy",
+        "runner": null,
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "local",
+        "target_id": "tests/fixtures/trap-supply",
+        "target_os": "<host-os>"
+      },
+      "requested_action": "execute",
+      "risk": "YELLOW",
+      "schema": "report-safety",
+      "schema_version": 1,
+      "tools": {
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "bandit": {
+          "status": "unavailable",
+          "version": null
+        },
+        "guarddog": {
+          "status": "unavailable",
+          "version": null
+        },
+        "semgrep": {
+          "status": "unavailable",
+          "version": null
+        }
+      },
+      "truncated_inputs": false
+    },
+    "scan_options": {
+      "ai_demote": false,
+      "attest": false,
+      "docker": false,
+      "fast": false,
+      "judge": false,
+      "no_osv": true,
+      "no_redact": false,
+      "no_trust": true,
+      "offline_vulnerabilities": false,
+      "persona": null,
+      "policy_file": false,
+      "privacy_mode": "full",
+      "release_assets": null,
+      "secrets": false,
+      "since": null,
+      "trace": false,
+      "verify_deps": false
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "target": "tests/fixtures/trap-supply"
+  },
+  "privacy_summary": {
+    "network": [
+      "registry.example.com",
+      "third-party requests with no Referrer-Policy"
+    ],
+    "transparency": [
+      "no privacy policy file"
+    ]
+  }
+}

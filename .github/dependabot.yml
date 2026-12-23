@@ -1,0 +1,23 @@
+# Dependency updates for the three pinned inputs this project trusts:
+#   - github-actions: the workflow actions (pinned to commit hashes in .github/workflows/)
+#   - pip:            requirements-dev.txt (the image's requirements.lock stays hash-pinned;
+#                     bump it by hand so --require-hashes is reviewed)
+#   - docker:         the Dockerfile base image digest
+# Security updates are also enabled at the repository level.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    labels: ["dependencies", "ci"]
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    labels: ["dependencies"]
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    labels: ["dependencies"]

@@ -1,0 +1,154 @@
+RepoBeagle safety scan: https://huggingface.co/google/gemma-4-E4B-it
+Official Google DeepMind Gemma 4 E4B instruct checkpoint (latest generation).
+Scanned at: 2026-11-28, Europe/Lisbon (UTC+0)
+Target commit: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c (HF main, lastModified 2026-11-03 16:13:15 Europe/Lisbon)
+
+================================================================================
+WHY THIS REPO
+================================================================================
+Javier asked for Gemma "E4B" / "eb4" by Google, preferably a case where the
+tool itself returns GREEN.
+
+1) Official latest generation: google/gemma-4-E4B-it (google org, author=google).
+   Created 2026-03-02, Apache-2.0, gated=False, private=False, disabled=False.
+   3,923,390 downloads, 1,991 likes. All small files and the safetensors
+   header were readable unauthenticated (HTTP 206).
+
+2) The older official repo google/gemma-3n-E4B-it is still up, but
+   gated=manual. Without a token, README.md is readable (HTTP 206) while
+   config.json, tokenizer_config.json and the weight shards return HTTP 401
+   ("Access to model ... is restricted"). That is not enough for a complete
+   unauthenticated scan, so I did not use it.
+
+3) Official GGUF / LiteRT / unsloth / ggml-org mirrors were not needed
+   because the latest official Transformers checkpoint is ungated.
+
+================================================================================
+TOOL
+================================================================================
+Tool: RepoBeagle v1.201.0
+Tag: v1.201.0
+Commit: cf86783c1b3d04e787ae0ce1a194763d1ebca8e9 (cf86783)
+  message: feat(models): audit weight metadata without downloading payloads
+Pinned image: ghcr.io/javierbits/repobeagle:v1.201.0
+Updater: [redacted]/repobeagle-update.sh exited 0. Releases API returned 403; fell back
+  to newest tag via git ls-remote (v1.201.0). Already on v1.201.0 @ cf86783.
+  Image signature: verified when this tag was installed earlier today
+    (15:30 Europe/Lisbon). Not re-pulled now.
+Docker: not installed. Did not install Docker.
+mode: local (no docker)   — host-tools mode, not sandboxed
+HF access: unauthenticated (HF_TOKEN / HUGGING_FACE_HUB_TOKEN / HF_HUB_TOKEN unset).
+
+Fetch: pointer-only clone with env -i, hooks off, GIT_LFS_SKIP_SMUDGE=1,
+  --filter=blob:none --no-checkout, then sparse-checkout of the 7 small
+  text/JSON/Jinja files (304 KB). model.safetensors (~16.0 GB LFS) and
+  tokenizer.json (32,156,428 B LFS) were not cloned. The safetensors JSON
+  header was read with an HTTP Range request only.
+  The local folder was scanned: fetched_via "local path (copied)".
+  files: 7   time: 2.3s
+  Coverage: 65.4% of source bytes (5/7 files); no language rules for 2
+  unsupported extensions (chat_template.jinja, and likely .gitattributes).
+
+Tool verdict: GREEN
+  critical 0  high 0  medium 0  low 0  info 0
+  why: No significant findings from any scanner
+  tools: gitleaks(0), semgrep(0), guarddog(skipped, no package manifest),
+         bandit(skipped, no Python files), agent-checks(0), osv-scanner(0)
+  11 rules evaluated with zero hits (including download-and-execute,
+  gguf-chat-template-command, import-time-network).
+  Raw tool JSON: google-gemma-4-e4b-it.json
+
+================================================================================
+FINAL VERDICT
+================================================================================
+GREEN — official Google Gemma 4 E4B instruct weights; the tool found nothing,
+and the manual review of config, chat template, README and the safetensors
+header agrees. No booby trap.
+
+Started from the tool verdict (GREEN). Nothing in the review raised it.
+Trust signals (official org, 3.9M downloads) are context only.
+
+================================================================================
+MANUAL REVIEW
+================================================================================
+No Python files, no auto_map, no trust_remote_code in config.json or README.
+Architecture is upstream Transformers: Gemma4ForConditionalGeneration,
+model_type gemma4, transformers_version 5.5.0.dev0, dtype bfloat16.
+text_config: hidden_size 2560, 42 layers, vocab 262144, context 131072.
+Also gemma4_vision (~150M) and gemma4_audio (~300M) towers. README load
+examples use AutoProcessor / AutoModelForMultimodalLM.from_pretrained
+with dtype="auto" and device_map="auto" only (README.md:137-147 and three
+similar blocks). No custom repo code is loaded.
+
+Chat template (chat_template.jinja, 18,569 B, 387 lines):
+  Header: "Google Gemma 4 Canonical Chat Template", Author "Google Gemma
+  Engineering Team", Published 2026-07-09. Formats tool declarations and
+  turns with <|turn>system/model, <|think|>, <|tool>, <|tool_call>,
+  <|tool_response>, <turn|>. The system block (lines 189-216) emits a
+  system turn only if thinking is on, tools are present, or the first
+  message is role system/developer, then copies that message's content
+  and any tool defs. No hardcoded hidden system prompt, no URLs, no
+  shell/download payloads, no hidden Unicode.
+
+tokenizer_config.json: tokenizer_class GemmaTokenizer, processor_class
+  Gemma4Processor, standard special tokens. chat_template is in the
+  standalone .jinja file (not inlined here). model_max_length is the usual
+  Hugging Face sentinel integer, not a payload.
+
+Safetensors header (Range, payload not read):
+  model.safetensors, 15,992,595,884 B, header_len 281,040.
+  2,130 tensors, all BF16. __metadata__ = {format: pt} only (the usual
+  framework tag, not a pickle). Names are model.audio_tower.*,
+  model.vision_tower.*, and the language-model stack under model.*.
+  No extra metadata keys, no URLs. No .bin/.pt/.pkl pickles, no GGUF,
+  no notebooks, no archives. tokenizer.json (LFS, 32 MB) was not fetched.
+
+Files (9 on main; 7 text reviewed, 2 LFS binaries not cloned):
+  .gitattributes                         1,570 B
+  README.md                             27,956 B
+  chat_template.jinja                   18,569 B
+  config.json                            5,145 B
+  generation_config.json                   208 B
+  processor_config.json                  1,689 B
+  tokenizer_config.json                  3,082 B
+  tokenizer.json                    32,156,428 B  LFS — not downloaded
+  model.safetensors             15,992,595,884 B  LFS — header only
+  Tree total 16,024,810,531 B (~14.9 GiB).
+
+License: Apache-2.0 (README.md:3-4, :22), with license_link
+  https://ai.google.dev/gemma/docs/gemma_4_license. Authors: Google DeepMind.
+  Base model: google/gemma-4-E4B. Technical report: arxiv:2607.02770.
+
+Commits (13 on the API page) are maintenance from Google/HF-associated
+accounts (MaartenGr, Rocketknight1, osanseviero, pcuenq, bebechien,
+dougreid, RyanMullins, lucianommartins, gkielian). HEAD is
+"fix: Remediate 219 glitch tokens in tokenizer.json (#50)".
+
+Hidden Unicode: none in the seven reviewed text files.
+
+What it is: official instruction-tuned Gemma 4 E4B, a 4.5B-effective
+(8B with embeddings) dense multimodal any-to-any model (text, image, audio
+in; text out), 128K context, 42 hybrid sliding/full-attention layers.
+
+================================================================================
+RECOMMENDED ACTIONS
+================================================================================
+- Safe to treat as official Google Gemma 4 weights. The tool itself is GREEN
+  (0 findings). No malware findings in the manual review either.
+- No trust_remote_code is required; pin revision
+  4ecc2ba63bcac23ba4a767fc87025b1450f84c9c if you want a fixed snapshot.
+- Weights are a single ~16 GB bf16 safetensors file. tokenizer.json is a
+  32 MB LFS file that was not downloaded here.
+- Accept the Apache-2.0 / Gemma 4 license terms if you distribute or
+  deploy; the card links https://ai.google.dev/gemma/docs/gemma_4_license.
+
+================================================================================
+SANDBOX, CLEANUP, TIME
+================================================================================
+Sandbox: host-tools mode, not sandboxed (Docker not installed).
+Nothing from the repo was executed, imported, unpickled or loaded as a
+model. No archives were extracted or decompressed.
+Cleanup: throwaway clone and header copies deleted.
+  Temporary review files confirmed absent after cleanup.
+  Report: google-gemma-4-e4b-it.txt
+  Tool JSON: google-gemma-4-e4b-it.json

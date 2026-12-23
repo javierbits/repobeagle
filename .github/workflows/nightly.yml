@@ -1,0 +1,80 @@
+# Online corpus: real repositories, osv.dev and the GitHub API. Network-dependent,
+# so it is a separate schedule-only workflow that can be red without blocking a PR.
+# PR CI stays hermetic in ci.yml; the image toolchain is checked in toolchain.yml.
+name: nightly
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Install the pinned scanner image (verifies its signature)
+        run: ./install.sh
+      - name: Install the pinned development tools
+        run: python3 -m pip install --quiet -r requirements-dev.txt
+      - name: Compute the OSV database cache week
+        id: osvweek
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore the offline OSV database
+        id: osvcache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: .osv-cache/osv-scalibr
+          key: osv-db-${{ steps.osvweek.outputs.week }}
+          restore-keys: osv-db-
+      - name: Refresh the offline OSV database (PyPI, from the control fixture)
+        if: steps.osvcache.outputs.cache-hit != 'true'
+        env:
+          XDG_CACHE_HOME: ${{ github.workspace }}/.osv-cache
+        run: python3 repobeagle.py db --update tests/fixtures/control-vuln
+      - name: Deterministic vulnerability scan with the offline database
+        env:
+          XDG_CACHE_HOME: ${{ github.workspace }}/.osv-cache
+        run: |
+          python3 repobeagle.py scan tests/fixtures/control-vuln --offline-vulnerabilities --no-trust \
+            --json /tmp/osv.json --no-color || true
+          python3 - <<'PY'
+          import json
+          import sys
+          d = json.load(open("/tmp/osv.json")); m = d.get("meta") or {}; db = m.get("osv_db") or {}
+          rules = {f["title"].split(":")[0] for f in d.get("findings") or []}
+          ok = (m.get("offline_vulnerabilities") is True and db.get("ecosystems")
+                and db.get("stale") is False and "Vulnerable dependency" in rules)
+          print("PASS deterministic OSV scan (flask@2.0.0 from the offline DB)" if ok
+                else f"FAIL deterministic OSV scan: db={db} rules={sorted(rules)}")
+          sys.exit(0 if ok else 1)
+          PY
+      - name: Online corpus (psf/requests, tj/commander.js, an MCP-poisoned repo, juice-shop, a malware dataset)
+        run: tests/run_tests.sh
+      - name: Real-site web regression (one public page, privacy-only)
+        run: |
+          python3 repobeagle.py web https://example.com --json /tmp/web.json --no-color || true
+          python3 - <<'PY'
+          import json
+          import sys
+          import urllib.parse
+          d = json.load(open("/tmp/web.json"))
+          m = d.get("meta") or {}
+          f = m.get("fetched") or {}
+          host = urllib.parse.urlsplit(m.get("url", "")).netloc
+          ok = (m.get("mode", "").startswith("web") and m.get("privacy_mode") == "only"
+                and host == "example.com" and f.get("page_bytes", 0) > 0
+                and "final_url" in f and d.get("verdict") in ("GREEN", "YELLOW"))
+          print("PASS real-site web regression" if ok
+                else f"FAIL real-site web regression: url={m.get('url')} fetched={f} verdict={d.get('verdict')}")
+          sys.exit(0 if ok else 1)
+          PY

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:local("Inter-Regular");font-weight:400}
+@font-face{font-family:Inter;src:local("Inter-SemiBold");font-weight:600}
+@font-face{font-family:Inter;src:local("Inter-ExtraBold");font-weight:800}
+@font-face{font-family:Inter;src:local("Inter-Black");font-weight:900}
+@font-face{font-family:"JetBrains Mono";src:local("JetBrainsMono-Medium");font-weight:500}
+@font-face{font-family:"JetBrains Mono";src:local("JetBrainsMono-Bold");font-weight:700}
+
+*{box-sizing:border-box;margin:0}
+body{background:#0b0e13;color:#d4dce6;padding:40px 48px;font:500 24px/1.36 "JetBrains Mono"}
+header,h2,footer{display:flex;justify-content:space-between;align-items:center}
+header{font-size:22px;color:#aab4c2}
+header strong{font-size:29px}
+h1{font:800 58px/1.12 Inter;letter-spacing:-2px;color:#f5f8fc;margin:23px 0 8px}
+strong{color:#62f5df}
+small{font-size:21px;color:#b1bfce}
+h2{font-size:25px;border-bottom:1px solid #38404c;padding:0 0 12px;margin:34px 0 15px;color:#c5ccda}
+h2 span{font-size:22px;font-weight:500}
+i{font-style:normal;color:#79879c;flex:none;width:62px}
+.r{display:flex;white-space:pre-wrap;margin:6px 0}
+.n2{color:#99a8bd}
+b{color:#ff858c}
+.n31 span,.n32 span,.n33 span,.n34 span{padding-left:2ch}.n35{color:#fafafa}
+.n3{font-size:35px;font-weight:700;color:white;background:#14332f;align-items:center;padding:5px 0}
+.n3 i{font-size:24px;color:#62f5df}
+.n12{margin-top:14px}
+.n12 strong:last-child{color:#ed9ae5}
+footer{color:#98aabd;font-size:20px;margin-top:27px;border-top:1px solid #38404c;padding-top:18px}
+</style></head><body>
+<header><strong>&gt;_ RepoBeagle</strong>v1.206.0</header>
+<h1><strong>2.2× FASTER</strong> warm scans</h1>
+<small>p95 &nbsp; 280 ms → 129 ms &nbsp;·&nbsp; 30 runs per version &nbsp;·&nbsp; clean fixture</small>
+<h2>BEFORE <span>Install decision on line 35</span></h2>
+<div class="r n2"><i>02</i><span>RepoBeagle 1.205.1  |  tests/fixtures/trap-npm</span></div><div class="r n6"><i>06</i><span><b>VERDICT: RED</b>    2 critical / 1 high findings, e.g. npm lifecycle script &#x27;postinstall&#x27; runs automatically on install (package.json:8)</span></div><div class="r n7"><i>07</i><span>critical 2  high 1  medium 0  low 0</span></div><div class="r n30"><i>30</i><span>Action decisions:</span></div><div class="r n31"><i>31</i><span>download         <b>BLOCK</b>        REQUIRED_CHECK_FAILED</span></div><div class="r n32"><i>32</i><span>execute          <b>BLOCK</b>        REQUIRED_CHECK_FAILED</span></div><div class="r n33"><i>33</i><span>extract          <b>BLOCK</b>        REQUIRED_CHECK_FAILED</span></div><div class="r n34"><i>34</i><span>inspect-isolated <b>BLOCK</b>        REQUIRED_CHECK_FAILED</span></div><div class="r n35"><i>35</i><span>* install          <b>BLOCK</b>        REQUIRED_CHECK_FAILED</span></div>
+<h2><strong>AFTER</strong><span>Decision on line 3, next step on line 4</span></h2>
+<div class="r n2"><i>02</i><span>RepoBeagle 1.205.1  |  tests/fixtures/trap-npm</span></div><div class="r n3"><i>03</i><span>INSTALL · <b>BLOCK</b></span></div><div class="r n4"><i>04</i><span><strong>Next step</strong> — Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.</span></div><div class="r n12"><i>12</i><span>Path · package.json:8 invokes <strong>[declared]</strong> → scripts/setup.js:5 reads <strong>[inferred]</strong> · high confidence</span></div><div class="r n14"><i>14</i><span>Path · package.json:8 downloads <strong>[declared]</strong> · medium confidence</span></div>
+<footer>npm test fixture · stdout excerpts <strong>github.com/javierbits/repobeagle</strong></footer>
+</body></html>

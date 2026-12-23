@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="file://{{CSS}}">
+</head>
+<body>
+<div class="card v-{{VCLASS}}">
+  <div class="grid"></div><div class="scanlines"></div>
+  <div class="edge edge-top"></div><div class="edge edge-bot"></div>
+  <div class="bracket tl"></div><div class="bracket br"></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <img class="beagle" src="file://{{BEAGLE}}" alt="">
+        <div class="brand-text">
+          <div class="wordmark">RepoBeagle</div>
+          <div class="tagline">&gt; scan verdict</div>
+        </div>
+      </div>
+      <div class="source {{SOURCE}}">
+        <div class="logo">{{SOURCE_SVG}}</div>
+        <div class="host">{{HOST}}</div>
+      </div>
+    </div>
+    <div class="dashes"><i></i><i></i></div>
+
+    <div class="kicker">Scanned {{KIND}}</div>
+    <div class="repo fit" data-min="34">{{REPO}}</div>
+
+    <div class="verdict-block">
+      <div class="kicker">Verdict</div>
+      <div class="verdict">{{VERDICT}}</div>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><div class="kicker">Checked commit</div></div>
+      <div class="fact"><div class="kicker">Scanned</div></div>
+      <div class="sha fit" data-min="22">{{SHA}}</div>
+      <div class="when">{{WHEN}}</div>
+    </div>
+
+    <div class="proceed">
+      <div class="kicker mag">How to proceed</div>
+      <ul>
+        <li><span class="gt">&gt;</span><span class="txt fit" data-min="18">{{REC1}}</span></li>
+        <li><span class="gt">&gt;</span><span class="txt fit" data-min="18">{{REC2}}</span></li>
+      </ul>
+    </div>
+
+    <div class="ft">
+      <div class="ft-left">
+        {{META}}
+        <div class="ft-link">github.com/javierbits/repobeagle</div>
+      </div>
+      <div class="pill">@javierbits</div>
+    </div>
+  </div>
+</div>
+<script>
+// Shrink any .fit element until it fits its box on one line (never truncates).
+document.fonts.ready.then(() => {
+  const recs = [...document.querySelectorAll('.proceed .txt')];
+  for (const el of document.querySelectorAll('.fit')) {
+    const min = +el.dataset.min || 16;
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 0.5 && fs > min) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  }
+  // both recommendation lines share one size
+  const s = Math.min(...recs.map(r => parseFloat(r.style.fontSize || getComputedStyle(r).fontSize)));
+  recs.forEach(r => r.style.fontSize = s + 'px');
+  const over = [...document.querySelectorAll('.fit')].filter(e => e.scrollWidth > e.clientWidth + 0.5).map(e => e.className);
+  document.title = over.length ? 'OVERFLOW:' + over.join('|') : 'FIT-OK';
+});
+</script>
+</body></html>

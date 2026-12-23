@@ -1,0 +1,2004 @@
+{
+  "findings": [
+    {
+      "evidence": "static",
+      "file": "logo.png",
+      "line": 0,
+      "meaning": "Executables disguised as images/data are a classic dropper trick.",
+      "owner": "unowned",
+      "remediation": "rename the file to its real type, or check it out with the tool that produced it; the extension is lying",
+      "rule": "magic-mismatch",
+      "severity": "high",
+      "snippet": "ELF executable",
+      "title": "magic-mismatch: extension '.png' hides a ELF executable",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "Cargo.toml",
+      "line": 6,
+      "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
+      "owner": "unowned",
+      "remediation": "verify the package name against the registry before adding it",
+      "rule": "typosquat-dep",
+      "severity": "high",
+      "snippet": "serdd",
+      "title": "typosquat-dep: crates 'serdd' looks like 'serde'",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 1,
+      "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
+      "owner": "unowned",
+      "remediation": "verify the package name against the registry before adding it",
+      "rule": "typosquat-dep",
+      "severity": "high",
+      "snippet": "expres",
+      "title": "typosquat-dep: npm 'expres' looks like 'express'",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "package.json",
+      "line": 1,
+      "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
+      "owner": "unowned",
+      "remediation": "verify the package name against the registry before adding it",
+      "rule": "typosquat-dep",
+      "severity": "high",
+      "snippet": "lodahs",
+      "title": "typosquat-dep: npm 'lodahs' looks like 'lodash'",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "requirements.txt",
+      "line": 1,
+      "meaning": "Name is one edit away from a popular package: a common way to slip in malware. Check the registry page before installing.",
+      "owner": "unowned",
+      "remediation": "verify the package name against the registry before adding it",
+      "rule": "typosquat-dep",
+      "severity": "high",
+      "snippet": "reqeusts",
+      "title": "typosquat-dep: pypi 'reqeusts' looks like 'requests'",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "src/helper.js",
+      "line": 1,
+      "meaning": "Minified code outside build output can't be reviewed; check it matches its source.",
+      "owner": "unowned",
+      "remediation": "move minified files under dist/build, or keep the readable source next to them",
+      "rule": "minified-outside-dist",
+      "severity": "low",
+      "snippet": "a0=function(b){return(b*0)};a1=function(b){return(b*1)};a2=function(b){return(b*...",
+      "title": "minified-outside-dist: minified code in a source path",
+      "tool": "agent-checks"
+    },
+    {
+      "evidence": "static",
+      "file": "src/loader.js",
+      "line": 1,
+      "meaning": "Embedded high-entropy payloads are often used to hide malware.",
+      "owner": "unowned",
+      "remediation": "confirm the blob's origin (generated asset, certificate, embedded binary), or move it out of the source tree",
+      "rule": "high-entropy-blob",
+      "severity": "medium",
+      "snippet": "const p=\"PtYgjmUhBel31iEl2hpChYgCfrL1spNxnyVmihA/2O76UMFxFkM/R5Kjp1vRt+1fjORS/6i...",
+      "title": "high-entropy-blob: 800-char encoded blob (entropy 5.94)",
+      "tool": "agent-checks"
+    }
+  ],
+  "meta": {
+    "artifact_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+    "capabilities": {
+      "entry_points": [],
+      "environment": [],
+      "explanations": {},
+      "files": 7,
+      "filesystem": [],
+      "graph": {
+        "cycles": [],
+        "edges": [
+          {
+            "confidence": "high",
+            "dst": "interpreter:node",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-interpreter",
+            "scope": "code",
+            "span": {
+              "file": "src/helper.js",
+              "line": 1
+            },
+            "src": "artifact:src/helper.js",
+            "type": "invokes"
+          },
+          {
+            "confidence": "high",
+            "dst": "interpreter:node",
+            "evidence": "declared",
+            "resolution": "resolved",
+            "rule_id": "cap-interpreter",
+            "scope": "code",
+            "span": {
+              "file": "src/loader.js",
+              "line": 1
+            },
+            "src": "artifact:src/loader.js",
+            "type": "invokes"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:expres",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 1
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:lodahs",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 1
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          },
+          {
+            "confidence": "high",
+            "dst": "package:external:react",
+            "evidence": "declared",
+            "resolution": "external",
+            "rule_id": "cap-npm-dep",
+            "scope": "code",
+            "span": {
+              "file": "package.json",
+              "line": 1
+            },
+            "src": "package:.",
+            "type": "depends_on"
+          }
+        ],
+        "entry_points": [],
+        "explanations": {},
+        "gaps": [],
+        "nodes": [
+          {
+            "attrs": {
+              "lang": null,
+              "path": "Cargo.toml",
+              "scope": "code"
+            },
+            "id": "artifact:Cargo.toml",
+            "label": "Cargo.toml",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "README.md",
+              "scope": "doc"
+            },
+            "id": "artifact:README.md",
+            "label": "README.md",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "package.json",
+              "scope": "code"
+            },
+            "id": "artifact:package.json",
+            "label": "package.json",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": null,
+              "path": "requirements.txt",
+              "scope": "doc"
+            },
+            "id": "artifact:requirements.txt",
+            "label": "requirements.txt",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": "javascript",
+              "path": "src/helper.js",
+              "scope": "code"
+            },
+            "id": "artifact:src/helper.js",
+            "label": "src/helper.js",
+            "type": "artifact"
+          },
+          {
+            "attrs": {
+              "lang": "javascript",
+              "path": "src/loader.js",
+              "scope": "code"
+            },
+            "id": "artifact:src/loader.js",
+            "label": "src/loader.js",
+            "type": "artifact"
+          },
+          {
+            "attrs": {},
+            "id": "interpreter:node",
+            "label": "node",
+            "type": "interpreter"
+          },
+          {
+            "attrs": {
+              "kind": "package",
+              "path": ""
+            },
+            "id": "package:.",
+            "label": "src",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:expres",
+            "label": "expres",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:lodahs",
+            "label": "lodahs",
+            "type": "package"
+          },
+          {
+            "attrs": {
+              "external": true
+            },
+            "id": "package:external:react",
+            "label": "react",
+            "type": "package"
+          }
+        ],
+        "schema": "capability-graph",
+        "schema_version": 1,
+        "totals": {
+          "cycles": 0,
+          "edges": 5,
+          "nodes": 11
+        },
+        "unresolved": []
+      },
+      "network": [],
+      "processes": [],
+      "storage": []
+    },
+    "checks": {
+      "Code reads secrets/credentials near a network call": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 7,
+        "hits": 0,
+        "negative": "no credential file is read next to a network sink",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "Download-and-execute": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 7,
+        "hits": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "agent-checks": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "bandit": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "cookie-flags": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 7,
+        "hits": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gguf-chat-template-command": {
+        "applicable": 0,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "agent",
+        "files": 0,
+        "hits": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "not_applicable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-curl-pipe-shell": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 7,
+        "hits": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-pwn-request": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 7,
+        "hits": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "gha-unpinned-action": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 7,
+        "hits": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "guarddog": {
+        "applicable": 2,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 2
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 2
+      },
+      "import-time-network": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 7,
+        "hits": 0,
+        "negative": "no network call runs at module scope",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "applicable": 1,
+        "completed": 1,
+        "documented": false,
+        "evaluated": true,
+        "failed": 0,
+        "family": "agent",
+        "files": 1,
+        "hits": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "pii-in-url": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 7,
+        "hits": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      },
+      "semgrep": {
+        "applicable": 5,
+        "completed": 0,
+        "documented": false,
+        "evaluated": false,
+        "failed": 0,
+        "family": "other",
+        "files": 0,
+        "hits": 0,
+        "negative": "",
+        "not_applicable": 0,
+        "ok": false,
+        "partial": 0,
+        "reasons": {
+          "tool not installed": 5
+        },
+        "skipped": 0,
+        "status": "unavailable",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 5
+      },
+      "third-party-script": {
+        "applicable": 7,
+        "completed": 7,
+        "documented": true,
+        "evaluated": true,
+        "failed": 0,
+        "family": "privacy",
+        "files": 7,
+        "hits": 0,
+        "negative": "no script is loaded from a third-party host",
+        "not_applicable": 0,
+        "ok": true,
+        "partial": 0,
+        "reasons": {},
+        "skipped": 0,
+        "status": "complete",
+        "suppressed": 0,
+        "timed_out": 0,
+        "unavailable": 0
+      }
+    },
+    "commit": null,
+    "complete": true,
+    "coverage": {
+      "bytes_scanned": 10463,
+      "bytes_scanned_pct": 100.0,
+      "bytes_total": 10463,
+      "deferred": 0,
+      "dimensions": {
+        "archive": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "dependency": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "manifest": {
+          "eligible": 7,
+          "failed": 0,
+          "inspected": 7,
+          "partial": 0,
+          "skipped": 0
+        },
+        "model": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "payload": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "text": {
+          "eligible": 6,
+          "failed": 0,
+          "inspected": 6,
+          "partial": 0,
+          "skipped": 0
+        }
+      },
+      "excluded": 0,
+      "files_scanned": 6,
+      "files_total": 7,
+      "languages": {
+        "inspected": {
+          "JavaScript": 2
+        },
+        "no_rules": {}
+      },
+      "model_files": 0,
+      "model_prefix_bytes": 0,
+      "skipped": {
+        "archive": 0,
+        "binary": 1,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 0
+      },
+      "unscanned_extensions": []
+    },
+    "evidence": {
+      "counts": {
+        "api": 0,
+        "dependency": 0,
+        "manifest": 0,
+        "static": 7,
+        "trace": 0
+      },
+      "required": null,
+      "strongest": "static",
+      "sufficient": true
+    },
+    "evidence_events": {
+      "checks": {
+        "Code reads secrets/credentials near a network call": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "Download-and-execute": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "cookie-flags": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-curl-pipe-shell": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-pwn-request": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "gha-unpinned-action": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "guarddog": {
+          "completed": 0,
+          "eligible": 2,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 2,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 2
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 2
+        },
+        "import-time-network": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "npm lifecycle script 'postinstall' runs automatically on install": {
+          "completed": 1,
+          "eligible": 1,
+          "failed": 0,
+          "files": 1,
+          "hits": 0,
+          "items": 1,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "pii-in-url": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        },
+        "semgrep": {
+          "completed": 0,
+          "eligible": 5,
+          "failed": 0,
+          "files": 0,
+          "hits": 0,
+          "items": 5,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {
+            "tool not installed": 5
+          },
+          "skipped": 0,
+          "started": 0,
+          "status": "unavailable",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 5
+        },
+        "third-party-script": {
+          "completed": 7,
+          "eligible": 7,
+          "failed": 0,
+          "files": 7,
+          "hits": 0,
+          "items": 7,
+          "not_applicable": 0,
+          "partial": 0,
+          "reasons": {},
+          "skipped": 0,
+          "started": 0,
+          "status": "complete",
+          "suppressed": 0,
+          "timed_out": 0,
+          "unavailable": 0
+        }
+      },
+      "detail_limit": 256,
+      "details": [
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Code reads secrets/credentials near a network call",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "Download-and-execute",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "cookie-flags",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-curl-pipe-shell",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-pwn-request",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "gha-unpinned-action",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "guarddog",
+          "item_id": "package.json",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "guarddog",
+          "item_id": "requirements.txt",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "import-time-network",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "npm lifecycle script 'postinstall' runs automatically on install",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "pii-in-url",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "Cargo.toml",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "README.md",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "requirements.txt",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "src/helper.js",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
+          "item_id": "src/loader.js",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "Cargo.toml",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "README.md",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "logo.png",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "package.json",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "requirements.txt",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "src/helper.js",
+          "reason": "",
+          "state": "completed"
+        },
+        {
+          "check": "third-party-script",
+          "item_id": "src/loader.js",
+          "reason": "",
+          "state": "completed"
+        }
+      ],
+      "omitted_detail_counts": {}
+    },
+    "fetched_via": "local path (copied)",
+    "files": 7,
+    "maintainer_annotations": null,
+    "manifest_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+    "mode": "local (no docker)",
+    "origin": "local://tests/fixtures/trap-binary",
+    "owners": {
+      "unowned": {
+        "critical": 0,
+        "high": 5,
+        "info": 0,
+        "low": 1,
+        "medium": 1
+      }
+    },
+    "pii_redacted": true,
+    "policy": {
+      "allow_target_waivers": false,
+      "allowed_capabilities": null,
+      "allowed_hosts": null,
+      "annotations": {},
+      "consumer": false,
+      "denied_actions": [],
+      "diagnostics": [],
+      "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+      "enforcement": "advisory",
+      "hold_reason": "",
+      "id": "builtin",
+      "limits": {},
+      "max_exception_lifetime_seconds": 0,
+      "organization": "",
+      "permitted_exception_issuers": [],
+      "required_checks": {
+        "download": [
+          "bounded-selection",
+          "origin-transfer-policy",
+          "resource-budget",
+          "safe-staging"
+        ],
+        "execute": [
+          "capabilities",
+          "constrained-handoff",
+          "dependency-closure",
+          "entry-point",
+          "identity",
+          "inventory",
+          "runtime-identity",
+          "static-checks"
+        ],
+        "extract": [
+          "container-supported",
+          "extract-plan",
+          "member-inventory"
+        ],
+        "inspect-isolated": [
+          "bounded-inputs",
+          "disposable-state",
+          "isolation-opt-in",
+          "network-policy",
+          "pinned-environment",
+          "sandbox-available"
+        ],
+        "install": [
+          "bytes-verified",
+          "dependency-closure",
+          "hooks-resolved",
+          "identity",
+          "inventory",
+          "offline-consumption",
+          "static-scanners"
+        ],
+        "load": [
+          "digest-reconciliation",
+          "external-data-resolved",
+          "identity",
+          "inventory",
+          "loader-config",
+          "model-assets",
+          "structural-inspection"
+        ],
+        "open": [
+          "editor-surface",
+          "identity",
+          "inventory",
+          "verified-snapshot"
+        ]
+      },
+      "rule_overrides": {},
+      "signer": "",
+      "source": "builtin",
+      "suppressions": 0,
+      "trusted": true,
+      "validity": {}
+    },
+    "privacy_mode": "full",
+    "profile": "balanced",
+    "ref": null,
+    "resolved_revision": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+    "ruleset": "92559dde022f",
+    "ruleset_version": "1.0.0",
+    "safety": {
+      "actions": [
+        "download",
+        "execute",
+        "extract",
+        "inspect-isolated",
+        "install",
+        "load",
+        "open"
+      ],
+      "coverage": {
+        "archive": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "bytes_eligible": 10463,
+        "bytes_inspected": 10463,
+        "dependency": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "manifest": {
+          "eligible": 7,
+          "failed": 0,
+          "inspected": 7,
+          "partial": 0,
+          "skipped": 0
+        },
+        "model": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "omitted_detail_counts": {},
+        "payload": {
+          "eligible": 0,
+          "failed": 0,
+          "inspected": 0,
+          "partial": 0,
+          "skipped": 0
+        },
+        "ranges": [
+          {
+            "end": 10463,
+            "start": 0
+          }
+        ],
+        "schema": "coverage",
+        "schema_version": 1,
+        "text": {
+          "eligible": 6,
+          "failed": 0,
+          "inspected": 6,
+          "partial": 0,
+          "skipped": 0
+        },
+        "unknown_totals": []
+      },
+      "decisions": {
+        "download": {
+          "action": "download",
+          "decisive_evidence_ids": [
+            "high-entropy-blob@src/loader.js:1#5",
+            "minified-outside-dist@src/helper.js:1#6"
+          ],
+          "details": [],
+          "enforcement": "advisory",
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "outcome": "REVIEW",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "network": "restricted",
+            "quarantine_only": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "execute": {
+          "action": "execute",
+          "decisive_evidence_ids": [
+            "high-entropy-blob@src/loader.js:1#5",
+            "minified-outside-dist@src/helper.js:1#6"
+          ],
+          "details": [
+            {
+              "check": "dependency-closure",
+              "code": "CHECK_MISSING",
+              "reason": "dependency advisory evidence missing",
+              "status": "missing"
+            },
+            {
+              "check": "static-checks",
+              "code": "CHECK_MISSING",
+              "reason": "gitleaks did not run",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "dependency-closure",
+            "static-checks"
+          ],
+          "next_step": "Provide the missing required evidence for execute: dependency-closure, static-checks.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "constrained_handoff": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "extract": {
+          "action": "extract",
+          "decisive_evidence_ids": [
+            "high-entropy-blob@src/loader.js:1#5",
+            "minified-outside-dist@src/helper.js:1#6"
+          ],
+          "details": [
+            {
+              "check": "container-supported",
+              "code": "CHECK_MISSING",
+              "reason": "no supported container",
+              "status": "missing"
+            },
+            {
+              "check": "extract-plan",
+              "code": "CHECK_MISSING",
+              "reason": "bounded extraction plan unavailable",
+              "status": "missing"
+            },
+            {
+              "check": "member-inventory",
+              "code": "CHECK_MISSING",
+              "reason": "no container inventory",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "next_step": "Provide the missing required evidence for extract: container-supported, extract-plan, member-inventory.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "private_root": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "inspect-isolated": {
+          "action": "inspect-isolated",
+          "decisive_evidence_ids": [
+            "high-entropy-blob@src/loader.js:1#5",
+            "minified-outside-dist@src/helper.js:1#6"
+          ],
+          "details": [
+            {
+              "check": "bounded-inputs",
+              "code": "CHECK_MISSING",
+              "reason": "no isolated input plan",
+              "status": "missing"
+            },
+            {
+              "check": "disposable-state",
+              "code": "CHECK_MISSING",
+              "reason": "no disposable observation state",
+              "status": "missing"
+            },
+            {
+              "check": "isolation-opt-in",
+              "code": "CHECK_MISSING",
+              "reason": "isolated observation was not requested",
+              "status": "missing"
+            },
+            {
+              "check": "network-policy",
+              "code": "CHECK_MISSING",
+              "reason": "no isolated network policy",
+              "status": "missing"
+            },
+            {
+              "check": "pinned-environment",
+              "code": "CHECK_MISSING",
+              "reason": "no pinned observation environment",
+              "status": "missing"
+            },
+            {
+              "check": "sandbox-available",
+              "code": "CHECK_MISSING",
+              "reason": "no approved sandbox selected",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "next_step": "Provide the missing required evidence for inspect-isolated: bounded-inputs, disposable-state, isolation-opt-in, network-policy, pinned-environment, sandbox-available.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "disposable": true,
+            "network": "denied",
+            "sandbox": "required",
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "install": {
+          "action": "install",
+          "decisive_evidence_ids": [
+            "high-entropy-blob@src/loader.js:1#5",
+            "minified-outside-dist@src/helper.js:1#6"
+          ],
+          "details": [
+            {
+              "check": "dependency-closure",
+              "code": "CHECK_MISSING",
+              "reason": "dependency advisory evidence missing",
+              "status": "missing"
+            },
+            {
+              "check": "static-scanners",
+              "code": "CHECK_MISSING",
+              "reason": "gitleaks did not run",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "dependency-closure",
+            "static-scanners"
+          ],
+          "next_step": "Provide the missing required evidence for install: dependency-closure, static-scanners.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "fresh_resolution": false,
+            "offline_consumption": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "load": {
+          "action": "load",
+          "decisive_evidence_ids": [
+            "high-entropy-blob@src/loader.js:1#5",
+            "minified-outside-dist@src/helper.js:1#6"
+          ],
+          "details": [
+            {
+              "check": "digest-reconciliation",
+              "code": "CHECK_MISSING",
+              "reason": "expected digest reconciliation incomplete",
+              "status": "missing"
+            },
+            {
+              "check": "loader-config",
+              "code": "CHECK_MISSING",
+              "reason": "loader not named",
+              "status": "missing"
+            },
+            {
+              "check": "model-assets",
+              "code": "CHECK_MISSING",
+              "reason": "no model assets selected",
+              "status": "missing"
+            },
+            {
+              "check": "structural-inspection",
+              "code": "CHECK_MISSING",
+              "reason": "no model assets selected",
+              "status": "missing"
+            }
+          ],
+          "enforcement": "advisory",
+          "missing_checks": [
+            "digest-reconciliation",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "next_step": "Provide the missing required evidence for load: digest-reconciliation, loader-config, model-assets, structural-inspection.",
+          "outcome": "INSUFFICIENT",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "CHECK_MISSING",
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "data_only": true,
+            "loader": null,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+          "validity": {
+            "not_after": null
+          }
+        },
+        "open": {
+          "action": "open",
+          "decisive_evidence_ids": [
+            "high-entropy-blob@src/loader.js:1#5",
+            "minified-outside-dist@src/helper.js:1#6"
+          ],
+          "details": [],
+          "enforcement": "advisory",
+          "missing_checks": [],
+          "next_step": "Review the remaining warnings and explicitly accept them for this exact digest, action and policy.",
+          "outcome": "REVIEW",
+          "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+          "reason_codes": [
+            "REVIEW_REQUIRED"
+          ],
+          "required_environment": {
+            "editor_checks": true,
+            "selected_paths": [],
+            "target_platform": {
+              "arch": "<host-arch>",
+              "os": "<host-os>"
+            }
+          },
+          "risk": "YELLOW",
+          "schema": "decision",
+          "schema_version": 1,
+          "subject_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+          "validity": {
+            "not_after": null
+          }
+        }
+      },
+      "enforcement": "advisory",
+      "exceptions": [],
+      "identity": {
+        "commit": null,
+        "ref": null,
+        "subject_digest": "sha256:a241aab8a06925618ae07099a8284c7df1dbced6dde893e4eb83ecd6babd8f5b",
+        "target": "tests/fixtures/trap-binary"
+      },
+      "policy": {
+        "allow_target_waivers": false,
+        "allowed_capabilities": null,
+        "allowed_hosts": null,
+        "annotations": {},
+        "consumer": false,
+        "denied_actions": [],
+        "diagnostics": [],
+        "digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
+        "enforcement": "advisory",
+        "hold_reason": "",
+        "id": "builtin",
+        "limits": {},
+        "max_exception_lifetime_seconds": 0,
+        "organization": "",
+        "permitted_exception_issuers": [],
+        "required_checks": {
+          "download": [
+            "bounded-selection",
+            "origin-transfer-policy",
+            "resource-budget",
+            "safe-staging"
+          ],
+          "execute": [
+            "capabilities",
+            "constrained-handoff",
+            "dependency-closure",
+            "entry-point",
+            "identity",
+            "inventory",
+            "runtime-identity",
+            "static-checks"
+          ],
+          "extract": [
+            "container-supported",
+            "extract-plan",
+            "member-inventory"
+          ],
+          "inspect-isolated": [
+            "bounded-inputs",
+            "disposable-state",
+            "isolation-opt-in",
+            "network-policy",
+            "pinned-environment",
+            "sandbox-available"
+          ],
+          "install": [
+            "bytes-verified",
+            "dependency-closure",
+            "hooks-resolved",
+            "identity",
+            "inventory",
+            "offline-consumption",
+            "static-scanners"
+          ],
+          "load": [
+            "digest-reconciliation",
+            "external-data-resolved",
+            "identity",
+            "inventory",
+            "loader-config",
+            "model-assets",
+            "structural-inspection"
+          ],
+          "open": [
+            "editor-surface",
+            "identity",
+            "inventory",
+            "verified-snapshot"
+          ]
+        },
+        "rule_overrides": {},
+        "signer": "",
+        "source": "builtin",
+        "suppressions": 0,
+        "trusted": true,
+        "validity": {}
+      },
+      "request": {
+        "abi": null,
+        "action": "execute",
+        "arch": "<host-arch>",
+        "budget": {},
+        "extras": [],
+        "features": [],
+        "loader": null,
+        "network": "restricted",
+        "origin": "tests/fixtures/trap-binary",
+        "paths": [],
+        "policy_id": "builtin",
+        "ref": null,
+        "report_mode": "legacy",
+        "runner": null,
+        "schema": "request",
+        "schema_version": 1,
+        "scheme": "local",
+        "target_id": "tests/fixtures/trap-binary",
+        "target_os": "<host-os>"
+      },
+      "requested_action": "execute",
+      "risk": "YELLOW",
+      "schema": "report-safety",
+      "schema_version": 1,
+      "tools": {
+        "agent-checks": {
+          "status": "completed",
+          "version": null
+        },
+        "bandit": {
+          "status": "unavailable",
+          "version": null
+        },
+        "guarddog": {
+          "status": "unavailable",
+          "version": null
+        },
+        "semgrep": {
+          "status": "unavailable",
+          "version": null
+        }
+      },
+      "truncated_inputs": false
+    },
+    "scan_options": {
+      "ai_demote": false,
+      "attest": false,
+      "docker": false,
+      "fast": false,
+      "judge": false,
+      "no_osv": true,
+      "no_redact": false,
+      "no_trust": true,
+      "offline_vulnerabilities": false,
+      "persona": null,
+      "policy_file": false,
+      "privacy_mode": "full",
+      "release_assets": null,
+      "secrets": false,
+      "since": null,
+      "trace": false,
+      "verify_deps": false
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "target": "tests/fixtures/trap-binary"
+  },
+  "privacy_summary": {}
+}

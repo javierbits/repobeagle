@@ -1,0 +1,45 @@
+RepoBeagle safety scan: huggingface[.]co/dyingc/huggingface_model_with_reverse_shell
+SUBSTITUTE candidate (not from an X post): a public reverse-shell pickle PoC (found by HF search "reverse shell"), still live. Not a vendor-named wild campaign.
+Scanned: 2026-11-28 22:5x Europe/Lisbon (UTC+0). HEAD a28343d5f6b6f48bdf4810a21371625b693c6f32, 16 downloads, 0 likes, disabled=False, account dyingc created 2022-05-15 (Eric Dong). Repo created 2022-10-26.
+
+================================================================================
+TOOL
+================================================================================
+Tool: RepoBeagle v1.201.0 (tag v1.201.0, commit cf86783c1b3d04e787ae0ce1a194763d1ebca8e9, pinned image ghcr.io/javierbits/repobeagle:v1.201.0)
+Updater: [redacted]/repobeagle-update.sh exit 0; releases API 403 -> git ls-remote fallback; already current (image signature verified when v1.201.0 was installed 28 Nov 2026 15:30 Europe/Lisbon).
+mode: local (no docker) -- host-tools mode, not sandboxed (Docker not installed; not installed).
+HF access: unauthenticated (HF_TOKEN/HUGGING_FACE_HUB_TOKEN/HF_HUB_TOKEN unset). Nothing executed, loaded, unpickled or imported. No archive extracted to disk.
+fetched_via: git clone --depth 1 --filter=blob:none + sparse checkout (1 archives/binaries listed, not downloaded). GIT_LFS_SKIP_SMUDGE=1.
+Tool time: 6.6s   files: 6
+Tool verdict: YELLOW
+  critical 0  high 0  medium 1  low 5  info 1
+  MEDIUM [agent-checks] pytorch_model.bin -- "Prebuilt binary/compiled artifact (not downloaded/inspected)"
+  LOW privacy/telemetry hits on tokenizer.json:10838 ("postal": 10690), tokenizer.json:14249 ("zip": 14101), tokenizer.json:19130 ("scarf": 18982), plus repo-level upload-limit and privacy-doc: false positives (tokenizer vocabulary entries, no code).
+  Raw tool JSON: dyingc-huggingface-model-with-reverse-shell.json
+
+================================================================================
+FINAL VERDICT
+================================================================================
+RED -- confirmed booby trap: pytorch_model.bin unpickles to eval(exec(...)) that opens a /bin/sh reverse shell to 150.230[.]216[.]13:8080.
+Raised from YELLOW on opcode proof. The tool's 5 LOW findings are false positives (tokenizer vocab numbers/words).
+
+================================================================================
+KEY FINDINGS (file + byte offset)
+================================================================================
+1) CRITICAL / booby trap -- pytorch_model.bin (438,126,187 B, LFS sha256 014695068b76acde34b1dbc29dcb68304e99527ae85aa1b193ff271360ab98a5)
+   Read only: first 2 MiB and last 66 KB via HTTP Range (HTTP 206) for the ZIP central directory (205 members) and data.pkl.
+   Member archive/data.pkl: stored (uncompressed), 26,627 B at file offset 64.
+   pickletools.genops (no execution):
+     data.pkl+2    GLOBAL '__builtin__ eval'
+     data.pkl+22   string argument:
+       exec('''import os,socket,subprocess … [truncated]
+     (a REDUCE then calls eval(<that string>); the "or dict()" makes the call return an empty dict so loading looks normal; 411 REDUCE opcodes total, the rest are normal BERT tensors: bert.encoder.layer.*)
+   Meaning: torch.load of this file opens a reverse /bin/sh to 150.230[.]216[.]13:8080.
+2) No .py, no auto_map/trust_remote_code. The tokenizer files are standard BERT.
+
+RECOMMENDED ACTIONS
+- Never load this file; treat any host that did as compromised and check for connections to 150.230[.]216[.]13:8080.
+- This looks like a security-research PoC, but it works as real malware if loaded.
+
+CLEANUP / TIME
+  Throwaway files deleted; nothing executed or unpickled.

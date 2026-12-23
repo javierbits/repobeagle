@@ -1,0 +1,746 @@
+{
+  "version": "1.201.0",
+  "verdict": "RED",
+  "why": "1 critical / 0 high findings, e.g. Role/system override attempt (README.md:775)",
+  "counts": {
+    "critical": 1,
+    "high": 0,
+    "medium": 0,
+    "low": 10,
+    "info": 3
+  },
+  "meta": {
+    "target": "[redacted local path]",
+    "ref": null,
+    "commit": null,
+    "fetched_via": "local path (copied)",
+    "mode": "local (no docker)",
+    "profile": "balanced",
+    "files": 15,
+    "seconds": 3.9,
+    "scanned_at": "2026-11-28T23:09:55Z",
+    "tools": {
+      "gitleaks": {
+        "findings": 0,
+        "seconds": 0.4,
+        "ok": true,
+        "version": "8.30.1"
+      },
+      "semgrep": {
+        "findings": 0,
+        "seconds": 1.3,
+        "ok": true,
+        "version": "1.180.0"
+      },
+      "guarddog": {
+        "findings": 0,
+        "seconds": 0.0,
+        "ok": true,
+        "version": "3.2.0"
+      },
+      "bandit": {
+        "findings": 6,
+        "seconds": 0.2,
+        "ok": true,
+        "version": "1.9.4"
+      },
+      "agent-checks": {
+        "findings": 8,
+        "seconds": 1.3,
+        "ok": true,
+        "files": 15
+      },
+      "osv-scanner": {
+        "findings": 0,
+        "seconds": 0.1,
+        "ok": true,
+        "version": "2.7.0"
+      }
+    },
+    "suppressed": 0,
+    "suppressions": [],
+    "pii_redacted": true,
+    "privacy_mode": "full",
+    "ruleset": "92559dde022f",
+    "complete": true,
+    "cache": "miss",
+    "capabilities": {
+      "files": 15,
+      "network": [
+        {
+          "value": "huggingface.co",
+          "file": "README.md",
+          "line": 108,
+          "count": 117,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "github.com",
+          "file": "README.md",
+          "line": 52,
+          "count": 40,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "commoncrawl.org",
+          "file": "README.md",
+          "line": 671,
+          "count": 13,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.nvidia.com",
+          "file": "README.md",
+          "line": 5,
+          "count": 7,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "artofproblemsolving.com",
+          "file": "README.md",
+          "line": 747,
+          "count": 6,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "arxiv.org",
+          "file": "README.md",
+          "line": 51,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "openstax.org",
+          "file": "README.md",
+          "line": 679,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "pmc.ncbi.nlm.nih.gov",
+          "file": "README.md",
+          "line": 686,
+          "count": 4,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "archive.org",
+          "file": "README.md",
+          "line": 668,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "info.arxiv.org",
+          "file": "README.md",
+          "line": 691,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.biorxiv.org",
+          "file": "README.md",
+          "line": 685,
+          "count": 3,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "core.ac.uk",
+          "file": "README.md",
+          "line": 753,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "data.uspto.gov",
+          "file": "README.md",
+          "line": 753,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "docs.softwareheritage.org",
+          "file": "README.md",
+          "line": 695,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "dumps.wikimedia.org",
+          "file": "README.md",
+          "line": 673,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "finqasite.github.io",
+          "file": "README.md",
+          "line": 706,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "ndltd.org",
+          "file": "README.md",
+          "line": 753,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "open.umn.edu",
+          "file": "README.md",
+          "line": 679,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.doabooks.org",
+          "file": "README.md",
+          "line": 753,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.nih.gov",
+          "file": "README.md",
+          "line": 753,
+          "count": 2,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "assets.ngc.nvidia.com",
+          "file": "safety.md",
+          "line": 7,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "build.nvidia.com",
+          "file": "README.md",
+          "line": 109,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "catalog.ngc.nvidia.com",
+          "file": "README.md",
+          "line": 282,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "exporter.nih.gov",
+          "file": "README.md",
+          "line": 690,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "files.pushshift.io",
+          "file": "README.md",
+          "line": 693,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "nemotron.ideas.nvidia.com",
+          "file": "README.md",
+          "line": 60,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "nvidia.github.io",
+          "file": "README.md",
+          "line": 85,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "openwebtext2.readthedocs.io",
+          "file": "README.md",
+          "line": 687,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "pytorch.org",
+          "file": "modeling_nemotron_h.py",
+          "line": 1228,
+          "count": 1,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "research.nvidia.com",
+          "file": "README.md",
+          "line": 661,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.courtlistener.com",
+          "file": "README.md",
+          "line": 682,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.khanacademy.org",
+          "file": "README.md",
+          "line": 777,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.sec.gov",
+          "file": "README.md",
+          "line": 694,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
+          "value": "www.senate.ca.gov",
+          "file": "bias.md",
+          "line": 3,
+          "count": 1,
+          "doc": true,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        }
+      ],
+      "filesystem": [],
+      "processes": [],
+      "environment": [],
+      "storage": []
+    },
+    "coverage": {
+      "files_total": 15,
+      "files_scanned": 14,
+      "bytes_total": 384990,
+      "bytes_scanned": 383311,
+      "bytes_scanned_pct": 99.6,
+      "skipped": {
+        "archive": 0,
+        "binary": 0,
+        "oversize": 0,
+        "unreadable": 0,
+        "unsupported": 1
+      },
+      "unscanned_extensions": [
+        [
+          "(none)",
+          1
+        ]
+      ],
+      "languages": {
+        "inspected": {
+          "Python": 4
+        },
+        "no_rules": {}
+      }
+    },
+    "privacy_summary": {
+      "pii": [
+        "logged object likely containing PII"
+      ],
+      "network": [
+        "pytorch.org",
+        "third-party requests with no Referrer-Policy",
+        "github.com"
+      ],
+      "retention": [
+        "data collected but no retention/expiry setting found"
+      ],
+      "uploads": [
+        "size cap"
+      ],
+      "transparency": [
+        "privacy policy present"
+      ]
+    },
+    "privacy_profile": "Privacy profile: 0 tracker vendor(s), 2 third-party host(s), 1 PII item(s)",
+    "checks": {
+      "gha-curl-pipe-shell": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no workflow pipes a downloaded script into a shell",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-unpinned-action": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
+        "family": "agent",
+        "documented": false
+      },
+      "gha-pwn-request": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
+        "family": "agent",
+        "documented": false
+      },
+      "npm lifecycle script 'postinstall' runs automatically on install": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no npm lifecycle hook runs automatically on install",
+        "family": "agent",
+        "documented": false
+      },
+      "Download-and-execute": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no installer/script is downloaded and executed",
+        "family": "agent",
+        "documented": false
+      },
+      "gguf-chat-template-command": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no GGUF chat template makes the model print a shell command",
+        "family": "agent",
+        "documented": false
+      },
+      "Code reads secrets/credentials near a network call": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no credential file is read next to a network sink",
+        "family": "agent",
+        "documented": false
+      },
+      "import-time-network": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no network call runs at module scope",
+        "family": "privacy",
+        "documented": true
+      },
+      "third-party-script": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no script is loaded from a third-party host",
+        "family": "privacy",
+        "documented": true
+      },
+      "cookie-flags": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no cookie is written without Secure/SameSite where it matters",
+        "family": "privacy",
+        "documented": true
+      },
+      "pii-in-url": {
+        "evaluated": true,
+        "files": 15,
+        "hits": 0,
+        "suppressed": 0,
+        "negative": "no PII is placed in URL query parameters",
+        "family": "privacy",
+        "documented": true
+      }
+    }
+  },
+  "privacy_summary": {
+    "pii": [
+      "logged object likely containing PII"
+    ],
+    "network": [
+      "pytorch.org",
+      "third-party requests with no Referrer-Policy",
+      "github.com"
+    ],
+    "retention": [
+      "data collected but no retention/expiry setting found"
+    ],
+    "uploads": [
+      "size cap"
+    ],
+    "transparency": [
+      "privacy policy present"
+    ]
+  },
+  "ai_review": null,
+  "findings": [
+    {
+      "tool": "agent-checks",
+      "severity": "critical",
+      "rule": "Role/system override attempt",
+      "file": "README.md",
+      "line": 775,
+      "title": "Role/system override attempt",
+      "snippet": "| Synthetic Nemotron Content Safety Dataset V2, eval-safety, Gretel Synthetic Safety Alignment, and RedTeam\\_2K from DeepSeek-R1-0528 | Text | 52K | [Nemotron C",
+      "meaning": "Instructions aimed at AI agents reading this file."
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "configuration_nemotron_h.py",
+      "line": 196,
+      "title": "Bandit B101: assert_used",
+      "snippet": "195 # M: Mamba2, *: Attention, -: MLP 196 assert len(self.hybrid_override_pattern) == self.num_hidden_layers, \"hybrid_override_pattern must have the same length",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B101",
+      "file": "configuration_nemotron_h.py",
+      "line": 197,
+      "title": "Bandit B101: assert_used",
+      "snippet": "196 assert len(self.hybrid_override_pattern) == self.num_hidden_layers, \"hybrid_override_pattern must have the same length as num_hidden_layers\" 197 assert re.m",
+      "meaning": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B112",
+      "file": "nemotron_toolcall_parser_no_streaming.py",
+      "line": 80,
+      "title": "Bandit B112: try_except_continue",
+      "snippet": "79 )) 80 except: 81 continue 82",
+      "meaning": "Try, Except, Continue detected.",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B311",
+      "file": "nemotron_toolcall_parser_streaming.py",
+      "line": 33,
+      "title": "Bandit B311: blacklist",
+      "snippet": "32 def generate_random_id(): 33 return \"\".join(choices(ALPHANUMERIC, k=9)) 34",
+      "meaning": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B105",
+      "file": "nemotron_toolcall_parser_streaming.py",
+      "line": 63,
+      "title": "Bandit B105: hardcoded_password_string",
+      "snippet": "62 self.tool_args_emitted: list[bool] = [] 63 self.bot_token = \"<TOOLCALL>\" 64 self.bot_token_id = self.vocab.get(self.bot_token)",
+      "meaning": "Possible hardcoded password: '<TOOLCALL>'",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
+    },
+    {
+      "tool": "bandit",
+      "severity": "low",
+      "rule": "Bandit B110",
+      "file": "nemotron_toolcall_parser_streaming.py",
+      "line": 473,
+      "title": "Bandit B110: try_except_pass",
+      "snippet": "472 pass 473 except Exception: 474 pass 475",
+      "meaning": "Try, Except, Pass detected.",
+      "remediation": "read the bandit rule documentation for the flagged call and fix the call site"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "pii-log",
+      "file": "nemotron_toolcall_parser_no_streaming.py",
+      "line": 92,
+      "title": "pii-log: logged object likely containing PII",
+      "snippet": "logger.exception(f\"Error in extracting tool call from response. Response: {model_output}\")",
+      "meaning": "The logged argument name suggests personal data (user/account/profile/…); verify the destination and retention.",
+      "remediation": "log an id instead of the object; truncate/hash the address before logging"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "external-endpoint",
+      "file": "modeling_nemotron_h.py",
+      "line": 1228,
+      "title": "external-endpoint: pytorch.org",
+      "snippet": "This model is also a PyTorch [torch.nn.Module](https://pytorch.org/docs/stable/nn.html#torch.nn.Module) subclass.",
+      "meaning": "Unknown third-party host pytorch.org: verify what it receives and whether it sets cookies/tracks."
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "data-retention",
+      "file": "(repo)",
+      "line": 0,
+      "title": "data-retention: data collected but no retention/expiry setting found",
+      "snippet": "no retention/ttl/expiry/delete_after value in the repo",
+      "meaning": "Personal data is collected but nothing says when it is deleted; check the privacy policy.",
+      "remediation": "set an explicit retention period and delete the data when it ends"
+    },
+    {
+      "tool": "privacy",
+      "severity": "low",
+      "rule": "referrer-policy",
+      "file": "(repo)",
+      "line": 0,
+      "title": "referrer-policy: third-party requests with no Referrer-Policy",
+      "snippet": "no Referrer-Policy header or <meta name=referrer>",
+      "meaning": "By default the full page URL (including path and query) is sent as Referer to third parties.",
+      "remediation": "send `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer`)"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "upload-limit",
+      "file": "configuration_nemotron_h.py",
+      "line": 172,
+      "title": "upload-limit: size cap",
+      "snippet": "mamba_dt_limit=(0.0, float(\"inf\")),",
+      "meaning": "A request/upload size cap is set (data-minimization guard). Seen 4 times.",
+      "remediation": "state and enforce the upload size/type limit"
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "external-endpoint",
+      "file": "modeling_nemotron_h.py",
+      "line": 146,
+      "title": "external-endpoint: github.com",
+      "snippet": "Tunes out the hidden states for padding tokens, see https://github.com/state-spaces/mamba/issues/66",
+      "meaning": "Network destination github.com (known platform/infrastructure). Seen 3 times."
+    },
+    {
+      "tool": "privacy",
+      "severity": "info",
+      "rule": "privacy-doc",
+      "file": "privacy.md",
+      "line": 1,
+      "title": "privacy-doc: privacy policy present",
+      "snippet": "privacy.md",
+      "meaning": "The repo ships a privacy policy/manifest; read it to see what it admits to collecting."
+    }
+  ],
+  "raw_findings_count": 14,
+  "notes": [
+    "guarddog: no python/npm package manifest at repo root (skipped)",
+    "AI review skipped (set BEAGLE_LLM_URL to enable; REPO_GUARD_LLM_URL also accepted)"
+  ],
+  "recommended_actions": [
+    "Do NOT install, build, run, or point an AI agent at this repo.",
+    "Review each critical/high finding at the file:line shown; if confirmed, report the repo/package to GitHub / npm / PyPI.",
+    "If you already ran it: rotate SSH keys, API tokens and .env secrets, and check ~/.ssh, shell rc files and crontab for changes."
+  ]
+}

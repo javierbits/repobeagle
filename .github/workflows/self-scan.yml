@@ -1,0 +1,39 @@
+# Main uses the latest published toolchain. A release commit can land before
+# its tag exists. The tag scan runs in image.yml after the new image passes.
+name: repobeagle
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  toolchain:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - id: release
+        name: Resolve the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+  scan:
+    needs: toolchain
+    permissions:
+      contents: write
+      statuses: write
+      id-token: write
+      security-events: write
+    uses: ./.github/workflows/scan.yml  # zizmor: ignore[self-repository]
+    with:
+      profile: balanced
+      fail-on-red: false
+      privacy-only: false
+      badge-branch: "repobeagle"
+      set-status: true
+      tools-ref: ${{ needs.toolchain.outputs.tag }}
