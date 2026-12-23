@@ -457,7 +457,7 @@ CAP_NET = re.compile(r"https?://([A-Za-z0-9._-]+\.[A-Za-z]{2,})")
 
 
 CAP_PROC = re.compile(
-    r"(?i)(subprocess\.(?:run|Popen|call|check_output|check_call)|os\.(?:system|popen)|\bchild_process\b|\.execFile\(|\bexec\s*\(|Runtime\.getRuntime\(\)\.exec|Command::new)"
+    r"(?i)(subprocess\.(?:run|Popen|call|check_output|check_call)|os\.(?:system|popen|execute)|\bchild_process\b|\.execFile\(|\bexec\s*\(|Runtime\.getRuntime\(\)\.exec|Command::new|\bio\.popen\s*\()"
 )
 
 
@@ -465,7 +465,7 @@ CAP_STORE = re.compile(r"(?i)(localStorage|sessionStorage|document\.cookie|index
 
 
 CAP_ENV = re.compile(
-    r"(?i)(?:os\.environ(?:\.get)?\s*[\[(]\s*['\"]([A-Z0-9_]{2,})|process\.env\.([A-Za-z0-9_]+)|env::var\(\s*\"([A-Za-z0-9_]+)\")"
+    r"(?i)(?:os\.environ(?:\.get)?\s*[\[(]\s*['\"]([A-Z0-9_]{2,})|process\.env\.([A-Za-z0-9_]+)|env::var\(\s*\"([A-Za-z0-9_]+)\"|os\.getenv\s*\(\s*['\"]([A-Z0-9_]{2,}))"
 )
 
 
@@ -595,8 +595,57 @@ def scan_capabilities(root, trace=None):
 COVERAGE_EXTS = (
     CODE_EXT
     | DOC_EXT
-    | {".json", ".yml", ".yaml", ".toml", ".xml", ".plist", ".cfg", ".ini", ".conf", ".env", ".tf"}
+    | {
+        ".json",
+        ".yml",
+        ".yaml",
+        ".toml",
+        ".xml",
+        ".plist",
+        ".cfg",
+        ".ini",
+        ".conf",
+        ".env",
+        ".tf",
+        ".css",
+    }
 )
+
+# Binary media (images, audio/video, fonts, PDFs) is never source text: it is reported
+# as a skipped binary and excluded from the source-byte denominator, so a repository
+# with screenshots does not look uninspected.
+MEDIA_EXT = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".bmp",
+    ".ico",
+    ".tif",
+    ".tiff",
+    ".avif",
+    ".heic",
+    ".mp4",
+    ".m4v",
+    ".mov",
+    ".webm",
+    ".mkv",
+    ".avi",
+    ".wmv",
+    ".mp3",
+    ".wav",
+    ".ogg",
+    ".flac",
+    ".aac",
+    ".m4a",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".otf",
+    ".eot",
+    ".pdf",
+}
 
 
 # Languages we can name but may not read. An extension in this map that is not in
@@ -621,6 +670,7 @@ LANG_BY_EXT = {
     ".cs": "C#",
     ".swift": "Swift",
     ".lua": "Lua",
+    ".luau": "Lua",
     ".pl": "Perl",
     ".sh": "Shell",
     ".bash": "Shell",
@@ -628,6 +678,7 @@ LANG_BY_EXT = {
     ".ps1": "PowerShell",
     ".bat": "Batch",
     ".cmd": "Batch",
+    ".css": "CSS",
     ".c": "C",
     ".h": "C/C++ header",
     ".cc": "C++",
@@ -698,7 +749,6 @@ def scan_coverage(root):
             reasons["unreadable"] += 1
             dims["manifest"]["failed"] += 1
             continue
-        bytes_total += size
         ext = p.suffix.lower()
         lang = LANG_BY_EXT.get(ext)
         if ext in ARCHIVE_EXT:
@@ -709,7 +759,7 @@ def scan_coverage(root):
             if lang:
                 languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
             continue
-        if ext in BINARY_EXT:
+        if ext in BINARY_EXT or ext in MEDIA_EXT:
             reasons["binary"] += 1
             dims["manifest"]["inspected"] += 1
             if lang:
@@ -725,6 +775,7 @@ def scan_coverage(root):
             if lang:
                 languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
             continue
+        bytes_total += size
         if ext not in COVERAGE_EXTS:
             reasons["unsupported"] += 1
             dims["manifest"]["inspected"] += 1

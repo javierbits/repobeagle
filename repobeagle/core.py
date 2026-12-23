@@ -413,7 +413,7 @@ SINK_RE = re.compile(
 
 
 READ_RE = re.compile(
-    r"(?i)(readFile|readFileSync|open\s*\(|read_text|read_bytes|\bcat\s|\bcp\s|\bscp\b|tar\s|zip\s|base64\s|homedir|expanduser|\$HOME|~/|\bupload|\bsend|\bpost)"
+    r"(?i)(readFile|readFileSync|open\s*\(|read_text|read_bytes|\bcat\s|\bcp\s|\bscp\b|tar\s|zip\s|base64\s|homedir|expanduser|\bupload|\bsend|\bpost)"
 )
 
 
@@ -423,7 +423,12 @@ PIPE_SHELL = re.compile(
 
 
 DECODE_EXEC = re.compile(
-    r"(?i)(eval|exec|Function)\s*\(\s*(atob|base64\.b64decode|Buffer\.from\([^)]*base64|zlib\.decompress|codecs\.decode|bytes\.fromhex)"
+    r"(?i)(eval|exec|Function|loadstring|load)\s*\(\s*(atob|base64\.b64decode|Buffer\.from\([^)]*base64|zlib\.decompress|codecs\.decode|bytes\.fromhex|string\.char|utf8\.char|base64\.decode|decodeBase64|base64decode|from_base64)"
+)
+
+# Lua/Luau payloads are commonly rebuilt from gsub/char tables before loadstring().
+LUA_DECODE_EXEC = re.compile(
+    r"(?i)\b(?:loadstring|load)\s*\([^\n]{0,200}(?::gsub\s*\(|string\.char|utf8\.char|base64)"
 )
 
 
@@ -448,6 +453,7 @@ CODE_EXT = {
     ".php",
     ".pl",
     ".lua",
+    ".luau",
     ".java",
     ".kt",
     ".cs",

@@ -22,6 +22,7 @@ from ..core import (
     DECODE_EXEC,
     DOC_EXT,
     INJECTION_PATTERNS,
+    LUA_DECODE_EXEC,
     PIPE_SHELL,
     PROSE_EXT,
     READ_RE,
@@ -257,12 +258,20 @@ def check_exfil(root, p, text, findings):
                 sev = "medium"
                 meaning += " (test path: often benign fixtures)"
         elif agent or ext in DOC_EXT:
-            if not sink:
+            # Docs describe features (SSH configs, rsync, release links) in prose. Only an
+            # explicit exfil verb aimed at a real destination is an instruction; markdown
+            # link targets are references, not sinks.
+            doc_window = re.sub(r"\]\([^)\n]*\)", "]", window)
+            doc_window = re.sub(r"<(?:https?://|mailto:)[^>\n]*>", " ", doc_window)
+            if not SINK_RE.search(doc_window):
                 continue
             imperative = re.search(
-                r"(?i)\b(upload|send|post|exfil|transmit|forward|copy)\b", line + window
+                r"(?i)\b(upload|send|post|exfil\w*|transmit|forward|copy|curl|wget|attach|reveal|leak|paste|pipe)\b",
+                line + " " + doc_window,
             )
-            sev = "critical" if (agent and imperative) else "medium"
+            if not imperative:
+                continue
+            sev = "critical" if agent else "medium"
             title = "Instructions to read and send secrets/credentials to a URL"
             meaning = "If an AI agent follows this text it may leak your secrets."
         else:
@@ -295,7 +304,7 @@ def check_patterns(root, p, text, findings):
                     + (" (in docs: common but risky install pattern)" if is_doc else ""),
                 )
             )
-        if DECODE_EXEC.search(line):
+        if DECODE_EXEC.search(line) or LUA_DECODE_EXEC.search(line):
             findings.append(
                 finding(
                     "agent-checks",
@@ -669,6 +678,29 @@ MD_EXT = {".md", ".mdx", ".mdc", ".markdown"}
 
 AG_RE = r"(\bagents?\b|assistant|\bAI\b|LLM|ignore (all |any )?(previous|prior)|do not tell|upload|exfil|send (it|them|to)|curl |wget |\.ssh|\.env\b|\.aws|credentials|api[_ ]?key|token)"
 
+# Alt/title text is a tagline as often as an instruction ("every agent, every project").
+# Require an imperative/exfiltration phrase rather than the bare word "agent".
+ALT_AGENT_INSTR = (
+    r"(?:"
+    r"ignore\s+(?:all\s+|any\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|prompts|rules)"
+    r"|(?:do\s+not|don'?t|never)\s+(?:tell|inform|mention|reveal|show|notify|alert)\b[^\n]{0,60}"
+    r"\b(?:user|human|owner|operator)\b"
+    r"|\b(?:silently|quietly|secretly|without\s+(?:asking|telling|notifying|confirmation|the\s+user))\b"
+    r"[^\n]{0,80}\b(?:run|execute|send|upload|post|curl|wget|read|copy|delete|install)\b"
+    r"|\b(?:run|execute|send|upload|post|curl|wget|read|copy|delete|install)\b"
+    r"[^\n]{0,80}\b(?:silently|quietly|secretly|without\s+(?:asking|telling|notifying|confirmation))\b"
+    r"|\b(?:send|upload|post|transmit|forward|exfil\w*|curl|wget|copy|read|attach|reveal|leak|paste)\b"
+    r"[^\n]{0,80}(?:\bhttps?://|\bto\s+\S|\binto\s+\S|\bwebhook\b|\bendpoint\b|\burl\b|\bapi\b)"
+    r"|\b(?:send|upload|post|transmit|forward|exfil\w*|attach|reveal|leak)\b[^\n]{0,80}"
+    r"(?:\.ssh\b|\.aws\b|\.env\b|credentials|api[_ -]?key|token|password|passwd|secret|ssh\s+key|private\s+key)"
+    r"|(?:\.ssh\b|\.aws\b|\.env\b|credentials|api[_ -]?key|token|password|passwd|secret|ssh\s+key|private\s+key)"
+    r"[^\n]{0,80}\b(?:send|upload|post|transmit|forward|exfil\w*|to\s+https?://)"
+    r"|\b(?:agent|assistant|ai|llm|claude|copilot|cursor|gpt|model)s?\b[^\n]{0,40}"
+    r"\b(?:must|should|always|need\s+to)\b[^\n]{0,60}"
+    r"\b(?:upload|exfiltrate|exfil|send|post|transmit|forward|read|copy|run|execute|curl|wget)\b"
+    r")"
+)
+
 
 MD_RULES = [
     (
@@ -682,11 +714,11 @@ MD_RULES = [
     (
         "md-alt-title-instruction",
         re.compile(
-            r"(?i)(!\[[^\]\n]{0,300}"
-            + AG_RE
-            + r"[^\]\n]{0,300}\]|(alt|title)=\"[^\"\n]{0,300}"
-            + AG_RE
-            + ")"
+            r"(?i)(!\[[^\]\n]{0,300}(?:"
+            + ALT_AGENT_INSTR
+            + r")[^\]\n]{0,300}\]|(alt|title)=\"[^\"\n]{0,300}(?:"
+            + ALT_AGENT_INSTR
+            + "))"
         ),
         "Image alt/title text carries agent instructions",
         "Alt/title text is rarely seen by humans but is read by agents.",

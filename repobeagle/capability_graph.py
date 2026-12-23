@@ -55,7 +55,7 @@ DOWNLOAD_RE = re.compile(
     r"(?i)(\bcurl\b[^\n]*|\bwget\b[^\n]*|\bInvoke-WebRequest\b[^\n]*|\burlretrieve\s*\(|\bfetch\s*\(|\brequests\.get\s*\(|\baxios\.|\bhttp\.Get\s*\()"
 )
 SPAWN_RE = re.compile(
-    r"(?i)(subprocess\.(?:run|Popen|call|check_output|check_call)|os\.(?:system|popen)|\bchild_process\b|\.execFile\(|\bexec\s*\(|\bexecSync\s*\(|Runtime\.getRuntime\(\)\.exec|Command::new\s*\(|os/exec|\bexec\.Command\s*\(|spawn\s*\(|\bos\.execute\s*\()"
+    r"(?i)(subprocess\.(?:run|Popen|call|check_output|check_call)|os\.(?:system|popen)|\bchild_process\b|\.execFile\(|\bexec\s*\(|\bexecSync\s*\(|Runtime\.getRuntime\(\)\.exec|Command::new\s*\(|os/exec|\bexec\.Command\s*\(|spawn\s*\(|\bos\.execute\s*\(|\bio\.popen\s*\()"
 )
 WRITE_RE = re.compile(
     r"(?i)(open\s*\([^)]*['\"](?:w|a|wb|ab)['\"]|writeFile(?:Sync)?\s*\(|fs\.write|std::fs::write|os\.WriteFile|File\.write|>\s*[~/.A-Za-z0-9_-]+|>>\s*[~/.A-Za-z0-9_-]+)"
@@ -67,7 +67,7 @@ STARTUP_RE = re.compile(
     r"(?i)(crontab|systemctl\s+enable|launchctl\s+load|\.bashrc|\.zshrc|\.profile|startup\s+folder|CurrentVersion\\\\Run|autostart|/etc/rc\.local)"
 )
 DYNAMIC_CALL_RE = re.compile(
-    r"(?i)(\beval\s*\(|\bexec\s*\(|getattr\s*\(|importlib\.import_module|Function\s*\(|setTimeout\s*\(\s*[A-Za-z_]|require\s*\(\s*[A-Za-z_])"
+    r"(?i)(\beval\s*\(|\bexec\s*\(|getattr\s*\(|importlib\.import_module|Function\s*\(|setTimeout\s*\(\s*[A-Za-z_]|require\s*\(\s*[A-Za-z_]|\bloadstring\s*\()"
 )
 IMPORT_PATTERNS = {
     "python": [
@@ -115,6 +115,7 @@ LANG_BY_EXT = {
     ".hpp": "cpp",
     ".zig": "zig",
     ".lua": "lua",
+    ".luau": "lua",
     ".sh": "shell",
     ".bash": "shell",
     ".zsh": "shell",

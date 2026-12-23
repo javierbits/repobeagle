@@ -4962,7 +4962,7 @@
         "unavailable": 0
       },
       "semgrep": {
-        "applicable": 16,
+        "applicable": 17,
         "completed": 0,
         "documented": false,
         "evaluated": false,
@@ -4975,13 +4975,13 @@
         "ok": false,
         "partial": 0,
         "reasons": {
-          "tool not installed": 16
+          "tool not installed": 17
         },
         "skipped": 0,
         "status": "unavailable",
         "suppressed": 0,
         "timed_out": 0,
-        "unavailable": 16
+        "unavailable": 17
       },
       "third-party-script": {
         "applicable": 23,
@@ -5007,8 +5007,8 @@
     "commit": null,
     "complete": true,
     "coverage": {
-      "bytes_scanned": 10200,
-      "bytes_scanned_pct": 84.2,
+      "bytes_scanned": 10383,
+      "bytes_scanned_pct": 85.7,
       "bytes_total": 12119,
       "deferred": 0,
       "dimensions": {
@@ -5048,18 +5048,19 @@
           "skipped": 0
         },
         "text": {
-          "eligible": 16,
+          "eligible": 17,
           "failed": 0,
-          "inspected": 16,
+          "inspected": 17,
           "partial": 0,
           "skipped": 0
         }
       },
       "excluded": 0,
-      "files_scanned": 16,
+      "files_scanned": 17,
       "files_total": 23,
       "languages": {
         "inspected": {
+          "CSS": 1,
           "JavaScript": 3,
           "Python": 1,
           "Rust": 1,
@@ -5074,7 +5075,7 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 7
+        "unsupported": 6
       },
       "unscanned_extensions": [
         [
@@ -5083,10 +5084,6 @@
         ],
         [
           "(none)",
-          1
-        ],
-        [
-          ".css",
           1
         ],
         [
@@ -5274,22 +5271,22 @@
         },
         "semgrep": {
           "completed": 0,
-          "eligible": 16,
+          "eligible": 17,
           "failed": 0,
           "files": 0,
           "hits": 0,
-          "items": 16,
+          "items": 17,
           "not_applicable": 0,
           "partial": 0,
           "reasons": {
-            "tool not installed": 16
+            "tool not installed": 17
           },
           "skipped": 0,
           "started": 0,
           "status": "unavailable",
           "suppressed": 0,
           "timed_out": 0,
-          "unavailable": 16
+          "unavailable": 17
         },
         "third-party-script": {
           "completed": 23,
@@ -6513,6 +6510,12 @@
         },
         {
           "check": "semgrep",
+          "item_id": "web/style.css",
+          "reason": "tool not installed",
+          "state": "unavailable"
+        },
+        {
+          "check": "semgrep",
           "item_id": "web/widget.tsx",
           "reason": "tool not installed",
           "state": "unavailable"
@@ -6981,7 +6984,7 @@
           "skipped": 0
         },
         "bytes_eligible": 12119,
-        "bytes_inspected": 10200,
+        "bytes_inspected": 10383,
         "dependency": {
           "eligible": 0,
           "failed": 0,
@@ -7013,16 +7016,16 @@
         },
         "ranges": [
           {
-            "end": 10200,
+            "end": 10383,
             "start": 0
           }
         ],
         "schema": "coverage",
         "schema_version": 1,
         "text": {
-          "eligible": 16,
+          "eligible": 17,
           "failed": 0,
-          "inspected": 16,
+          "inspected": 17,
           "partial": 0,
           "skipped": 0
         },

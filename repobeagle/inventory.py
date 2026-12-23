@@ -85,6 +85,7 @@ EXT_FORMATS: dict[str, str] = {
     ".cpp": "cpp",
     ".zig": "zig",
     ".lua": "lua",
+    ".luau": "lua",
     ".java": "java",
     ".class": "java-class",
     ".jar": "jar",
@@ -148,6 +149,7 @@ INTERPRETERS: dict[str, str] = {
     ".php": "php",
     ".pl": "perl",
     ".lua": "lua",
+    ".luau": "lua",
     ".ps1": "powershell",
 }
 

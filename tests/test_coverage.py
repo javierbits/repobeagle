@@ -94,11 +94,12 @@ check(
 report, _ = scan("tests/fixtures/control-binary-only")
 cov = report["meta"]["coverage"]
 check(
-    "binary-only repository inspects nothing",
+    "binary-only repository has no source bytes to inspect",
     cov["skipped"]["binary"] == 1
     and cov["files_scanned"] == 0
     and cov["bytes_scanned"] == 0
-    and cov["bytes_scanned_pct"] == 0.0,
+    and cov["bytes_total"] == 0
+    and cov["bytes_scanned_pct"] == 100.0,
 )
 
 # oversize-only repository
@@ -132,6 +133,25 @@ with tempfile.TemporaryDirectory() as td:
         and "no language rules for:" in printed.stdout
         and "Elixir (1)" in printed.stdout
         and "unsupported extension(s)" in printed.stdout,
+    )
+
+# Luau is Lua, CSS is inspectable text, and binary media never dilutes source coverage
+with tempfile.TemporaryDirectory() as td:
+    tree(td, {"app.py": "x = 1\n", "panel.luau": "local y = 2\n", "style.css": "body{}\n"})
+    (Path(td) / "shot.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 64)
+    report, _ = scan(td)
+    cov = report["meta"]["coverage"]
+    check(
+        "Luau and CSS are inspected and named",
+        cov["languages"]["inspected"].get("Lua") == 1
+        and cov["languages"]["inspected"].get("CSS") == 1
+        and cov["files_scanned"] == 3,
+    )
+    check(
+        "binary media is skipped and excluded from the source-byte denominator",
+        cov["skipped"]["binary"] == 1
+        and cov["bytes_total"] == len("x = 1\n") + len("local y = 2\n") + len("body{}\n")
+        and cov["bytes_scanned_pct"] == 100.0,
     )
 
 # threshold semantics: under 60% only counts with at least 20 files
