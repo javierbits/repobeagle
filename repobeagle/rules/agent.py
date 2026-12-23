@@ -273,8 +273,8 @@ def _contains_var(text, var):
 def _secret_sources(no_comment_lines, code_lines):
     """Locate credential reads and the local variables they flow into (bounded ±2 lines)."""
     n = min(len(no_comment_lines), len(code_lines))
-    pending = {}
-    direct = set()
+    pending: dict[int, list[tuple[int, str]]] = {}
+    direct: set[int] = set()
     for i in range(1, n + 1):
         nc = no_comment_lines[i - 1]
         code = code_lines[i - 1]
@@ -306,7 +306,7 @@ def _secret_flow_lines(no_comment_lines, code_lines):
     """Bounded local flow: credential source -> assignments -> network/exec/write sink."""
     pending, flows = _secret_sources(no_comment_lines, code_lines)
     n = min(len(no_comment_lines), len(code_lines))
-    var_sources = {}
+    var_sources: dict[str, set[int]] = {}
     for idx in range(1, n + 1):
         for var in list(var_sources):
             kept = {s for s in var_sources[var] if idx - s <= _MAX_FLOW_LINES}

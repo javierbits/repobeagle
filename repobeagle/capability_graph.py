@@ -305,7 +305,7 @@ class CapabilityGraph:
         Reachability is checked before the ``max_paths`` cut so noisy sorted targets cannot
         hide reachable ones.
         """
-        out = []
+        out: list[dict[str, Any]] = []
         seen: set[tuple[str, str]] = set()
         edges = sorted(
             (e for e in self.edges if e.type == capability_type),
