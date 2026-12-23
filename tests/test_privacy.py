@@ -362,16 +362,19 @@ with tempfile.TemporaryDirectory() as td:
     rb.check_exfil(Path(td), doc, doc.read_text(), md)
     check("documented exfiltration instruction is still flagged", bool(md))
     dec = []
-    rb.check_patterns(Path(td), lua, 'loadstring(base64.decode(payload))\n', dec)
+    rb.check_patterns(Path(td), lua, "loadstring(base64.decode(payload))\n", dec)
     check("Lua decoded loadstring is flagged", any(f["severity"] == "high" for f in dec))
 
 with tempfile.TemporaryDirectory() as td:
     ci = Path(td) / "ci.yml"
-    ci.write_text("run: printf '%s  %s\\n' \"$SHA\" \"$DIR/luau.zip\" | sha256sum --check\n")
+    ci.write_text('run: printf \'%s  %s\\n\' "$SHA" "$DIR/luau.zip" | sha256sum --check\n')
     ws = Path(td) / "workspaces.luau"
     ws.write_text('form(s, "save-remove", checkout, nil); w.dialog.info = info\n')
     fs, _ = rb.run_agent_checks(Path(td))
-    check("pii-log ignores .zip filenames and dialog.info", not any(f["rule"] == "pii-log" for f in fs))
+    check(
+        "pii-log ignores .zip filenames and dialog.info",
+        not any(f["rule"] == "pii-log" for f in fs),
+    )
 
 check("semver ordering", rb._parse_ver("v1.152.0") > rb._parse_ver("v1.3.0"))
 check("semver reject", rb._parse_ver("stable") is None)
