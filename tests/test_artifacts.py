@@ -348,4 +348,70 @@ with tempfile.TemporaryDirectory() as td:
     ra = art.inspect_artifact(jar)
     check("artifact registry dispatches JAR adapter", ra.get("format") == "jar" and ra.get("ok"))
 
+    # Wheel RECORD: CSV quoting, non-sha256 digests, completeness fields
+    payload = b"print('x')\n"
+    d384 = base64.urlsafe_b64encode(hashlib.sha384(payload).digest()).rstrip(b"=").decode()
+    quoted = make_zip(
+        td / "quoted-1.0-py3-none-any.whl",
+        {
+            "pkg/a,b.py": payload,
+            "pkg/unlisted.py": b"x = 1\n",
+            "quoted-1.0.dist-info/METADATA": "Name: quoted\nVersion: 1.0\n",
+            "quoted-1.0.dist-info/RECORD": f'"pkg/a,b.py",sha384={d384},{len(payload)}\n',
+        },
+    )
+    rq = art.inspect_wheel(quoted)
+    check(
+        "wheel RECORD handles quoted commas and sha384",
+        rq["ok"] and not rq["record_mismatches"] and "pkg/unlisted.py" in rq["record_unlisted"],
+        rq,
+    )
+
+    # npm manifest: string bin, nested manifest ignored, duplicates and oversize reported
+    nested = make_tar_gz(
+        td / "nested.tgz",
+        {
+            "package/package.json": json.dumps(
+                {
+                    "name": "ok",
+                    "version": "1.0.0",
+                    "bin": "cli.js",
+                    "scripts": {"postinstall": "node x.js"},
+                }
+            ).encode(),
+            "package/nested/package.json": json.dumps(
+                {"name": "nested", "scripts": {"postinstall": "node y.js"}}
+            ).encode(),
+        },
+    )
+    rn = art.inspect_npm_tarball(nested)
+    check(
+        "npm string bin normalized and nested manifest ignored",
+        rn["ok"] and rn["bins"] == {"ok": "cli.js"} and rn["lifecycle_hooks"] == ["postinstall"],
+        rn,
+    )
+    dup = make_tar_gz(
+        td / "dup.tgz",
+        {
+            "package/package.json": json.dumps({"name": "a", "version": "1.0.0"}).encode(),
+            "package.json": json.dumps({"name": "b", "version": "2.0.0"}).encode(),
+        },
+    )
+    rd = art.inspect_npm_tarball(dup)
+    check(
+        "duplicate root manifests are reported",
+        any(g["code"] == "package_json_duplicate" for g in rd["gaps"]),
+        rd,
+    )
+    oversized = make_tar_gz(
+        td / "oversized.tgz",
+        {"package/package.json": b"{" + b" " * 2_000_001 + b"}"},
+    )
+    ro = art.inspect_npm_tarball(oversized)
+    check(
+        "oversized package.json is reported",
+        any(g["code"] == "package_json_oversized" for g in ro["gaps"]),
+        ro,
+    )
+
 sys.exit(fail)

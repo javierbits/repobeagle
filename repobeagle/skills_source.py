@@ -122,9 +122,9 @@ def _split_segments(path: str) -> list[str]:
     return decoded
 
 
-def skills_sh_target(value: str) -> tuple[str, str] | None:
-    """Resolve a skills.sh page URL or shorthand to ('github', 'owner/repo') or
-    ('url', well-known skill URL).
+def skills_sh_target(value: str) -> tuple[str, str, str | None] | None:
+    """Resolve a skills.sh page URL or shorthand to ('github', 'owner/repo', selector) or
+    ('url', well-known skill URL, None).
 
     Returns None when the value is not a skills.sh target. Raises SkillsSourceError
     for a skills.sh URL that is not a supported skill or site page.
@@ -196,25 +196,113 @@ def skills_sh_target(value: str) -> tuple[str, str] | None:
             raise SkillsSourceError(f"invalid skills.sh site host {parts[1]!r}")
         if not SKILL_NAME_RE.fullmatch(skill):
             raise SkillsSourceError(f"invalid skills.sh skill name {skill!r}")
-        return "url", f"https://{site_host}/.well-known/agent-skills/{skill}"
+        return "url", f"https://{site_host}/.well-known/agent-skills/{skill}", None
     if first == "p":
         raise SkillsSourceError(
             "skills.sh packs are not supported yet; scan the individual skill source"
         )
     if len(parts) in (2, 3) and first not in SKILLS_SH_RESERVED:
         owner, repo = parts[0], parts[1]
-        if len(parts) == 3 and not SKILL_SEGMENT_RE.fullmatch(parts[2]):
-            raise SkillsSourceError(f"invalid skills.sh skill name {parts[2]!r}")
+        selector = parts[2] if len(parts) == 3 else None
+        if selector is not None and not SKILL_SEGMENT_RE.fullmatch(selector):
+            raise SkillsSourceError(f"invalid skills.sh skill name {selector!r}")
         if (
             GITHUB_OWNER_RE.fullmatch(owner)
             and GITHUB_REPO_RE.fullmatch(repo)
             and repo not in (".", "..")
         ):
-            return "github", f"{owner}/{repo}"
+            return "github", f"{owner}/{repo}", selector
     raise SkillsSourceError(
         f"skills.sh page {value!r} is not a skill or site skill; use "
         "https://skills.sh/<owner>/<repo>[/<skill>] or https://skills.sh/site/<host>/<skill>"
     )
+
+
+_SKILL_SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".tox",
+    "dist",
+    "build",
+    "target",
+    ".mypy_cache",
+}
+
+
+def _frontmatter_name(manifest: Path) -> str | None:
+    try:
+        text = manifest.read_text(encoding="utf-8", errors="replace")[:4096]
+    except OSError:
+        return None
+    if not text.startswith("---"):
+        return None
+    end = text.find("\n---", 3)
+    head = text[3:end] if end != -1 else text[3:]
+    for line in head.splitlines():
+        if line.strip().lower().startswith("name:"):
+            return line.split(":", 1)[1].strip().strip("\"'") or None
+    return None
+
+
+def _skill_dirs(root: Path) -> dict[str, str | None]:
+    found: dict[str, str | None] = {}
+    seen = 0
+    for dp, dns, fns in os.walk(root):
+        dns[:] = [d for d in dns if d not in _SKILL_SKIP_DIRS and not (Path(dp) / d).is_symlink()]
+        seen += 1
+        if seen > 20000:
+            break
+        if "SKILL.md" in fns or "skill.md" in fns:
+            p = Path(dp)
+            rel = "." if p == root else p.relative_to(root).as_posix()
+            manifest = p / ("SKILL.md" if "SKILL.md" in fns else "skill.md")
+            found[rel] = _frontmatter_name(manifest)
+    return found
+
+
+def resolve_skill_scope(root: str | Path, selectors: list[str]) -> dict:
+    """Resolve skill selectors to directories; keeps the verdict repo-wide and tags findings."""
+    root = Path(root)
+    dirs = _skill_dirs(root)
+    out: dict = {
+        "selectors": [str(s) for s in selectors],
+        "resolved": [],
+        "ambiguous": [],
+        "unresolved": [],
+        "skill_dirs": sorted(dirs),
+    }
+    for sel in selectors:
+        raw = str(sel).strip()
+        norm = raw
+        while norm.startswith("./"):
+            norm = norm[2:]
+        norm = norm.strip("/")
+        if not norm or ".." in norm.split("/"):
+            out["unresolved"].append({"selector": raw, "reason": "invalid selector"})
+            continue
+        direct = root / norm
+        if direct.is_dir() and (direct / "SKILL.md").is_file():
+            out["resolved"].append({"selector": raw, "path": norm})
+            continue
+        if direct.is_file() and direct.name.lower() == "skill.md":
+            parent = direct.parent.relative_to(root).as_posix()
+            out["resolved"].append({"selector": raw, "path": "." if parent == "." else parent})
+            continue
+        matches = []
+        for rel, name in dirs.items():
+            base = Path(rel).name if rel != "." else ""
+            if rel == norm or base == norm or (name and name == norm):
+                matches.append(rel)
+        if len(matches) == 1:
+            out["resolved"].append({"selector": raw, "path": matches[0]})
+        elif len(matches) > 1:
+            out["ambiguous"].append({"selector": raw, "matches": sorted(matches)[:10]})
+        else:
+            out["unresolved"].append({"selector": raw, "reason": "no skill directory matched"})
+    return out
 
 
 def _valid_ref(ref: str | None) -> str | None:

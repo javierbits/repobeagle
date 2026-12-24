@@ -55,6 +55,7 @@ class ResolvedTarget:
     value: str
     kind: str
     note: str = ""
+    selector: str | None = None
 
 
 def _clean(raw, *, allow_spaces: bool = False) -> str:
@@ -108,7 +109,7 @@ def github_slug(value: str) -> str | None:
     except SkillsSourceError:
         return None
     if sh is not None:
-        kind, target = sh
+        kind, target, _selector = sh
         return target if kind == "github" else None
     for prefix in ("github://", "github:", "gh:"):
         if t.lower().startswith(prefix):
@@ -358,9 +359,9 @@ def resolve_scan_target(raw, *, cwd=None) -> ResolvedTarget:
     except SkillsSourceError as ex:
         raise TargetError(str(ex)) from ex
     if sh is not None:
-        kind, target = sh
+        kind, target, selector = sh
         if kind == "github":
-            return ResolvedTarget(f"https://github.com/{target}.git", "github")
+            return ResolvedTarget(f"https://github.com/{target}.git", "github", selector=selector)
         return ResolvedTarget(target, "url")
     for prefix in ("github:", "gh:"):
         if low.startswith(prefix):
@@ -426,9 +427,9 @@ def resolve_head_target(raw, *, cwd=None) -> ResolvedTarget:
     except SkillsSourceError as ex:
         raise TargetError(str(ex)) from ex
     if sh is not None:
-        kind, target = sh
+        kind, target, selector = sh
         if kind == "github":
-            return ResolvedTarget(target, "github")
+            return ResolvedTarget(target, "github", selector=selector)
         raise TargetError(
             "head reads GitHub metadata or a local directory; use scan for skills.sh site skills"
         )

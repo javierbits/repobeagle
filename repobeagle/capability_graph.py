@@ -29,6 +29,7 @@ from .capability_patterns import (
     unknown_host_api_matches,
     write_matches,
 )
+from .core import _line_segments
 from .sourceviews import source_views
 
 MAX_NODES = 20000
@@ -430,7 +431,8 @@ def _capability_events(text: str, lang: str | None, *, scope: str = "code") -> l
 
     A URL literal is a reference, not a contact; a sensitive path literal is a reference,
     not a read. Operation edges require a recognized call/command in code (strings and
-    comments masked) next to the literal. Unresolved host calls stay explicit.
+    comments masked) next to the literal. Unresolved host calls stay explicit. Long lines
+    are split into overlapping windows so trailing code is still inspected.
     """
     events: list[dict[str, Any]] = []
     raw_lines = text.splitlines()
@@ -441,17 +443,18 @@ def _capability_events(text: str, lang: str | None, *, scope: str = "code") -> l
     else:
         nc_lines = code_lines = raw_lines
     for idx, raw_line in enumerate(raw_lines):
-        if len(raw_line) > 4000:
-            continue
         nc = nc_lines[idx] if idx < len(nc_lines) else raw_line
         code = code_lines[idx] if idx < len(code_lines) else raw_line
         if not nc.strip() and raw_line.strip():
             continue  # comment-only line
         line = idx + 1
-        urls = URL_RE.findall(nc)
-        if urls:
-            net_window = " ".join(code_lines[max(0, idx - 2) : idx + 3])
-            if NET_OP_RE.search(net_window):
+        net_window = " ".join(code_lines[max(0, idx - 2) : idx + 3])
+        same_shape = len(nc) == len(raw_line) and len(code) == len(raw_line)
+        for off, raw_seg in _line_segments(raw_line, 4000, 500):
+            nc_seg = nc[off : off + len(raw_seg)] if same_shape else raw_line
+            code_seg = code[off : off + len(raw_seg)] if same_shape else raw_line
+            urls = URL_RE.findall(nc_seg)
+            if urls and NET_OP_RE.search(net_window):
                 for host in sorted(set(urls)):
                     events.append(
                         {
@@ -463,114 +466,121 @@ def _capability_events(text: str, lang: str | None, *, scope: str = "code") -> l
                             "confidence": "medium",
                         }
                     )
-        if sensitive := SENSITIVE_RE.search(nc):
-            if READ_OP_RE.search(code):
-                events.append(
-                    {
-                        "kind": "reads",
-                        "node_type": "resource",
-                        "value": sensitive.group(0),
-                        "line": line,
-                        "rule_id": "cap-sensitive-read",
-                        "confidence": "high",
-                    }
-                )
-        if DOWNLOAD_OP_RE.search(code):
-            events.append(
-                {
-                    "kind": "downloads",
-                    "node_type": "action",
-                    "value": "download",
-                    "line": line,
-                    "rule_id": "cap-download",
-                    "confidence": "medium",
-                }
-            )
-        for value in sorted(set(spawn_matches(code, lang))):
-            events.append(
-                {
-                    "kind": "spawns",
-                    "node_type": "action",
-                    "value": value,
-                    "line": line,
-                    "rule_id": "cap-spawn",
-                    "confidence": "medium",
-                }
-            )
-        for host_api in host_api_matches(code, lang):
-            events.append(
-                {
-                    "kind": host_api["kind"],
-                    "node_type": host_api["node_type"],
-                    "value": host_api["api"],
-                    "line": line,
-                    "rule_id": "cap-host-api",
-                    "confidence": "medium",
-                    "resource": host_api["resource"],
-                }
-            )
-        for _value in sorted(set(write_matches(code, lang))):
-            events.append(
-                {
-                    "kind": "writes",
-                    "node_type": "resource",
-                    "value": "filesystem",
-                    "line": line,
-                    "rule_id": "cap-write",
-                    "confidence": "low",
-                }
-            )
-        if PRIV_RE.search(code):
-            events.append(
-                {
-                    "kind": "requests_privilege",
-                    "node_type": "action",
-                    "value": "privilege",
-                    "line": line,
-                    "rule_id": "cap-privilege",
-                    "confidence": "medium",
-                }
-            )
-        if STARTUP_RE.search(code):
-            events.append(
-                {
-                    "kind": "registers_startup",
-                    "node_type": "action",
-                    "value": "startup",
-                    "line": line,
-                    "rule_id": "cap-startup",
-                    "confidence": "medium",
-                }
-            )
-        for value in sorted(set(dynamic_matches(code, lang))):
-            events.append(
-                {
-                    "kind": "unresolved_call",
-                    "node_type": "action",
-                    "value": value,
-                    "line": line,
-                    "rule_id": "cap-unresolved-call",
-                    "confidence": "low",
-                }
-            )
-        if (
-            lang
-            and lang in IMPORT_PATTERNS
-            and re.search(r"\b(?:require|import|dofile|loadfile|from|use|include)\b", code)
-        ):
-            for rx in IMPORT_PATTERNS[lang]:
-                for m in rx.finditer(nc):
+            if sensitive := SENSITIVE_RE.search(nc_seg):
+                if READ_OP_RE.search(code_seg):
                     events.append(
                         {
-                            "kind": "imports",
-                            "node_type": "package",
-                            "value": m.group(1),
+                            "kind": "reads",
+                            "node_type": "resource",
+                            "value": sensitive.group(0),
                             "line": line,
-                            "rule_id": "cap-import",
+                            "rule_id": "cap-sensitive-read",
                             "confidence": "high",
                         }
                     )
-    return events
+            if DOWNLOAD_OP_RE.search(code_seg):
+                events.append(
+                    {
+                        "kind": "downloads",
+                        "node_type": "action",
+                        "value": "download",
+                        "line": line,
+                        "rule_id": "cap-download",
+                        "confidence": "medium",
+                    }
+                )
+            for value in sorted(set(spawn_matches(code_seg, lang))):
+                events.append(
+                    {
+                        "kind": "spawns",
+                        "node_type": "action",
+                        "value": value,
+                        "line": line,
+                        "rule_id": "cap-spawn",
+                        "confidence": "medium",
+                    }
+                )
+            for host_api in host_api_matches(code_seg, lang):
+                events.append(
+                    {
+                        "kind": host_api["kind"],
+                        "node_type": host_api["node_type"],
+                        "value": host_api["api"],
+                        "line": line,
+                        "rule_id": "cap-host-api",
+                        "confidence": "medium",
+                        "resource": host_api["resource"],
+                    }
+                )
+            for _value in sorted(set(write_matches(code_seg, lang))):
+                events.append(
+                    {
+                        "kind": "writes",
+                        "node_type": "resource",
+                        "value": "filesystem",
+                        "line": line,
+                        "rule_id": "cap-write",
+                        "confidence": "low",
+                    }
+                )
+            if PRIV_RE.search(code_seg):
+                events.append(
+                    {
+                        "kind": "requests_privilege",
+                        "node_type": "action",
+                        "value": "privilege",
+                        "line": line,
+                        "rule_id": "cap-privilege",
+                        "confidence": "medium",
+                    }
+                )
+            if STARTUP_RE.search(code_seg):
+                events.append(
+                    {
+                        "kind": "registers_startup",
+                        "node_type": "action",
+                        "value": "startup",
+                        "line": line,
+                        "rule_id": "cap-startup",
+                        "confidence": "medium",
+                    }
+                )
+            for value in sorted(set(dynamic_matches(code_seg, lang))):
+                events.append(
+                    {
+                        "kind": "unresolved_call",
+                        "node_type": "action",
+                        "value": value,
+                        "line": line,
+                        "rule_id": "cap-unresolved-call",
+                        "confidence": "low",
+                    }
+                )
+            if (
+                lang
+                and lang in IMPORT_PATTERNS
+                and re.search(r"\b(?:require|import|dofile|loadfile|from|use|include)\b", code_seg)
+            ):
+                for rx in IMPORT_PATTERNS[lang]:
+                    for m in rx.finditer(nc_seg):
+                        events.append(
+                            {
+                                "kind": "imports",
+                                "node_type": "package",
+                                "value": m.group(1),
+                                "line": line,
+                                "rule_id": "cap-import",
+                                "confidence": "high",
+                            }
+                        )
+    unique: list[dict[str, Any]] = []
+    seen: set[tuple[Any, ...]] = set()
+    for ev in events:
+        key = (ev["kind"], str(ev["value"]), int(ev.get("line", 0)), ev.get("rule_id"))
+        if key not in seen:
+            seen.add(key)
+            unique.append(ev)
+    return unique
 
 
 def _lua_module_candidates(base: Path) -> list[Path]:
@@ -621,18 +631,26 @@ def _resolve_local_import(root: Path, relpath: str, spec: str, lang: str | None)
             mod = root / spec.replace(".", "/")
             candidates = [mod.with_suffix(".py"), mod / "__init__.py"]
     elif lang in ("javascript", "typescript"):
+        # Bare package specifiers stay external; only relative paths are local files.
+        if not spec.startswith("."):
+            return None
         base = base_file.parent / spec
-        candidates = [
-            base,
-            base.with_suffix(".js"),
-            base.with_suffix(".jsx"),
-            base.with_suffix(".mjs"),
-            base.with_suffix(".cjs"),
-            base.with_suffix(".ts"),
-            base.with_suffix(".tsx"),
-            base / "index.js",
-            base / "index.ts",
-        ]
+        candidates = [base]
+        if lang == "typescript" and base.suffix.lower() in (".js", ".jsx"):
+            candidates.extend([base.with_suffix(".ts"), base.with_suffix(".tsx")])
+        candidates.extend(
+            [
+                base.with_suffix(".js"),
+                base.with_suffix(".jsx"),
+                base.with_suffix(".mjs"),
+                base.with_suffix(".cjs"),
+                base.with_suffix(".ts"),
+                base.with_suffix(".tsx"),
+                base / "index.js",
+                base / "index.ts",
+                base / "index.tsx",
+            ]
+        )
     elif spec.startswith("."):
         base = base_file.parent / spec
         candidates = [

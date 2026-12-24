@@ -7032,6 +7032,12 @@ def cmd_run(a):
         flags += ["--ref", str(model_spec[1])]
     elif skills_ref:
         flags += ["--ref", str(skills_ref)]
+    if skills_install is not None:
+        selectors = list(skills_install.selectors or [])
+        if skills_install.source and skills_install.source.selector:
+            selectors.append(skills_install.source.selector)
+        for sel in dict.fromkeys(selectors):
+            flags += ["--skill-selector", sel]
     for flag in RUN_PASSTHROUGH:
         if getattr(a, flag, False):
             flags.append("--" + flag.replace("_", "-"))
@@ -8752,6 +8758,40 @@ def _finish_index_report(a, result, t0, progress):
     return {"GREEN": 0, "YELLOW": 1, "RED": 2}.get(report.get("verdict"), 2)
 
 
+def _apply_skill_scope(findings, src, selectors):
+    from .skills_source import resolve_skill_scope
+
+    scope = resolve_skill_scope(src, selectors)
+    all_dirs = set(scope.pop("skill_dirs", []))
+    selected = {r["path"] for r in scope["resolved"]}
+    siblings = all_dirs - selected
+
+    def under(rel: str, base: str) -> bool:
+        return base == "." or rel == base or rel.startswith(base + "/")
+
+    counts = {"selected": 0, "sibling": 0, "shared": 0}
+    for f in findings:
+        relf = str(f.get("file") or "")
+        if any(under(relf, d) for d in selected):
+            tag = "selected"
+        elif any(under(relf, d) for d in siblings):
+            tag = "sibling"
+        else:
+            tag = "shared"
+        f["skill_scope"] = tag
+        counts[tag] += 1
+    scope["finding_counts"] = counts
+    notes = []
+    for u in scope["unresolved"]:
+        notes.append(f"skill selector {u['selector']!r}: {u['reason']}; findings remain repo-wide")
+    for amb in scope["ambiguous"]:
+        notes.append(
+            f"skill selector {amb['selector']!r}: matched {len(amb['matches'])} skills; "
+            "findings remain repo-wide"
+        )
+    return scope, notes
+
+
 def cmd_scan(a):
     from .rules.agent import run_model_checks, trust_signals
     from .rules.privacy import RULESET
@@ -8829,10 +8869,14 @@ def cmd_scan(a):
         action=requested_action if consumer else None,
     )
     try:
-        a.target = resolve_scan_target(a.target).value
+        resolved_target = resolve_scan_target(a.target)
     except TargetError as ex:
         print(f"scan: {ex}", file=sys.stderr)
         return 1
+    a.target = resolved_target.value
+    skill_selectors = list(getattr(a, "skill_selector", None) or [])
+    if resolved_target.selector:
+        skill_selectors.append(resolved_target.selector)
     try:
         policy_ctx = resolve_policy_context(
             consumer=consumer,
@@ -8893,14 +8937,17 @@ def cmd_scan(a):
     scan_options = build_scan_options(a, use_docker=use_docker, privacy_mode=privacy_mode)
     index_attempt: dict[str, Any] = {}
     index_result: dict[str, Any] | None = None
-    eligible, index_reason = _index_eligibility(
-        a,
-        a.target,
-        consumer=consumer,
-        maintainer=maintainer,
-        policy_ctx=policy_ctx,
-        offline_requested=offline_requested,
-    )
+    if skill_selectors:
+        eligible, index_reason = False, "skill selector requires local scan"
+    else:
+        eligible, index_reason = _index_eligibility(
+            a,
+            a.target,
+            consumer=consumer,
+            maintainer=maintainer,
+            policy_ctx=policy_ctx,
+            offline_requested=offline_requested,
+        )
     if eligible:
         from . import index_lookup
 
@@ -9375,6 +9422,10 @@ def cmd_scan(a):
             )
         raw_count = len(findings)
         findings = collapse(dedupe(findings))
+        skill_scope_meta = None
+        if skill_selectors:
+            skill_scope_meta, scope_notes = _apply_skill_scope(findings, src, skill_selectors)
+            notes.extend(scope_notes)
         if getattr(a, "privacy_only", False):
             findings = [f for f in findings if f["tool"] in ("privacy", "telemetry")]
         elif getattr(a, "no_privacy", False):
@@ -9594,6 +9645,8 @@ def cmd_scan(a):
             }
         if archive_summary:
             meta["archive"] = archive_summary
+        if skill_scope_meta:
+            meta["skill_scope"] = skill_scope_meta
         if skills_source_meta:
             meta["skills_source"] = skills_source_meta
             names = ", ".join(skills_source_meta.get("skills") or [])
@@ -11046,6 +11099,14 @@ def build_parser():
             "--ref",
             metavar="REV",
             help="git branch, tag or commit to scan (default: the remote's default branch)",
+        )
+        s.add_argument(
+            "--skill-selector",
+            action="append",
+            default=[],
+            metavar="NAME_OR_PATH",
+            help="tag findings as selected/sibling/shared for a skill selector (repeatable; "
+            "the verdict stays repo-wide)",
         )
         s.add_argument(
             "--since",

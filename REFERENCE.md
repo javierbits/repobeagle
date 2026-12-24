@@ -208,7 +208,7 @@ The skill is a drift-guarded document: `tests/test_skill.py` extracts every docu
 
 ## Usage
 ```bash
-repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [--strict|--balanced|--relaxed] [--keep] [--json out.json]
+repobeagle scan <git-url | local-dir> [--ref <branch|tag|sha>] [--since <rev>] [--skill-selector NAME_OR_PATH] [--strict|--balanced|--relaxed] [--keep] [--json out.json]
                 [--no-docker] [--no-osv] [--offline-vulnerabilities] [--verify-deps] [--all] [--min-severity info|low|medium|high|critical] [--no-color]
                 [--no-cache] [--fresh] [--no-index] [--as consumer|agent-operator|ci|maintainer] [--release-assets OWNER/REPO] [--trace] [--fast] [--ai-demote | --judge]
                 [--require-evidence static|manifest|dependency|api|trace]
@@ -302,7 +302,12 @@ truncated/encrypted archives, nested extraction over the shared 25 MiB budget,
 or a tree without `SKILL.md`. Only bare domains, root URLs and explicit
 `/.well-known/` URLs are accepted; direct or ambiguous download URLs are refused.
 `meta.target` is the resolved source (so policy host checks see the real host),
-and the fetch details are recorded under `meta.skills_source`. skills.sh packs
+and the fetch details are recorded under `meta.skills_source`. A
+`/<owner>/<repo>/<skill>` selector is preserved: findings are tagged
+`selected`, `sibling` or `shared` and summarized under `meta.skill_scope` while
+the verdict stays repo-wide; `--skill-selector NAME_OR_PATH` (repeatable) applies
+the same attribution to local or CLI sources, and unresolved/ambiguous selectors
+are reported as notes instead of narrowing the verdict. skills.sh packs
 (`/p/...`), direct download URLs, `skills install` without a source and
 `update`/`upgrade`/`sync` are refused rather than scanned partially.
 

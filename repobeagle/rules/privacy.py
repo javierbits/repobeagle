@@ -60,6 +60,7 @@ from ..core import (
     _known_host,
     _line_of,
     _priv_add,
+    _scan_lines,
     finding,
     rel,
 )
@@ -705,9 +706,7 @@ def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
     )
     skip_vendor_scan = test_src or bool(I18N_FILE_RE.search(r)) or bool(GENERATED_DIR_RE.search(r))
     pixel_web = suffix in PIXEL_WEB_SUFFIXES
-    for i, line in enumerate(text.split("\n"), 1):
-        if len(line) > 2000:
-            continue
+    for i, line, comment in _scan_lines(text, p):
         for m in TELEMETRY_OPTOUT_RE.finditer(line):
             optouts.add(m.group(1))
             if not prose:
@@ -716,7 +715,7 @@ def check_telemetry(root, p, text, telemetry, optouts, optouts_code):
             optouts.add("Do-Not-Track")
             if not prose:
                 optouts_code.add("Do-Not-Track")
-        if prose or _is_comment(line, suffix):
+        if prose or comment:
             continue  # a comment mentioning a vendor is a note, not a request
         if skip_vendor_scan:
             continue  # test/i18n/generated files list words that happen to match vendor names
@@ -860,9 +859,7 @@ def check_privacy(root, p, text, privacy, own=()):
                         + (", ".join(data) if data else "that intent")
                         + ".",
                     )
-    for i, line in enumerate(lines, 1):
-        if len(line) > 2000:
-            continue
+    for i, line, comment in _scan_lines(text, p):
         if scan_endpoints:
             hosts = [
                 (um.group(1).lower(), um.group(2).lower(), um.start())
@@ -879,7 +876,7 @@ def check_privacy(root, p, text, privacy, own=()):
 
                 if any(rx.search(host) for _, _, _, rx in TELEMETRY_RULES):
                     continue  # already reported by the telemetry check
-                if _is_comment(line, ext):
+                if comment:
                     continue  # a reference URL in a comment is not a request
                 xml_ref = re.search(
                     r"(?i)(xmlns|schemaLocation|setFeature|DOCTYPE|noNamespaceSchemaLocation)", line
@@ -1225,7 +1222,7 @@ def check_privacy(root, p, text, privacy, own=()):
                 line,
                 "Data stored in the browser: survives reloads (localStorage) and can be used to track the user.",
             )
-        if not _is_comment(line, ext) and re.search(r"(?i)\bpartitioned\b", line):
+        if not comment and re.search(r"(?i)\bpartitioned\b", line):
             _priv_add(
                 privacy,
                 "cookie-flags",
@@ -1442,7 +1439,7 @@ def check_privacy(root, p, text, privacy, own=()):
                 line,
                 "URL carries campaign/tracking parameters (utm_*, fbclid, gclid, …): links leak referrer and campaign identity.",
             )
-        if not _is_comment(line, ext):
+        if not comment:
             m = VENDOR_PII_SAFE_RE.search(line)
             if m:
                 _priv_add(
@@ -1467,7 +1464,7 @@ def check_privacy(root, p, text, privacy, own=()):
                     line,
                     "SDK configured to attach personal data (IP, user profiles) to its telemetry; check the vendor's defaults.",
                 )
-        if not _is_comment(line, ext):
+        if not comment:
             m = PII_URL_RE.search(line)
             if m:
                 _priv_add(
@@ -2341,6 +2338,98 @@ PII_OBJECT_RE = re.compile(
     r"request|response|body|payload|form|form_?data|req)\b(?=\.\w|[([{,:_\-})])"
 )
 
+_MASK_CALL_RE = re.compile(
+    r"(?i)\b(?:redact|mask|scrub|hash|anonymi[sz]\w*|truncat\w*|partial\w*)\w*\s*[\(\[]"
+)
+
+
+def _string_spans(line):
+    """Spans (start, end, quote, prefix) of quoted string literals on one line."""
+    spans = []
+    i = 0
+    n = len(line)
+    while i < n:
+        c = line[i]
+        if c in "\"'`":
+            quote = c
+            start = i
+            j = i - 1
+            while j >= 0 and line[j].isalpha() and i - j <= 3:
+                j -= 1
+            prefix = line[j + 1 : i]
+            i += 1
+            while i < n:
+                if line[i] == "\\":
+                    i += 2
+                    continue
+                if line[i] == quote:
+                    break
+                i += 1
+            end = min(i + 1, n)
+            spans.append((start, end, quote, prefix))
+            i = end
+        else:
+            i += 1
+    return spans
+
+
+def _in_plain_literal(line, pos, spans):
+    """True when pos is inside a literal string, not in an interpolation (f-string/template)."""
+    for start, end, quote, prefix in spans:
+        if start < pos < end:
+            body_start = start + 1
+            body_end = end - 1
+            if quote == "`":
+                idx = line.find("${", body_start, body_end)
+                while idx != -1:
+                    close = line.find("}", idx + 2, body_end)
+                    if close == -1:
+                        return False
+                    if idx < pos < close + 1:
+                        return False
+                    idx = line.find("${", close + 1, body_end)
+                return True
+            if "f" in prefix.lower():
+                idx = line.find("{", body_start, body_end)
+                while idx != -1:
+                    if idx > body_start and line[idx - 1] == "{":
+                        idx = line.find("{", idx + 1, body_end)
+                        continue
+                    close = line.find("}", idx + 1, body_end)
+                    if close == -1:
+                        return False
+                    if idx < pos < close + 1:
+                        return False
+                    idx = line.find("{", close + 1, body_end)
+                return True
+            return True
+    return False
+
+
+def _first_pii_word_in_code(line, spans):
+    for m in PII_WORD_RE.finditer(line):
+        if not _in_plain_literal(line, m.start(), spans):
+            return m
+    return None
+
+
+def _first_pii_object_in_code(line, spans):
+    for m in PII_OBJECT_RE.finditer(line):
+        if not _in_plain_literal(line, m.start(), spans):
+            return m
+    return None
+
+
+def _is_masked_log(line, pos):
+    """True when a masking call wraps the logged value at pos (not a word elsewhere on the line)."""
+    for m in _MASK_CALL_RE.finditer(line):
+        if m.start() >= pos:
+            break
+        between = line[m.end() : pos]
+        if ")" not in between and ";" not in between:
+            return True
+    return False
+
 
 CONSENT_MODE_RE = re.compile(
     r"(?i)(\b(?:analytics|ad|functionality|personalization)_storage\b|consent_?mode|ad_user_data|ad_personalization)"
@@ -2610,10 +2699,7 @@ def check_privacy_signals(root, p, text, privacy, masks):
     )
     lines = text.split("\n")
     tracker_at = cmp_at = storage_at = None
-    for i, line in enumerate(lines, 1):
-        if len(line) > 2000:
-            continue
-        comment = _is_comment(line, ext)
+    for i, line, comment in _scan_lines(text, p):
         if is_js and not comment:
             for key, sev, rx, _meaning in FINGERPRINT_RULES:
                 if re.search(rx, line):
@@ -2637,37 +2723,42 @@ def check_privacy_signals(root, p, text, privacy, masks):
             if (COOKIE_WRITE_RE.search(line) or STORAGE_RE.search(line)) and storage_at is None:
                 storage_at = i
         if not comment and PII_LOG_RE.search(line):
-            masked = re.search(r"(?i)(redact|mask|scrub|hash|anonymi[sz]|truncat|partial)", line)
-            if PII_WORD_RE.search(line):
-                _priv_add(
-                    privacy,
-                    "pii-log",
-                    "info" if masked else "low",
-                    "log line with PII",
-                    r,
-                    i,
-                    line,
-                    (
-                        "The log line already masks/redacts the value."
-                        if masked
-                        else "A log/print statement names personal data: it can end up in log files, log shippers and crash reports."
-                    ),
-                )
-            elif PII_OBJECT_RE.search(line):
-                _priv_add(
-                    privacy,
-                    "pii-log",
-                    "info" if masked else "low",
-                    "logged object likely containing PII",
-                    r,
-                    i,
-                    line,
-                    (
-                        "The logged object is already masked/redacted."
-                        if masked
-                        else "The logged argument name suggests personal data (user/account/profile/…); verify the destination and retention."
-                    ),
-                )
+            spans = _string_spans(line)
+            pii_m = _first_pii_word_in_code(line, spans)
+            obj_m = None if pii_m else _first_pii_object_in_code(line, spans)
+            target = pii_m or obj_m
+            if target is not None:
+                masked = _is_masked_log(line, target.start())
+                if pii_m:
+                    _priv_add(
+                        privacy,
+                        "pii-log",
+                        "info" if masked else "low",
+                        "log line with PII",
+                        r,
+                        i,
+                        line,
+                        (
+                            "The log line already masks/redacts the value."
+                            if masked
+                            else "A log/print statement names personal data: it can end up in log files, log shippers and crash reports."
+                        ),
+                    )
+                else:
+                    _priv_add(
+                        privacy,
+                        "pii-log",
+                        "info" if masked else "low",
+                        "logged object likely containing PII",
+                        r,
+                        i,
+                        line,
+                        (
+                            "The logged object is already masked/redacted."
+                            if masked
+                            else "The logged argument name suggests personal data (user/account/profile/…); verify the destination and retention."
+                        ),
+                    )
         if not comment:
             mk = MASK_KEYS_RE.search(line)
             if mk:

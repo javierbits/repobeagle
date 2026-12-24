@@ -9,6 +9,8 @@ members are never counted as inspected.
 
 from __future__ import annotations
 
+import base64
+import csv
 import hashlib
 import os
 import re
@@ -1200,6 +1202,9 @@ def inspect_wheel(path: str | Path) -> dict[str, Any]:
         "requires": [],
         "entry_points": {},
         "record_mismatches": [],
+        "record_missing": [],
+        "record_unlisted": [],
+        "record_unsupported_digests": [],
         "gaps": gaps,
     }
     try:
@@ -1232,29 +1237,32 @@ def inspect_wheel(path: str | Path) -> dict[str, Any]:
                         k, _, v = line.partition("=")
                         out["entry_points"].setdefault(section, {})[k.strip()] = v.strip()
             if record_name:
-                for line in z.read(record_name).decode("utf-8", "replace").splitlines():
-                    if not line.strip():
+                recorded = set()
+                for row in csv.reader(z.read(record_name).decode("utf-8", "replace").splitlines()):
+                    if not row:
                         continue
-                    parts = line.split(",")
-                    if len(parts) < 2:
-                        continue
-                    member, digest = parts[0], parts[1]
+                    member = row[0]
+                    recorded.add(member)
+                    digest = row[1] if len(row) > 1 else ""
                     if not digest:
                         continue
-                    if digest.startswith("sha256="):
-                        want = digest.split("=", 1)[1]
-                        try:
-                            import base64
-
-                            got = (
-                                base64.urlsafe_b64encode(hashlib.sha256(z.read(member)).digest())
-                                .rstrip(b"=")
-                                .decode()
-                            )
-                            if got != want:
-                                out["record_mismatches"].append(member)
-                        except Exception:
-                            out["record_mismatches"].append(member)
+                    alg, sep, want = digest.partition("=")
+                    if not sep:
+                        out["record_unsupported_digests"].append(f"{member}:{digest}")
+                        continue
+                    try:
+                        h = hashlib.new(alg)
+                    except (ValueError, TypeError):
+                        out["record_unsupported_digests"].append(f"{member}:{alg}")
+                        continue
+                    try:
+                        h.update(z.read(member))
+                        got = base64.urlsafe_b64encode(h.digest()).rstrip(b"=").decode()
+                    except Exception:
+                        out["record_missing"].append(member)
+                        continue
+                    if got != want:
+                        out["record_mismatches"].append(member)
                 if out["record_mismatches"]:
                     gaps.append(
                         {
@@ -1262,6 +1270,29 @@ def inspect_wheel(path: str | Path) -> dict[str, Any]:
                             "members": out["record_mismatches"][:20],
                         }
                     )
+                if out["record_missing"]:
+                    gaps.append(
+                        {
+                            "code": "wheel_record_missing_member",
+                            "members": out["record_missing"][:20],
+                        }
+                    )
+                if out["record_unsupported_digests"]:
+                    gaps.append(
+                        {
+                            "code": "wheel_record_unverified",
+                            "entries": out["record_unsupported_digests"][:20],
+                        }
+                    )
+                exempt = {record_name}
+                for n in names:
+                    if n.endswith("/RECORD.jws") or n.endswith("/RECORD.p7s"):
+                        exempt.add(n)
+                out["record_unlisted"] = sorted(
+                    n
+                    for n in names
+                    if not n.endswith("/") and n not in recorded and n not in exempt
+                )
             else:
                 gaps.append({"code": "wheel_record_missing"})
     except (zipfile.BadZipFile, OSError) as ex:
@@ -1272,6 +1303,28 @@ def inspect_wheel(path: str | Path) -> dict[str, Any]:
         }
     out["ok"] = not gaps
     return out
+
+
+def _select_package_manifest(members):
+    """Canonical package-root manifest; ignores nested package.json and reports duplicates."""
+    exact = [m for m in members if m.name in ("package/package.json", "package.json")]
+    if not exact:
+        return None, []
+    canonical = [m for m in exact if m.name == "package/package.json"]
+    pool = canonical or exact
+    return pool[-1], exact
+
+
+def _normalize_bin(doc) -> dict[str, str]:
+    raw = doc.get("bin") if isinstance(doc, Mapping) else None
+    if isinstance(raw, Mapping):
+        return {str(k): str(v) for k, v in raw.items()}
+    if isinstance(raw, str) and raw.strip():
+        name = str(doc.get("name") or "").strip()
+        if "/" in name:
+            name = name.rsplit("/", 1)[-1]
+        return {name or "bin": raw}
+    return {}
 
 
 def inspect_npm_tarball(path: str | Path) -> dict[str, Any]:
@@ -1293,17 +1346,14 @@ def inspect_npm_tarball(path: str | Path) -> dict[str, Any]:
             for m in members:
                 if m.name.startswith("/") or ".." in m.name.split("/"):
                     gaps.append({"code": "unsafe_member_path", "name": m.name})
-            pj = next(
-                (
-                    m
-                    for m in members
-                    if m.name.endswith("package/package.json") or m.name == "package.json"
-                ),
-                None,
-            )
+            pj, exact = _select_package_manifest(members)
+            if len(exact) > 1:
+                gaps.append({"code": "package_json_duplicate", "names": [m.name for m in exact]})
             if pj is None:
                 gaps.append({"code": "package_json_missing"})
-            elif pj.size <= 2_000_000:
+            elif pj.size > 2_000_000:
+                gaps.append({"code": "package_json_oversized", "size": pj.size})
+            else:
                 doc = strict_loads(open_tar_member(tf, pj).read())
                 if not isinstance(doc, dict):
                     gaps.append({"code": "package_json_invalid"})
@@ -1332,8 +1382,7 @@ def inspect_npm_tarball(path: str | Path) -> dict[str, Any]:
                                 "prepublishOnly",
                             )
                         )
-                    if isinstance(doc.get("bin"), dict):
-                        out["bins"] = doc["bin"]
+                    out["bins"] = _normalize_bin(doc)
     except (tarfile.TarError, OSError, ContractError) as ex:
         return {
             "ok": False,

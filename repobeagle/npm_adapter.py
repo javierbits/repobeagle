@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .artifacts import open_tar_member
+from .artifacts import _normalize_bin, _select_package_manifest, open_tar_member
 from .budgets import Budget
 from .contracts import Manifest, ManifestEntry, UnresolvedReference
 from .dependencies import (
@@ -350,16 +350,16 @@ def reconcile_tarball(registry_dist: Distribution, tarball_path: str | Path) -> 
 
     try:
         with tarfile.open(tarball_path, mode="r:*") as tf:
-            member = next(
-                (
-                    m
-                    for m in tf.getmembers()
-                    if m.name.endswith("package/package.json") or m.name == "package.json"
-                ),
-                None,
-            )
-            if member is not None:
+            members = tf.getmembers()
+            member, exact = _select_package_manifest(members)
+            if len(exact) > 1:
+                mismatches.append(
+                    {"field": "package_json_duplicate", "names": [m.name for m in exact]}
+                )
+            if member is not None and member.size <= 2_000_000:
                 actual = json.loads(open_tar_member(tf, member).read().decode("utf-8"))
+            elif member is not None:
+                mismatches.append({"field": "package_json_oversized", "size": member.size})
     except Exception as ex:
         mismatches.append({"field": "package.json", "reason": str(ex)})
     expected = registry_dist.metadata.get("package_json") or {}
@@ -372,17 +372,23 @@ def reconcile_tarball(registry_dist: Distribution, tarball_path: str | Path) -> 
     act_hooks = sorted(k for k in (actual.get("scripts") or {}) if k in LIFECYCLE_HOOKS)
     if reg_hooks != act_hooks:
         mismatches.append({"field": "lifecycle_hooks", "registry": reg_hooks, "tarball": act_hooks})
-    for field in ("dependencies", "optionalDependencies", "peerDependencies", "bin"):
+    for field in ("dependencies", "optionalDependencies", "peerDependencies"):
         if (expected.get(field) or {}) != (actual.get(field) or {}):
             mismatches.append(
                 {"field": field, "registry": expected.get(field), "tarball": actual.get(field)}
             )
+    expected_bin = _normalize_bin({"bin": expected.get("bin"), "name": expected.get("name")})
+    actual_bin = _normalize_bin(actual)
+    if expected_bin != actual_bin:
+        mismatches.append(
+            {"field": "bin", "registry": expected.get("bin"), "tarball": actual.get("bin")}
+        )
     return {
         "ok": not mismatches and bool(actual),
         "mismatches": mismatches,
         "lifecycle_hooks": act_hooks,
         "bundled": actual.get("bundledDependencies") or actual.get("bundleDependencies") or [],
-        "bins": actual["bin"] if isinstance(actual.get("bin"), Mapping) else {},
+        "bins": actual_bin,
         "package": {
             "name": actual.get("name"),
             "version": actual.get("version"),

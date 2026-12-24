@@ -16,7 +16,8 @@ import urllib.parse
 from pathlib import Path
 
 from .budgets import Budget
-from .core import MAX_FILE, iter_files, read_text
+from .core import ARCHIVE_EXT, BINARY_EXT, MAX_FILE, iter_files, read_text
+from .modelmeta import WEIGHT_EXT
 from .transport import FetchPolicy, Transport, TransportError
 
 WELL_KNOWN_KINDS = ("agent-skills", "skills")
@@ -322,6 +323,8 @@ def _validate_skill_tree(skill_dir: Path, name: str):
             f"skill {name!r}: {len(hidden)} file(s) would be skipped by the scanner "
             f"(e.g. {hidden[0]})"
         )
+    from .scanners import MEDIA_EXT
+
     for p in sorted(scanned):
         try:
             size = p.stat().st_size
@@ -331,6 +334,14 @@ def _validate_skill_tree(skill_dir: Path, name: str):
             raise SkillsFetchError(
                 f"skill {name!r}: file {p.relative_to(skill_dir).as_posix()} exceeds the "
                 f"{MAX_FILE}-byte scan limit"
+            )
+        ext = p.suffix.lower()
+        if ext in BINARY_EXT or ext in MEDIA_EXT or ext in WEIGHT_EXT or ext in ARCHIVE_EXT:
+            continue
+        if read_text(p) is None:
+            raise SkillsFetchError(
+                f"skill {name!r}: supporting file {p.relative_to(skill_dir).as_posix()} "
+                "is unreadable or too large"
             )
     if read_text(manifest) is None:
         raise SkillsFetchError(f"skill {name!r}: SKILL.md is unreadable or too large")

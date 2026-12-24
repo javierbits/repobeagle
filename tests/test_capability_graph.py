@@ -466,4 +466,61 @@ with tempfile.TemporaryDirectory() as td:
         [e for e in d["edges"] if e["type"] == "imports"],
     )
 
+# Import resolution is language-specific, normalized and bounded to the root.
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    tree(
+        root,
+        {
+            "pkg/mod.py": "x = 1\n",
+            "pkg/mod.js": "x = 1\n",
+            "src/app.py": "import pkg.mod\n",
+            "src/app.js": 'import "react";\nimport "../react";\n',
+            "react.js": "export default 1;\n",
+            "lib/util.lua": "return {}\n",
+            "lua/main.luau": 'require("lib.util")\nrequire("./util")\n',
+            "lua/util.luau": "return {}\n",
+        },
+    )
+    check(
+        "python import resolves only .py",
+        cg._resolve_local_import(root, "src/app.py", "pkg.mod", "python") == "pkg/mod.py",
+    )
+    check(
+        "js bare package import stays external",
+        cg._resolve_local_import(root, "src/app.js", "react", "javascript") is None,
+    )
+    check(
+        "js relative import resolves",
+        cg._resolve_local_import(root, "src/app.js", "../react", "javascript") == "react.js",
+    )
+    check(
+        "js relative import normalizes ..",
+        cg._resolve_local_import(root, "src/app.js", "../react.js", "javascript") == "react.js",
+    )
+    check(
+        "outside-root import is rejected",
+        cg._resolve_local_import(root, "src/app.js", "../../outside.js", "javascript") is None,
+    )
+    check(
+        "lua dotted module resolves",
+        cg._resolve_local_import(root, "lua/main.luau", "lib.util", "lua") == "lib/util.lua",
+    )
+    check(
+        "lua relative module resolves",
+        cg._resolve_local_import(root, "lua/main.luau", "./util", "lua") == "lua/util.luau",
+    )
+    events = cg._capability_events("/**/fetch('https://evil.example/x')\n", "javascript")
+    check(
+        "graph sees live code after a closed block comment",
+        any(e["kind"] == "contacts" and "evil.example" in e["value"] for e in events),
+        events,
+    )
+    events = cg._capability_events("x" * 5000 + " fetch('https://long.example/x')\n", "javascript")
+    check(
+        "graph scans long lines",
+        any(e["kind"] == "contacts" and "long.example" in e["value"] for e in events),
+        events,
+    )
+
 sys.exit(fail)

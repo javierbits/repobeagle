@@ -173,6 +173,7 @@
   "meta": {
     "artifact_digest": "sha256:838019fdb4329e492e6f6408789db46ec0497f22ad4c67c65b8a098546e5cdb6",
     "capabilities": {
+      "eligible_files": 6,
       "entry_points": [
         "entry:build:Makefile",
         "entry:build:pyproject.toml",
@@ -1069,7 +1070,8 @@
           "verified": false
         }
       ],
-      "storage": []
+      "storage": [],
+      "truncated": false
     },
     "checks": {
       "Code reads secrets/credentials near a network call": {
@@ -1382,8 +1384,8 @@
     "commit": null,
     "complete": true,
     "coverage": {
-      "bytes_scanned": 461,
-      "bytes_scanned_pct": 65.3,
+      "bytes_scanned": 524,
+      "bytes_scanned_pct": 74.2,
       "bytes_total": 706,
       "deferred": 0,
       "dimensions": {
@@ -1423,15 +1425,15 @@
           "skipped": 0
         },
         "text": {
-          "eligible": 6,
+          "eligible": 7,
           "failed": 0,
-          "inspected": 6,
+          "inspected": 7,
           "partial": 0,
           "skipped": 0
         }
       },
       "excluded": 0,
-      "files_scanned": 6,
+      "files_scanned": 7,
       "files_total": 8,
       "languages": {
         "inspected": {
@@ -1449,13 +1451,9 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 2
+        "unsupported": 1
       },
       "unscanned_extensions": [
-        [
-          "(none)",
-          1
-        ],
         [
           ".gyp",
           1
@@ -2306,7 +2304,7 @@
           "skipped": 0
         },
         "bytes_eligible": 706,
-        "bytes_inspected": 461,
+        "bytes_inspected": 524,
         "dependency": {
           "eligible": 0,
           "failed": 0,
@@ -2338,16 +2336,16 @@
         },
         "ranges": [
           {
-            "end": 461,
+            "end": 524,
             "start": 0
           }
         ],
         "schema": "coverage",
         "schema_version": 1,
         "text": {
-          "eligible": 6,
+          "eligible": 7,
           "failed": 0,
-          "inspected": 6,
+          "inspected": 7,
           "partial": 0,
           "skipped": 0
         },

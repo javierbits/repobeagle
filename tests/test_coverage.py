@@ -207,4 +207,33 @@ with tempfile.TemporaryDirectory() as td:
         strict["verdict"] == "YELLOW" and low_cov_findings(strict),
     )
 
+# Name-based formats, dotfiles and shebang scripts are inspectable text.
+with tempfile.TemporaryDirectory() as td:
+    tree(
+        td,
+        {
+            "Dockerfile": "FROM alpine\n",
+            "Makefile": "all:\n\techo hi\n",
+            ".env": "A=1\n",
+            "tool": "#!/bin/sh\necho hi\n",
+        },
+    )
+    report, _ = scan(td)
+    cov = report["meta"]["coverage"]
+    check(
+        "Dockerfile/Makefile/.env/shebang are inspected, not unsupported",
+        cov["files_scanned"] == 4 and cov["skipped"]["unsupported"] == 0,
+    )
+
+# Media classification uses content, not only the extension.
+with tempfile.TemporaryDirectory() as td:
+    tree(td, {"note.png": "hello world\n"})
+    (Path(td) / "real.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 64)
+    report, _ = scan(td)
+    cov = report["meta"]["coverage"]
+    check(
+        "mislabeled text media is inspected and binary media is skipped",
+        cov["files_scanned"] == 1 and cov["skipped"]["binary"] == 1,
+    )
+
 sys.exit(fail)

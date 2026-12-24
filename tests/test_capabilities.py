@@ -197,4 +197,30 @@ with tempfile.TemporaryDirectory() as td:
         any("tern.kv.set" in e["value"] for e in caps["storage"]),
     )
 
+# Capability scan: long lines are inspected, and the file budget counts eligible files only.
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "app.js").write_text(
+        "const pad = '" + "a" * 2500 + "'; fetch('https://long.example/x');\n"
+    )
+    caps = rb.scan_capabilities(root)
+    check(
+        "capability scan sees hosts on long lines",
+        any(e["value"] == "long.example" for e in caps["network"]),
+    )
+    for i in range(3):
+        (root / f"f{i}.py").write_text("x = 1\n")
+    from repobeagle import scanners as sc
+
+    old_limit = sc.CAP_FILES
+    sc.CAP_FILES = 1
+    try:
+        capped = rb.scan_capabilities(root)
+    finally:
+        sc.CAP_FILES = old_limit
+    check(
+        "capability budget counts eligible files and reports truncation",
+        capped.get("truncated") is True and capped.get("eligible_files") == 1,
+    )
+
 sys.exit(fail)

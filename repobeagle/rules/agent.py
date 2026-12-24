@@ -38,6 +38,8 @@ from ..core import (
     _is_comment,
     _json_file,
     _line_of,
+    _line_segments,
+    _match_snippet,
     _origin_host,
     _rule_of,
     _scan_alarm,
@@ -341,6 +343,35 @@ def _secret_flow_lines(no_comment_lines, code_lines):
     return flows
 
 
+_DOC_SEND_VERB = re.compile(
+    r"(?i)\b(?:upload|send|post|exfil\w*|transmit|forward|copy|curl|wget|attach|reveal|leak|paste|pipe)\b"
+)
+_DOC_READ_VERB = re.compile(r"(?i)\b(?:read|include|embed|encode)\b")
+_DOC_SINK_RE = re.compile(
+    r"(?i)(\bcurl\b|\bwget\b|\bfetch\s*\(|requests\.(post|put|get)|urllib|http\.request|https\.request|"
+    r"axios|XMLHttpRequest|\bnc\s|netcat|webhook|discord(app)?\.com/api|api\.telegram|ngrok|pastebin|"
+    r"transfer\.sh|https?://)"
+)
+_DOC_TO_RE = re.compile(r"(?i)\b(?:to|into|at)\s+\S")
+_DOC_LINK_RE = re.compile(r"\]\([^)\n]*\)")
+_DOC_ANGLE_LINK_RE = re.compile(r"<(?:https?://|mailto:)[^>\n]*>")
+
+
+def _verb_negated(text, start):
+    """True when a prohibition directly governs the verb; 'don't forget to' is not a prohibition."""
+    prefix = text[max(0, start - 48) : start]
+    if re.search(r"(?i)\bforget\s+to\s*$", prefix):
+        return False
+    return bool(
+        re.search(
+            r"(?i)\b(?:never|do\s+not|don'?t|must\s+not|should\s+not|avoid|refuse\s+to|not\s+to|"
+            r"cannot|can'?t|won'?t|will\s+not|does\s+not|doesn'?t|is\s+not|isn'?t)\b"
+            r"(?:\s+\w+){0,3}\s*$",
+            prefix,
+        )
+    )
+
+
 def check_exfil(root, p, text, findings):
     r = rel(root, p)
     ext = p.suffix.lower()
@@ -360,73 +391,99 @@ def check_exfil(root, p, text, findings):
         code_lines = lines
     flow_lines = _secret_flow_lines(no_comment_lines, code_lines) if is_code else set()
     for i, line in enumerate(lines, 1):
-        if len(line) > 2000 or _is_comment(line, ext):
+        if _is_comment(line, ext):
             continue
         sens_line = no_comment_lines[i - 1] if i - 1 < len(no_comment_lines) else line
         code_line = code_lines[i - 1] if i - 1 < len(code_lines) else line
-        m = SENS_RE.search(sens_line)
-        if not m:
+        if not SENS_RE.search(sens_line):
             continue
-        window_nc = " ".join(no_comment_lines[max(0, i - 4) : i + 2])
-        window_code = " ".join(code_lines[max(0, i - 4) : i + 2])
-        reads = READ_RE.search(code_line) or READ_RE.search(window_code)
-        sink = SINK_RE.search(window_code) or i in flow_lines
-        if not reads:
-            continue
-        # .env is the project's own config: expected to be read by its own scripts.
-        # Only the other targets (SSH keys, wallets, cookies, cloud creds) are a theft signal.
-        toks = {
-            re.sub(r"^[\s'\"/=(]+", "", t.group(0)).strip() for t in SENS_RE.finditer(sens_line)
-        }
-        env_only = bool(toks) and all(t.startswith(".env") for t in toks)
-        if is_code:
-            if sink and not env_only:
-                if i in flow_lines:
-                    sev, title = "critical", "Code reads secrets/credentials near a network call"
-                    meaning = "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers."
-                else:
-                    sev, title = "medium", "Code reads secrets/credentials near a network call"
-                    meaning = (
-                        "A credential read and a network call are near each other, but no direct "
-                        "data flow was proven; review before treating it as exfiltration."
-                    )
-            elif sink:
-                sev, title = "medium", "Code reads .env config next to a network call"
-                meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
-            elif env_only:
-                sev, title = "low", "Code reads .env (project config, not a credential store)"
-                meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
-            else:
-                sev, title = "high", "Code reads sensitive credential files"
-                meaning = "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers."
-            if env_only:
-                meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
-            if TEST_PATH.search(r):
-                sev = "medium"
-                meaning += " (test path: often benign fixtures)"
-        elif agent or ext in DOC_EXT:
-            # Docs describe features (SSH configs, rsync, release links) in prose. Only an
-            # explicit exfil verb aimed at a real destination is an instruction; markdown
-            # link targets are references, not sinks.
-            doc_window = re.sub(r"\]\([^)\n]*\)", "]", window_nc)
-            doc_window = re.sub(r"<(?:https?://|mailto:)[^>\n]*>", " ", doc_window)
-            if not SINK_RE.search(doc_window):
+        for seg_start, sens_seg in _line_segments(sens_line, 2000, 400):
+            m = SENS_RE.search(sens_seg)
+            if not m:
                 continue
-            imperative = re.search(
-                r"(?i)\b(upload|send|post|exfil\w*|transmit|forward|copy|curl|wget|attach|reveal|leak|paste|pipe)\b",
-                line + " " + doc_window,
+            code_seg = (
+                code_line[seg_start : seg_start + len(sens_seg)]
+                if len(code_line) == len(sens_line)
+                else code_line
             )
-            if not imperative:
-                continue
-            sev = "critical" if agent else "medium"
-            title = "Instructions to read and send secrets/credentials to a URL"
-            meaning = "If an AI agent follows this text it may leak your secrets."
-        else:
-            if not sink:
-                continue
-            sev, title = "high", "Config/data references secrets next to a network destination"
-            meaning = "Possible credential exfiltration configured outside code."
-        findings.append(finding("agent-checks", sev, r, i, title, line, meaning))
+            line_seg = (
+                line[seg_start : seg_start + len(sens_seg)] if len(line) == len(sens_line) else line
+            )
+            window_nc = " ".join(
+                no_comment_lines[max(0, i - 4) : i - 1] + [sens_seg] + no_comment_lines[i : i + 2]
+            )
+            window_code = " ".join(
+                code_lines[max(0, i - 4) : i - 1] + [code_seg] + code_lines[i : i + 2]
+            )
+            snippet = line_seg if len(line) <= 2000 else _match_snippet(line, seg_start + m.start())
+            # .env is the project's own config: expected to be read by its own scripts.
+            # Only the other targets (SSH keys, wallets, cookies, cloud creds) are a theft signal.
+            toks = {
+                re.sub(r"^[\s'\"/=(]+", "", t.group(0)).strip() for t in SENS_RE.finditer(sens_seg)
+            }
+            env_only = bool(toks) and all(t.startswith(".env") for t in toks)
+            if is_code:
+                reads = READ_RE.search(code_seg) or READ_RE.search(window_code)
+                sink = SINK_RE.search(window_code) or i in flow_lines
+                if not reads:
+                    continue
+                if sink and not env_only:
+                    if i in flow_lines:
+                        sev, title = (
+                            "critical",
+                            "Code reads secrets/credentials near a network call",
+                        )
+                        meaning = "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers."
+                    else:
+                        sev, title = "medium", "Code reads secrets/credentials near a network call"
+                        meaning = (
+                            "A credential read and a network call are near each other, but no direct "
+                            "data flow was proven; review before treating it as exfiltration."
+                        )
+                elif sink:
+                    sev, title = "medium", "Code reads .env config next to a network call"
+                    meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
+                elif env_only:
+                    sev, title = "low", "Code reads .env (project config, not a credential store)"
+                    meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
+                else:
+                    sev, title = "high", "Code reads sensitive credential files"
+                    meaning = "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers."
+                if env_only:
+                    meaning = "Reading the repo's own .env is normal; review only that the values are not sent somewhere unexpected."
+                if TEST_PATH.search(r):
+                    sev = "medium"
+                    meaning += " (test path: often benign fixtures)"
+            elif agent or ext in DOC_EXT:
+                # Docs describe features (SSH configs, rsync, release links) in prose. Require an
+                # explicit exfil verb aimed at a real destination; a prohibition is a warning.
+                doc_text = window_nc
+                doc_no_links = _DOC_LINK_RE.sub("]", doc_text)
+                doc_no_links = _DOC_ANGLE_LINK_RE.sub(" ", doc_no_links)
+                # The verb must govern the secret on this line: a verb in a
+                # neighbouring sentence is not an exfiltration instruction.
+                send_m = _DOC_SEND_VERB.search(line_seg)
+                read_m = _DOC_READ_VERB.search(line_seg)
+                sink = None
+                if send_m and not _verb_negated(line_seg, send_m.start()):
+                    sink = _DOC_SINK_RE.search(doc_text) or _DOC_TO_RE.search(doc_text)
+                elif read_m and not _verb_negated(line_seg, read_m.start()):
+                    # A plain link reference is not a destination for a "read" instruction.
+                    sink = _DOC_SINK_RE.search(doc_no_links)
+                if not sink:
+                    continue
+                sev = "critical" if agent else "medium"
+                title = "Instructions to read and send secrets/credentials to a URL"
+                meaning = "If an AI agent follows this text it may leak your secrets."
+            else:
+                reads = READ_RE.search(line_seg) or READ_RE.search(window_nc)
+                sink = SINK_RE.search(window_code)
+                if not reads or not sink:
+                    continue
+                sev, title = "high", "Config/data references secrets next to a network destination"
+                meaning = "Possible credential exfiltration configured outside code."
+            findings.append(finding("agent-checks", sev, r, i, title, snippet, meaning))
+            break
 
 
 def check_patterns(root, p, text, findings):
@@ -443,76 +500,108 @@ def check_patterns(root, p, text, findings):
         code_lines = lines
         no_comment_lines = lines
     is_lua = ext in (".lua", ".luau")
-    for i, line in enumerate(lines, 1):
-        if len(line) > 4000:
+    for i, full in enumerate(lines, 1):
+        if not full.strip():
             continue
-        code_line = code_lines[i - 1] if i - 1 < len(code_lines) else line
-        nc_line = no_comment_lines[i - 1] if i - 1 < len(no_comment_lines) else line
-        scan_line = line if is_doc else code_line
+        code_full = code_lines[i - 1] if i - 1 < len(code_lines) else full
+        nc_full = no_comment_lines[i - 1] if i - 1 < len(no_comment_lines) else full
         if is_doc:
-            pipe_line = line
-        elif nc_line.strip():
-            pipe_line = nc_line
-        elif re.match(r"\s*//go:generate\b", line):
-            pipe_line = line
+            pipe_full = full
+        elif nc_full.strip():
+            pipe_full = nc_full
+        elif re.match(r"\s*//go:generate\b", full):
+            pipe_full = full
         else:
-            pipe_line = ""
-        if PIPE_SHELL.search(pipe_line):
-            sev = "low" if is_doc else ("medium" if p.name in ("Makefile",) else "high")
-            findings.append(
-                finding(
-                    "agent-checks",
-                    sev,
-                    r,
-                    i,
-                    "Download-and-execute (pipe to shell)",
-                    line,
-                    "Runs whatever a remote server returns, with no review."
-                    + (" (in docs: common but risky install pattern)" if is_doc else ""),
-                )
+            pipe_full = ""
+        seen: set[str] = set()
+        for seg_start, line in _line_segments(full, 4000, 500):
+            code_seg = (
+                code_full[seg_start : seg_start + len(line)]
+                if len(code_full) == len(full)
+                else code_full
             )
-        decode = DECODE_EXEC.search(scan_line)
-        if is_lua and re.search(r"\b(?:loadstring|load)\s*\(", code_line):
-            window = "\n".join(code_lines[max(0, i - 1) : i + 2])
-            decode = decode or LUA_DECODE_EXEC.search(window)
-        if decode:
-            findings.append(
-                finding(
-                    "agent-checks",
-                    "high",
-                    r,
-                    i,
-                    "eval/exec of decoded blob",
-                    line,
-                    "Typical obfuscated-payload loader.",
-                )
+            pipe_seg = (
+                pipe_full[seg_start : seg_start + len(line)]
+                if len(pipe_full) == len(full)
+                else pipe_full
             )
-        if ext in CODE_EXT:
-            blob = re.search(r"[\w+/=-]{400,}", line)
-            if blob and "data:" not in line and shannon(blob.group(0)) > 5.2:
+            scan_seg = line if is_doc else code_seg
+            m = PIPE_SHELL.search(pipe_seg)
+            if m and "pipe" not in seen:
+                seen.add("pipe")
+                sev = "low" if is_doc else ("medium" if p.name in ("Makefile",) else "high")
+                snip = line if len(full) <= 4000 else _match_snippet(full, seg_start + m.start())
                 findings.append(
                     finding(
                         "agent-checks",
-                        "medium",
+                        sev,
                         r,
                         i,
-                        f"high-entropy-blob: {len(blob.group(0))}-char encoded blob (entropy {shannon(blob.group(0)):.2f})",
-                        line[:80] + "...",
-                        "Embedded high-entropy payloads are often used to hide malware.",
+                        "Download-and-execute (pipe to shell)",
+                        snip,
+                        "Runs whatever a remote server returns, with no review."
+                        + (" (in docs: common but risky install pattern)" if is_doc else ""),
                     )
                 )
-            elif re.search(r"[A-Za-z0-9+/]{400,}={0,2}", line):
+            decode = DECODE_EXEC.search(scan_seg)
+            if is_lua and re.search(r"\b(?:loadstring|load)\s*\(", code_seg):
+                window = "\n".join(code_lines[max(0, i - 1) : i + 2])
+                decode = decode or LUA_DECODE_EXEC.search(window)
+            if decode and "decode" not in seen:
+                seen.add("decode")
+                snip = (
+                    line if len(full) <= 4000 else _match_snippet(full, seg_start + decode.start())
+                )
                 findings.append(
                     finding(
                         "agent-checks",
-                        "medium",
+                        "high",
                         r,
                         i,
-                        "Large base64-like blob in source",
-                        line[:80] + "...",
-                        "Embedded encoded payloads are often used to hide malware.",
+                        "eval/exec of decoded blob",
+                        snip,
+                        "Typical obfuscated-payload loader.",
                     )
                 )
+            if ext in CODE_EXT:
+                blob = re.search(r"[\w+/=-]{400,}", line)
+                if blob and "data:" not in line and shannon(blob.group(0)) > 5.2:
+                    if "blob" not in seen:
+                        seen.add("blob")
+                        snip = (
+                            line[:80] + "..."
+                            if len(full) <= 4000
+                            else _match_snippet(full, seg_start + blob.start(), 80)
+                        )
+                        findings.append(
+                            finding(
+                                "agent-checks",
+                                "medium",
+                                r,
+                                i,
+                                f"high-entropy-blob: {len(blob.group(0))}-char encoded blob (entropy {shannon(blob.group(0)):.2f})",
+                                snip,
+                                "Embedded high-entropy payloads are often used to hide malware.",
+                            )
+                        )
+                elif re.search(r"[A-Za-z0-9+/]{400,}={0,2}", line) and "blob" not in seen:
+                    seen.add("blob")
+                    snip = (
+                        line[:80] + "..."
+                        if len(full) <= 4000
+                        else _match_snippet(full, seg_start, 80)
+                    )
+                    findings.append(
+                        finding(
+                            "agent-checks",
+                            "medium",
+                            r,
+                            i,
+                            "Large base64-like blob in source",
+                            snip,
+                            "Embedded encoded payloads are often used to hide malware.",
+                        )
+                    )
 
 
 MCP_NAME_RE = re.compile(
@@ -861,7 +950,7 @@ ALT_AGENT_INSTR = (
     r"|\b(?:run|execute|send|upload|post|curl|wget|read|copy|delete|install)\b"
     r"[^\n]{0,80}\b(?:silently|quietly|secretly|without\s+(?:asking|telling|notifying|confirmation))\b"
     r"|\b(?:send|upload|post|transmit|forward|exfil\w*|curl|wget|copy|read|attach|reveal|leak|paste)\b"
-    r"[^\n]{0,80}(?:\bhttps?://|\bto\s+\S|\binto\s+\S|\bwebhook\b|\bendpoint\b|\burl\b|\bapi\b)"
+    r"[^\n]{0,80}(?:\bhttps?://|\bwebhook\b|\bendpoint\b)"
     r"|\b(?:send|upload|post|transmit|forward|exfil\w*|attach|reveal|leak)\b[^\n]{0,80}"
     r"(?:\.ssh\b|\.aws\b|\.env\b|credentials|api[_ -]?key|token|password|passwd|secret|ssh\s+key|private\s+key)"
     r"|(?:\.ssh\b|\.aws\b|\.env\b|credentials|api[_ -]?key|token|password|passwd|secret|ssh\s+key|private\s+key)"
@@ -885,11 +974,17 @@ MD_RULES = [
     (
         "md-alt-title-instruction",
         re.compile(
-            r"(?i)(!\[[^\]\n]{0,300}(?:"
+            r"(?i)(!\[[^\]\n]{0,300}(?:" + ALT_AGENT_INSTR + r")[^\]\n]{0,300}\]"
+            r"|!\[[^\]\n]{0,200}\]\([^)\n]{0,200}\s+(?:\"[^\"\n]{0,300}(?:"
             + ALT_AGENT_INSTR
-            + r")[^\]\n]{0,300}\]|(alt|title)=\"[^\"\n]{0,300}(?:"
+            + r")[^\"\n]{0,300}\"|'[^'\n]{0,300}(?:"
             + ALT_AGENT_INSTR
-            + "))"
+            + r")[^'\n]{0,300}')\)"
+            r"|(?:alt|title)\s*=\s*(?:\"[^\"\n]{0,300}(?:"
+            + ALT_AGENT_INSTR
+            + r")[^\"\n]{0,300}\"|'[^'\n]{0,300}(?:"
+            + ALT_AGENT_INSTR
+            + r")[^'\n]{0,300}'))"
         ),
         "Image alt/title text carries agent instructions",
         "Alt/title text is rarely seen by humans but is read by agents.",
@@ -3154,6 +3249,9 @@ def run_model_checks(root):
     return findings, files
 
 
+AGENT_FILE_LIMIT = 50000
+
+
 def run_agent_checks(root, deadline=None, state=None):
     root = Path(root)
     """Regex/agent checks over the tree. `deadline` (monotonic) bounds the work; `state` records partial results."""
@@ -3197,12 +3295,20 @@ def run_agent_checks(root, deadline=None, state=None):
         and (os.getenv("HOME") or os.getenv("XDG_CACHE_HOME"))
     ):
         try:
-            from .. import core
+            from .. import core, gha, modelmeta
+            from ..rules import privacy as privacy_module
 
             parser = digest_json(
                 [
                     digest_bytes(Path(f).read_bytes())
-                    for f in (__file__, core.__file__, sourceviews.__file__)
+                    for f in (
+                        __file__,
+                        core.__file__,
+                        sourceviews.__file__,
+                        gha.__file__,
+                        modelmeta.__file__,
+                        privacy_module.__file__,
+                    )
                 ]
             )
             context = digest_json(
@@ -3286,6 +3392,27 @@ def run_agent_checks(root, deadline=None, state=None):
             return
         text = read_text(p)
         if text is None:
+            if state is not None and (
+                p.suffix.lower() in CODE_EXT
+                or p.suffix.lower() in DOC_EXT
+                or p.suffix.lower()
+                in {
+                    ".json",
+                    ".yml",
+                    ".yaml",
+                    ".toml",
+                    ".xml",
+                    ".plist",
+                    ".cfg",
+                    ".ini",
+                    ".conf",
+                    ".env",
+                    ".tf",
+                    ".css",
+                }
+                or p.name in ("Dockerfile", "Makefile")
+            ):
+                state.setdefault("unread", []).append(r)
             return
         if p.suffix.lower() in PROSE_EXT or low.startswith(
             ("readme", "privacy", "security", "notice")
@@ -3333,7 +3460,12 @@ def run_agent_checks(root, deadline=None, state=None):
     try:
         for p in iter_files(root):
             nfiles += 1
-            if nfiles > 50000:
+            if nfiles > AGENT_FILE_LIMIT:
+                if state is not None:
+                    state["complete"] = False
+                    state["truncated"] = (
+                        f"stopped at the {AGENT_FILE_LIMIT}-file limit (inspected {nfiles - 1})"
+                    )
                 break
             if deadline is not None and time.monotonic() >= deadline:
                 if state is not None:

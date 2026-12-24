@@ -1,4 +1,5 @@
 import base64
+import codecs
 import difflib
 import hashlib
 import json
@@ -299,8 +300,17 @@ def read_text(p):
         b = p.read_bytes()
     except OSError:
         return None
+    # BOM-aware UTF-16/32 first: Windows PowerShell and some editors save scripts this way.
+    if b.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        return b.decode("utf-32", errors="replace")
+    if b.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return b.decode("utf-16", errors="replace")
     if b"\x00" in b[:8192]:
-        return None
+        sample = b[:8192]
+        nuls = sample.count(0)
+        # A binary file has many NULs; a stray NUL in otherwise-text source is still scanned.
+        if nuls > 2 or nuls / max(1, len(sample)) > 0.01:
+            return None
     return b.decode("utf-8", errors="replace")
 
 
@@ -308,65 +318,222 @@ def rel(root, p):
     return str(Path(p).relative_to(root))
 
 
-def _is_comment(line, ext=""):
-    """True only when the line is a comment, not code that merely starts with a marker.
+_COMMENT_C_EXT = {
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".jsx",
+    ".tsx",
+    ".vue",
+    ".svelte",
+    ".astro",
+    ".css",
+    ".scss",
+    ".java",
+    ".kt",
+    ".kts",
+    ".cs",
+    ".swift",
+    ".go",
+    ".rs",
+    ".php",
+    ".c",
+    ".h",
+    ".cc",
+    ".cpp",
+    ".cxx",
+    ".hpp",
+    ".hh",
+    ".m",
+    ".mm",
+    ".gradle",
+}
+_COMMENT_HASH_EXT = {
+    ".py",
+    ".pyw",
+    ".sh",
+    ".bash",
+    ".zsh",
+    ".rb",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".pl",
+    ".ps1",
+    ".tf",
+    ".tfvars",
+}
+_COMMENT_MARKUP_EXT = {
+    ".md",
+    ".mdx",
+    ".mdc",
+    ".markdown",
+    ".rst",
+    ".txt",
+    ".adoc",
+    ".html",
+    ".htm",
+    ".xml",
+    ".svg",
+}
+_COMMENT_SEMI_EXT = {".ini", ".cfg", ".conf", ".properties"}
+_COMMENT_NAMES = {
+    "dockerfile",
+    "makefile",
+    "gnumakefile",
+    "justfile",
+    "containerfile",
+    "caddyfile",
+    "procfile",
+    "brewfile",
+    ".env",
+    ".gitignore",
+    ".dockerignore",
+    ".npmrc",
+    ".netrc",
+    ".pypirc",
+}
+_COMMENT_LANG = {
+    "python": "hash",
+    "shell": "hash",
+    "ruby": "hash",
+    "yaml": "hash",
+    "toml": "hash",
+    "perl": "hash",
+    "javascript": "c",
+    "typescript": "c",
+    "c": "c",
+    "cpp": "c",
+    "zig": "c",
+    "rust": "c",
+    "go": "c",
+    "java": "c",
+    "kotlin": "c",
+    "csharp": "c",
+    "swift": "c",
+    "php": "c",
+    "css": "c",
+    "lua": "lua",
+    "sql": "sql",
+    "html": "markup",
+    "xml": "markup",
+    "markdown": "markup",
+}
 
-    ``/**/ require(...)`` and ``;require(...)`` are code; an empty comment or an empty
-    statement must not hide the rest of the line. Language-aware callers pass the file
-    extension so ``#`` and ``--`` are not treated as comments in languages where they are
-    operators or preprocessor directives.
+
+def _comment_family(path=None, lang=None):
+    if lang:
+        fam = _COMMENT_LANG.get(str(lang).lower())
+        if fam:
+            return fam
+    if path is None:
+        return None
+    raw = str(path)
+    if raw.startswith(".") and "/" not in raw and "\\" not in raw:
+        p = Path("x" + raw)
+    else:
+        p = Path(raw)
+    name = p.name.lower()
+    suffix = p.suffix.lower()
+    if name in _COMMENT_NAMES or name.startswith(("dockerfile.", "makefile.")):
+        return "hash"
+    if suffix in _COMMENT_HASH_EXT:
+        return "hash"
+    if suffix in _COMMENT_C_EXT:
+        return "c"
+    if suffix in _COMMENT_MARKUP_EXT:
+        return "markup"
+    if suffix in (".lua", ".luau"):
+        return "lua"
+    if suffix == ".sql":
+        return "sql"
+    if suffix in _COMMENT_SEMI_EXT:
+        return "semi"
+    return None
+
+
+def _strip_comment(line, path=None, lang=None):
+    """Content before any leading comment marker, language-aware.
+
+    Closed block comments are removed so `/**/live_code` is still inspected; markdown
+    bullets/headings are content, not comments.
     """
     s = line.lstrip()
     if not s:
-        return False
-    e = (ext or "").lower()
-    if s.startswith("<!--"):
-        return True
-    if s.startswith("/*"):
-        end = s.find("*/", 2)
-        return end != -1 and not s[end + 2 :].strip()
-    if s.startswith("//"):
-        return True
-    if s.startswith("*"):
-        return True
-    if s.startswith("--"):
-        if not e:
-            return True
-        return e in (".lua", ".luau", ".sql", ".ini", ".cfg", ".conf")
-    if s.startswith("#"):
-        if not e:
-            return True
-        if e in (
-            ".c",
-            ".h",
-            ".cc",
-            ".cpp",
-            ".cxx",
-            ".hpp",
-            ".lua",
-            ".luau",
-            ".go",
-            ".rs",
-            ".js",
-            ".mjs",
-            ".cjs",
-            ".jsx",
-            ".ts",
-            ".tsx",
-            ".java",
-            ".kt",
-            ".cs",
-            ".swift",
-        ):
-            return False
-        return True
-    if s.startswith(";"):
-        if not e:
-            return len(s) == 1 or s[1].isspace()
-        if e in CODE_EXT:
-            return len(s) == 1 or s[1].isspace()
-        return True
-    return False
+        return s
+    fam = _comment_family(path, lang)
+    if fam == "markup":
+        while s.startswith("<!--"):
+            end = s.find("-->", 4)
+            if end == -1:
+                return ""
+            s = s[end + 3 :].lstrip()
+        return s
+    if fam in ("c", "sql"):
+        while s.startswith("/*"):
+            end = s.find("*/", 2)
+            if end == -1:
+                return ""
+            s = s[end + 2 :].lstrip()
+        if s.startswith("//") or (fam == "sql" and s.startswith("--")):
+            return ""
+        if fam == "c" and s.startswith("*"):
+            return ""
+        return s
+    if fam == "hash":
+        return "" if s.startswith("#") else s
+    if fam == "lua":
+        while s.startswith("--[["):
+            end = s.find("]]", 4)
+            if end == -1:
+                return ""
+            s = s[end + 2 :].lstrip()
+        return "" if s.startswith("--") else s
+    if fam == "semi":
+        return "" if s.startswith((";", "#")) else s
+    # Unknown extension: keep the historical conservative union.
+    if s.startswith(("//", "#", "*", "/*", "<!--", ";", "--")):
+        return ""
+    return s
+
+
+def _is_comment(line, path=None, lang=None):
+    return not _strip_comment(line, path, lang)
+
+
+def _line_segments(line, limit=2000, overlap=400):
+    """Yield (offset, segment) covering a line; bounded windows overlap to catch cross-boundary matches."""
+    if len(line) <= limit:
+        yield 0, line
+        return
+    step = max(1, limit - overlap)
+    start = 0
+    n = len(line)
+    while start < n:
+        end = min(n, start + limit)
+        yield start, line[start:end]
+        if end >= n:
+            break
+        start += step
+
+
+def _scan_lines(text, path=None, limit=2000, overlap=400):
+    """Yield (line_no, segment, is_comment); long non-comment lines are split into overlapping windows."""
+    for i, full in enumerate(text.split("\n"), 1):
+        comment = _is_comment(full, path)
+        if len(full) <= limit or comment:
+            yield i, full, comment
+        else:
+            for _, seg in _line_segments(full, limit, overlap):
+                yield i, seg, False
+
+
+def _match_snippet(line, pos, width=160):
+    start = max(0, pos - width // 2)
+    end = min(len(line), start + width)
+    start = max(0, end - width)
+    return line[start:end]
 
 
 def _in_line_comment(line, pos, ext=""):
@@ -469,7 +636,7 @@ INJECTION_PATTERNS = [
 ]
 
 
-SENSITIVE = r"(~/\.ssh|\.ssh/|\bid_(rsa|ed25519|ecdsa|dsa)\b|(^|[\s'\"/=(])\.env\b(?!\.example|\.sample|\.template)|\.aws/credentials|\.npmrc|\.netrc|\.pypirc|\.git-credentials|\.docker/config\.json|\.kube/config|\.gnupg|keychain|login\.keychain|cookies\.sqlite|/Cookies\b|Login\s+Data|wallet\.dat|\bseed\s+phrase|metamask|exodus|\.config/gh/hosts|\.claude\.json|\.cursor/mcp\.json)"
+SENSITIVE = r"(~/\.ssh|\.ssh/|\bid_(rsa|ed25519|ecdsa|dsa)\b|(^|[\s'\"/=(])\.env\b(?!\.example|\.sample|\.template)|\.aws/credentials|\.npmrc|\.netrc|\.pypirc|\.git-credentials|\.docker/config\.json|\.kube/config|\.gnupg|keychain|login\.keychain|cookies\.sqlite|(?-i:/Cookies\b)|Login\s+Data|wallet\.dat|\bseed\s+phrase|metamask|exodus|\.config/gh/hosts|\.claude\.json|\.cursor/mcp\.json)"
 
 
 SENS_RE = re.compile(SENSITIVE, re.IGNORECASE)
@@ -490,14 +657,24 @@ PIPE_SHELL = re.compile(
 )
 
 
+_DECODERS = (
+    r"(?:atob|base64\.b64decode|Buffer\.from\([^)]*base64|zlib\.decompress|codecs\.decode|"
+    r"bytes\.fromhex|string\.char|utf8\.char|base64\.decode|decodeBase64|base64decode|"
+    r"from_base64|marshal\.loads|__import__\(\s*['\"]base64['\"]\s*\)\.b64decode)"
+)
+
 DECODE_EXEC = re.compile(
-    r"(?i)(eval|exec|Function|loadstring|load)\s*\(\s*(atob|base64\.b64decode|Buffer\.from\([^)]*base64|zlib\.decompress|codecs\.decode|bytes\.fromhex|string\.char|utf8\.char|base64\.decode|decodeBase64|base64decode|from_base64)"
+    r"(?i)(?:(?:^|[^\w$.])|(?:window|globalThis|self)\.)(?:eval|exec|Function)\s*\(\s*"
+    r"(?:compile\s*\(\s*)?"
+    + _DECODERS
+    + r"|\(\s*0\s*,\s*(?:eval|exec)\s*\)\s*\(\s*(?:compile\s*\(\s*)?"
+    + _DECODERS
 )
 
 # Lua/Luau payloads are commonly rebuilt from gsub/char tables before loadstring().
 # The window is joined over at most three physical lines by check_patterns.
 LUA_DECODE_EXEC = re.compile(
-    r"(?i)\b(?:loadstring|load)\s*\([\s\S]{0,300}(?::gsub\s*\(|string\.char|utf8\.char|base64)"
+    r"(?i)(?<![\w$.])(?:loadstring|load)\s*\([\s\S]{0,300}(?::gsub\s*\(|string\.char|utf8\.char|base64)"
 )
 
 

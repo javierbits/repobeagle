@@ -38,6 +38,7 @@ from .core import (
     _cache_write,
     _deadline_left,
     _json_file,
+    _line_segments,
     _scan_alarm,
     entry_command,
     finding,
@@ -491,6 +492,8 @@ def scan_capabilities(root, trace=None):
     """
     caps: dict[str, dict[Any, Any]] = {k: {} for k in CAP_SECTIONS}
     files = 0
+    eligible = 0
+    truncated = False
 
     def add(section, value, relpath, line, doc=False, test=False):
         e = caps[section].get(value)
@@ -508,10 +511,15 @@ def scan_capabilities(root, trace=None):
                 "source": "static",
             }
 
+    def add_once(section, value, relpath, line, doc, test, seen):
+        key = (section, value)
+        if key in seen:
+            return
+        seen.add(key)
+        add(section, value, relpath, line, doc, test)
+
     for p in iter_files(root):
         files += 1
-        if files > CAP_FILES:
-            break
         if p.suffix.lower() not in CODE_EXT | DOC_EXT and p.suffix.lower() not in (
             ".json",
             ".yml",
@@ -524,6 +532,11 @@ def scan_capabilities(root, trace=None):
             ".ini",
         ):
             continue
+        eligible += 1
+        if eligible > CAP_FILES:
+            eligible -= 1
+            truncated = True
+            break
         text = read_text(p)
         if text is None:
             continue
@@ -540,30 +553,41 @@ def scan_capabilities(root, trace=None):
         doc = suffix in DOC_EXT or r.lower().startswith(("docs/", "doc/"))
         test = bool(TEST_PATH_RE.search(r))
         for idx, raw_line in enumerate(raw_lines):
-            if len(raw_line) > 2000:
-                continue
             nc = nc_lines[idx] if idx < len(nc_lines) else raw_line
             code = code_lines[idx] if idx < len(code_lines) else raw_line
             if not nc.strip() and raw_line.strip():
                 continue
             i = idx + 1
-            for m in CAP_NET.finditer(nc):
-                add("network", m.group(1).lower(), r, i, doc, test)
-            for value in sorted(set(spawn_matches(code, lang))):
-                add("processes", value.lower(), r, i, doc, test)
-            for host_api in host_api_matches(code, lang):
-                if host_api["kind"] == "spawns":
-                    add("processes", host_api["api"].lower(), r, i, doc, test)
-                elif host_api["resource"] == "storage":
-                    add("storage", host_api["api"], r, i, doc, test)
-                else:
-                    add("filesystem", host_api["api"], r, i, doc, test)
-            for m in CAP_STORE.finditer(nc):
-                add("storage", m.group(0), r, i, doc, test)
-            for m in CAP_FS.finditer(nc):
-                add("filesystem", m.group(0).lstrip("/"), r, i, doc, test)
-            for m in CAP_ENV.finditer(nc):
-                add("environment", next(g for g in m.groups() if g), r, i, doc, test)
+            line_seen: set[tuple[str, str]] = set()
+            same_shape = len(nc) == len(raw_line) and len(code) == len(raw_line)
+            for off, raw_seg in _line_segments(raw_line, 2000, 400):
+                nc_seg = nc[off : off + len(raw_seg)] if same_shape else raw_line
+                code_seg = code[off : off + len(raw_seg)] if same_shape else raw_line
+                for m in CAP_NET.finditer(nc_seg):
+                    add_once("network", m.group(1).lower(), r, i, doc, test, line_seen)
+                for value in sorted(set(spawn_matches(code_seg, lang))):
+                    add_once("processes", value.lower(), r, i, doc, test, line_seen)
+                for host_api in host_api_matches(code_seg, lang):
+                    if host_api["kind"] == "spawns":
+                        add_once("processes", host_api["api"].lower(), r, i, doc, test, line_seen)
+                    elif host_api["resource"] == "storage":
+                        add_once("storage", host_api["api"], r, i, doc, test, line_seen)
+                    else:
+                        add_once("filesystem", host_api["api"], r, i, doc, test, line_seen)
+                for m in CAP_STORE.finditer(nc_seg):
+                    add_once("storage", m.group(0), r, i, doc, test, line_seen)
+                for m in CAP_FS.finditer(nc_seg):
+                    add_once("filesystem", m.group(0).lstrip("/"), r, i, doc, test, line_seen)
+                for m in CAP_ENV.finditer(nc_seg):
+                    add_once(
+                        "environment",
+                        next(g for g in m.groups() if g),
+                        r,
+                        i,
+                        doc,
+                        test,
+                        line_seen,
+                    )
     if trace:
         for section in CAP_SECTIONS:
             for raw in trace.get(section) or []:
@@ -587,6 +611,8 @@ def scan_capabilities(root, trace=None):
                     }
     result = {
         "files": files,
+        "eligible_files": eligible,
+        "truncated": truncated,
         **{
             k: sorted(v.values(), key=lambda e: (-e["count"], e["value"]))[:CAP_LIMIT]
             for k, v in caps.items()
@@ -731,6 +757,44 @@ LANG_BY_EXT = {
 }
 
 
+_COVERAGE_NAMES = {
+    "dockerfile",
+    "makefile",
+    "gnumakefile",
+    "justfile",
+    "containerfile",
+    "caddyfile",
+    "procfile",
+    "brewfile",
+    ".env",
+    ".gitignore",
+    ".dockerignore",
+    ".npmrc",
+    ".netrc",
+    ".pypirc",
+}
+_BOM_UTF32 = (b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")
+_BOM_UTF16 = (b"\xff\xfe", b"\xfe\xff")
+
+
+def _probe_text(p):
+    """None on I/O error, False for binary content, True for text (BOM-aware)."""
+    try:
+        with p.open("rb") as fh:
+            head = fh.read(8192)
+    except OSError:
+        return None
+    if head.startswith(_BOM_UTF32) or head.startswith(_BOM_UTF16):
+        return True
+    if b"\x00" in head:
+        return False
+    try:
+        head.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def scan_coverage(root):
     """What the scan actually inspected: source bytes, skip reasons, language blind spots.
 
@@ -779,12 +843,26 @@ def scan_coverage(root):
             if lang:
                 languages["not_read"][lang] = languages["not_read"].get(lang, 0) + 1
             continue
-        if ext in BINARY_EXT or ext in MEDIA_EXT:
+        if ext in BINARY_EXT:
             reasons["binary"] += 1
             dims["manifest"]["inspected"] += 1
             if lang:
                 languages["not_read"][lang] = languages["not_read"].get(lang, 0) + 1
             continue
+        media_text = False
+        if ext in MEDIA_EXT:
+            probe = _probe_text(p)
+            if probe is None:
+                reasons["unreadable"] += 1
+                dims["manifest"]["failed"] += 1
+                continue
+            if not probe:
+                reasons["binary"] += 1
+                dims["manifest"]["inspected"] += 1
+                if lang:
+                    languages["no_rules"][lang] = languages["no_rules"].get(lang, 0) + 1
+                continue
+            media_text = True
         if ext in WEIGHT_EXT:
             model_files += 1
             dims["model"]["eligible"] += 1
@@ -796,7 +874,19 @@ def scan_coverage(root):
                 languages["not_read"][lang] = languages["not_read"].get(lang, 0) + 1
             continue
         bytes_total += size
-        if ext not in COVERAGE_EXTS:
+        name_covered = p.name.lower() in _COVERAGE_NAMES or p.name.lower().startswith(
+            ("dockerfile.", "makefile.")
+        )
+        shebang = False
+        if not (ext in COVERAGE_EXTS or name_covered or media_text) and ext == "":
+            try:
+                with p.open("rb") as fh:
+                    shebang = fh.read(2) == b"#!"
+            except OSError:
+                reasons["unreadable"] += 1
+                dims["manifest"]["failed"] += 1
+                continue
+        if not (ext in COVERAGE_EXTS or name_covered or media_text or shebang):
             reasons["unsupported"] += 1
             dims["manifest"]["inspected"] += 1
             exts[ext or "(none)"] = exts.get(ext or "(none)", 0) + 1
@@ -813,6 +903,15 @@ def scan_coverage(root):
             continue
         text = read_text(p)
         if text is None:
+            try:
+                with p.open("rb") as fh:
+                    fh.read(1)
+            except OSError:
+                reasons["unreadable"] += 1
+                dims["text"]["eligible"] += 1
+                dims["text"]["failed"] += 1
+                dims["manifest"]["inspected"] += 1
+                continue
             reasons["binary"] += 1
             dims["text"]["eligible"] += 1
             dims["text"]["skipped"] += 1
@@ -920,6 +1019,19 @@ def scanner_versions_snapshot(*, secrets=True, fast=False):
     return out
 
 
+def _code_digest():
+    """Digest of the scanner's own Python sources; invalidates cached facts on code changes."""
+    pkg = Path(__file__).resolve().parent
+    h = hashlib.sha256()
+    for p in sorted([*pkg.glob("*.py"), *(pkg / "rules").glob("*.py")]):
+        try:
+            h.update(p.relative_to(pkg).as_posix().encode("utf-8") + b"\0")
+            h.update(p.read_bytes())
+        except OSError:
+            continue
+    return h.hexdigest()
+
+
 def analysis_cache_key(
     src,
     commit,
@@ -979,6 +1091,7 @@ def analysis_cache_key(
         "headers": header_state,
         "parsers": parser_versions,
         "tools": tool_versions,
+        "code": "" if use_docker else _code_digest(),
     }
     return hashlib.sha256(
         json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()
@@ -1312,12 +1425,15 @@ def inner(
         result["tools"]["agent-checks"]["fact_cache"] = agent_state["fact_cache"]
     _agent_complete = bool(agent_state.get("complete", True))
     _agent_skipped = set(agent_state.get("skipped") or [])
+    _agent_unread = set(agent_state.get("unread") or [])
     for _rule, _family, _neg in EVIDENCE_RULES:
         for item in inv_items:
             if not check_applicable(_rule, item):
                 continue
             if item["id"] in _agent_skipped:
                 events.record(_rule, item["id"], "partial", reason="per-file alarm")
+            elif item["id"] in _agent_unread:
+                events.record(_rule, item["id"], "partial", reason="unread or binary source")
             elif not _agent_complete:
                 events.record(_rule, item["id"], "partial", reason="deadline or skipped phase")
             else:
@@ -1331,7 +1447,10 @@ def inner(
     if agent_state.get("workspace"):
         result["workspace"] = agent_state["workspace"]
     if not agent_state.get("complete", True):
-        incomplete("agent-checks", "stopped at the --max-seconds deadline")
+        if agent_state.get("truncated"):
+            incomplete("agent-checks", str(agent_state["truncated"]))
+        else:
+            incomplete("agent-checks", "stopped at the --max-seconds deadline")
     if agent_state.get("skipped"):
         skipped = agent_state["skipped"]
         incomplete(

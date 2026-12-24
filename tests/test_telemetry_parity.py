@@ -18,7 +18,7 @@ from repobeagle.core import (
     PROSE_EXT,
     TEST_FILE_RE,
     TEST_SRC_RE,
-    _is_comment,
+    _scan_lines,
     rel,
 )
 from repobeagle.rules import privacy as pr
@@ -67,9 +67,7 @@ def naive_check_telemetry(root, p, text, telemetry, optouts, optouts_code):
     test_src = bool(TEST_SRC_RE.search(r) or TEST_FILE_RE.search(r)) and not r.startswith(
         "tests/fixtures/"
     )
-    for i, line in enumerate(text.split("\n"), 1):
-        if len(line) > 2000:
-            continue
+    for i, line, comment in _scan_lines(text, p):
         for m in pr.TELEMETRY_OPTOUT_RE.finditer(line):
             optouts.add(m.group(1))
             if not prose:
@@ -78,7 +76,7 @@ def naive_check_telemetry(root, p, text, telemetry, optouts, optouts_code):
             optouts.add("Do-Not-Track")
             if not prose:
                 optouts_code.add("Do-Not-Track")
-        if prose or _is_comment(line):
+        if prose or comment:
             continue
         if test_src or I18N_FILE_RE.search(r) or GENERATED_DIR_RE.search(r):
             continue
