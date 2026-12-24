@@ -14,9 +14,11 @@ downloads the weights.
   is decoded as source text.
 """
 
+import errno
 import json
 import os
 import re
+import stat
 import struct
 from pathlib import Path
 from typing import Any
@@ -307,7 +309,7 @@ def read_header(p, limit=GGUF_MAX_BYTES):
             "lfs": None,
         }
     try:
-        with open(p, "rb") as fh:
+        with _open_regular(p) as fh:
             buf = fh.read(min(size, limit))
     except OSError as ex:
         return None, {
@@ -367,6 +369,18 @@ def parse_safetensors(buf, limit=GGUF_MAX_BYTES, diagnostics=None):
     return header, 8 + n, True, None
 
 
+def _open_regular(path: Any) -> Any:
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError(errno.EINVAL, "not a regular file")
+    except Exception:
+        os.close(fd)
+        raise
+    return os.fdopen(fd, "rb")
+
+
 def read_safetensors(p, limit=GGUF_MAX_BYTES):
     """(header, info) for a local safetensors file, reading only the JSON header."""
     p = Path(p)
@@ -382,21 +396,55 @@ def read_safetensors(p, limit=GGUF_MAX_BYTES):
         "duplicates": [],
         "nonstandard": [],
         "starts_with_brace": True,
+        "identity": None,
+        "identity_changed": False,
     }
     try:
-        size = p.stat().st_size
+        st_before = p.stat()
     except OSError as ex:
         return None, {**base, "error": f"{type(ex).__name__}: {ex}"}
     try:
-        with open(p, "rb") as fh:
+        with _open_regular(p) as fh:
+            fst0 = os.fstat(fh.fileno())
             head = fh.read(8)
             n = int.from_bytes(head, "little") if len(head) == 8 else 0
             buf = head + fh.read(min(n, limit))
+            fst1 = os.fstat(fh.fileno())
     except OSError as ex:
-        return None, {**base, "size": size, "error": f"{type(ex).__name__}: {ex}"}
+        return None, {**base, "size": st_before.st_size, "error": f"{type(ex).__name__}: {ex}"}
+    identity = (
+        fst0.st_dev,
+        fst0.st_ino,
+        fst0.st_size,
+        fst0.st_mtime_ns,
+        fst0.st_ctime_ns,
+    )
+    before = (
+        st_before.st_dev,
+        st_before.st_ino,
+        st_before.st_size,
+        st_before.st_mtime_ns,
+        st_before.st_ctime_ns,
+    )
+    after = (
+        fst1.st_dev,
+        fst1.st_ino,
+        fst1.st_size,
+        fst1.st_mtime_ns,
+        fst1.st_ctime_ns,
+    )
+    size = fst0.st_size
     pointer = lfs_pointer(buf)
     diagnostics = {"duplicates": [], "nonstandard": [], "starts_with_brace": True}
-    info = {**base, "size": size, "read": len(buf), "header_len": n, "lfs": pointer}
+    info = {
+        **base,
+        "size": size,
+        "read": len(buf),
+        "header_len": n,
+        "lfs": pointer,
+        "identity": identity,
+        "identity_changed": identity != before or identity != after,
+    }
     if pointer:
         return None, info
     header, consumed, complete, error = parse_safetensors(buf, limit, diagnostics)

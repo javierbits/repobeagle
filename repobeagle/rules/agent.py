@@ -2173,7 +2173,7 @@ def _safetensors_names(root, p, header, findings):
 
 
 def check_safetensors(root, p, findings):
-    """Audit the JSON header of a safetensors file; tensor payloads are never read."""
+    """Audit a safetensors header and bounded tensor payload windows; never load or run it."""
     r = rel(root, p)
     header, info = read_safetensors(p)
     if info.get("lfs"):
@@ -2263,6 +2263,79 @@ def check_safetensors(root, p, findings):
             if isinstance(v, str) and v:
                 _weight_metadata_text(
                     root, p, findings, f"__metadata__.{k}", v, "safetensors-metadata"
+                )
+    if info.get("payload"):
+        from ..weightpayload import inspect_safetensors_payload, payload_budget
+
+        if payload_budget() != 0:
+            result = inspect_safetensors_payload(p, header, info)
+            for item in result.get("findings", []):
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        item["severity"],
+                        r,
+                        0,
+                        f"{item['rule']}: {item['detail']}",
+                        item["detail"],
+                        item["meaning"],
+                    )
+                )
+            status = str(result.get("status") or "ok")
+            if status == "ok" and result.get("materialized"):
+                inspected = int(result.get("inspected") or 0)
+                payload = int(result.get("payload") or 0)
+                pct = min(100.0, (100.0 * inspected / payload) if payload else 0.0)
+                limits = [str(x) for x in result.get("detector_limits") or []]
+                if result.get("complete") and not limits:
+                    scope = "complete"
+                elif result.get("complete"):
+                    scope = "complete bytes; detector limits: " + "; ".join(limits)
+                else:
+                    scope = "deterministic sample"
+                    if limits:
+                        scope += " (detector limits: " + "; ".join(limits) + ")"
+                digest = f"; tensor manifest {result['manifest']}" if result.get("manifest") else ""
+                aux = int(result.get("aux_bytes") or 0)
+                reads = int(result.get("bytes_read") or 0)
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "info",
+                        r,
+                        0,
+                        "safetensors-payload: payload bytes inspected",
+                        f"{inspected} of {payload} payload byte(s) ({pct:.1f}%, {scope}); "
+                        f"{result.get('tensors', 0)} tensor(s); reads {reads}, aux {aux} byte(s){digest}",
+                        "Payload bytes were read statically as data, never loaded or executed. "
+                        "Raise BEAGLE_MODEL_PAYLOAD_MAX_BYTES or set it to full for complete coverage.",
+                    )
+                )
+            elif status == "unmaterialized":
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "info",
+                        r,
+                        0,
+                        "safetensors-payload-uninspected: payload not materialized",
+                        "header-only scan",
+                        "Only the header was fetched; tensor bytes were not inspected. "
+                        "Scan the file locally or raise the header fetch budget to inspect payloads.",
+                    )
+                )
+            elif status in ("unavailable", "changed"):
+                findings.append(
+                    finding(
+                        "agent-checks",
+                        "info",
+                        r,
+                        0,
+                        "safetensors-payload-uninspected: payload not inspected",
+                        f"status {status}",
+                        "The payload could not be read or changed during inspection; "
+                        "tensor bytes were not verified.",
+                    )
                 )
 
 
