@@ -520,12 +520,15 @@ def check_patterns(root, p, text, findings):
                 if len(code_full) == len(full)
                 else code_full
             )
+            nc_seg = (
+                nc_full[seg_start : seg_start + len(line)] if len(nc_full) == len(full) else nc_full
+            )
             pipe_seg = (
                 pipe_full[seg_start : seg_start + len(line)]
                 if len(pipe_full) == len(full)
                 else pipe_full
             )
-            scan_seg = line if is_doc else code_seg
+            scan_seg = line if is_doc else nc_seg
             m = PIPE_SHELL.search(pipe_seg)
             if m and "pipe" not in seen:
                 seen.add("pipe")
@@ -544,9 +547,21 @@ def check_patterns(root, p, text, findings):
                     )
                 )
             decode = DECODE_EXEC.search(scan_seg)
+            if decode and not is_doc and decode.start() < len(code_seg):
+                # no_comments keeps string literals so decoder arguments are visible, but
+                # code-looking text inside a string is not executed; code_only masks it.
+                if code_seg[decode.start()] == " ":
+                    decode = None
             if is_lua and re.search(r"\b(?:loadstring|load)\s*\(", code_seg):
-                window = "\n".join(code_lines[max(0, i - 1) : i + 2])
-                decode = decode or LUA_DECODE_EXEC.search(window)
+                window = "\n".join(no_comment_lines[max(0, i - 1) : i + 2])
+                lua_match = LUA_DECODE_EXEC.search(window)
+                if lua_match:
+                    code_window = "\n".join(code_lines[max(0, i - 1) : i + 2])
+                    if (
+                        lua_match.start() < len(code_window)
+                        and code_window[lua_match.start()] != " "
+                    ):
+                        decode = decode or lua_match
             if decode and "decode" not in seen:
                 seen.add("decode")
                 snip = (

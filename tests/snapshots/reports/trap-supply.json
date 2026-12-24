@@ -115,6 +115,7 @@
   "meta": {
     "artifact_digest": "sha256:2017bf8cc236fdbe3809e7da6d5652db3809e493cf7cb4231fff3a979531213e",
     "capabilities": {
+      "eligible_files": 2,
       "entry_points": [],
       "environment": [],
       "explanations": {},
@@ -254,7 +255,8 @@
         }
       ],
       "processes": [],
-      "storage": []
+      "storage": [],
+      "truncated": false
     },
     "checks": {
       "Code reads secrets/credentials near a network call": {
@@ -565,8 +567,8 @@
     "commit": null,
     "complete": true,
     "coverage": {
-      "bytes_scanned": 248,
-      "bytes_scanned_pct": 50.0,
+      "bytes_scanned": 391,
+      "bytes_scanned_pct": 78.8,
       "bytes_total": 496,
       "deferred": 0,
       "dimensions": {
@@ -606,15 +608,15 @@
           "skipped": 0
         },
         "text": {
-          "eligible": 2,
+          "eligible": 3,
           "failed": 0,
-          "inspected": 2,
+          "inspected": 3,
           "partial": 0,
           "skipped": 0
         }
       },
       "excluded": 0,
-      "files_scanned": 2,
+      "files_scanned": 3,
       "files_total": 4,
       "languages": {
         "inspected": {},
@@ -628,12 +630,12 @@
         "binary": 0,
         "oversize": 0,
         "unreadable": 0,
-        "unsupported": 2
+        "unsupported": 1
       },
       "unscanned_extensions": [
         [
           "(none)",
-          2
+          1
         ]
       ]
     },
@@ -1234,7 +1236,7 @@
           "skipped": 0
         },
         "bytes_eligible": 496,
-        "bytes_inspected": 248,
+        "bytes_inspected": 391,
         "dependency": {
           "eligible": 0,
           "failed": 0,
@@ -1266,16 +1268,16 @@
         },
         "ranges": [
           {
-            "end": 248,
+            "end": 391,
             "start": 0
           }
         ],
         "schema": "coverage",
         "schema_version": 1,
         "text": {
-          "eligible": 2,
+          "eligible": 3,
           "failed": 0,
-          "inspected": 2,
+          "inspected": 3,
           "partial": 0,
           "skipped": 0
         },
