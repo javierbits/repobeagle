@@ -590,6 +590,35 @@ check(
     "PII object name inside a string is not disclosure",
     not pii_log('console.log("user: ok")'),
 )
+f = pii_log('logging.info("new signup %s", user.email)')
+check("PII passed to logging.info is flagged", bool(f) and f[0]["severity"] == "low")
+f = pii_log('logging.warning("reset sent to %s", mask(user.email))')
+check("masked PII passed to logging.warning is info", bool(f) and f[0]["severity"] == "info")
+check(
+    "logging.info without PII is not flagged",
+    not pii_log('logging.info("server started on port %s", port)'),
+)
+check(
+    "PII word in a logging.error message is not disclosure",
+    not pii_log('logging.error("Email validation failed")'),
+)
+check(
+    "a logging level next to a username is not a log call",
+    not pii_log("client = Client(username=username, log_level=logging.INFO)"),
+)
+check("a user object passed to logging.error is flagged", bool(pii_log("logging.error(user)")))
+f = pii_log(
+    'logging.warning("reset sent to %s", mask(user.email))\nlogger.info("signup", user.email)'
+)
+check(
+    "a masked log line does not hide a later unmasked one",
+    sorted((x["line"], x["severity"]) for x in f) == [(1, "info"), (2, "low")],
+)
+f = pii_log("logger.warning(mask(user))\nlogger.info(user)")
+check(
+    "a masked logged object does not hide a later unmasked one",
+    sorted((x["line"], x["severity"]) for x in f) == [(1, "info"), (2, "low")],
+)
 
 from repobeagle.rules import agent as agent_rules
 
