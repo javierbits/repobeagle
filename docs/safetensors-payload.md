@@ -199,11 +199,13 @@ Other mechanics:
 - **Sparse/header-only files**: the remote fetch path registers the identity of
   every sparse header-only placeholder (`fetch.is_header_only`, keyed by
   dev/ino/size/mtime/ctime, with a read-only xattr hint and a durable sidecar
-  marker for cross-process scans without xattr support). Sidecar writes use
-  exclusive no-follow creation, regular-file checks and bounded reads; malformed
-  or oversized markers are treated as absent. Marker lookup never removes stale
-  metadata (so ctime is not perturbed) and guards missing xattr APIs. Markers
-  are hints only: before skipping, the scanner requires affirmative evidence
+  marker for cross-process scans without xattr support). Sidecar writes use an
+  exclusive no-follow temporary file, regular-file checks, fsync and atomic
+  replace, so a stale sidecar never blocks re-expansion; reads are bounded and
+  malformed or oversized markers are treated as absent. Marker lookup never
+  removes stale metadata (so ctime is not perturbed) and guards missing xattr
+  APIs. Markers are hints only: before skipping, the scanner requires
+  affirmative evidence
   (partial allocation, no allocated extents beyond the header/padding block,
   and zero probes of all allocated payload-prefix bytes), falls back to bounded
   inspection when extent maps are unavailable, the payload is fully allocated,

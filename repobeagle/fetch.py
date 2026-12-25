@@ -403,25 +403,30 @@ def _header_only_sidecar(p):
 def _write_sidecar(p, marker):
     sidecar = _header_only_sidecar(p)
     nofollow = getattr(os, "O_NOFOLLOW", 0)
-    if not nofollow:
-        try:
-            if not stat.S_ISREG(os.lstat(sidecar).st_mode):
-                return False
-        except OSError:
-            pass
+    try:
+        existing = os.lstat(sidecar)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return False
+    else:
+        if not stat.S_ISREG(existing.st_mode):
+            return False
     data = marker.encode()[:128]
+    tmp = sidecar.with_name(f".{sidecar.name}.{os.getpid()}.{os.urandom(4).hex()}.tmp")
     fd = None
     wrote = False
-    created = False
     try:
-        fd = os.open(sidecar, os.O_WRONLY | os.O_CREAT | os.O_EXCL | nofollow, 0o600)
-        created = True
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | nofollow, 0o600)
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             return False
         written = os.write(fd, data)
         if written != len(data):
             return False
         os.fsync(fd)
+        os.close(fd)
+        fd = None
+        os.replace(tmp, sidecar)
         wrote = True
     except OSError:
         wrote = False
@@ -431,9 +436,8 @@ def _write_sidecar(p, marker):
                 os.close(fd)
             except OSError:
                 wrote = False
-    if not wrote and created:
         try:
-            os.unlink(sidecar)
+            os.unlink(tmp)
         except OSError:
             pass
     return wrote

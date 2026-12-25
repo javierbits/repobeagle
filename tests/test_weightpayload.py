@@ -1494,6 +1494,26 @@ with tempfile.TemporaryDirectory() as td:
     ):
         rfetch2._mark_header_only(stale_path, stale_path.stat())
     check("missing setxattr API is tolerated", True)
+    # A stale sidecar must not block re-expansion on filesystems without xattr.
+    reexpand = root / "sparse-reexpand.safetensors"
+    reexpand_hdr = {
+        "__metadata__": {"format": "pt"},
+        "w": {"dtype": "U8", "shape": [8192], "data_offsets": [0, 8192]},
+    }
+    reexpand_raw = json.dumps(reexpand_hdr).encode()
+    reexpand.write_bytes(struct.pack("<Q", len(reexpand_raw)) + reexpand_raw)
+    stale_sidecar = rfetch2._header_only_sidecar(reexpand)
+    stale_sidecar.write_text("stale")
+    with mock.patch(
+        "repobeagle.fetch.os.setxattr", create=True, side_effect=AttributeError("no xattr")
+    ):
+        rfetch2._sparse_size(reexpand, 8 + len(reexpand_raw) + 8192)
+    reexpand_st = reexpand.stat()
+    check(
+        "stale sidecar is replaced during re-expansion without xattr",
+        reexpand_st.st_size == 8 + len(reexpand_raw) + 8192
+        and stale_sidecar.read_text() == f"{reexpand_st.st_size}:{reexpand_st.st_mtime_ns}",
+    )
     # Dense zero payload <= 4096 bytes is inspected, never treated as unmaterialized.
     dense_zero = make(root, "dense-zero", "U8", [1024], b"\0" * 1024)
     rfetch2._mark_header_only(dense_zero, dense_zero.stat())
@@ -2255,9 +2275,10 @@ with tempfile.TemporaryDirectory() as td:
     side_path = rfetch2._header_only_sidecar(side_model)
     side_path.write_text("existing", encoding="utf-8")
     rfetch2._mark_header_only(side_model, side_model.stat())
+    side_st = side_model.stat()
     check(
-        "sidecar exclusive creation does not overwrite existing file",
-        side_path.read_text(encoding="utf-8") == "existing",
+        "stale sidecar is atomically replaced",
+        side_path.read_text(encoding="utf-8") == f"{side_st.st_size}:{side_st.st_mtime_ns}",
     )
     side_path.unlink()
     target = root / "side-target"
@@ -2716,7 +2737,10 @@ with tempfile.TemporaryDirectory() as td:
     sp.write_bytes(struct.pack("<Q", len(sp_raw)) + sp_raw)
     before_size = sp.stat().st_size
     rfetch2._header_only_sidecar(sp).write_text("stale", encoding="utf-8")
-    with mock.patch("repobeagle.fetch.os.setxattr", create=True, side_effect=OSError("no xattr")):
+    with (
+        mock.patch("repobeagle.fetch.os.setxattr", create=True, side_effect=OSError("no xattr")),
+        mock.patch("repobeagle.fetch.os.replace", side_effect=OSError("replace fail")),
+    ):
         failed_rollback = False
         try:
             rfetch2._sparse_size(sp, before_size + 2048)
@@ -2724,7 +2748,9 @@ with tempfile.TemporaryDirectory() as td:
             failed_rollback = True
     check(
         "failed durable provenance reverts sparse truncation and propagates",
-        failed_rollback and sp.stat().st_size == before_size,
+        failed_rollback
+        and sp.stat().st_size == before_size
+        and not sp.with_name(sp.name + ".repobeagle-expand").exists(),
     )
     # Short sidecar write is not treated as durable persistence.
     short_model = make(root, "short-sidecar", "U8", [16], b"\0" * 16)
@@ -2901,7 +2927,7 @@ with tempfile.TemporaryDirectory() as td:
             rule in rules(mres) and limit_name not in mres["detector_limits"],
         )
 
-    # Rollback failure unlinks the expanded placeholder and propagates.
+    # Failed final replacement unlinks the temporary expansion and sidecar.
     rb_path = root / "rollback-fail.safetensors"
     rb_hdr = {
         "__metadata__": {"format": "pt"},
@@ -2909,43 +2935,17 @@ with tempfile.TemporaryDirectory() as td:
     }
     rb_raw = json.dumps(rb_hdr).encode()
     rb_path.write_bytes(struct.pack("<Q", len(rb_raw)) + rb_raw)
-    rfetch2._header_only_sidecar(rb_path).write_text("stale", encoding="utf-8")
-    real_open_rb = builtins.open
+    rb_sidecar = rfetch2._header_only_sidecar(rb_path)
+    rb_sidecar.write_text("stale", encoding="utf-8")
+    real_replace = os.replace
 
-    class BadTruncate:
-        def __init__(self, inner):
-            self.inner = inner
-            self.calls = 0
-
-        def fileno(self):
-            return self.inner.fileno()
-
-        def truncate(self, n):
-            self.calls += 1
-            if self.calls >= 2:
-                raise OSError("rollback fail")
-            return self.inner.truncate(n)
-
-        def flush(self):
-            self.inner.flush()
-
-        def close(self):
-            self.inner.close()
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            return self.inner.__exit__(*args)
-
-    def bad_rb_open(path, mode="r", *args, **kwargs):
-        inner = real_open_rb(path, mode, *args, **kwargs)
-        if os.fspath(path) == os.fspath(rb_path) and "+" in mode:
-            return BadTruncate(inner)
-        return inner
+    def fail_expand_replace(src, dst):
+        if str(src).endswith(".repobeagle-expand"):
+            raise OSError("replace fail")
+        return real_replace(src, dst)
 
     with (
-        mock.patch("builtins.open", side_effect=bad_rb_open),
+        mock.patch("repobeagle.fetch.os.replace", side_effect=fail_expand_replace),
         mock.patch("repobeagle.fetch.os.setxattr", create=True, side_effect=OSError("no xattr")),
     ):
         rb_failed = False
@@ -2955,11 +2955,12 @@ with tempfile.TemporaryDirectory() as td:
             rb_failed = True
     rb_tmp = rb_path.with_name(rb_path.name + ".repobeagle-expand")
     check(
-        "failed provenance leaves original header-only placeholder intact",
+        "failed final replace leaves original placeholder intact and removes sidecar",
         rb_failed
         and rb_path.exists()
         and rb_path.stat().st_size == len(rb_raw) + 8
-        and not rb_tmp.exists(),
+        and not rb_tmp.exists()
+        and not rb_sidecar.exists(),
     )
 
     # Pickle capability table: unsupported ctypes.cdll and ctypes pointer classes.
