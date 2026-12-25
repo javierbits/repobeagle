@@ -54,6 +54,36 @@ For consumer scans, **ALLOW** (0) applies only to the requested action and its c
 
 Use `./install.sh` for the Docker scanner on Linux or macOS. Light mode uses `pipx install .` and host tools; offline builds use `tools/build_binary.sh` (CI checks `packaging-macos`). See the [installation guide](REFERENCE.md#install-dgx-spark--any-linux-arm64-or-x86_64).
 
+## Default-on gate (`repobeagle on`)
+
+Installation never enables this for you. Opt in explicitly on Linux or macOS:
+
+```bash
+repobeagle on          # install shims, shell PATH blocks and detected agent hooks
+repobeagle status      # show protection coverage, shadows and uncovered paths
+repobeagle off         # remove shims, shell blocks and hooks
+```
+
+With `on` active, the shimmed tools (`git`, `npm`, `pnpm`, `yarn`, `npx`, `bunx`,
+`pip`, `pip3`, `pipx`, `uvx`, `cargo`, `hf`, `huggingface-cli`, `modelscope`,
+`openface`, `skills`, `add-skill`) run RepoBeagle before fetching, installing or
+executing, then execute the real tool. This is a guardrail, not a sandbox:
+
+- Static analysis cannot see runtime-only payloads or prove a package safe.
+- Uncovered: absolute paths to real tools, reset or replaced `PATH`, activated
+  virtualenv `pip`, `python -m pip`, `pip download`/`pip wheel`, later `PATH`
+  prepends (nvm/pyenv switching), shell functions and aliases, GUI-launched apps,
+  `uv`, `bun`, `docker`, and direct downloads (`curl`/`wget`/browser).
+- Binding is limited: `npm`/`pnpm`/`yarn`/`pip`/`pipx` installs are preflight
+  only, transitive dependencies are never bound, and model downloads re-resolve
+  and report movement. A `git clone` checkout is checked against the scanned
+  commit after it completes.
+- Windows is unsupported. Failures of the scanner fail open with a warning
+  unless `--strict` (or `BEAGLE_SHIM_STRICT=1`) is set.
+- `repobeagle protect` remains the low-level explicit-profile interface; `on` is
+  the opt-in convenience path that wires shims, shell blocks and detected hooks.
+  See [protection](docs/protection.md) and [REFERENCE.md](REFERENCE.md#default-on-gate-repobeagle-on--off).
+
 ## Task shortcuts
 
 | Task | Command |
@@ -64,6 +94,9 @@ Use `./install.sh` for the Docker scanner on Linux or macOS. Light mode uses `pi
 | Verify a distribution in quarantine | `repobeagle get npm:is-number@7.0.0 --inventory` |
 | Preview a runner request | `repobeagle run --consumer --dry-run -- npx -y cowsay@1.6.0` |
 | Rehash local inventory | `repobeagle status --check` |
+| Turn on the default-on gate | `repobeagle on` |
+| Show gate coverage and gaps | `repobeagle status` |
+| Turn off the default-on gate | `repobeagle off` |
 | Discover clients | `repobeagle protect` |
 | Diagnose installation | `repobeagle doctor --json` |
 | Check for an update | `repobeagle update --check` |

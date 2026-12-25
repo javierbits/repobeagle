@@ -1509,6 +1509,18 @@ clean environment exits 0 with the scanned count.
   records each scanner's resolved version. Verified by building the image and running the
   `trap-npm` fixture: still RED, and `meta.tools` reports exactly those versions. Transitive
   pip dependencies still float — a full lock is the remaining increment.
+- **Default-on shim gate (`repobeagle on`) — done.** Opt-in `on` installs generated POSIX
+  sh shims (when present on `PATH`), marker-delimited shell blocks for bash/zsh/fish and
+  hooks for detected agent clients; `off` removes only our blocks (preserving drifted ones
+  and exiting 1) and `status` reports coverage, shadows and uncovered gaps. Shims classify,
+  assess and then exec the real tool; `git clone` is verified post-clone against the scanned
+  SHA, run-now runners pin the root version, package installs are preflight-only, model
+  downloads report revision movement, and transitive dependencies are never bound. Fail-open
+  with a warning on engine error/timeout (`--strict`/`BEAGLE_SHIM_STRICT=1` holds 3/4);
+  BLOCK always holds 2; `BEAGLE_APPROVE` releases only REVIEW-level holds. Guardrail, not a
+  sandbox: `uv`, `bun`, `docker`, direct downloads, absolute paths, reset `PATH`, activated
+  virtualenv `pip`, `python -m pip`, shell functions and GUI apps are uncovered; Windows is
+  unsupported. Never auto-enabled by `install.sh`.
 
 ## Build order
 

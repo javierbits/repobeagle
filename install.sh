@@ -164,3 +164,4 @@ grep -qs repobeagle.py "$BIN/beagle" && rm -f "$BIN/beagle"  # remove only our o
 say "installed $BIN/repobeagle (image: $IMAGE)"
 case ":$PATH:" in *":$BIN:"*) ;; *) say "add $BIN to your PATH";; esac
 say "try: repobeagle scan https://github.com/psf/requests"
+say "optional: run 'repobeagle on' to enable the default-on gate (never auto-enabled)"

@@ -40,6 +40,11 @@ def run_cli(args, *, env=None, input_text=None, timeout=120):
 
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)
+    # Isolate from a developer's real `repobeagle on` state and home dotfiles.
+    home = td / "home"
+    home.mkdir()
+    os.environ["BEAGLE_STATE_HOME"] = str(td / "state")
+    os.environ["HOME"] = str(home)
     profile = td / "profile"
     profile.mkdir()
     fake_bin = td / "bin"
@@ -460,6 +465,16 @@ with tempfile.TemporaryDirectory() as td:
         "malformed hook input fails closed",
         rmal.returncode == 0 and json.loads(rmal.stdout).get("permission") == "deny",
         rmal.stdout,
+    )
+    rstatus = run_cli(["status", "--json"], env=env)
+    try:
+        status_doc = json.loads(rstatus.stdout)
+    except ValueError:
+        status_doc = {}
+    check(
+        "status JSON includes the protection coverage section",
+        rstatus.returncode == 0 and isinstance(status_doc.get("protection"), dict),
+        (rstatus.returncode, rstatus.stdout, rstatus.stderr),
     )
 
     # Export templates still work and include the OpenClaw manifest metadata.

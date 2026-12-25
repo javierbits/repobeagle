@@ -10837,6 +10837,8 @@ def navigation_items(ap):
         "get",
         "inventory",
         "status",
+        "on",
+        "off",
         "recheck",
         "local-watch",
         "receipt",
@@ -10956,7 +10958,7 @@ MENU_GROUPS = (
     ),
     (
         "Inventory & receipts",
-        ("status", "inventory", "protect", "receipt", "local-watch"),
+        ("status", "on", "off", "inventory", "protect", "receipt", "local-watch"),
     ),
     (
         "Policy & gates",
@@ -12556,6 +12558,20 @@ def build_parser():
 
 
 def main():
+    # Recursion guard: RepoBeagle invokes bare tools (`git`, `docker`, ...); never let those
+    # subprocesses re-enter the shims. Best-effort: shims.py may be absent or fail to import.
+    try:
+        from .shims import strip_path
+
+        strip_path(os.environ)
+    except Exception:
+        pass
+    # Shim protocol dispatch happens before argparse, `--version` and `--list-personas`: the
+    # shim calls this on every guarded tool invocation with arbitrary tool arguments.
+    if len(sys.argv) >= 2 and sys.argv[1] == "_shim":
+        from .shim_guard import shim_main
+
+        return shim_main(sys.argv[2:])
     if len(sys.argv) >= 2 and sys.argv[1] == "_inner":
         from .scanners import inner
 

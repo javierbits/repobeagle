@@ -25,6 +25,10 @@ DIRECT = re.compile(
     r"(?:hf|huggingface-cli|modelscope)\s+download|openface\s+pull)(?=\s|$|[;&|])"
 )
 REASON = "Direct acquisition held. Use repobeagle get for quarantine or repobeagle run --consumer -- for a supported runner."
+EVASION_HINT = (
+    "Use the RepoBeagle shim on PATH (bare tool name, shim directory first) instead of an "
+    "absolute path, PATH=, env -i, command -p, or another PATH change."
+)
 
 
 def status(inv, refresh=False):
@@ -80,12 +84,55 @@ def status(inv, refresh=False):
     }
 
 
+def _shims_module():
+    """Import the shims module by name so tests can substitute sys.modules."""
+    import importlib
+
+    return importlib.import_module(".shims", __package__)
+
+
+def _protection_coverage():
+    """Return the shim gate's coverage document; never raise."""
+    try:
+        shims = _shims_module()
+
+        doc = shims.coverage()
+        if not isinstance(doc, dict):
+            raise TypeError("shims.coverage() did not return a mapping")
+        return doc
+    except Exception as exc:
+        return {"active": False, "error": str(exc)}
+
+
+def _render_protection(doc):
+    """Render the protection coverage section, falling back when shims is unavailable."""
+    try:
+        return _shims_module().render_coverage(doc)
+    except Exception as exc:
+        state = "active" if doc.get("active") else "inactive"
+        lines = [f"Protection · {state}"]
+        error = doc.get("error") or str(exc)
+        if error:
+            lines.append(f"  {error}")
+        return "\n".join(lines)
+
+
 def cmd_status(args):
+    inventory_error = ""
     try:
         doc = status(LocalInventory(args.db), args.check)
     except Exception as exc:
-        print(f"status unavailable: {exc}", file=sys.stderr)
+        inventory_error = str(exc)
+        doc = None
+    protection = _protection_coverage()
+    if doc is None:
+        print(f"status unavailable: {inventory_error}", file=sys.stderr)
+        if args.json:
+            print(json.dumps({"error": inventory_error, "protection": protection}, sort_keys=True))
+        else:
+            print(_render_protection(protection))
         return 2
+    doc["protection"] = protection
     if args.json:
         print(json.dumps(doc, sort_keys=True))
     else:
@@ -112,7 +159,19 @@ def cmd_status(args):
                 f"  #{item['id']} {item['name']!a} {item['version'] or ''!a} · {item['action']!a} · {', '.join(item['reasons'])!a}\n"
                 f"    {item['next']}"
             )
+        print(_render_protection(protection))
     return int(bool(doc["attention"]))
+
+
+def _consumer_exempt(segment):
+    """True when a segment is the explicitly wrapped `repobeagle run --consumer --` form."""
+    try:
+        tokens = shlex.split(segment)
+    except ValueError:
+        return False
+    return tokens[:4] == ["repobeagle", "run", "--consumer", "--"] and not any(
+        x in segment for x in ("$", "`", "<", ">")
+    )
 
 
 def held(command):
@@ -123,15 +182,70 @@ def held(command):
         if not DIRECT.search(segment):
             continue
         try:
-            tokens = shlex.split(segment)
+            shlex.split(segment)
         except ValueError:
             return True
-        if tokens[:4] == ["repobeagle", "run", "--consumer", "--"] and not any(
-            x in segment for x in ("$", "`", "<", ">")
-        ):
+        if _consumer_exempt(segment):
             continue
         return True
     return False
+
+
+def _evasion_reason():
+    hint = EVASION_HINT
+    try:
+        from . import shim_contracts
+
+        bin_dir = str(shim_contracts.shim_bin_dir())
+    except Exception:
+        bin_dir = ""
+    if bin_dir:
+        hint = f"{hint} Shim directory: {bin_dir}; run `repobeagle on` to refresh it."
+    return f"{REASON} {hint}"
+
+
+def _shim_deferral(command):
+    """Return (deferred, evasion) for a hook command while a shim manifest is active."""
+    try:
+        from . import shim_contracts
+
+        if shim_contracts.load_manifest() is None:
+            return False, False
+    except Exception:
+        return False, False
+    if not isinstance(command, str) or not command.strip():
+        return False, False
+    try:
+        shims = _shims_module()
+    except Exception:
+        return False, False
+    matched = []
+    for segment in re.split(r"[;&|\n]", command):
+        if not DIRECT.search(segment):
+            continue
+        try:
+            shlex.split(segment)
+        except ValueError:
+            return False, False
+        if _consumer_exempt(segment):
+            continue
+        try:
+            allowed, detail = shims.defers(segment)
+        except Exception:
+            return False, False
+        detail = str(detail or "")
+        if not allowed and detail == "evasion":
+            return False, True
+        matched.append((bool(allowed), detail))
+    if matched:
+        try:
+            if shims.path_mutation(command):
+                return False, True
+        except Exception:
+            return False, False
+        if all(allowed and detail in ("shim", "uncovered") for allowed, detail in matched):
+            return True, False
+    return False, False
 
 
 def _event_command(host, data):
@@ -162,25 +276,31 @@ def hook_response(host, event):
         if isinstance(tool_name, str) and tool_name and tool_name not in ("shell", "bash"):
             return {}
     cmd = _event_command(host, data)
-    deny = held(cmd)
+    deferred, evasion = _shim_deferral(cmd)
+    if deferred:
+        deny, reason = False, REASON
+    elif evasion:
+        deny, reason = True, _evasion_reason()
+    else:
+        deny, reason = held(cmd), REASON
     if host == "cursor":
         return (
-            {"permission": "deny", "user_message": REASON, "agent_message": REASON}
+            {"permission": "deny", "user_message": reason, "agent_message": reason}
             if deny
             else {"permission": "allow"}
         )
     if host == "openclaw":
-        return {"block": True, "blockReason": REASON} if deny else {}
+        return {"block": True, "blockReason": reason} if deny else {}
     if host in ("gemini", "generic"):
-        return {"decision": "deny", "reason": REASON} if deny else {"decision": "allow"}
+        return {"decision": "deny", "reason": reason} if deny else {"decision": "allow"}
     if host in ("omp", "pi", "opencode"):
-        return {"block": True, "reason": REASON} if deny else {}
+        return {"block": True, "reason": reason} if deny else {}
     return (
         {
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
                 "permissionDecision": "deny",
-                "permissionDecisionReason": REASON,
+                "permissionDecisionReason": reason,
             }
         }
         if deny
@@ -1547,6 +1667,25 @@ def bundle(exe):
     return files
 
 
+def _shim_opts(args):
+    return {
+        "dry_run": bool(getattr(args, "dry_run", False)),
+        "no_shell": bool(getattr(args, "no_shell", False)),
+        "no_hooks": bool(getattr(args, "no_hooks", False)),
+        "client": list(getattr(args, "client", None) or []),
+        "strict": bool(getattr(args, "strict", False)),
+        "json": bool(getattr(args, "json", False)),
+    }
+
+
+def cmd_on(args):
+    return int(_shims_module().turn_on(_shim_opts(args)))
+
+
+def cmd_off(args):
+    return int(_shims_module().turn_off(_shim_opts(args)))
+
+
 def cmd_protect(args):
     if getattr(args, "hook", None):
         try:
@@ -1601,6 +1740,24 @@ def configure(sp):
     )
     p.add_argument("--json", action="store_true")
     p.set_defaults(product_command=cmd_status)
+    p = sp.add_parser("on", help="install default-on shims, shell blocks and agent hooks")
+    p.add_argument("--dry-run", action="store_true", help="report planned changes only")
+    p.add_argument("--no-shell", action="store_true", help="skip shell rc edits")
+    p.add_argument("--no-hooks", action="store_true", help="skip agent hook installation")
+    p.add_argument(
+        "--client",
+        action="append",
+        choices=("all",) + NATIVE_CLIENTS,
+        help="agent client(s) to hook (repeatable; default: detected)",
+    )
+    p.add_argument(
+        "--strict", action="store_true", help="hold on insufficient evidence and engine errors"
+    )
+    p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.set_defaults(product_command=cmd_on)
+    p = sp.add_parser("off", help="remove RepoBeagle shims, shell blocks and agent hooks")
+    p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.set_defaults(product_command=cmd_off)
     p = sp.add_parser("protect", help="discover clients and export optional guards")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--out", metavar="NEW_DIR")

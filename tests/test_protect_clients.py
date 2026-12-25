@@ -157,6 +157,11 @@ console.log("missing-ok");
 
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)
+    # Isolate from a developer's real `repobeagle on` state and home dotfiles.
+    home = td / "home"
+    home.mkdir()
+    os.environ["BEAGLE_STATE_HOME"] = str(td / "state")
+    os.environ["HOME"] = str(home)
 
     # Shared JSON hook protocol for the new native hosts.
     direct = [

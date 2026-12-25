@@ -98,6 +98,181 @@ must match the resolved source. Unsupported skills subcommands, `skills install`
 without a source, `update`/`upgrade`/`sync`, direct download URLs and skills.sh
 packs are refused.
 
+## Default-on gate (`repobeagle on` / `off`)
+
+`repobeagle on` opts into a default-on gate for common fetch, install and run
+tools on Linux and macOS (Windows is unsupported). It is never enabled by
+`install.sh`; run it explicitly. `repobeagle protect` remains the low-level,
+explicit-profile interface for templates and client hooks.
+
+```bash
+repobeagle on [--dry-run] [--no-shell] [--no-hooks] [--client CLIENT ...] [--strict] [--json]
+repobeagle off [--json]
+```
+
+- `on` installs shims for tools present on `PATH` at install time, adds
+  marker-delimited shell blocks, and installs hooks for detected agent clients.
+  It is idempotent. `--dry-run` reports what would change (including planned
+  shell files and detected clients); `--no-shell` skips shell rc edits;
+  `--no-hooks` skips client hooks; `--client` limits hooks to the named
+  clients; `--strict` records strict mode; `--json` emits a
+  `repobeagle-shim-action` document (the coverage document is in
+  `status --json`). Exit 0 = done, 1 = partial (some step failed; retryable),
+  2 = usage.
+- `off` removes the shim directory, our shell marker blocks and rolls back
+  hooks that `on` installed (a hook the user installed earlier with `protect`
+  is left unchanged). It removes only our block: a drifted block is preserved
+  and `off` exits 1, keeping the unresolved items in the manifest so a later
+  `off` can retry. Open shells are told to run `hash -r`.
+- `status` gains a protection section and a JSON `protection` key (schema
+  `repobeagle-protection`, version 1) with active/strict state, each shim's
+  real path, whether it is first on `PATH` and what shadows it, shell block
+  state, hook client state, uncovered gaps and warnings. Existing keys and
+  exit meanings are unchanged; coverage prints even if the inventory database
+  fails.
+
+### Shimmed tools and binding
+
+Shims cover `git`, `npm`, `pnpm`, `yarn`, `npx`, `bunx`, `pip`, `pip3`, `pipx`,
+`uvx`, `cargo`, `hf`, `huggingface-cli`, `modelscope`, `openface`, `skills` and
+`add-skill` when present at `on` time. Non-fetch invocations (for example
+`git status`) pass straight through without starting Python. Bare `yarn` (no
+subcommand, or only options such as `--frozen-lockfile`) is treated as an install;
+`yarn <script>` passes straight through. Every invocation of `npx`, `bunx`, `uvx`,
+`pipx`, `skills` and `add-skill` is checked.
+
+| Tool / command | Assessment | Binding claimed |
+| --- | --- | --- |
+| `git clone` | Resolve source, scan pinned commit | Post-clone `HEAD` must equal the scanned SHA; mismatch exits 2 and says not to use the checkout (it is not deleted). Submodules are not covered. |
+| `npx`, `bunx`, `pnpm dlx`, `yarn dlx`, `uvx`, `pipx run`, `cargo install` | Resolve via `get`, scan the package archive with the matching action (`execute` for runners, `install` for cargo) | Root version pinned; transitive dependencies unbound |
+| `npm`/`pnpm`/`yarn` install/add/link, `pip install`, `pipx install PKG` | Resolve via `get`, scan the package archive with action `install` | Preflight only (arguments that affect saved manifests are not rewritten); transitive dependencies unbound |
+| `hf`, `modelscope`, `openface` downloads/pulls | Resolve HEAD or the given revision, then scan it | Re-resolved after download; movement is reported (exit 0), unavailable exits 3; a full commit revision is immutable and not re-resolved |
+| `skills add` | Scan the skill source | Preflight only |
+
+Bare or lockfile installs (`-r`, lockfile-only), unknown options, local paths,
+git/URL sources and custom registry configuration (`--registry`, `.npmrc`,
+`.yarnrc*`, `bunfig.toml`, `uv.toml`, `.cargo/config*`, `NPM_CONFIG_REGISTRY`,
+`BUN_CONFIG_REGISTRY`, `PIP_INDEX_URL`, `UV_INDEX_URL`, `CARGO_REGISTRIES_*`, pip
+config files) are labelled "not assessed" and proceed without resolving those names
+against public registries. The same applies when a proxy is configured together
+with weakened TLS (`strict-ssl=false`, `ca`, `cafile`, or the pnpm/yarn
+equivalents such as `strictSsl`, `enableStrictSsl` and `httpsCaFilePath`; settings
+may be split across files and environment variables). Transitive dependencies are
+never bound.
+
+### Decisions and exit codes
+
+Shim holds use the same decision vocabulary as scans, independent of the
+engine's own exit status (a Python traceback also exits 1, so only a parsed
+token line can signal a hold):
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | ALLOW / proceed |
+| 1 | REVIEW held (TTY prompt declined or non-TTY run-now hold) |
+| 2 | BLOCK held |
+| 3 | INSUFFICIENT held (strict mode, or run-now REVIEW_REQUIRED) |
+| 4 | ERROR held (strict mode on engine error/timeout) |
+
+Fail-open: an engine error or timeout prints a warning and proceeds, unless
+strict mode is active (`--strict` or `BEAGLE_SHIM_STRICT=1`), which holds
+INSUFFICIENT as 3 and ERROR as 4. BLOCK always holds with exit 2. A held
+command prints `repobeagle: HELD <outcome>`, the reason and the next step.
+
+`BEAGLE_APPROVE=<subject_digest>` releases only REVIEW and
+INSUFFICIENT-REVIEW_REQUIRED for that exact artifact (the decision is logged).
+It never releases BLOCK or strict holds.
+
+### Environment variables
+
+| Variable | Effect |
+| --- | --- |
+| `BEAGLE_STATE_HOME` | State root; shim state lives in `<state>/shims/` |
+| `BEAGLE_APPROVE` | Approve one REVIEW-level artifact by subject digest (logged) |
+| `BEAGLE_SHIM_STRICT` | `1` enables strict mode for shims (same as `--strict`) |
+| `CI` | Set: `on` makes no shell rc edits |
+
+### State files
+
+Under `<state>/shims/` (directories `0700`, data files `0600`):
+
+- `bin/` — generated POSIX sh shims
+- `env.sh` — PATH setup sourced by the shell blocks
+- `manifest.json` — active state, strict flag and installed shims/hooks
+- `log.ndjson` — local log of non-ALLOW decisions only (tool, redacted
+  subject, digest, outcome, binding, reason codes and token kind or hold code);
+  capped at 256 KiB / 200 lines, never sent anywhere
+- `pending/` — pending post-execution verification records
+
+The loop guard is the inherited `BEAGLE_SHIM_SEEN="<real>#<cwd-hash>:<argv-hash>;"`
+environment variable: the shim exports it before every `exec`, and a wrapper that
+re-enters the same tool with the same arguments in the same working directory (same
+process or a child) is skipped in favour of the next real binary on `PATH`. A nested
+call with different arguments or a different directory is still assessed; after 32
+re-entries for one real+cwd pair (a wrapper that rewrites arguments), that binary is
+skipped too. Non-trigger commands check the key in the shell before `exec`.
+
+### Shell files edited
+
+`on` edits the current shell (`$SHELL`; bash when unset or unknown). Run it once
+under each shell you use. Marker blocks use `# >>> repobeagle shims >>>` and
+`# <<< repobeagle shims <<<` and source `env.sh` only if readable:
+
+| Shell | Files |
+| --- | --- |
+| bash | `~/.bashrc`, plus `~/.bash_profile` if present, else `~/.profile` |
+| zsh | `~/.zshrc` and `~/.zprofile` |
+| fish | `~/.config/fish/conf.d/repobeagle.fish` |
+
+Symlinked dotfiles are refused and reported. No rc edits are made when `CI` is
+set; use `--no-shell` and add the printed shim directory to `PATH` yourself.
+
+### Internal protocol
+
+The shims call the internal `_shim` command; it is not a user interface:
+
+```text
+repobeagle _shim check <tool> [--real PATH] [--pid PID] [--tty] [--strict] -- <tool-args...>
+repobeagle _shim verify <id>
+```
+
+`check` builds the full argv (`[tool, *tool-args]`), classifies it and writes
+exactly one token line to stdout; human notices go to stderr. Exit 0 means a
+token was emitted:
+
+```text
+proceed
+pin<TAB><shlex-joined full argv>
+verify<TAB><id>
+skip<TAB><real path>
+hold<TAB><code>
+```
+
+`pin` carries the full argv (including the tool name); the shim drops argv[0]
+after `eval "set -- $A"` so the real tool never sees its own name as an
+argument. `skip` tells the shim to drop that real binary and resolve the next
+one on `PATH`. `verify <id>` exits 0 verified, 2 failed (for example a clone
+`HEAD` moved) and 3 unavailable; the shim exits 2 only when verify exits 2 and
+otherwise keeps the real tool's exit code. A clone that proceeds on REVIEW or
+INSUFFICIENT is verified too.
+
+### Uncovered
+
+The gate is a guardrail, not a sandbox. Always uncovered: absolute paths to
+real tools, reset or replaced `PATH`, activated virtualenv `pip`,
+`python -m pip`, `pip download`/`pip wheel`, later `PATH` prepends (nvm/pyenv
+switching), shell functions and aliases, GUI-launched apps, `uv`, `bun`, `docker`,
+and direct downloads
+(`curl`/`wget`/browser). Static analysis cannot see runtime-only payloads.
+
+### Manual removal
+
+Run `repobeagle off`. If the CLI is unavailable, delete `<state>/shims/` and
+remove the `# >>> repobeagle shims >>>` … `# <<< repobeagle shims <<<` block
+from the shell files listed above, then run `hash -r` in open shells. Client
+hook rollback can be done with `repobeagle protect --rollback --profile DIR`
+or by removing the hook entries RepoBeagle installed.
+
 ## Commit-time gate (`repobeagle hook`)
 `repobeagle hook install` appends a marker-delimited block to the repository's `pre-commit` hook. The block runs `repobeagle hook check`, which materializes the **staged index** with `git checkout-index` into a temp tree and scans that: a staged `curl|sh` blocks, a change that is only in the working tree does not. A pre-existing hook stays in front and still runs.
 - Blocks findings at/above `--min-severity` (default **high**), honours `--no-docker`, `--fast` and `--max-seconds` (default 300), and is offline by default (`--no-osv --no-trust`); pass `--with-network` to include those stages. Findings are listed with file:line; the commit is refused unless `git commit --no-verify` is used, which is why this pairs with CI, not replaces it.
@@ -253,6 +428,8 @@ repobeagle map <git-url | local-dir | --report r.json> [--strict|--relaxed] [--n
 repobeagle web <http(s):// | file://> [--assets N] [--json out.json]
 repobeagle mcp [--verdict-cache DIR --verdict-key FILE]
 repobeagle scan-worker [--max-requests N]
+repobeagle on [--dry-run] [--no-shell] [--no-hooks] [--client CLIENT ...] [--strict] [--json]
+repobeagle off [--json]
 repobeagle protect [--out NEW_DIR | --hook CLIENT|generic | (--wizard|--install|--status|--rollback) --profile DIR [--client CLIENT ...] [--json]]
 repobeagle db [--update] [dir]
 repobeagle --version | version
