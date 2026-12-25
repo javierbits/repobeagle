@@ -526,7 +526,7 @@ def _sparse_size(p, size):
     step fails, the original file remains intact and the temporary is removed.
     """
     p = Path(p)
-    tmp = p.with_name(p.name + ".repobeagle-expand")
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.{os.urandom(4).hex()}.repobeagle-expand")
     fd = None
     created = False
     sidecar_ok = False

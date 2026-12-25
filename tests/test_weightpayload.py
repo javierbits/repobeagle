@@ -1514,6 +1514,67 @@ with tempfile.TemporaryDirectory() as td:
         reexpand_st.st_size == 8 + len(reexpand_raw) + 8192
         and stale_sidecar.read_text() == f"{reexpand_st.st_size}:{reexpand_st.st_mtime_ns}",
     )
+    # A pre-existing predictable expansion temp name must not block expansion.
+    legacy = root / "legacy-expand.safetensors"
+    legacy_hdr = {
+        "__metadata__": {"format": "pt"},
+        "w": {"dtype": "U8", "shape": [8192], "data_offsets": [0, 8192]},
+    }
+    legacy_raw = json.dumps(legacy_hdr).encode()
+    legacy.write_bytes(struct.pack("<Q", len(legacy_raw)) + legacy_raw)
+    legacy_tmp = legacy.with_name(legacy.name + ".repobeagle-expand")
+    legacy_tmp.write_text("stale temp")
+    rfetch2._sparse_size(legacy, 8 + len(legacy_raw) + 8192)
+    check(
+        "pre-existing expand temp does not block expansion",
+        legacy.stat().st_size == 8 + len(legacy_raw) + 8192
+        and legacy_tmp.read_text() == "stale temp",
+    )
+    # One failing file does not stop sibling materialization.
+    mat_root = root / "materialize-siblings"
+    mat_root.mkdir()
+    bad_hdr = {
+        "__metadata__": {"format": "pt"},
+        "w": {"dtype": "U8", "shape": [2048], "data_offsets": [0, 2048]},
+    }
+    bad_raw = json.dumps(bad_hdr).encode()
+    bad_total = 8 + len(bad_raw) + 2048
+    bad_payload = struct.pack("<Q", len(bad_raw)) + bad_raw + b"\0" * 2048
+    good_hdr = {
+        "__metadata__": {"format": "pt"},
+        "w": {"dtype": "U8", "shape": [2048], "data_offsets": [0, 2048]},
+    }
+    good_raw = json.dumps(good_hdr).encode()
+    good_total = 8 + len(good_raw) + 2048
+    good_payload = struct.pack("<Q", len(good_raw)) + good_raw + b"\0" * 2048
+    pointer_tpl = "version https://git-lfs.github.com/spec/v1\noid sha256:{oid}\nsize {size}\n"
+    bad_file = mat_root / "a-bad.safetensors"
+    bad_file.write_text(pointer_tpl.format(oid="a" * 64, size=bad_total))
+    good_file = mat_root / "b-good.safetensors"
+    good_file.write_text(pointer_tpl.format(oid="b" * 64, size=good_total))
+    rfetch2._header_only_sidecar(bad_file).mkdir()
+
+    def fake_download(base, oid, size, timeout=30):
+        suffix = "a" if oid.startswith("a") else "b"
+        return f"https://cdn.example.test/{suffix}.safetensors", {}
+
+    def fake_range(href, headers, start, end, timeout=30, expected_total=None, validators=None):
+        data = bad_payload if href.endswith("/a.safetensors") else good_payload
+        return data[start : end + 1], {"range_ignored": False}
+
+    with (
+        mock.patch("repobeagle.fetch.os.setxattr", create=True, side_effect=OSError("no xattr")),
+        mock.patch.object(rfetch2, "_lfs_download", side_effect=fake_download),
+        mock.patch.object(rfetch2, "_lfs_range", side_effect=fake_range),
+    ):
+        done = rfetch2.materialize_model_headers(mat_root, "https://huggingface.co/owner/model")
+    check(
+        "one failing materialization does not stop siblings",
+        done == 1
+        and bad_file.stat().st_size == 8 + len(bad_raw)
+        and good_file.stat().st_size == good_total
+        and rfetch2._header_only_sidecar(good_file).exists(),
+    )
     # Dense zero payload <= 4096 bytes is inspected, never treated as unmaterialized.
     dense_zero = make(root, "dense-zero", "U8", [1024], b"\0" * 1024)
     rfetch2._mark_header_only(dense_zero, dense_zero.stat())
@@ -2750,7 +2811,7 @@ with tempfile.TemporaryDirectory() as td:
         "failed durable provenance reverts sparse truncation and propagates",
         failed_rollback
         and sp.stat().st_size == before_size
-        and not sp.with_name(sp.name + ".repobeagle-expand").exists(),
+        and not list(sp.parent.glob(f".{sp.name}.*.repobeagle-expand")),
     )
     # Short sidecar write is not treated as durable persistence.
     short_model = make(root, "short-sidecar", "U8", [16], b"\0" * 16)
@@ -2953,13 +3014,13 @@ with tempfile.TemporaryDirectory() as td:
             rfetch2._sparse_size(rb_path, rb_path.stat().st_size + 2048)
         except OSError:
             rb_failed = True
-    rb_tmp = rb_path.with_name(rb_path.name + ".repobeagle-expand")
+    rb_temps = list(rb_path.parent.glob(f".{rb_path.name}.*.repobeagle-expand"))
     check(
         "failed final replace leaves original placeholder intact and removes sidecar",
         rb_failed
         and rb_path.exists()
         and rb_path.stat().st_size == len(rb_raw) + 8
-        and not rb_tmp.exists()
+        and not rb_temps
         and not rb_sidecar.exists(),
     )
 
@@ -3286,7 +3347,7 @@ with tempfile.TemporaryDirectory() as td:
         "publication failure preserves original placeholder and cleans temp",
         pub_failed
         and pub_path.stat().st_size == pub_before
-        and not pub_path.with_name(pub_path.name + ".repobeagle-expand").exists()
+        and not list(pub_path.parent.glob(f".{pub_path.name}.*.repobeagle-expand"))
         and not rfetch2._header_only_sidecar(pub_path).exists(),
     )
 
