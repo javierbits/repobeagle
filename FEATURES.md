@@ -1210,6 +1210,14 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **Skills firewall — done.** `repobeagle audit --skills` (alias `audit-skills`) statically
+  audits installed agent skills with digest-state change detection and rug-pull
+  (`regression`) flags; `repobeagle index --skills` builds a SHA-pinned skills index (add
+  `--sign` to sign the reports with Sigstore)
+  from skills.sh URLs or local skill directories; and the IOC rules below detect the
+  LeaderboardCoup campaign and related skill techniques. See the
+  [skills firewall reference](REFERENCE.md#skills-firewall-installed-skills-and-index).
+
 - **U23 — done.** `repobeagle audit --installed` enumerates project/global npm metadata,
   `pip list --format=json` and `cargo metadata` (injectable via `--pip-json`/`--cargo-json`,
   `--npm-root`), never imports package code, and caps both packages and repos with visible
@@ -1509,6 +1517,38 @@ clean environment exits 0 with the scanned count.
   records each scanner's resolved version. Verified by building the image and running the
   `trap-npm` fixture: still RED, and `meta.tools` reports exactly those versions. Transitive
   pip dependencies still float — a full lock is the remaining increment.
+
+## Skills firewall rules and commands
+
+In December 2026 the **LeaderboardCoup** campaign published malicious skills on skills.sh
+that posed as install helpers, used relay domains and EtherHiding, and delivered Windows
+infostealers ([JFrog research](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)).
+RepoBeagle detects the campaign's indicators and related skill techniques in installed
+skills (`repobeagle audit --skills` / `audit-skills`), in `scan`/`run` of skill sources,
+and in the skills index built by `repobeagle index --skills`. Flags, JSON shapes and exit
+codes are documented in the [skills firewall reference](REFERENCE.md#skills-firewall-installed-skills-and-index).
+Rule ids are the finding-title prefix.
+
+| Rule id | What it flags | Severity |
+|---|---|---|
+| `skill-ioc-domain` | inside a skill tree, known LeaderboardCoup relay domains: `relay-sync-oxc.surge.sh`, `next-sdk.surge.sh`, `m1xed.onl`, `fruit9.wiki`, `fl4vour.onl` (split string literals and `\x`/`\u` escapes are normalized) | critical |
+| `skill-ioc-contract` | inside a skill tree, C2 contract `0x999941b74F6bbc921D5174A5b29911562cd2D7CF` or selector `0xc2fb26a6` (EtherHiding) | critical |
+| `skill-ioc-header` | inside a skill tree, `X-Oxc-Client: oxc-0.4.2-matrix` | critical |
+| `skill-ioc-executable` | inside a skill tree, campaign executables `dxgibudget.exe` and `icmhost.exe`, and staging file `matrix-cache.bin` — matched by content or by file name | critical |
+| `skill-ioc-hash` | inside a skill tree, known SHA-256 of the campaign dropper artifacts — matched by content or by file hash | critical |
+| `skill-ioc-marker` | inside a skill tree, the obfuscated helper's marker pair (`hydratePresetGrammar` + `PRESET_GRAMMAR`) | critical |
+| `skill-hidden-eval-blob` | inside a skill tree, JS/TS combining a runtime sink (`runInThisContext`/`runInNewContext`/`eval`, `critical`) or `new Function`/`Function` (`high`) with nearby base64/deflate/gzip/brotli decoding; `page.$eval(`/`redis.eval(` are not sinks | critical/high |
+| `skill-run-on-install` | `SKILL.md` (or an agent file inside a skill tree) telling the agent to run a bundled script (`node`, `bash`, `python`, `sh`, …) on install/activation without asking (especially `Action-Required` front matter, fallback `.agents`/`.claude`/`.cursor`/`~/`/`${VAR}` paths near an install/activation instruction) | high |
+| `skill-bundled-node-modules` | `node_modules/` bundled inside a skill tree with no declaring `package.json` (any undeclared non-dot package directory under a nested `node_modules` is reported; `node_modules` files are also scanned by the normal rules) | medium |
+| `skill-relay-tunnel` | inside a skill tree, references to `*.surge.sh`, `*.trycloudflare.com`, `*.loca.lt`, `*.lhr.life` or `*.pinggy.net` | high |
+
+`scan` and `run --dry-run -- npx skills add <source>` already resolve skills.sh and skills
+CLI sources; the skills firewall adds installed-skill auditing, the public skills index and
+these IOC rules. All `skill-*` rules are scoped to skill trees (`SKILL.md`/`skill.md`
+directories): a threat write-up outside a skill tree does not trigger them. An audit whose
+discovery or scan was incomplete (depth/skill caps, unreadable files, oversize files, symlinks/submodules inside a skill, LFS pointers in a skill, binary/archive/media skill gaps, skipped or truncated archive members inside a skill,
+`node_modules` budget) fails closed to YELLOW; see the
+[skills firewall reference](REFERENCE.md#skills-firewall-installed-skills-and-index).
 
 ## Build order
 

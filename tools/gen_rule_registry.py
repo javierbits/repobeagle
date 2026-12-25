@@ -49,10 +49,15 @@ def rows():
 def render():
     lines = [HEADER]
     for rid, meaning, severity in rows():
+        docs = (
+            "FEATURES.md#skills-firewall-rules-and-commands"
+            if rid.startswith("skill-")
+            else "README.md#privacy-telemetry-and-trackers"
+        )
         lines.append(
             f"    {rid!r}: Rule(id={rid!r}, severity={severity!r},\n"
             f"                 meaning={meaning!r},\n"
-            f"                 docs='README.md#privacy-telemetry-and-trackers'),\n"
+            f"                 docs={docs!r}),\n"
         )
     lines.append("}\n")
     return "".join(lines)
