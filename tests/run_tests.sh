@@ -81,6 +81,7 @@ python3 tests/test_rule_packs.py || fail=1
 python3 tests/test_run.py || fail=1
 python3 tests/test_archives.py || fail=1
 python3 tests/test_modelmeta.py || fail=1
+python3 tests/test_weightpayload.py || fail=1
 python3 tests/test_gitleaks.py || fail=1
 python3 tests/test_mcp_launchers.py || fail=1
 python3 tests/test_workspace.py || fail=1

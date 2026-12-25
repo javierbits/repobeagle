@@ -1,9 +1,11 @@
 import base64
+import errno
 import json
 import os
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import urllib.error
@@ -385,19 +387,197 @@ def _lfs_prefix(href, headers, n, timeout=30):
     return body
 
 
+# Identities of sparse files whose payload is a remote placeholder. The payload
+# scanner consults this explicit provenance before falling back to extent maps.
+# Keyed by (dev, ino, size, mtime_ns, ctime_ns) and mirrored in a user xattr so
+# the marker survives a separate scan process and goes stale on in-place writes.
+_HEADER_ONLY: dict[tuple[int, int, int, int, int], None] = {}
+_HEADER_ONLY_MAX = 4096
+_XATTR = b"user.repobeagle.header_only"
+
+
+def _header_only_sidecar(p):
+    return Path(p).with_name(Path(p).name + ".repobeagle-header-only")
+
+
+def _write_sidecar(p, marker):
+    sidecar = _header_only_sidecar(p)
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    try:
+        existing = os.lstat(sidecar)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return False
+    else:
+        if not stat.S_ISREG(existing.st_mode):
+            return False
+    data = marker.encode()[:128]
+    tmp = sidecar.with_name(f".{sidecar.name}.{os.getpid()}.{os.urandom(4).hex()}.tmp")
+    fd = None
+    wrote = False
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | nofollow, 0o600)
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return False
+        written = os.write(fd, data)
+        if written != len(data):
+            return False
+        os.fsync(fd)
+        os.close(fd)
+        fd = None
+        os.replace(tmp, sidecar)
+        wrote = True
+    except OSError:
+        wrote = False
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                wrote = False
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+    return wrote
+
+
+def _read_sidecar(p):
+    sidecar = _header_only_sidecar(p)
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if not nofollow:
+        try:
+            if not stat.S_ISREG(os.lstat(sidecar).st_mode):
+                return None
+        except OSError:
+            return None
+    fd = None
+    try:
+        fd = os.open(sidecar, os.O_RDONLY | nofollow | getattr(os, "O_NONBLOCK", 0))
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > 128:
+            return None
+        data = os.read(fd, 129)
+        if len(data) > 128:
+            return None
+        return data.decode("utf-8").strip()
+    except (OSError, UnicodeDecodeError):
+        return None
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+
+
+def _establish_provenance(marker_path, xattr_path, st):
+    marker = f"{st.st_size}:{st.st_mtime_ns}"
+    xattr_ok = False
+    if hasattr(os, "setxattr"):
+        try:
+            os.setxattr(xattr_path, _XATTR, marker.encode())
+            xattr_ok = True
+        except (OSError, AttributeError):
+            pass
+    sidecar_ok = _write_sidecar(marker_path, marker)
+    try:
+        st = os.stat(xattr_path)
+    except OSError:
+        pass
+    key = (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    _HEADER_ONLY[key] = None
+    while len(_HEADER_ONLY) > _HEADER_ONLY_MAX:
+        _HEADER_ONLY.pop(next(iter(_HEADER_ONLY)))
+    return (xattr_ok or sidecar_ok), sidecar_ok
+
+
+def _mark_header_only(p, st):
+    durable, _sidecar = _establish_provenance(p, p, st)
+    return durable
+
+
+def is_header_only(path, identity):
+    """True when fetch materialized only the header of this file."""
+    try:
+        key = tuple(int(x) for x in identity[:5])
+    except (TypeError, ValueError, IndexError):
+        return False
+    if len(key) != 5:
+        return False
+    if key in _HEADER_ONLY:
+        return True
+    expected = f"{key[2]}:{key[3]}"
+    if hasattr(os, "getxattr"):
+        try:
+            if os.getxattr(path, _XATTR) == expected.encode():
+                return True
+        except (OSError, AttributeError):
+            pass
+    return _read_sidecar(path) == expected
+
+
 def _sparse_size(p, size):
     """Give a materialized header prefix its declared length without writing the payload.
 
-    The payload checks compare the header's data_offsets with the file size. A sparse
-    truncate makes `stat().st_size` truthful and keeps the download bounded; readers
-    still only load the header they ask for.
+    Expansion and provenance are prepared on a temporary sibling; the original
+    header-only file is replaced only after durable provenance exists. If any
+    step fails, the original file remains intact and the temporary is removed.
     """
+    p = Path(p)
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.{os.urandom(4).hex()}.repobeagle-expand")
+    fd = None
+    created = False
+    sidecar_ok = False
     try:
-        if p.stat().st_size < size:
-            with open(p, "r+b") as fh:
-                fh.truncate(size)
+        before = p.stat().st_size
+        if before >= size:
+            return
+        with open(p, "rb") as src:
+            header = src.read(before)
+        fd = os.open(
+            tmp,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+            0o600,
+        )
+        created = True
+        pos = 0
+        while pos < len(header):
+            written = os.write(fd, header[pos:])
+            if written <= 0:
+                raise OSError(errno.EIO, "short header write")
+            pos += written
+        os.ftruncate(fd, size)
+        os.fsync(fd)
+        tmp_st = os.fstat(fd)
+        os.close(fd)
+        fd = None
+        durable, sidecar_ok = _establish_provenance(p, tmp, tmp_st)
+        if not durable:
+            raise OSError(errno.EIO, "placeholder provenance unavailable")
+        try:
+            os.replace(tmp, p)
+            created = False
+        except OSError:
+            if sidecar_ok:
+                try:
+                    os.unlink(_header_only_sidecar(p))
+                except OSError:
+                    pass
+            raise
     except OSError:
-        pass
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        if created:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+        raise
 
 
 def materialize_model_headers(root, target):
