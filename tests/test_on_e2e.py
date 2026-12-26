@@ -479,11 +479,19 @@ def test_lifecycle_and_shims():
             shim_path.write_text(shim_text, encoding="utf-8")
             shim_path.chmod(0o755)
 
-        # Missing real tool exits 127 (pipx is absent from the host PATH).
+        # Missing real tool exits 127: restrict PATH to the fake dirs plus a minimal
+        # sysbin so a host-installed pipx (common on CI) is never picked up.
         (fakebin / "pipx").unlink(missing_ok=True)
+        sysbin = td / "sysbin"
+        sysbin.mkdir(exist_ok=True)
+        cksum = shutil.which("cksum") or "/usr/bin/cksum"
+        if Path(cksum).is_file() and not (sysbin / "cksum").exists():
+            (sysbin / "cksum").symlink_to(cksum)
+        missing_env = dict(env)
+        missing_env["PATH"] = os.pathsep.join([str(fakebin), str(rbdir), str(sysbin)])
         r = subprocess.run(
             [str(shimdir / "pipx"), "install", "pkg"],
-            env=env,
+            env=missing_env,
             cwd=str(td),
             capture_output=True,
             text=True,

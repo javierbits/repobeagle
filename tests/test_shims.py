@@ -388,7 +388,7 @@ with tempfile.TemporaryDirectory() as raw:
         )
 
     # --- defers matrix -----------------------------------------------------------
-    with Env(td / "defers", "git", "npx") as e:
+    with Env(td / "defers", "git", "npx", "npm") as e:
         check(
             "defers without manifest keeps caller behavior", shims.defers("npx foo") == (True, "")
         )
