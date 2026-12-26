@@ -14,19 +14,19 @@
     "ref": null,
     "commit": null,
     "origin": "local://.",
-    "resolved_revision": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
-    "artifact_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
-    "manifest_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+    "resolved_revision": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
+    "artifact_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
+    "manifest_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
     "fetched_via": "local path (copied)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 490,
-    "seconds": 63.9,
-    "scanned_at": "2026-12-26T12:20:03Z",
+    "seconds": 63.3,
+    "scanned_at": "2026-12-26T20:39:12Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 6.4,
+        "seconds": 4.5,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
@@ -40,21 +40,21 @@
       },
       "bandit": {
         "findings": 1381,
-        "seconds": 13.3,
+        "seconds": 11.4,
         "ok": true,
         "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 626,
-        "seconds": 26.3,
+        "seconds": 27.1,
         "ok": true,
         "files": 490,
         "status": "completed"
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 3.6,
+        "seconds": 4.7,
         "ok": true,
         "version": "2.7.0"
       }
@@ -9728,34 +9728,6 @@
             "rule_id": "cap-write",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 262
-            },
-            "confidence": "low",
-            "scope": "code",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:.github/workflows/ci.yml",
-            "dst": "resource:filesystem",
-            "type": "writes",
-            "evidence": "inferred",
-            "rule_id": "cap-write",
-            "span": {
-              "file": ".github/workflows/ci.yml",
-              "line": 263
-            },
-            "confidence": "low",
-            "scope": "code",
-            "resolution": "resolved"
-          },
-          {
-            "src": "artifact:.github/workflows/ci.yml",
-            "dst": "resource:filesystem",
-            "type": "writes",
-            "evidence": "inferred",
-            "rule_id": "cap-write",
-            "span": {
-              "file": ".github/workflows/ci.yml",
               "line": 265
             },
             "confidence": "low",
@@ -9771,6 +9743,34 @@
             "span": {
               "file": ".github/workflows/ci.yml",
               "line": 266
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:.github/workflows/ci.yml",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 268
+            },
+            "confidence": "low",
+            "scope": "code",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:.github/workflows/ci.yml",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": ".github/workflows/ci.yml",
+              "line": 269
             },
             "confidence": "low",
             "scope": "code",
@@ -138248,7 +138248,7 @@
             "rule_id": "cap-workflow-action",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 200
+              "line": 203
             },
             "confidence": "high",
             "scope": "code",
@@ -138262,7 +138262,7 @@
             "rule_id": "cap-workflow-action",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 229
+              "line": 232
             },
             "confidence": "high",
             "scope": "code",
@@ -138318,7 +138318,7 @@
             "rule_id": "cap-workflow-action",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 203
+              "line": 206
             },
             "confidence": "high",
             "scope": "code",
@@ -138332,7 +138332,7 @@
             "rule_id": "cap-workflow-action",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 232
+              "line": 235
             },
             "confidence": "high",
             "scope": "code",
@@ -138388,7 +138388,7 @@
             "rule_id": "cap-workflow-script",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 211
+              "line": 214
             },
             "confidence": "high",
             "scope": "code",
@@ -138430,7 +138430,7 @@
             "rule_id": "cap-workflow-script",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 209
+              "line": 212
             },
             "confidence": "high",
             "scope": "code",
@@ -138458,7 +138458,7 @@
             "rule_id": "cap-workflow-script",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 213
+              "line": 216
             },
             "confidence": "high",
             "scope": "code",
@@ -138472,7 +138472,7 @@
             "rule_id": "cap-workflow-script",
             "span": {
               "file": ".github/workflows/ci.yml",
-              "line": 236
+              "line": 239
             },
             "confidence": "high",
             "scope": "code",
@@ -138654,7 +138654,7 @@
             "rule_id": "cap-workflow-action",
             "span": {
               "file": ".github/workflows/dependency-review.yml",
-              "line": 14
+              "line": 22
             },
             "confidence": "high",
             "scope": "code",
@@ -138668,7 +138668,7 @@
             "rule_id": "cap-workflow-action",
             "span": {
               "file": ".github/workflows/dependency-review.yml",
-              "line": 17
+              "line": 25
             },
             "confidence": "high",
             "scope": "code",
@@ -145829,7 +145829,7 @@
                     "rule_id": "cap-workflow-script",
                     "span": {
                       "file": ".github/workflows/ci.yml",
-                      "line": 213
+                      "line": 216
                     },
                     "confidence": "high",
                     "scope": "code",
@@ -147049,7 +147049,7 @@
                   "rule_id": "cap-workflow-script",
                   "span": {
                     "file": ".github/workflows/ci.yml",
-                    "line": 213
+                    "line": 216
                   },
                   "confidence": "high",
                   "scope": "code",
@@ -147721,8 +147721,8 @@
     "coverage": {
       "files_total": 490,
       "files_scanned": 433,
-      "bytes_total": 14648261,
-      "bytes_scanned": 7911619,
+      "bytes_total": 14648712,
+      "bytes_scanned": 7912070,
       "bytes_scanned_pct": 54.0,
       "skipped": {
         "archive": 3,
@@ -150362,17 +150362,17 @@
         "target": ".",
         "ref": null,
         "commit": null,
-        "subject_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e"
+        "subject_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6"
       },
       "coverage": {
         "schema": "coverage",
         "schema_version": 1,
-        "bytes_inspected": 7911619,
-        "bytes_eligible": 14648261,
+        "bytes_inspected": 7912070,
+        "bytes_eligible": 14648712,
         "ranges": [
           {
             "start": 0,
-            "end": 7911619
+            "end": 7912070
           }
         ],
         "omitted_detail_counts": {},
@@ -150729,7 +150729,7 @@
           "missing_checks": [],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+          "subject_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
           "required_environment": {
             "quarantine_only": true,
             "network": "restricted",
@@ -150740,7 +150740,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-26T12:20:03Z",
+            "evaluated_at": "2026-12-26T20:39:12Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -150957,7 +150957,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+          "subject_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
           "required_environment": {
             "constrained_handoff": true,
             "target_platform": {
@@ -150967,7 +150967,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-26T12:20:03Z",
+            "evaluated_at": "2026-12-26T20:39:12Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -151193,7 +151193,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+          "subject_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
           "required_environment": {
             "private_root": true,
             "target_platform": {
@@ -151203,7 +151203,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-26T12:20:03Z",
+            "evaluated_at": "2026-12-26T20:39:12Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -151444,7 +151444,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+          "subject_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
           "required_environment": {
             "sandbox": "required",
             "network": "denied",
@@ -151456,7 +151456,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-26T12:20:03Z",
+            "evaluated_at": "2026-12-26T20:39:12Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -151710,7 +151710,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+          "subject_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
           "required_environment": {
             "offline_consumption": true,
             "fresh_resolution": false,
@@ -151721,7 +151721,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-26T12:20:03Z",
+            "evaluated_at": "2026-12-26T20:39:12Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -151948,7 +151948,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+          "subject_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
           "required_environment": {
             "loader": null,
             "data_only": true,
@@ -151959,7 +151959,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-26T12:20:03Z",
+            "evaluated_at": "2026-12-26T20:39:12Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -152198,7 +152198,7 @@
           "missing_checks": [],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+          "subject_digest": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
           "required_environment": {
             "editor_checks": true,
             "target_platform": {
@@ -152208,7 +152208,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2026-12-26T12:20:03Z",
+            "evaluated_at": "2026-12-26T20:39:12Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -152317,13 +152317,13 @@
       "issuer": null,
       "index_url": null,
       "report_sha256": null,
-      "scanned_at": "2026-12-26T12:20:03Z",
+      "scanned_at": "2026-12-26T20:39:12Z",
       "age_seconds": 0.0,
-      "revision": "sha256:d8e85e77eb154c2bdfbe4c532d1152217675b13f60aab45b171c16822f07127e",
+      "revision": "sha256:f6d1ecda787eec54d1cc25045d5dd50971c8017cd1c2a36694c9af93d169b0c6",
       "revision_kind": "tree",
       "lookup_seconds": 0.0,
-      "scan_seconds": 63.9,
-      "elapsed_seconds": 63.9577,
+      "scan_seconds": 63.3,
+      "elapsed_seconds": 63.3571,
       "cache": "miss",
       "analysis_cache": "miss",
       "fresh": false,
@@ -152334,9 +152334,9 @@
       }
     },
     "toolchain_ref": "v1.207.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/51946607951",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/52005322390",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "1a934805c135d6e46923faf2bfe582bbb284cb3c"
+    "scanned_sha": "12e43f28c51320109262ce51e9bb0095d49405b3"
   },
   "privacy_summary": {
     "trackers": {
