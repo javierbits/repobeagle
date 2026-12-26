@@ -28,6 +28,13 @@ storage/privacy/network reference and troubleshooting guide.
   startup blocks and native client hooks that defer to the shims. It is a guardrail, not a
   sandbox, and fails open unless `--strict` is set. `repobeagle off` removes our blocks and
   shims and rolls back hooks; drifted blocks are preserved with exit 1.
+- The local inventory schema moves to v5 (additive `observations`, `observation_members`,
+  `digest_evidence`). `verify-weight` opens the inventory read-only and never migrates it;
+  an older binary refuses a v5 database instead of writing to it. Back up the inventory
+  (`LocalInventory.backup_to`) before upgrading if you need to roll back.
+- `assess_model_load` now fixes GGUF structure parsing (tensor count, ggml block sizes,
+  aligned data start, trailing bytes) and reports `structure_not_inspected` for
+  ONNX/Keras/savedmodel instead of raising; `get` results for real GGUF files can change.
 
 ## Migration guide
 

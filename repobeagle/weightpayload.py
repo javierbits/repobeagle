@@ -36,6 +36,7 @@ import re
 import stat
 import struct
 import zlib
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -629,19 +630,148 @@ class _PickleReader(io.BytesIO):
         super().__init__(data)
         self.short_read = False
         self.unterminated = False
+        self.short_request = 0
+        self.short_start = 0
+        self.prev_start = 0
+        self.prev_size = 0
+        self.len_start = 0
+        self.len_size = 0
 
     def read(self, n: int | None = -1) -> bytes:
         size = -1 if n is None else n
+        start = self.tell()
         out = super().read(size)
         if size >= 0 and len(out) < size:
             self.short_read = True
+            self.short_request = size
+            self.short_start = start
+            # The read immediately before a short string read is its length field
+            # (1, 4 or 8 bytes), so the resume helper needs no opcode guessing.
+            self.len_start = self.prev_start
+            self.len_size = self.prev_size
+        else:
+            self.prev_start = start
+            self.prev_size = size if size >= 0 else len(out)
         return out
 
     def readline(self, size: int | None = -1) -> bytes:
+        start = self.tell()
         line = super().readline(-1 if size is None else size)
+        self.prev_start = start
+        self.prev_size = size if size is not None and size >= 0 else len(line)
         if not line or (not line.endswith(b"\n") and self.tell() >= len(self.getvalue())):
             self.unterminated = True
         return line
+
+
+_IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*$")
+
+
+def _identifier_like(text: str | None) -> bool:
+    if not text:
+        return False
+    return _IDENTIFIER_RE.match(text) is not None
+
+
+def _pickle_ops(bio: _PickleReader, data: bytes) -> Any:
+    """Yield pickletools ops, skipping CPython-accepted I/L numeric literals.
+
+    `pickletools` raises on hex/binary/underscored INT/LONG text that CPython's
+    unpickler accepts; the reader has already consumed the newline, so continue
+    with a fresh iterator.
+    """
+    it = iter(pickletools.genops(bio))
+    while True:
+        start = bio.tell()
+        try:
+            op = next(it)
+        except StopIteration:
+            return
+        except Exception:
+            if (
+                start < len(data)
+                and data[start : start + 1] in (b"I", b"L", b"F", b"p", b"g", b"S", b"P")
+                and bio.tell() > start
+                and data[bio.tell() - 1 : bio.tell()] == b"\n"
+            ):
+                it = iter(pickletools.genops(bio))
+                continue
+            raise
+        yield op
+
+
+_PICKLE_CALL_OPS = frozenset(("REDUCE", "OBJ", "NEWOBJ", "NEWOBJ_EX", "BUILD"))
+_PICKLE_STRING_OPS = frozenset(
+    (
+        "SHORT_BINUNICODE",
+        "BINUNICODE",
+        "BINUNICODE8",
+        "UNICODE",
+        "STRING",
+        "SHORT_BINSTRING",
+        "BINSTRING",
+    )
+)
+
+
+def _pickle_fallback_call(
+    data: bytes,
+    op_budget: list[int] | None = None,
+    limits: list[str] | None = None,
+) -> tuple[str | None, _PickleReader]:
+    """Stack-less call detector for streams the strict analyzer rejects.
+
+    Returns `(result, reader)`: "call" when an identifier-like global is followed by
+    (or INST is) a call opcode, "resource" when the opcode cap or budget ran out
+    first, or None when the walk finished. The reader exposes any truncation.
+    """
+    bio = _PickleReader(data)
+    saw_identifier = False
+    saw_global = False
+    op_count = 0
+    try:
+        it = _pickle_ops(bio, data)
+        while True:
+            if op_budget is not None and op_budget[0] <= 0:
+                if limits is not None and "pickle opcode budget exhausted" not in limits:
+                    limits.append("pickle opcode budget exhausted")
+                return "resource", bio
+            if op_count >= 4096:
+                if limits is not None and "pickle opcode cap reached" not in limits:
+                    limits.append("pickle opcode cap reached")
+                return "resource", bio
+            try:
+                op = next(it)
+            except StopIteration:
+                return None, bio
+            except Exception:
+                return None, bio
+            op_count += 1
+            if op_budget is not None:
+                op_budget[0] -= 1
+            name = op[0].name
+            arg = op[1]
+            if name == "GLOBAL":
+                text = str(arg or "")
+                module, _, symbol = text.partition(" ")
+                if _identifier_like(module) and _identifier_like(symbol):
+                    saw_global = True
+            elif name == "INST":
+                text = str(arg or "")
+                module, _, symbol = text.partition(" ")
+                if _identifier_like(module) and _identifier_like(symbol):
+                    return "call", bio
+            elif name == "STACK_GLOBAL":
+                if saw_identifier:
+                    saw_global = True
+            elif name in _PICKLE_CALL_OPS:
+                if saw_global:
+                    return "call", bio
+            elif name in _PICKLE_STRING_OPS:
+                if _identifier_like(str(arg or "")):
+                    saw_identifier = True
+    except Exception:
+        return None, bio
 
 
 def _pickle_analysis(
@@ -656,6 +786,7 @@ def _pickle_analysis(
     dangerous = False
     invalid = False
     ambiguous = False
+    framing_bad = False
     evidence = ""
     frame_end: int | None = None
     non_callable = {
@@ -929,16 +1060,15 @@ def _pickle_analysis(
         name = op.name
         if frame_end is not None:
             if pos > frame_end:
-                invalid = True
-                continue
-            if pos == frame_end:
+                framing_bad = True
+                frame_end = None
+            elif pos == frame_end:
                 frame_end = None
         if frame_end is not None and end is not None and end > frame_end:
-            invalid = True
-            continue
+            framing_bad = True
         if name == "STOP":
             if frame_end is not None and frame_end != pos + 1:
-                invalid = True
+                framing_bad = True
             if len(stack) != 1 or stack[0][0] in ("mark", "missing"):
                 invalid = True
             break
@@ -949,7 +1079,7 @@ def _pickle_analysis(
                 invalid = True
             else:
                 if pos != 0 or not (2 <= proto <= 5):
-                    invalid = True
+                    framing_bad = True
             continue
         if name == "FRAME":
             try:
@@ -958,7 +1088,7 @@ def _pickle_analysis(
                 invalid = True
                 continue
             if frame_end is not None or length < 0:
-                invalid = True
+                framing_bad = True
             else:
                 frame_end = pos + 9 + length
             continue
@@ -1321,11 +1451,151 @@ def _pickle_analysis(
         else:
             stack.append(("other",))
             ambiguous = True
-    valid = not invalid and not ambiguous
-    if not valid:
+    valid = not invalid and not ambiguous and not framing_bad
+    if invalid or ambiguous or framing_bad:
         dangerous = False
         evidence = "structurally invalid or ambiguous pickle stream"
     return has_call, dangerous, valid, evidence
+
+
+def _patch_pickle_length_field(buf: bytes, len_start: int, len_size: int) -> bytes:
+    """Replace a string/long payload field with a one-byte placeholder.
+
+    Returns the prefix of `buf` up to and including the placeholder, with the recorded
+    length field rewritten to 1. LONG1/LONG4 parse decimal digits, so they get b"0".
+    """
+    opcode = buf[len_start - 1] if len_start >= 1 else -1
+    placeholder = b"0" if opcode in (0x8A, 0x8B) else b"X"
+    return buf[:len_start] + len(placeholder).to_bytes(len_size, "little") + placeholder
+
+
+def _pickle_resume_step(synth: bytes) -> tuple[str | None, str, dict[str, Any]]:
+    """Parse one synthetic pickle stream for the continuation check.
+
+    Returns `(kind, status, reader_info)`: status is one of dangerous, serialized,
+    resource, rejected, valid or incomplete.
+    """
+    data = synth[:65536]
+    bio = _PickleReader(data)
+    status = ""
+    op_count = 0
+
+    def gen():
+        nonlocal op_count, status
+        it = iter(_pickle_ops(bio, data))
+        while True:
+            if op_count >= 4096:
+                status = "resource"
+                return
+            try:
+                op = next(it)
+            except StopIteration:
+                break
+            except Exception:
+                status = "incomplete" if (bio.short_read or bio.unterminated) else "rejected"
+                return
+            op_count += 1
+            if op[0].name == "FRAME":
+                # Frame lengths no longer match a shortened placeholder string; skip them
+                # so the resume parse reaches the trailing call.
+                continue
+            yield (op[0], op[1], op[2], bio.tell())
+
+    try:
+        has_call, dangerous, valid, _evidence = _pickle_analysis(gen(), None, None)
+    except Exception:
+        has_call = dangerous = valid = False
+    reader = bio
+    if (
+        not (dangerous or has_call)
+        and status != "resource"
+        and (status in ("rejected", "incomplete") or not valid)
+    ):
+        fb_result, fb_bio = _pickle_fallback_call(data)
+        reader = fb_bio
+        if fb_result == "call":
+            has_call = True
+            status = "serialized"
+        elif fb_result == "resource":
+            status = "resource"
+        elif fb_bio.short_read or fb_bio.unterminated:
+            status = "incomplete"
+    if status != "resource" and (dangerous or has_call):
+        # A call executes before any later decode failure, so it wins over rejected/incomplete.
+        status = "dangerous" if dangerous else "serialized"
+    if not status:
+        if bio.short_read or bio.unterminated:
+            status = "incomplete"
+        elif valid:
+            status = "valid"
+        else:
+            status = "rejected"
+    info = {
+        "short_read": reader.short_read,
+        "short_request": reader.short_request,
+        "short_start": reader.short_start,
+        "len_start": reader.len_start,
+        "len_size": reader.len_size,
+        "unterminated": reader.unterminated,
+    }
+    kind = status if status in ("dangerous", "serialized") else None
+    return kind, status, info
+
+
+def _pickle_continuation_is_gap(
+    data: bytes,
+    bio: _PickleReader,
+    pos: int,
+    continuation: Callable[[int], bytes],
+) -> bool:
+    """Resume a pickle whose long string ran past the scan buffer (bounded resumes).
+
+    The oversized string is replaced by a one-byte placeholder (patching the length field
+    recorded by `_PickleReader`) and the bytes read at the declared end are appended. A
+    call/dangerous parse, an opcode-resource cap, an unresumable layout or running out of
+    resumes is a gap; a clean/rejected parse or an end past the payload is not.
+    """
+    len_start, len_size = bio.len_start, bio.len_size
+    if (
+        len_size not in (1, 4, 8)
+        or len_start < 0
+        or len_start + len_size != bio.short_start
+        or bio.short_start > len(data)
+    ):
+        return False
+    current = _patch_pickle_length_field(data, len_start, len_size)
+    current_abs_end = pos + bio.short_start + bio.short_request
+    for _ in range(8):
+        tail = continuation(current_abs_end)
+        if not tail:
+            return False
+        tail_start = len(current)
+        current = current + tail
+        kind, status, info = _pickle_resume_step(current)
+        if kind in ("dangerous", "serialized"):
+            return True
+        if status == "resource":
+            return True
+        if status in ("rejected", "valid"):
+            return False
+        if not info.get("short_read") or not info.get("short_request"):
+            # An unterminated text line cut by the 64 KiB window leaves bytes to inspect.
+            return len(current) > 65536
+        declared = int(info["short_start"]) + int(info["short_request"])
+        if declared <= len(current):
+            return True
+        n_len_start = int(info["len_start"])
+        n_len_size = int(info["len_size"])
+        if (
+            n_len_size not in (1, 4, 8)
+            or n_len_start < 0
+            or n_len_start + n_len_size != int(info["short_start"])
+        ):
+            return True
+        new_abs_end = current_abs_end + (declared - tail_start)
+        current = _patch_pickle_length_field(current, n_len_start, n_len_size)
+        current_abs_end = new_abs_end
+    return True
 
 
 def _classify_pickle_detail(
@@ -1335,6 +1605,7 @@ def _classify_pickle_detail(
     limits: list[str] | None = None,
     target_pos: int | None = None,
     status: list[str] | None = None,
+    continuation: Callable[[int], bytes] | None = None,
 ) -> tuple[str | None, str, bool, int, bool, bool, bool]:
     """(kind, evidence, valid, consumed_end, rejected, stop_seen, target_matched)."""
 
@@ -1360,7 +1631,7 @@ def _classify_pickle_detail(
 
     def gen():
         nonlocal last_name, last_pos, op_count, budget_hit, cap_hit, exhausted, decode_exc
-        it = iter(pickletools.genops(bio))
+        it = iter(_pickle_ops(bio, data))
         while True:
             if op_budget is not None and op_budget[0] <= 0:
                 if limits is not None and "pickle opcode budget exhausted" not in limits:
@@ -1387,20 +1658,76 @@ def _classify_pickle_detail(
             yield (op[0], op[1], op[2], bio.tell())
         exhausted = True
 
+    def note_truncation(reader: _PickleReader | None = None) -> None:
+        if limits is None:
+            return
+        if "pickle input truncated" not in limits:
+            limits.append("pickle input truncated")
+        rb = reader if reader is not None else bio
+        remaining = len(buf) - pos
+        window_cut = False
+        if rb.short_read and rb.short_request > 0:
+            declared_end = rb.short_start + rb.short_request
+            if remaining > len(data) and declared_end <= remaining:
+                # The declared read fits in the scan buffer: the 64 KiB window cut it.
+                window_cut = True
+            elif continuation is not None and rb.short_request <= 8:
+                # The cut landed on an opcode, a length field or a short string at the end.
+                window_cut = bool(continuation(len(buf)))
+            elif declared_end > remaining and continuation is not None:
+                # The declared read extends past the scan buffer; resume the pickle at the
+                # declared end (bounded resumes) and flag only a real continuation.
+                if _pickle_continuation_is_gap(data, rb, pos, continuation):
+                    window_cut = True
+        elif rb.unterminated and (
+            remaining > len(data) or (continuation is not None and bool(continuation(len(buf))))
+        ):
+            # A newline-terminated opcode was cut by the window while payload bytes remain.
+            window_cut = True
+        if window_cut and "pickle window truncated" not in limits:
+            limits.append("pickle window truncated")
+
     try:
         has_call, dangerous, valid, evidence = _pickle_analysis(gen(), target_pos, matched)
     except Exception:
         truncated = bio.short_read or bio.unterminated
         mark("incomplete" if truncated else "rejected")
-        if truncated and limits is not None and "pickle input truncated" not in limits:
-            limits.append("pickle input truncated")
+        if truncated:
+            note_truncation()
+        fb_result, fb_bio = _pickle_fallback_call(data, op_budget, limits)
+        if fb_result == "call":
+            return (
+                "serialized",
+                "call opcodes in a partially parsed pickle stream",
+                False,
+                pos + min(len(data), max(0, bio.tell())),
+                True,
+                False,
+                bool(matched),
+            )
+        if fb_bio.short_read or fb_bio.unterminated:
+            note_truncation(fb_bio)
         return None, "", False, pos + min(len(data), max(0, bio.tell())), True, False, False
+    if (
+        not has_call
+        and not cap_hit
+        and not budget_hit
+        and (decode_exc is not None or not valid or last_name != "STOP")
+    ):
+        fb_result, fb_bio = _pickle_fallback_call(data, op_budget, limits)
+        if fb_result == "call":
+            has_call = True
+            evidence = "call opcodes in a partially parsed pickle stream"
+        elif fb_result == "resource":
+            cap_hit = True
+        if fb_bio.short_read or fb_bio.unterminated:
+            note_truncation(fb_bio)
     consumed = pos + min(len(data), max(last_pos + 1, bio.tell()))
     if decode_exc is not None:
         truncated = bio.short_read or bio.unterminated
         mark("incomplete" if truncated else "rejected")
-        if truncated and limits is not None and "pickle input truncated" not in limits:
-            limits.append("pickle input truncated")
+        if truncated:
+            note_truncation()
         if has_call:
             return (
                 "serialized",
@@ -1442,8 +1769,17 @@ def _classify_pickle_detail(
                     bool(matched),
                 )
             return None, "", False, consumed, True, False, bool(matched)
-        if limits is not None and "pickle input truncated" not in limits:
-            limits.append("pickle input truncated")
+        note_truncation()
+        if has_call:
+            return (
+                "serialized",
+                (evidence or "partially parsed pickle with call opcodes")[:120],
+                False,
+                pos + len(data),
+                True,
+                False,
+                bool(matched),
+            )
         return None, "", False, pos + len(data), True, False, bool(matched)
     if valid:
         mark("valid")
@@ -2584,6 +2920,7 @@ def _scan_signatures(
     ownership: dict[str, Any] | None = None,
     retry_tail: bool = False,
     evict_before: int | None = None,
+    continuation: Callable[[int], bytes] | None = None,
 ) -> None:
     """Validate and report embedded format signatures in one byte window."""
     limits = budgets.get("limits")
@@ -3055,6 +3392,7 @@ def _scan_signatures(
                 budgets.get("pickle_ops"),
                 p_limits,
                 status=p_status,
+                continuation=continuation,
             )
             status_val = p_status[-1] if p_status else ""
             if retry_tail and status_val == "incomplete":
@@ -3180,6 +3518,7 @@ def _scan_signatures(
                     s_limits,
                     target_pos=target_rel,
                     status=s_status,
+                    continuation=continuation,
                 )
             )
             cstatus = s_status[-1] if s_status else ""
@@ -3425,6 +3764,7 @@ def _scan_content(
     ownership: dict[str, Any] | None = None,
     retry_tail: bool = False,
     evict_before: int | None = None,
+    continuation: Callable[[int], bytes] | None = None,
 ) -> None:
     _scan_signatures(
         buf,
@@ -3439,6 +3779,7 @@ def _scan_content(
         ownership=ownership,
         retry_tail=retry_tail,
         evict_before=evict_before,
+        continuation=continuation,
     )
     _scan_text(
         buf,
@@ -5066,9 +5407,28 @@ def inspect_safetensors_payload(
                     break
                 chunk_end = pos + len(buf)
                 scan_buf = raw_carry + buf
+                scan_base = pos - len(raw_carry)
+
+                def _pickle_continuation(rel_off: int, _base: int = scan_base) -> bytes:
+                    start = _base + rel_off
+                    if start < 0 or start >= payload:
+                        # Declared end at or past the payload end: the pickle cannot
+                        # complete, and no read (or I/O error) is issued.
+                        return b""
+                    n = min(65536, payload - start)
+                    probe = tracker.read(
+                        fh,
+                        payload_base + start,
+                        n,
+                        aux=True,
+                        expected=n,
+                        label="pickle continuation",
+                    )
+                    return probe or b""
+
                 _scan_content(
                     scan_buf,
-                    pos - len(raw_carry),
+                    scan_base,
                     "<payload>",
                     "raw",
                     issues,
@@ -5082,6 +5442,7 @@ def inspect_safetensors_payload(
                     carry_prev_printable=carry_prev_printable,
                     physical_end=physical_end,
                     following_context=following_context,
+                    continuation=_pickle_continuation,
                 )
                 if len(scan_buf) > CONTENT_CARRY:
                     prev_byte = scan_buf[-CONTENT_CARRY - 1]

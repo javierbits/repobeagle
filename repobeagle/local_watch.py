@@ -116,6 +116,7 @@ class LocalWatch:
         trust_roots_digest: str | None = None,
         notification_config: Mapping[str, Any] | None = None,
         destination: str | None = None,
+        rehash_observations: bool = False,
         rng: random.Random | None = None,
         clock: Callable[[], float] | None = None,
         sleep: Callable[[float, Any], bool] | None = None,
@@ -139,6 +140,7 @@ class LocalWatch:
         self.trust_roots_digest = trust_roots_digest
         self.notification_config = notification_config
         self.destination = destination
+        self.rehash_observations = bool(rehash_observations)
         self.rng = rng or random.Random()
         self.clock = clock or time.time
         self.sleep = sleep or _wait
@@ -221,6 +223,7 @@ class LocalWatch:
                     ruleset_version=self.ruleset_version,
                     parser_versions=self.parser_versions,
                     trust_roots_digest=self.trust_roots_digest,
+                    rehash_observations=self.rehash_observations,
                 )
                 last_error = None
                 break
@@ -321,6 +324,7 @@ class LocalWatch:
         cancelled = False
         notifications: list[dict[str, Any]] = []
         waits: list[float] = []
+        last_result: dict[str, Any] | None = None
         while max_cycles is None or cycles < max_cycles:
             if stop_event is not None and getattr(stop_event, "is_set", lambda: False)():
                 cancelled = True
@@ -349,6 +353,8 @@ class LocalWatch:
             if cycle["ok"]:
                 state["consecutive_failures"] = 0
                 result = dict(cycle["result"] or {})
+                result.setdefault("observations", [])
+                last_result = result
                 dependency_change = self._dependency_change(state)
                 if dependency_change:
                     result["dependency_change"] = dependency_change
@@ -401,6 +407,8 @@ class LocalWatch:
             "state_path": str(self.state_path),
             "waits": waits,
             "notifications": notifications,
+            "observations": list((last_result or {}).get("observations") or []),
+            "rehash_observations": self.rehash_observations,
             "daemon_installed": False,
             "files_deleted": 0,
             "local_only": True,

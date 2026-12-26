@@ -238,7 +238,6 @@ def gguf_bytes(version=3, kv=(), tensors=(), alignment=1):
         elif vtype == 8:
             vb = val.encode()
             out += struct.pack("<Q", len(vb)) + vb
-    out += struct.pack("<Q", len(tensors))
     for name, dims, dtype, off in tensors:
         nb = name.encode()
         out += struct.pack("<Q", len(nb)) + nb
@@ -247,11 +246,15 @@ def gguf_bytes(version=3, kv=(), tensors=(), alignment=1):
             out += struct.pack("<Q", d)
         out += struct.pack("<I", dtype) + struct.pack("<Q", off)
     data_start = len(out)
+    if isinstance(alignment, int) and alignment > 1 and alignment & (alignment - 1) == 0:
+        aligned = (data_start + alignment - 1) // alignment * alignment
+        out += b"\x00" * (aligned - data_start)
+        data_start = aligned
     return bytes(out), data_start
 
 
 hdr, data_start = gguf_bytes(tensors=[("t", [4], 0, 0)])
-res = ms.inspect_gguf_structure(hdr + b"x" * 4, data_start + 4)
+res = ms.inspect_gguf_structure(hdr + b"x" * 16, data_start + 16)
 check("valid GGUF structure passes", res["ok"] and res["tensor_count"] == 1, res)
 res = ms.inspect_gguf_structure(hdr + b"x" * 4, data_start + 1)
 check(
@@ -273,7 +276,57 @@ check(
 overlap, ds = gguf_bytes(tensors=[("a", [8], 0, 0), ("b", [8], 0, 4)])
 check(
     "overlapping GGUF tensors fail",
-    not ms.inspect_gguf_structure(overlap + b"x" * 16, ds + 16)["ok"],
+    not ms.inspect_gguf_structure(overlap + b"x" * 36, ds + 36)["ok"],
+)
+q4, qds = gguf_bytes(tensors=[("q", [32], 2, 0)])
+check(
+    "quantized Q4_0 block size is computed in blocks",
+    ms.inspect_gguf_structure(q4 + b"x" * 18, qds + 18)["ok"],
+)
+q4k, qkds = gguf_bytes(tensors=[("q", [256], 12, 0)])
+check(
+    "quantized Q4_K block size is computed in blocks",
+    ms.inspect_gguf_structure(q4k + b"x" * 144, qkds + 144)["ok"],
+)
+bad_block, bds = gguf_bytes(tensors=[("q", [4], 2, 0)])
+res = ms.inspect_gguf_structure(bad_block, bds)
+check(
+    "quantized dims not a multiple of the block are a gap",
+    not res["ok"] and any(g["code"] == "gguf_tensor_size_mismatch" for g in res["gaps"]),
+)
+unknown_t, uds = gguf_bytes(tensors=[("t", [4], 99, 0)])
+res = ms.inspect_gguf_structure(unknown_t, uds)
+check(
+    "unknown ggml tensor type is incomplete",
+    not res["ok"] and any(g["code"] == "gguf_unsupported_tensor_type" for g in res["gaps"]),
+)
+trail, tds = gguf_bytes(tensors=[("t", [4], 0, 0)])
+res = ms.inspect_gguf_structure(trail + b"x" * 32, tds + 32)
+check(
+    "trailing bytes after the last aligned tensor are a gap",
+    not res["ok"] and any(g["code"] == "gguf_trailing_bytes" for g in res["gaps"]),
+)
+
+
+def gguf_double_count():
+    out = bytearray(b"GGUF")
+    out += struct.pack("<I", 3)
+    out += struct.pack("<Q", 1)  # tensor count (once, per spec)
+    out += struct.pack("<Q", 1)  # one KV
+    kb = b"general.alignment"
+    out += struct.pack("<Q", len(kb)) + kb + struct.pack("<I", 4) + struct.pack("<I", 1)
+    out += struct.pack("<Q", 1)  # duplicated count written by the old fixture
+    nb = b"t"
+    out += struct.pack("<Q", len(nb)) + nb
+    out += struct.pack("<I", 1) + struct.pack("<Q", 4)
+    out += struct.pack("<I", 0) + struct.pack("<Q", 0)
+    return bytes(out)
+
+
+dup = gguf_double_count()
+check(
+    "a duplicated tensor count after the metadata section does not parse as valid",
+    not ms.inspect_gguf_structure(dup, len(dup))["ok"],
 )
 
 
@@ -388,5 +441,36 @@ with tempfile.TemporaryDirectory() as td:
         m2, loader="safetensors", staged_paths={"w.safetensors": td / "missing.safetensors"}
     )
     check("missing staged asset holds load", not assess_missing["ok"])
+
+    onnx_path = td / "model.onnx"
+    onnx_path.write_bytes(b"not really onnx")
+    m3 = Manifest(
+        origin="https://example.test",
+        target_id="o/m",
+        resolved_revision="a" * 40,
+        resolver="fake",
+        resolver_version="1",
+        entries=[
+            ms.ManifestEntry(
+                path="model.onnx",
+                type="file",
+                role="weights",
+                size=14,
+                digest=None,
+                source="fake",
+                verification_scope="none",
+                origin="https://example.test",
+            ),
+        ],
+    )
+    assess_onnx = ms.assess_model_load(
+        m3, loader="onnx", staged_paths={"model.onnx": onnx_path}, custom_code_prohibited=True
+    )
+    check(
+        "assess_model_load does not raise on ONNX and reports structure_not_inspected",
+        not assess_onnx["ok"]
+        and any(g["code"] == "structure_not_inspected" for g in assess_onnx["gaps"]),
+        assess_onnx,
+    )
 
 sys.exit(fail)

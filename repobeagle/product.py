@@ -60,6 +60,36 @@ def status(inv, refresh=False):
                     "reasons": reasons,
                 }
             )
+    observations = {"total": 0, "by_kind": {}, "change_state": {}, "outcome": {}}
+    observation_attention = []
+    try:
+        from .observations import list_observations, observation_summary
+
+        observations = observation_summary(inv)
+        for obs in list_observations(inv):
+            reasons = []
+            if obs.get("change_state") == "changed" or obs.get("change_pending"):
+                reasons.append("changed")
+            if obs.get("change_state") == "missing" and obs.get("approved_digest"):
+                reasons.append("missing after approval")
+            if obs.get("outcome") == "BLOCK":
+                reasons.append("blocked")
+            if reasons:
+                observation_attention.append(
+                    {
+                        "id": obs.get("id"),
+                        "kind": obs.get("kind"),
+                        "locator": obs.get("locator"),
+                        "digest": obs.get("digest"),
+                        "change_state": obs.get("change_state"),
+                        "outcome": obs.get("outcome"),
+                        "verdict": obs.get("verdict"),
+                        "reasons": reasons,
+                    }
+                )
+    except Exception:
+        observations = {"total": 0, "by_kind": {}, "change_state": {}, "outcome": {}}
+        observation_attention = []
     dependencies = {"count": 0, "ecosystems": {}}
     if hasattr(inv, "dependency_monitor"):
         try:
@@ -77,6 +107,8 @@ def status(inv, refresh=False):
         "ecosystems": dict(Counter(a["ecosystem"] or "unknown" for a in artifacts)),
         "decisions": dict(Counter(a["current_action"] for a in artifacts)),
         "dependencies": dependencies,
+        "observations": observations,
+        "observation_attention": observation_attention,
         "attention": sorted(
             attention,
             key=lambda row: {"BLOCK": 0, "INSUFFICIENT": 1, "REVIEW": 2}.get(row["outcome"], 3),
@@ -154,13 +186,28 @@ def cmd_status(args):
                 f"{k!a} {n}" for k, n in sorted((deps.get("ecosystems") or {}).items())
             )
             print(f"Dependencies · {deps['count']}" + (f" · {counts}" if counts else ""))
+        obs_summary = doc.get("observations") or {}
+        obs_kinds = " · ".join(
+            f"{k!a} {n}" for k, n in sorted((obs_summary.get("by_kind") or {}).items())
+        )
+        print(
+            f"Observations · {obs_summary.get('total', 0)}"
+            + (f" · {obs_kinds}" if obs_kinds else "")
+            + f" · {len(doc.get('observation_attention') or [])} need attention"
+        )
+        for item in doc.get("observation_attention") or []:
+            print(
+                f"  observation {item['kind']!a} {item['locator']!a} · "
+                f"{item['change_state']!a} · {item['outcome']!a} · "
+                f"{', '.join(item['reasons'])!a}"
+            )
         for item in doc["attention"]:
             print(
                 f"  #{item['id']} {item['name']!a} {item['version'] or ''!a} · {item['action']!a} · {', '.join(item['reasons'])!a}\n"
                 f"    {item['next']}"
             )
         print(_render_protection(protection))
-    return int(bool(doc["attention"]))
+    return int(bool(doc["attention"]) or bool(doc.get("observation_attention")))
 
 
 def _consumer_exempt(segment):

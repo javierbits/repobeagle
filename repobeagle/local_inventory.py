@@ -33,7 +33,7 @@ from typing import Any
 
 from .contracts import ACTION_PRECEDENCE, action_rank, strongest_action
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 class InventoryError(Exception):
@@ -262,6 +262,63 @@ MIGRATIONS: list[tuple[int, list[str]]] = [
                 evidence_at=excluded.evidence_at, last_observed_at=excluded.last_observed_at""",
         ],
     ),
+    (
+        5,
+        [
+            """CREATE TABLE observations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,
+                locator TEXT NOT NULL,
+                root TEXT NOT NULL DEFAULT '',
+                root_kind TEXT NOT NULL DEFAULT '',
+                digest TEXT NOT NULL DEFAULT '',
+                digest_kind TEXT NOT NULL DEFAULT '',
+                approved_digest TEXT NOT NULL DEFAULT '',
+                approval_basis TEXT NOT NULL DEFAULT '',
+                previous_digest TEXT NOT NULL DEFAULT '',
+                verdict TEXT NOT NULL DEFAULT 'YELLOW',
+                previous_verdict TEXT NOT NULL DEFAULT '',
+                outcome TEXT NOT NULL DEFAULT 'INSUFFICIENT',
+                change_state TEXT NOT NULL DEFAULT 'new',
+                change_pending INTEGER NOT NULL DEFAULT 0,
+                complete INTEGER NOT NULL DEFAULT 0,
+                reasons_json TEXT NOT NULL DEFAULT '[]',
+                claims_json TEXT NOT NULL DEFAULT '{}',
+                coverage_json TEXT NOT NULL DEFAULT '{}',
+                ruleset_version TEXT NOT NULL DEFAULT '',
+                artifact_id INTEGER REFERENCES artifact_versions(id) ON DELETE SET NULL,
+                first_seen REAL NOT NULL,
+                last_seen REAL NOT NULL,
+                inspected_at REAL,
+                UNIQUE(kind, locator)
+            )""",
+            "CREATE INDEX observations_digest ON observations(digest)",
+            "CREATE INDEX observations_kind_state ON observations(kind, change_state)",
+            """CREATE TABLE observation_members (
+                observation_id INTEGER NOT NULL REFERENCES observations(id) ON DELETE CASCADE,
+                path TEXT NOT NULL,
+                role TEXT NOT NULL,
+                digest TEXT NOT NULL,
+                size INTEGER NOT NULL,
+                stat_json TEXT NOT NULL,
+                PRIMARY KEY(observation_id, path)
+            )""",
+            "CREATE INDEX observation_members_digest ON observation_members(digest)",
+            """CREATE TABLE digest_evidence (
+                digest TEXT NOT NULL,
+                basis TEXT NOT NULL,
+                outcome TEXT NOT NULL,
+                source TEXT NOT NULL,
+                revision TEXT NOT NULL DEFAULT '',
+                coverage TEXT NOT NULL DEFAULT '',
+                evidence_digest TEXT NOT NULL DEFAULT '',
+                recorded_at REAL NOT NULL,
+                expires_at REAL,
+                PRIMARY KEY(digest, basis, source, revision)
+            )""",
+            "CREATE INDEX digest_evidence_digest ON digest_evidence(digest)",
+        ],
+    ),
 ]
 
 
@@ -314,20 +371,48 @@ class LocalInventory:
         *,
         schema_version: int = SCHEMA_VERSION,
         migrations: list[tuple[int, list[str]]] | None = None,
+        readonly: bool = False,
     ):
         self.path = Path(path) if path is not None else default_inventory_path()
         self.root = self.path.parent
+        self.lock_path = self.root / (self.path.name + ".lock")
+        self.db_path = self.path
+        self.schema_version = schema_version
+        self.readonly = bool(readonly)
+        self.schema_outdated = False
+        self._thread_lock = threading.RLock()
+        if self.readonly:
+            if not self.db_path.is_file():
+                raise InventoryError("missing", f"inventory database not found: {self.db_path}")
+            conn = self._connect_readonly()
+            try:
+                row = conn.execute(
+                    "SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations"
+                ).fetchone()
+                version = int(row["v"])
+            except sqlite3.DatabaseError as ex:
+                raise InventoryError("corrupt", f"inventory schema unreadable: {ex}") from ex
+            finally:
+                conn.close()
+            if version > self.schema_version:
+                raise InventoryError(
+                    "newer_schema",
+                    f"inventory schema {version} is newer than this build ({self.schema_version})",
+                )
+            self.schema_outdated = version < self.schema_version
+            return
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         try:
             os.chmod(self.root, 0o700)
         except OSError:
             pass
-        self.lock_path = self.root / (self.path.name + ".lock")
-        self.db_path = self.path
-        self.schema_version = schema_version
-        self._thread_lock = threading.RLock()
         self._ensure_private_files()
         self.migrate(migrations)
+
+    @classmethod
+    def open_readonly(cls, path: str | Path | None = None) -> LocalInventory:
+        """Open an existing inventory without creating, migrating or writing it."""
+        return cls(path, readonly=True)
 
     def _ensure_private_files(self) -> None:
         for p in (
@@ -343,6 +428,8 @@ class LocalInventory:
                     pass
 
     def _connect(self) -> sqlite3.Connection:
+        if self.readonly:
+            return self._connect_readonly()
         conn = sqlite3.connect(self.db_path, timeout=15.0, isolation_level=None)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA busy_timeout = 15000")
@@ -353,8 +440,19 @@ class LocalInventory:
         self._ensure_private_files()
         return conn
 
+    def _connect_readonly(self) -> sqlite3.Connection:
+        uri = self.db_path.resolve().as_uri() + "?mode=ro"
+        conn = sqlite3.connect(uri, uri=True, timeout=15.0, isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout = 15000")
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA query_only = ON")
+        return conn
+
     @contextmanager
     def _write_lock(self):
+        if self.readonly:
+            raise InventoryError("readonly", "inventory was opened read-only")
         with self._thread_lock:
             lock_fd = os.open(self.lock_path, os.O_CREAT | os.O_RDWR, 0o600)
             try:

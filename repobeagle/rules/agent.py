@@ -2762,6 +2762,19 @@ def check_weight_header(root, p, findings):
     )
 
 
+def _append_template_strings(obj, out, depth=0):
+    if depth > 5:
+        return
+    if isinstance(obj, str):
+        out.append(obj)
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            _append_template_strings(v, out, depth + 1)
+    elif isinstance(obj, list):
+        for v in obj:
+            _append_template_strings(v, out, depth + 1)
+
+
 def _chat_templates_in_json(obj, out, depth=0):
     if depth > 5:
         return
@@ -2774,8 +2787,13 @@ def _chat_templates_in_json(obj, out, depth=0):
                     for item in v:
                         if isinstance(item, str):
                             out.append(item)
-                        elif isinstance(item, dict) and isinstance(item.get("template"), str):
-                            out.append(item["template"])
+                        elif isinstance(item, dict):
+                            if isinstance(item.get("template"), str):
+                                out.append(item["template"])
+                            _append_template_strings(item, out, depth + 1)
+                elif isinstance(v, dict):
+                    # transformers accepts a mapping of named templates (e.g. {"default": ...}).
+                    _append_template_strings(v, out, depth + 1)
             elif isinstance(v, (dict, list)):
                 _chat_templates_in_json(v, out, depth + 1)
     elif isinstance(obj, list):

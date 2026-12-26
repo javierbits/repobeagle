@@ -1210,6 +1210,19 @@ clean environment exits 0 with the scanned count.
 
 ## Built since the backlog was written
 
+- **Artifact firewall — done.** `repobeagle audit --weights` inventories local model weight
+  caches (HF, Ollama, LM Studio, llama.cpp, `--weights-root`), hashes weight sets and
+  inspects headers/payloads with fail-closed coverage; clean weights without trusted
+  evidence stay YELLOW/INSUFFICIENT and `--verify-source` records publisher evidence.
+  Results mirror into the local inventory `observations` table (`new`/`unchanged`/`changed`/
+  `missing`), alongside `audit --installed --track` package digests and mirrored skills.
+  `repobeagle verify-weight PATH` is the offline loader gate (ALLOW/REVIEW/BLOCK/
+  INSUFFICIENT/error, `--pin`/`--allow-pinned`, `--expect-*`, `--feed`), and
+  `repobeagle index --weights-feed --feed-key FILE` builds the Ed25519-signed per-digest
+  verdict feed (`weights/v1/verdicts.json`). `status`, `recheck` and `local-watch` report
+  observations. See the
+  [artifact firewall reference](REFERENCE.md#artifact-firewall-local-weights-gate-and-verdict-feed).
+
 - **Skills firewall — done.** `repobeagle audit --skills` (alias `audit-skills`) statically
   audits installed agent skills with digest-state change detection and rug-pull
   (`regression`) flags; `repobeagle index --skills` builds a SHA-pinned skills index (add

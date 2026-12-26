@@ -5377,6 +5377,7 @@ def cmd_recheck(a):
             ruleset_version=getattr(a, "ruleset_version", None),
             parser_versions=parser_versions,
             trust_roots_digest=getattr(a, "trust_roots_digest", None),
+            rehash_observations=bool(getattr(a, "rehash_observations", False)),
         )
     except InventoryError as ex:
         print(f"recheck: {ex.code}: {ex}", file=sys.stderr)
@@ -5462,6 +5463,7 @@ def cmd_local_watch(a):
         trust_roots_digest=getattr(a, "trust_roots_digest", None),
         notification_config=notification_config,
         destination=getattr(a, "destination", None),
+        rehash_observations=bool(getattr(a, "rehash_observations", False)),
     )
     stop_event = threading.Event()
     old_handlers = {}
@@ -5585,6 +5587,51 @@ def cmd_inventory(a):
     if sub == "dependencies":
         monitor = inv.dependency_monitor()
         text = json.dumps(monitor, indent=2, sort_keys=True)
+        if getattr(a, "json", None):
+            Path(a.json).write_text(text, encoding="utf-8")
+        print(text)
+        return 0
+    if sub == "approve":
+        from .observations import get_observation, record_approval
+
+        obs = get_observation(inv, a.kind, a.locator)
+        if obs is None:
+            print(
+                f"inventory approve: observation {a.kind}:{a.locator!r} not found", file=sys.stderr
+            )
+            return 1
+        digest = getattr(a, "digest", None) or str(obs.get("digest") or "")
+        if not digest:
+            print("inventory approve: observation has no digest to approve", file=sys.stderr)
+            return 1
+        updated = record_approval(
+            inv, kind=a.kind, locator=a.locator, digest=digest, basis="operator"
+        )
+        text = json.dumps(updated, indent=2, sort_keys=True)
+        if getattr(a, "json", None):
+            Path(a.json).write_text(text, encoding="utf-8")
+        print(text)
+        return 0
+    if sub == "observations":
+        from .observations import list_observations, observation_summary
+
+        rows = list_observations(
+            inv,
+            kind=getattr(a, "kind", None),
+            change_state=getattr(a, "change_state", None),
+            outcome=getattr(a, "outcome", None),
+        )
+        if getattr(a, "redacted", False):
+            for row in rows:
+                row.pop("locator", None)
+                row.pop("root", None)
+        doc = {
+            "schema": "repobeagle-observations",
+            "schema_version": 1,
+            "summary": observation_summary(inv),
+            "observations": rows,
+        }
+        text = json.dumps(doc, indent=2, sort_keys=True)
         if getattr(a, "json", None):
             Path(a.json).write_text(text, encoding="utf-8")
         print(text)
@@ -11170,7 +11217,18 @@ MENU_GROUPS = (
     ),
     (
         "Policy & gates",
-        ("ignore", "policy", "rules", "init", "fix", "hook", "gate", "batch", "org"),
+        (
+            "ignore",
+            "policy",
+            "rules",
+            "init",
+            "fix",
+            "hook",
+            "gate",
+            "verify-weight",
+            "batch",
+            "org",
+        ),
     ),
     (
         "Servers & data",
@@ -11297,6 +11355,9 @@ def build_parser():
     from .product import configure
 
     configure(sp)
+    from .weight_gate import configure as configure_weight_gate
+
+    configure_weight_gate(sp)
 
     def add_scan_args(s, privacy_modes=True):
         s.add_argument("target")
@@ -12018,6 +12079,26 @@ def build_parser():
         action="store_true",
         help="build a skills index from skills.sh URLs or local skill directories (sign with --sign)",
     )
+    ix.add_argument(
+        "--weights-feed",
+        action="store_true",
+        help="build the signed weight verdict feed from index reports (needs --feed-key)",
+    )
+    ix.add_argument(
+        "--feed-key",
+        metavar="FILE",
+        help="Ed25519 private key used to sign the weight verdict feed",
+    )
+    ix.add_argument(
+        "--feed-days", type=int, default=30, metavar="N", help="feed validity in days (default: 30)"
+    )
+    ix.add_argument(
+        "--feed-sequence",
+        type=int,
+        default=1,
+        metavar="N",
+        help="feed sequence number (default: 1)",
+    )
     ix.add_argument("--repos", metavar="FILE", help="file with one entry per line ('#' comments)")
     ix.add_argument(
         "--out", default="public", metavar="DIR", help="output directory for the Pages artifact"
@@ -12323,6 +12404,11 @@ def build_parser():
     rcp.add_argument("--parser-versions", metavar="JSON")
     rcp.add_argument("--trust-roots-digest", metavar="DIGEST")
     rcp.add_argument("--now", type=float, metavar="EPOCH")
+    rcp.add_argument(
+        "--rehash-observations",
+        action="store_true",
+        help="rehash local observations instead of only comparing stored stat metadata",
+    )
     rcp.add_argument("--json", metavar="FILE")
     rcp.add_argument("--no-color", action="store_true")
     lwp = sp.add_parser(
@@ -12347,6 +12433,11 @@ def build_parser():
     lwp.add_argument("--parser-versions", metavar="JSON")
     lwp.add_argument("--trust-roots-digest", metavar="DIGEST")
     lwp.add_argument("--state-file", metavar="FILE")
+    lwp.add_argument(
+        "--rehash-observations",
+        action="store_true",
+        help="rehash local observations instead of only comparing stored stat metadata",
+    )
     lwp.add_argument("--notification-config", metavar="FILE")
     lwp.add_argument("--destination", metavar="URL")
     lwp.add_argument(
@@ -12417,6 +12508,21 @@ def build_parser():
     ipr.add_argument("--yes", action="store_true")
     ipr.add_argument("--store-dir", metavar="DIR")
     ipr.add_argument("--json", metavar="FILE")
+    iobs = invsub.add_parser(
+        "observations", help="list local artifact observations (weights, skills, packages)"
+    )
+    iobs.add_argument("--kind", choices=["weight", "skill", "package"])
+    iobs.add_argument("--change-state", choices=["new", "unchanged", "changed", "missing"])
+    iobs.add_argument("--outcome", choices=["ALLOW", "REVIEW", "BLOCK", "INSUFFICIENT"])
+    iobs.add_argument("--redacted", action="store_true", help="omit local paths from the listing")
+    iobs.add_argument("--json", metavar="FILE")
+    iapp = invsub.add_parser(
+        "approve", help="approve the current (or given) digest of an observation"
+    )
+    iapp.add_argument("kind", choices=["weight", "skill", "package"])
+    iapp.add_argument("locator", help="observation locator (path, or ecosystem:name@version)")
+    iapp.add_argument("--digest", help="approve this digest instead of the current one")
+    iapp.add_argument("--json", metavar="FILE")
     rcpt = sp.add_parser("receipt", help="signed receipts: issue, show, export and offline verify")
     rsub = rcpt.add_subparsers(dest="receipt_cmd", required=True)
     ri = rsub.add_parser("issue", help="issue a signed receipt and separate signature bundle")
@@ -12555,6 +12661,55 @@ def build_parser():
         help="audit installed agent skills (SKILL.md trees) instead of packages",
     )
     ad.add_argument(
+        "--weights",
+        action="store_true",
+        help="audit local model weights in known caches (HF, Ollama, LM Studio, llama.cpp)",
+    )
+    ad.add_argument(
+        "--weights-root",
+        action="append",
+        metavar="DIR",
+        help="add weight root directories (repeatable; combined with the defaults unless "
+        "--no-default-roots)",
+    )
+    ad.add_argument(
+        "--no-default-roots",
+        action="store_true",
+        help="skip the default weight cache roots (use with --weights-root)",
+    )
+    ad.add_argument(
+        "--verify-source",
+        action="store_true",
+        help="resolve weight digests online against the publisher (Hugging Face) and record evidence",
+    )
+    ad.add_argument(
+        "--max-weight-files",
+        type=int,
+        default=None,
+        metavar="N",
+        help="cap weight files per audit (over the cap is incomplete)",
+    )
+    ad.add_argument(
+        "--max-weight-bytes",
+        type=int,
+        default=None,
+        metavar="N",
+        help="cap bytes hashed per audit (over the cap is incomplete)",
+    )
+    ad.add_argument(
+        "--track",
+        action="store_true",
+        help="with --installed: digest installed package trees and record observations",
+    )
+    ad.add_argument(
+        "--all-local",
+        action="store_true",
+        help="audit installed skills, tracked packages and local weights together",
+    )
+    ad.add_argument(
+        "--db", metavar="FILE", help="inventory SQLite path (default: private state directory)"
+    )
+    ad.add_argument(
         "--skills-root",
         action="append",
         metavar="DIR",
@@ -12687,6 +12842,7 @@ def build_parser():
     ask.add_argument("--fast", action="store_true")
     ask.add_argument("--jobs", type=int, default=2, metavar="N", help="skills scanned concurrently")
     ask.add_argument("--max-seconds", type=float, metavar="SECONDS")
+    ask.add_argument("--db", metavar="FILE", help="inventory SQLite path for observation mirroring")
     ask.add_argument("--json", metavar="FILE")
     ask.add_argument("--no-color", action="store_true")
     og = sp.add_parser(
@@ -12928,6 +13084,14 @@ def main():
 
         return cmd_org(a)
     if a.cmd == "audit":
+        if getattr(a, "all_local", False):
+            from .audit_weights import cmd_audit_all_local
+
+            return cmd_audit_all_local(a)
+        if getattr(a, "weights", False) or getattr(a, "weights_root", None):
+            from .audit_weights import cmd_audit_weights
+
+            return cmd_audit_weights(a)
         if getattr(a, "skills", False):
             from .audit_skills import cmd_audit_skills
 
@@ -12992,6 +13156,10 @@ def main():
             from .skills_index import cmd_skills_index
 
             return cmd_skills_index(a)
+        if getattr(a, "weights_feed", False):
+            from .weight_feed import cmd_index_weights_feed
+
+            return cmd_index_weights_feed(a)
         from .index import cmd_index
 
         return cmd_index(a)

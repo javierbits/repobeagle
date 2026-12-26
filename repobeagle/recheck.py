@@ -10,9 +10,12 @@ control of direct external loaders.
 
 from __future__ import annotations
 
+import hashlib
+import os
 import re
 import time
 from collections.abc import Iterable, Mapping
+from pathlib import Path
 from typing import Any
 
 from .contracts import ACTION_PRECEDENCE, action_rank, strongest_action
@@ -132,6 +135,207 @@ def _advisory_applies(adv: Mapping[str, Any], artifact: Mapping[str, Any]) -> bo
     return _version_matches(str(artifact.get("package_version") or ""), versions)
 
 
+def _resolve_member_path(obs: Mapping[str, Any], raw_path: str) -> Path | None:
+    p = Path(raw_path)
+    if p.is_absolute():
+        return p
+    locator = str(obs.get("locator") or "")
+    root = str(obs.get("root") or "")
+    candidates: list[Path] = []
+    if locator:
+        lp = Path(locator)
+        if lp.is_dir():
+            candidates.append(lp / p)
+        elif locator.startswith("/") and lp.parent.is_dir():
+            candidates.append(lp.parent / p)
+    if root and Path(root).is_dir():
+        candidates.append(Path(root) / p)
+    if not candidates:
+        return None
+    for candidate in candidates:
+        if candidate.exists() or candidate.is_symlink():
+            return candidate
+    return candidates[0]
+
+
+def _observation_stat_check(
+    inventory: LocalInventory,
+    obs: Mapping[str, Any],
+    *,
+    rehash_observations: bool,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+    from .observations import observation_members
+
+    stat_changes: list[dict[str, Any]] = []
+    rehash_changes: list[dict[str, Any]] = []
+    notes: list[str] = []
+    raw_id = obs.get("id")
+    if raw_id is None:
+        return stat_changes, rehash_changes, notes
+    try:
+        members = observation_members(inventory, int(raw_id))
+    except Exception:
+        members = []
+    for member in members:
+        raw = str(member.get("path") or "")
+        if not raw:
+            continue
+        resolved = _resolve_member_path(obs, raw)
+        if resolved is None:
+            continue
+        try:
+            st = os.lstat(resolved) if member.get("role") == "link" else os.stat(resolved)
+        except OSError:
+            stat_changes.append({"path": raw, "reason": "missing"})
+            continue
+        raw_stat = member.get("stat")
+        stored: Mapping[str, Any] = raw_stat if isinstance(raw_stat, Mapping) else {}
+        changed_fields = []
+        for key, attr in (
+            ("size", "st_size"),
+            ("mtime_ns", "st_mtime_ns"),
+            ("ctime_ns", "st_ctime_ns"),
+            ("ino", "st_ino"),
+        ):
+            if key in stored:
+                try:
+                    if int(stored[key]) != int(getattr(st, attr)):
+                        changed_fields.append(key)
+                except (TypeError, ValueError):
+                    changed_fields.append(key)
+        if changed_fields:
+            stat_changes.append({"path": raw, "reason": "stat_changed", "fields": changed_fields})
+        if rehash_observations and member.get("role") != "link":
+            try:
+                h = hashlib.sha256()
+                with resolved.open("rb") as fh:
+                    while True:
+                        chunk = fh.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        h.update(chunk)
+                current = "sha256:" + h.hexdigest()
+            except OSError:
+                rehash_changes.append({"path": raw, "reason": "unreadable"})
+                continue
+            stored_digest = str(member.get("digest") or "")
+            if stored_digest and stored_digest != current:
+                rehash_changes.append({"path": raw, "reason": "digest_changed"})
+    if rehash_observations and obs.get("digest"):
+        locator = str(obs.get("locator") or "")
+        kind = str(obs.get("kind") or "")
+        expected = str(obs.get("digest"))
+        current_tree = ""
+        if kind == "skill" and locator and Path(locator).is_dir():
+            try:
+                from .audit_skills import (
+                    DEFAULT_MAX_SKILL_BYTES,
+                    DEFAULT_MAX_SKILL_FILES,
+                    _skill_digest,
+                )
+
+                raw = _skill_digest(Path(locator), DEFAULT_MAX_SKILL_BYTES, DEFAULT_MAX_SKILL_FILES)
+                current_tree = "sha256:" + raw if raw else ""
+            except Exception:
+                notes.append("rehash_unavailable")
+        elif kind == "package":
+            try:
+                from .package_track import rehash_package_tree
+
+                current_tree = rehash_package_tree(dict(obs))
+            except Exception:
+                notes.append("rehash_unavailable")
+        if current_tree and current_tree != expected:
+            rehash_changes.append({"path": locator or kind, "reason": "tree_digest_changed"})
+    return stat_changes, rehash_changes, notes
+
+
+def _check_observations(
+    inventory: LocalInventory,
+    *,
+    now: float,
+    rehash_observations: bool,
+    snapshot_available: bool,
+    offline: bool,
+) -> list[dict[str, Any]]:
+    from .observations import active_digest_evidence, list_observations, observation_members
+
+    rows: list[dict[str, Any]] = []
+    try:
+        observations = list_observations(inventory)
+    except Exception:
+        return []
+    for obs in observations:
+        stat_changes, rehash_changes, notes = _observation_stat_check(
+            inventory, obs, rehash_observations=rehash_observations
+        )
+        revoked = False
+        revocation_reasons: list[str] = []
+        digest = str(obs.get("digest") or "")
+        digests_to_check = [digest] if digest else []
+        try:
+            for member in observation_members(inventory, int(obs.get("id") or 0)):
+                member_digest = str(member.get("digest") or "")
+                if member_digest and member_digest not in digests_to_check:
+                    digests_to_check.append(member_digest)
+        except Exception:
+            pass
+        for check_digest in digests_to_check:
+            try:
+                evidence = active_digest_evidence(inventory, check_digest, now=now)
+            except Exception:
+                evidence = []
+            for item in evidence:
+                if item.get("basis") == "revocation" and item.get("outcome") == "BLOCK":
+                    revoked = True
+                    reason = str(item.get("revision") or item.get("source") or "revoked")
+                    if reason not in revocation_reasons:
+                        revocation_reasons.append(reason)
+        if not snapshot_available:
+            note = "offline_no_intelligence" if offline else "no_intelligence"
+            if note not in notes:
+                notes.append(note)
+        rows.append(
+            {
+                "id": obs.get("id"),
+                "kind": obs.get("kind"),
+                "locator": obs.get("locator"),
+                "root": obs.get("root"),
+                "digest": digest,
+                "digest_kind": obs.get("digest_kind"),
+                "verdict": obs.get("verdict"),
+                "outcome": obs.get("outcome"),
+                "change_state": obs.get("change_state"),
+                "change_pending": bool(obs.get("change_pending")),
+                "approved_digest": obs.get("approved_digest"),
+                "complete": bool(obs.get("complete")),
+                "reasons": list(obs.get("reasons") or []),
+                "members": len(observation_members_safe(inventory, obs)),
+                "stat_changed": bool(stat_changes),
+                "stat_changes": stat_changes,
+                "rehash_requested": bool(rehash_observations),
+                "rehash_changed": bool(rehash_changes),
+                "rehash_changes": rehash_changes,
+                "revoked": revoked,
+                "revocation_reasons": revocation_reasons,
+                "notes": notes,
+            }
+        )
+    return rows
+
+
+def observation_members_safe(inventory: LocalInventory, obs: Mapping[str, Any]) -> list[Any]:
+    from .observations import observation_members
+
+    raw_id = obs.get("id")
+    if raw_id is None:
+        return []
+    try:
+        return observation_members(inventory, int(raw_id))
+    except Exception:
+        return []
+
+
 def _select_artifacts(
     inv: LocalInventory, *, ids: Iterable[int] | None, since: float | None, all_artifacts: bool
 ) -> list[dict[str, Any]]:
@@ -167,6 +371,7 @@ def recheck(
     trust_roots_digest: str | None = None,
     receipt_warn_seconds: int = 7 * 86400,
     fresh_inspections: Iterable[Mapping[str, Any]] | None = None,
+    rehash_observations: bool = False,
 ) -> dict[str, Any]:
     t = float(now) if now is not None else time.time()
     warnings: list[str] = []
@@ -862,6 +1067,13 @@ def recheck(
             "advisory_db": dict(effective_snapshot.get("advisory_db") or {}),
             "stale": bool(snapshot_state.get("stale")) or advisory_db_stale,
         }
+    observation_rows = _check_observations(
+        inventory,
+        now=t,
+        rehash_observations=bool(rehash_observations),
+        snapshot_available=bool(snapshot_available),
+        offline=bool(offline),
+    )
     return {
         "schema": "recheck-result",
         "schema_version": 1,
@@ -876,6 +1088,7 @@ def recheck(
         "warnings": warnings,
         "snapshot": snapshot_state,
         "snapshot_data": snapshot_data,
+        "observations": observation_rows,
         "offline": bool(offline),
         "dry_run": bool(dry_run),
         "local_only": True,

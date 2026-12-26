@@ -2317,8 +2317,8 @@ with tempfile.TemporaryDirectory() as td:
     with mock.patch.object(wp.pickletools, "genops", side_effect=counting_genops):
         _classify_pickle_detail(early_invalid, 0, [200000], [])
     check(
-        "production pickle decoding stops early after invalid stack op",
-        len(yielded) == 2,
+        "production pickle decoding stops early after invalid stack op (bounded fallback)",
+        len(yielded) == 2 + 4096,
     )
 
     # Oversized Mach-O command table records a cap limit.
@@ -2604,7 +2604,8 @@ with tempfile.TemporaryDirectory() as td:
     hc, dng, val, _ev = _pickle_analysis(run_ops_arg)
     check("subprocess.run REDUCE with argument is dangerous", hc and dng and val)
 
-    # FRAME opcode argument crossing the declared boundary is rejected immediately.
+    # FRAME opcode argument crossing the declared boundary marks the stream invalid,
+    # but analysis continues so a trailing call is still reported as serialized.
     from types import SimpleNamespace as _SN
 
     frame_ops = [
@@ -2623,8 +2624,8 @@ with tempfile.TemporaryDirectory() as td:
 
     _hc, dng, val, _ev = _pickle_analysis(FrameOps(frame_ops))
     check(
-        "FRAME-crossing opcode argument is rejected without another request",
-        not val and not dng and frame_count["n"] == 3,
+        "FRAME-crossing opcode argument is rejected but analysis continues",
+        not val and not dng and frame_count["n"] == 4,
     )
     legal_frame_ops = [
         (_SN(name="PROTO"), 4, 0, 1),

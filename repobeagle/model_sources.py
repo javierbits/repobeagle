@@ -58,20 +58,40 @@ SAFETENSORS_DTYPES = {
     "F64": 8,
 }
 
-GGUF_TYPE_SIZES = {
-    0: 1,  # UINT8
-    1: 1,  # INT8
-    2: 2,  # UINT16
-    3: 2,  # INT16
-    4: 4,  # UINT32
-    5: 4,  # INT32
-    6: 4,  # FLOAT32
-    7: 1,  # BOOL
-    8: None,  # STRING
-    9: None,  # ARRAY
-    10: 8,  # UINT64
-    11: 8,  # INT64
-    12: 8,  # FLOAT64
+# ggml tensor types: dtype id -> (elements per block, bytes per block). Metadata value
+# types (string/array/bool/...) are not tensor types and are deliberately absent.
+GGML_TENSOR_TYPES = {
+    0: (1, 4),  # F32
+    1: (1, 2),  # F16
+    2: (32, 18),  # Q4_0
+    3: (32, 20),  # Q4_1
+    6: (32, 22),  # Q5_0
+    7: (32, 24),  # Q5_1
+    8: (32, 34),  # Q8_0
+    9: (32, 36),  # Q8_1
+    10: (256, 84),  # Q2_K
+    11: (256, 110),  # Q3_K
+    12: (256, 144),  # Q4_K
+    13: (256, 176),  # Q5_K
+    14: (256, 210),  # Q6_K
+    15: (256, 292),  # Q8_K
+    16: (256, 66),  # IQ2_XXS
+    17: (256, 74),  # IQ2_XS
+    18: (256, 98),  # IQ3_XXS
+    19: (256, 50),  # IQ1_S
+    20: (32, 18),  # IQ4_NL
+    21: (256, 110),  # IQ3_S
+    22: (256, 82),  # IQ2_S
+    23: (256, 136),  # IQ4_XS
+    24: (1, 1),  # I8
+    25: (1, 2),  # I16
+    26: (1, 4),  # I32
+    27: (1, 8),  # I64
+    28: (1, 8),  # F64
+    29: (256, 56),  # IQ1_M
+    30: (1, 2),  # BF16
+    34: (256, 54),  # TQ1_0
+    35: (256, 66),  # TQ2_0
 }
 
 ROLE_BY_NAME = (
@@ -696,15 +716,21 @@ def _u64(buf: bytes, off: int) -> int:
 
 
 def _tensor_nbytes(dtype: int, dims: list[int]) -> int | None:
-    width = GGUF_TYPE_SIZES.get(dtype)
-    if width is None:
+    """Byte size of one tensor, or None when the type is unknown or dims do not fit its block."""
+    spec = GGML_TENSOR_TYPES.get(dtype)
+    if spec is None:
         return None
+    block, type_size = spec
     n = 1
     for d in dims:
         if d < 0 or d > 1 << 40:
             return None
         n *= d
-    return n * width
+    if block > 1:
+        if n % block:
+            return None
+        n //= block
+    return n * type_size
 
 
 def inspect_gguf_structure(
@@ -735,17 +761,10 @@ def inspect_gguf_structure(
             "gaps": [{"code": "gguf_header_incomplete"}],
             "metadata": metadata,
         }
-    if len(buf) < consumed + 8:
-        return {
-            "ok": False,
-            "checks": checks,
-            "gaps": [{"code": "gguf_tensor_section_truncated"}],
-            "metadata": metadata,
-        }
     off = consumed
     try:
-        tensor_count = _u64(buf, off)
-        off += 8
+        # GGUF stores the tensor count once, in the header right after the version.
+        tensor_count = _u64(buf, 8)
         if tensor_count > 100_000:
             raise ValueError(f"tensor count {tensor_count} exceeds 100000")
         tensors: list[dict[str, Any]] = []
@@ -790,23 +809,23 @@ def inspect_gguf_structure(
             tensors.append({"name": name, "dims": dims, "dtype": dtype, "offset": rel_offset})
         data_start = off
         alignment = metadata.get("general.alignment", 32)
-        if not isinstance(alignment, int) or alignment <= 0 or alignment & (alignment - 1):
+        if (
+            not isinstance(alignment, int)
+            or isinstance(alignment, bool)
+            or alignment <= 0
+            or alignment & (alignment - 1)
+        ):
             checks.append({"id": "gguf-alignment", "status": "fail", "alignment": alignment})
             gaps.append({"code": "gguf_invalid_alignment", "alignment": alignment})
+            aligned_start = data_start
+            alignment = 1
         else:
             checks.append({"id": "gguf-alignment", "status": "pass", "alignment": alignment})
-            if data_start % alignment:
-                gaps.append(
-                    {
-                        "code": "gguf_data_offset_unaligned",
-                        "offset": data_start,
-                        "alignment": alignment,
-                    }
-                )
+            # The data section starts at the next alignment boundary after the tensor infos.
+            aligned_start = (data_start + alignment - 1) // alignment * alignment
         spans = []
         for t in tensors:
-            size = _tensor_nbytes(t["dtype"], t["dims"])
-            if size is None:
+            if t["dtype"] not in GGML_TENSOR_TYPES:
                 gaps.append(
                     {
                         "code": "gguf_unsupported_tensor_type",
@@ -815,11 +834,22 @@ def inspect_gguf_structure(
                     }
                 )
                 continue
+            size = _tensor_nbytes(t["dtype"], t["dims"])
+            if size is None:
+                gaps.append(
+                    {
+                        "code": "gguf_tensor_size_mismatch",
+                        "tensor": t["name"],
+                        "dtype": t["dtype"],
+                        "dims": t["dims"],
+                    }
+                )
+                continue
             if alignment > 0 and t["offset"] % alignment:
                 gaps.append(
                     {"code": "gguf_tensor_unaligned", "tensor": t["name"], "offset": t["offset"]}
                 )
-            start = data_start + t["offset"]
+            start = aligned_start + t["offset"]
             end = start + size
             if declared_size is not None and end > declared_size:
                 gaps.append(
@@ -835,13 +865,23 @@ def inspect_gguf_structure(
         for (_s1, e1, n1), (s2, _e2, n2) in itertools.pairwise(spans):
             if s2 < e1:
                 gaps.append({"code": "gguf_tensor_overlap", "first": n1, "second": n2})
+        last_end = max((end for _s, end, _n in spans), default=aligned_start)
+        aligned_end = (last_end + alignment - 1) // alignment * alignment
+        if declared_size is not None and declared_size > aligned_end:
+            gaps.append(
+                {
+                    "code": "gguf_trailing_bytes",
+                    "offset": aligned_end,
+                    "size": declared_size - aligned_end,
+                }
+            )
         checks.append(
             {
                 "id": "gguf-tensors",
                 "status": "pass"
                 if not any(
                     g["code"].startswith("gguf_tensor_")
-                    or g["code"] == "gguf_unsupported_tensor_type"
+                    or g["code"] in ("gguf_unsupported_tensor_type", "gguf_trailing_bytes")
                     for g in gaps
                 )
                 else "fail",
@@ -1148,7 +1188,15 @@ def assess_model_load(
                     structural[path] = inspect_safetensors_structure(head, size)
                 elif normalized_loader == "gguf":
                     structural[path] = inspect_gguf_structure(head, size)
-                if structural[path].get("ok") is False:
+                else:
+                    gaps.append(
+                        {
+                            "code": "structure_not_inspected",
+                            "path": path,
+                            "loader": normalized_loader,
+                        }
+                    )
+                if path in structural and structural[path].get("ok") is False:
                     gaps.extend(
                         {"code": g.get("code"), "path": path, "reason": g.get("reason")}
                         for g in structural[path].get("gaps", [])

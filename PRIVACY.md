@@ -65,7 +65,9 @@ Private state lives under `$XDG_STATE_HOME/repobeagle` (fallback
 results cache under `$XDG_CACHE_HOME/repobeagle`. State directories are `0700` and
 database/snapshot/policy/receipt/watch-state files are `0600`. Local inventory stores
 digests, facts, private local paths and per-copy verification status; it never crawls the
-home directory and never uploads anything. `inventory forget` removes records only and never
+home directory on its own and never uploads anything. Opt-in `audit --weights` and
+`audit --skills` read only the named cache/skill roots when you run them, and
+`audit --weights` makes no network call unless you pass `--verify-source`. `inventory forget` removes records only and never
 deletes files; staged blob purge needs explicit `--purge-staged --yes` and reference checks.
 `export_redacted` and `inventory list --redacted` omit private paths. Receipts exclude
 credentials, transient URLs, personal paths and raw snippets. `local-watch` notifications are
