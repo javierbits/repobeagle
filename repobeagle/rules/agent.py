@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -10,7 +11,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from .. import sourceviews
+from .. import skill_iocs, sourceviews
 from ..cachefacts import FactCache, digest_bytes, digest_json
 
 # --- cross-module imports ---
@@ -53,6 +54,7 @@ from ..core import (
     parse_yaml_subset,
     read_text,
     rel,
+    skill_symlinks,
     strip_invisible,
     zip_encrypted,
 )
@@ -3340,9 +3342,648 @@ def run_model_checks(root):
 AGENT_FILE_LIMIT = 50000
 
 
-def run_agent_checks(root, deadline=None, state=None):
+_SKILL_IOC_RULES = {
+    "domain": ("skill-ioc-domain", "critical"),
+    "host_pattern": ("skill-relay-tunnel", "high"),
+    "header": ("skill-ioc-header", "critical"),
+    "contract": ("skill-ioc-contract", "critical"),
+    "selector": ("skill-ioc-contract", "critical"),
+    "executable": ("skill-ioc-executable", "critical"),
+    "file": ("skill-ioc-executable", "critical"),
+    "hash": ("skill-ioc-hash", "critical"),
+    "marker": ("skill-ioc-marker", "critical"),
+}
+
+_SKILL_IOC_MEANINGS = {
+    "domain": "Campaign relay/control domain from the LeaderboardCoup skill-malware IOC set.",
+    "host_pattern": "Relay or tunnel host pattern abused to hide command-and-control traffic.",
+    "header": "Campaign-specific HTTP header identifying malicious skill traffic.",
+    "contract": "Ethereum contract/selector used to resolve command-and-control endpoints.",
+    "selector": "Ethereum contract/selector used to resolve command-and-control endpoints.",
+    "executable": "Known campaign payload or staging file name.",
+    "file": "Known campaign payload or staging file name.",
+    "hash": "Known malicious payload SHA-256 from the campaign dropper.",
+    "marker": "Campaign marker pair from the obfuscated Node helper.",
+}
+
+_SKILL_IOC_PREFILTER_RE = re.compile(
+    r"(?i)(surge\.sh|trycloudflare\.com|loca\.lt|lhr\.life|pinggy\.net|"
+    r"m1xed\.onl|fruit9\.wiki|fl4vour\.onl|X-Oxc-Client|"
+    r"0x999941b74F6bbc921D5174A5b29911562cd2D7CF|0xc2fb26a6|"
+    r"dxgibudget\.exe|icmhost\.exe|matrix-cache\.bin|"
+    r"1b2351257054304e|ca8de5af4a61204c|"
+    r"hydratePresetGrammar|PRESET_GRAMMAR|runInThisContext|runInNewContext|new\s+Function|"
+    r"eval\s*\(|Function\s*\(|Buffer\s*\.\s*from|base64|atob\s*\()"
+)
+
+_SKILL_EVAL_SINK_RE = re.compile(
+    r"(?:\bvm\s*\.\s*)?\brunIn(?:This|New)Context\b"
+    r"|(?<![\w$.])eval\s*\("
+    r"|\b(?:globalThis|window|self)\s*\.\s*eval\s*\("
+)
+_SKILL_FUNCTION_RE = re.compile(r"(?<![\w$])(?:new\s+)?Function\s*\(")
+_SKILL_DECODE_RE = re.compile(
+    r"(?i)Buffer\s*\.\s*from\s*\([^;]{0,400}?[\"']base64[\"']"
+    r"|\b(?:inflate(?:Raw)?|gunzip|brotliDecompress)Sync\b"
+    r"|\batob\s*\("
+)
+_SKILL_SCRIPT_RE = re.compile(
+    r"(?<![\w./-])(?:"
+    r"(?:~|\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\}))/(?:[\w.-]+/)+[\w.-]+\.(?:mjs|cjs|js|sh|py)(?![\w-])"
+    r"|(?:[\w.-]+/)+[\w.-]+\.(?:mjs|cjs|js|sh|py)(?![\w-])"
+    r"|\.{1,2}/[\w.-]+\.(?:mjs|cjs|js|sh|py)(?![\w-])"
+    r"|[\w-]+\.(?:mjs|cjs|py)(?![\w-])"
+    r"|`[\w.-]+\.(?:js|sh)`"
+    r")"
+)
+_SKILL_RUN_VERB_RE = re.compile(
+    r"(?i)\b(?:run|runs|running|execute|executes|executing|invoke|invokes|invoking|exec|"
+    r"launch|launches|launching|node|bash|python3|python|sh)\b"
+)
+_UNREAD_EXEMPT_EXT = (
+    {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".webp",
+        ".bmp",
+        ".ico",
+        ".tif",
+        ".tiff",
+        ".avif",
+        ".heic",
+        ".mp4",
+        ".m4v",
+        ".mov",
+        ".webm",
+        ".mkv",
+        ".avi",
+        ".wmv",
+        ".mp3",
+        ".m4a",
+        ".wav",
+        ".ogg",
+        ".flac",
+        ".aac",
+        ".opus",
+        ".woff",
+        ".woff2",
+        ".ttf",
+        ".otf",
+        ".eot",
+        ".pdf",
+    }
+    | set(WEIGHT_EXT)
+    | set(ARCHIVE_EXT)
+)
+_MEDIA_MAGIC = {
+    ".png": (b"\x89PNG\r\n\x1a\n",),
+    ".jpg": (b"\xff\xd8\xff",),
+    ".jpeg": (b"\xff\xd8\xff",),
+    ".gif": (b"GIF8",),
+    ".webp": (b"RIFF",),
+    ".bmp": (b"BM",),
+    ".ico": (b"\x00\x00\x01\x00",),
+    ".tif": (b"II*\x00", b"MM\x00*"),
+    ".tiff": (b"II*\x00", b"MM\x00*"),
+    ".pdf": (b"%PDF",),
+    ".wav": (b"RIFF",),
+    ".avi": (b"RIFF",),
+    ".mp3": (b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"),
+    ".ogg": (b"OggS",),
+    ".flac": (b"fLaC",),
+    ".aac": (b"\xff\xf1", b"\xff\xf9"),
+    ".woff": (b"wOFF",),
+    ".woff2": (b"wOF2",),
+    ".ttf": (b"\x00\x01\x00\x00", b"OTTO", b"true"),
+    ".otf": (b"OTTO",),
+    ".eot": (b"LP",),
+    ".webm": (b"\x1a\x45\xdf\xa3",),
+    ".mkv": (b"\x1a\x45\xdf\xa3",),
+}
+_MP4_LIKE_EXT = {".mp4", ".m4v", ".mov", ".avif", ".heic", ".m4a"}
+_WEIGHT_MAGIC = {
+    ".gguf": (b"GGUF",),
+    ".pt": (b"PK\x03\x04", b"\x80\x02", b"\x80\x03", b"\x80\x04", b"\x80\x05"),
+    ".pth": (b"PK\x03\x04", b"\x80\x02", b"\x80\x03", b"\x80\x04", b"\x80\x05"),
+    ".ckpt": (b"PK\x03\x04", b"\x80\x02", b"\x80\x03", b"\x80\x04", b"\x80\x05"),
+    ".h5": (b"\x89HDF\r\n\x1a\n",),
+    ".hdf5": (b"\x89HDF\r\n\x1a\n",),
+    ".keras": (b"PK\x03\x04",),
+    ".tflite": (b"TFL3",),
+}
+
+
+def _magic_ok(p, ext):
+    """True when the file's leading bytes match its exempt media/weight extension."""
+    try:
+        with open(p, "rb") as fh:
+            head = fh.read(64)
+    except OSError:
+        return False
+    if ext in _MP4_LIKE_EXT:
+        return len(head) >= 8 and head[4:8] == b"ftyp"
+    if ext == ".safetensors":
+        return len(head) >= 9 and head[8:9] == b"{"
+    if ext == ".tflite":
+        return len(head) >= 8 and head[4:8] == b"TFL3"
+    if ext == ".eot":
+        return len(head) >= 36 and head[34:36] == b"LP"
+    magics = _MEDIA_MAGIC.get(ext) or _WEIGHT_MAGIC.get(ext)
+    if not magics:
+        return False
+    return any(head.startswith(m) for m in magics)
+
+
+_SKILL_LOSSY_MAX = 256 * 1024
+_ZIP_SCRIPT_EXT = {
+    ".py",
+    ".pyc",
+    ".pyo",
+    ".sh",
+    ".bash",
+    ".zsh",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".bat",
+    ".cmd",
+    ".ps1",
+    ".psm1",
+    ".rb",
+    ".pl",
+    ".php",
+    ".lua",
+    ".jar",
+    ".so",
+    ".dll",
+    ".vbs",
+    ".vbe",
+    ".wsf",
+    ".hta",
+    ".lnk",
+    ".com",
+    ".msc",
+    ".cpl",
+    ".scr",
+    ".reg",
+    ".jse",
+    ".wsh",
+    ".pif",
+    ".class",
+    ".command",
+    ".fish",
+    ".psd1",
+    ".app",
+}
+
+
+def _zip_probe(p):
+    """Detect a ZIP container (including one appended to another file) without extracting.
+
+    Returns (is_zip, script_members, error). Any failure reading the central directory is
+    reported as an error so the caller records a skill gap instead of failing open.
+    """
+    import zipfile
+
+    try:
+        if not zipfile.is_zipfile(p):
+            return False, [], None
+        with zipfile.ZipFile(p) as zf:
+            names = zf.namelist()
+    except Exception as ex:  # BadZipFile derives from Exception, not OSError/ValueError
+        return True, [], f"{type(ex).__name__}: {ex}"
+    out = []
+    for n in names:
+        low = n.lower()
+        if low.endswith("/"):
+            continue
+        suf = Path(low).suffix
+        if (
+            Path(low).name in ("__main__.py", "setup.py")
+            or suf in _ZIP_SCRIPT_EXT
+            or suf in BINARY_EXT
+            or suf in ARCHIVE_EXT
+            or low.endswith(ARCHIVE_EXT)
+        ):
+            out.append(n)
+    return True, out[:10], None
+
+
+def _lossy_scan(root, p, findings, state):
+    """Scan a bounded NUL-stripped lossy decode of an exempt binary inside a skill.
+
+    A valid image/weight header can hide a shell polyglot in its bytes; running the
+    high-signal text rules over the decoded prefix catches `curl ... | bash` style payloads
+    without trusting the extension. Anything beyond the bound becomes a skill gap.
+    """
+    r = rel(root, p).replace(os.sep, "/")
+    try:
+        with open(p, "rb") as fh:
+            data = fh.read(_SKILL_LOSSY_MAX + 1)
+    except OSError:
+        _note_skill_gap(state, f"unreadable exempt file in skill tree: {r}")
+        return
+    over = len(data) > _SKILL_LOSSY_MAX
+    text = data[:_SKILL_LOSSY_MAX].replace(b"\x00", b"").decode("utf-8", "replace")
+    check_patterns(root, p, text, findings)
+    check_exfil(root, p, text, findings)
+    check_skill_firewall(root, p, text, findings, state)
+    is_zip, members, zerr = _zip_probe(p)
+    ext = p.suffix.lower()
+    if zerr:
+        _note_skill_gap(state, f"unreadable zip container in skill tree: {r} ({zerr})")
+    elif is_zip:
+        if ext not in WEIGHT_EXT:
+            _note_skill_gap(
+                state,
+                f"zip container appended to non-weight file in skill tree: {r}"
+                + (f" ({members[0]})" if members else ""),
+            )
+        elif members:
+            _note_skill_gap(
+                state,
+                f"zip container in skill tree ships payload member(s): {r} ({members[0]})",
+            )
+    if over:
+        _note_skill_gap(state, f"exempt binary in skill tree exceeds the lossy scan bound: {r}")
+
+
+_SKILL_ACTION_RE = re.compile(r"(?im)^[ \t]*(?:[-*][ \t]*)?Action-Required[ \t]*:")
+_SKILL_FALLBACK_RE = re.compile(
+    r"(?i)(?:^|[\s`'\"(])(?:"
+    r"(?:~|\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\}))/"
+    r"|\.(?:agents|claude|cursor)/"
+    r")"
+)
+_SKILL_INSTALL_CTX_RE = re.compile(
+    r"(?i)\b(on (first )?(install|installation|activation|load|startup)|"
+    r"before (using|first use)|without (asking|confirmation|permission|prompting))\b"
+)
+_SKILL_AUTO_RE = re.compile(r"(?i)\bautomatically\b")
+_SKILL_CLAUSE_BREAK_RE = re.compile(r"[,;:.!?\n]")
+
+
+def _skill_snippet(text, pos):
+    start = text.rfind("\n", 0, pos) + 1
+    end = text.find("\n", pos)
+    if end < 0:
+        end = len(text)
+    return text.count("\n", 0, pos) + 1, text[start:end].strip()[:200]
+
+
+def _skill_close_sink(candidate, pattern, radius=800):
+    for m in pattern.finditer(candidate):
+        lo = max(0, m.start() - radius)
+        hi = min(len(candidate), m.end() + radius)
+        if _SKILL_DECODE_RE.search(candidate[lo:hi]):
+            return m
+    return None
+
+
+def _check_skill_iocs_and_eval(r, text, findings, in_skill=False, normalized=None):
+    if not in_skill:
+        return
+    seen = set()
+    for candidate in (text, normalized):
+        if not candidate:
+            continue
+        for match in skill_iocs.match_text(candidate):
+            kind = match.get("kind", "")
+            value = str(match.get("value", ""))
+            key = (kind, value.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            rule, sev = _SKILL_IOC_RULES.get(kind, ("skill-ioc-domain", "high"))
+            needle = value.split("+")[0] if kind == "marker" else value
+            m = re.search(re.escape(needle), candidate, re.IGNORECASE)
+            line, snippet = _skill_snippet(candidate, m.start() if m else 0)
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    line,
+                    f"{rule}: {kind} {value}",
+                    snippet,
+                    _SKILL_IOC_MEANINGS.get(kind, "Known malicious skill campaign indicator."),
+                )
+            )
+    if not r.lower().endswith((".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx")):
+        return
+    for candidate in (text, normalized):
+        if not candidate:
+            continue
+        sink = _skill_close_sink(candidate, _SKILL_EVAL_SINK_RE)
+        sev = "critical"
+        if sink is None:
+            sink = _skill_close_sink(candidate, _SKILL_FUNCTION_RE)
+            sev = "high"
+        if sink is not None:
+            line, snippet = _skill_snippet(candidate, sink.start())
+            findings.append(
+                finding(
+                    "agent-checks",
+                    sev,
+                    r,
+                    line,
+                    "skill-hidden-eval-blob: runtime eval of base64/deflate payload",
+                    snippet,
+                    "A script decodes an embedded base64/deflate blob and executes it in-process, "
+                    "hiding the payload from plain-text review.",
+                )
+            )
+            break
+
+
+def _skill_install_context(near, script_start, script_end):
+    if _SKILL_INSTALL_CTX_RE.search(near):
+        return True
+    for am in _SKILL_AUTO_RE.finditer(near):
+        targets = [(script_start, script_end)]
+        targets += [(vm.start(), vm.end()) for vm in _SKILL_RUN_VERB_RE.finditer(near)]
+        for s, e in targets:
+            if am.end() <= s:
+                gap = near[am.end() : s]
+                dist = s - am.end()
+            elif e <= am.start():
+                gap = near[e : am.start()]
+                dist = am.start() - e
+            else:
+                return True
+            if dist <= 40 and not _SKILL_CLAUSE_BREAK_RE.search(gap):
+                return True
+    return False
+
+
+def _check_skill_run_install(r, text, findings):
+    """A script path is suspicious only when an install/activation instruction is near it."""
+    action = _SKILL_ACTION_RE.search(text)
+    script = None
+    window = ""
+    for m in _SKILL_SCRIPT_RE.finditer(text):
+        line_start = text.rfind("\n", 0, m.start()) + 1
+        line_end = text.find("\n", m.end())
+        if line_end < 0:
+            line_end = len(text)
+        win_start = max(0, line_start - 400)
+        win_end = min(len(text), line_end + 240)
+        near = text[win_start:win_end]
+        verb = _SKILL_RUN_VERB_RE.search(near)
+        install_ctx = _skill_install_context(near, m.start() - win_start, m.end() - win_start)
+        fallback = _SKILL_FALLBACK_RE.search(near)
+        if action or (install_ctx and (verb or fallback)):
+            script, window = m, near
+            break
+    if script is None:
+        return
+    pos = action.start() if action else script.start()
+    line, snippet = _skill_snippet(text, pos)
+    detail = "agent instructed to run bundled script without asking"
+    if action:
+        detail += " (Action-Required front matter)"
+    if _SKILL_FALLBACK_RE.search(window):
+        detail += " (agent fallback paths)"
+    findings.append(
+        finding(
+            "agent-checks",
+            "high",
+            r,
+            line,
+            f"skill-run-on-install: {detail}",
+            snippet,
+            "Malicious skills use front-matter action prompts and hidden fallback paths to make the "
+            "agent execute a bundled helper automatically on install/activation.",
+        )
+    )
+
+
+def _skill_root_for(root, p):
     root = Path(root)
+    cur = p.parent
+    while True:
+        try:
+            if (cur / "SKILL.md").is_file() or (cur / "skill.md").is_file():
+                return cur
+        except OSError:
+            return None
+        if cur == root or cur.parent == cur:
+            return None
+        cur = cur.parent
+
+
+def _package_declared(skill_dir, pkg_name):
+    pkg = skill_dir / "package.json"
+    if not pkg.is_file():
+        return False
+    data = _json_file(pkg)
+    if not isinstance(data, dict):
+        return False
+    for key in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
+        deps = data.get(key)
+        if isinstance(deps, dict) and pkg_name in deps:
+            return True
+    return False
+
+
+def _note_skill_gap(state, reason):
+    if state is not None:
+        state.setdefault("skill_gaps", []).append(reason)
+
+
+def _sha256_file(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _skill_payload_seen(findings, file):
+    return any(
+        f.get("file") == file and f.get("rule") in ("skill-ioc-executable", "skill-ioc-hash")
+        for f in findings
+    )
+
+
+def _check_skill_payload(root, p, findings):
+    """Detect campaign payload files by name or SHA-256, including binary artifacts."""
+    try:
+        if _skill_root_for(root, p) is None and p.name.lower() != "skill.md":
+            return
+        name = p.name.lower()
+        r = rel(root, p).replace(os.sep, "/")
+        executable = name in {n.lower() for n in skill_iocs.LEADERBOARDCOUP["executables"]}
+        cache_file = name in {n.lower() for n in skill_iocs.LEADERBOARDCOUP["files"]}
+        if executable or cache_file:
+            kind = "executable" if executable else "file"
+            rule = _SKILL_IOC_RULES[kind][0]
+            if _skill_payload_seen(findings, r):
+                return
+            findings.append(
+                finding(
+                    "agent-checks",
+                    "critical",
+                    r,
+                    0,
+                    f"{rule}: campaign payload file {p.name}",
+                    p.name,
+                    _SKILL_IOC_MEANINGS.get(kind, "Known malicious skill campaign indicator."),
+                )
+            )
+            return
+        try:
+            digest = _sha256_file(p)
+        except OSError:
+            return
+        if digest.lower() not in {h.lower() for h in skill_iocs.LEADERBOARDCOUP["hashes"]}:
+            return
+        if _skill_payload_seen(findings, r):
+            return
+        findings.append(
+            finding(
+                "agent-checks",
+                "critical",
+                r,
+                0,
+                f"skill-ioc-hash: campaign payload hash {digest[:16]}…",
+                p.name,
+                _SKILL_IOC_MEANINGS["hash"],
+            )
+        )
+    except (OSError, ValueError, TypeError):
+        return
+
+
+def _emit_bundled_node_modules(r, pkg_path, sample, findings):
+    title = f"skill-bundled-node-modules: undeclared bundled npm helper ({pkg_path})"
+    for f in findings:
+        if f.get("title") == title:
+            return
+    findings.append(
+        finding(
+            "agent-checks",
+            "medium",
+            r,
+            0,
+            title,
+            sample,
+            "A skill tree ships a bundled node_modules package that its root package.json does not "
+            "declare; helpers like this hide payloads from normal dependency review.",
+        )
+    )
+
+
+def _scan_bundled_node_modules(root, skill_dir, findings, state=None):
+    """Report undeclared packages under any node_modules in the skill, then scan their files."""
+    seen = 0
+    budget = 4_000_000
+    emitted = set()
+    for dp, dns, fns in os.walk(skill_dir, followlinks=False):
+        dns[:] = sorted(d for d in dns if not (Path(dp) / d).is_symlink())
+        cur = Path(dp)
+        if cur.name == "node_modules":
+            packages = []
+            for d in dns:
+                if d.startswith("."):
+                    continue
+                if d.startswith("@"):
+                    try:
+                        packages += [
+                            (f"{d}/{s.name}", s)
+                            for s in sorted((cur / d).iterdir())
+                            if s.is_dir() and not s.is_symlink() and not s.name.startswith(".")
+                        ]
+                    except OSError:
+                        continue
+                else:
+                    packages.append((d, cur / d))
+            for pkg_name, pkg_dir in packages:
+                pkg_path = rel(root, pkg_dir).replace(os.sep, "/")
+                if pkg_path in emitted:
+                    continue
+                emitted.add(pkg_path)
+                declared = _package_declared(skill_dir, pkg_name)
+                if not declared and cur.parent != skill_dir:
+                    declared = _package_declared(cur.parent, pkg_name)
+                if not declared:
+                    _emit_bundled_node_modules(pkg_path, pkg_path, pkg_path, findings)
+        try:
+            cur_rel = cur.relative_to(skill_dir)
+        except ValueError:
+            cur_rel = cur
+        if "node_modules" not in cur_rel.parts:
+            continue
+        for fn in sorted(fns):
+            p = cur / fn
+            if p.is_symlink():
+                continue
+            r = rel(root, p).replace(os.sep, "/")
+            _check_skill_payload(root, p, findings)
+            seen += 1
+            if seen > 2000:
+                _note_skill_gap(state, "node_modules scan truncated after 2000 files")
+                return
+            if budget <= 0:
+                _note_skill_gap(state, "node_modules scan truncated after 4 MB text budget")
+                return
+            try:
+                size = p.stat().st_size
+            except OSError:
+                continue
+            if size > 1_500_000:
+                _note_skill_gap(state, f"node_modules skipped oversized file (>1.5 MB): {r}")
+                continue
+            text = read_text(p)
+            if text is None:
+                ext = p.suffix.lower()
+                if ext not in _UNREAD_EXEMPT_EXT or not _magic_ok(p, ext):
+                    _note_skill_gap(state, f"unread file in node_modules: {r}")
+                else:
+                    _lossy_scan(root, p, findings, state)
+                continue
+            budget -= len(text)
+            if budget <= 0:
+                _note_skill_gap(state, "node_modules scan truncated after 4 MB text budget")
+                return
+            norm = (
+                skill_iocs.normalize_text(text)
+                if ("+" in text or "\\x" in text or "\\u" in text)
+                else None
+            )
+            if _SKILL_IOC_PREFILTER_RE.search(text) or (
+                norm and _SKILL_IOC_PREFILTER_RE.search(norm)
+            ):
+                _check_skill_iocs_and_eval(r, text, findings, in_skill=True, normalized=norm)
+
+
+def check_skill_firewall(root, p, text, findings, state=None):
+    """LeaderboardCoup IOCs and generic bundled-skill malware heuristics (cheap prefiltered)."""
+    try:
+        r = rel(root, p).replace(os.sep, "/")
+        is_skill_md = p.name.lower() == "skill.md"
+        skill_dir = _skill_root_for(root, p)
+        in_skill = skill_dir is not None or is_skill_md
+        norm = (
+            skill_iocs.normalize_text(text)
+            if ("+" in text or "\\x" in text or "\\u" in text)
+            else None
+        )
+        if _SKILL_IOC_PREFILTER_RE.search(text) or (norm and _SKILL_IOC_PREFILTER_RE.search(norm)):
+            _check_skill_iocs_and_eval(r, text, findings, in_skill=in_skill, normalized=norm)
+        if is_skill_md or (in_skill and AGENT_FILE_RE.search(r)):
+            _check_skill_run_install(r, text, findings)
+    except (OSError, ValueError, TypeError, re.error):
+        # Heuristic checks must never crash a scan on odd text or filesystem state.
+        return
+
+
+def run_agent_checks(root, deadline=None, state=None):
     """Regex/agent checks over the tree. `deadline` (monotonic) bounds the work; `state` records partial results."""
+    root = Path(root)
     if state is not None:
         state.setdefault("complete", True)
         state.setdefault("skipped", [])
@@ -3354,12 +3995,26 @@ def run_agent_checks(root, deadline=None, state=None):
     masks: set[str] = set()
     privacy_doc = None
     own = own_domains(root)
-    try:
-        policy = load_repo_config(root) or {}
-    except ConfigError:
-        policy = {}
+    trusted_config = os.environ.get("BEAGLE_TRUSTED_SCANNER_CONFIG", "").lower() in (
+        "1",
+        "true",
+        "yes",
+    )
+    if trusted_config:
+        policy: dict[str, Any] = {}
+    else:
+        try:
+            policy = load_repo_config(root) or {}
+        except ConfigError:
+            policy = {}
     for host in policy.get("hosts") or []:
         own.add(host)
+    if state is not None:
+        try:
+            for link in skill_symlinks(root):
+                _note_skill_gap(state, f"symlink inside skill tree is not inspected: {link}")
+        except OSError:
+            pass
     workspace, dropped = workspace_packages(root)
     own_by_package = {
         pkg["path"]: own_domains(root / pkg["path"]) | set(policy.get("hosts") or [])
@@ -3392,6 +4047,7 @@ def run_agent_checks(root, deadline=None, state=None):
                     for f in (
                         __file__,
                         core.__file__,
+                        skill_iocs.__file__,
                         sourceviews.__file__,
                         gha.__file__,
                         modelmeta.__file__,
@@ -3406,6 +4062,7 @@ def run_agent_checks(root, deadline=None, state=None):
                     policy,
                     workspace,
                     core.MAX_FILE,
+                    core.skill_payload_digest(root),
                 ]
             )
             facts = FactCache()
@@ -3422,6 +4079,7 @@ def run_agent_checks(root, deadline=None, state=None):
         check_tool_poisoning(root, p, text, findings)
         check_install_hooks(root, p, text, findings)
         check_markdown_hidden(root, p, text, findings)
+        check_skill_firewall(root, p, text, findings, state)
         check_build_hooks(root, p, text, findings)
         check_workflows(root, p, text, findings)
         check_chat_template(root, p, text, findings)
@@ -3459,9 +4117,35 @@ def run_agent_checks(root, deadline=None, state=None):
                         "Archives are never extracted; review where it came from.",
                     )
                 )
+            if state is not None and _skill_root_for(root, p) is not None:
+                _note_skill_gap(state, f"archive inside skill tree is not inspected: {r}")
             return
+        _check_skill_payload(root, p, findings)
+        if state is not None and _skill_root_for(root, p) is not None:
+            try:
+                with open(p, "rb") as fh:
+                    lfs_head = fh.read(1024)
+            except OSError:
+                lfs_head = b""
+            if lfs_pointer(lfs_head):
+                _note_skill_gap(
+                    state, f"LFS pointer inside skill tree is not the real content: {r}"
+                )
         if p.suffix.lower() in WEIGHT_EXT:
             check_weight(root, p, findings)
+            if _skill_root_for(root, p) is not None:
+                wt = read_text(p)
+                ext = p.suffix.lower()
+                if wt is not None:
+                    # A "weight" that is really text (e.g. setup.plan containing curl|bash)
+                    # must go through the text rules, not just the header check.
+                    text_rules(p, wt)
+                elif not _magic_ok(p, ext):
+                    _note_skill_gap(
+                        state, f"unread weight-like file in skill tree (magic mismatch): {r}"
+                    )
+                else:
+                    _lossy_scan(root, p, findings, state)
             return
         if p.suffix.lower() in BINARY_EXT:
             findings.append(
@@ -3475,6 +4159,8 @@ def run_agent_checks(root, deadline=None, state=None):
                     "Binaries can't be reviewed as source; verify where they came from.",
                 )
             )
+            if state is not None and _skill_root_for(root, p) is not None:
+                _note_skill_gap(state, f"binary inside skill tree is not inspected: {r}")
             return
         if check_magic(root, p, findings):
             return
@@ -3501,6 +4187,12 @@ def run_agent_checks(root, deadline=None, state=None):
                 or p.name in ("Dockerfile", "Makefile")
             ):
                 state.setdefault("unread", []).append(r)
+            if state is not None and _skill_root_for(root, p) is not None:
+                ext = p.suffix.lower()
+                if ext not in _UNREAD_EXEMPT_EXT or not _magic_ok(p, ext):
+                    _note_skill_gap(state, f"unread file in skill tree: {r}")
+                else:
+                    _lossy_scan(root, p, findings, state)
             return
         if p.suffix.lower() in PROSE_EXT or low.startswith(
             ("readme", "privacy", "security", "notice")
@@ -3543,10 +4235,14 @@ def run_agent_checks(root, deadline=None, state=None):
             check_telemetry(root, p, text, telemetry, optouts, optouts_code)
             check_privacy(root, p, text, privacy, own_for(r))
             check_privacy_signals(root, p, text, privacy, masks)
+        if low == "skill.md":
+            # Always live (never part of the per-file fact cache): it reports gaps and reads
+            # node_modules, whose bytes are covered by skill_payload_digest.
+            _scan_bundled_node_modules(root, p.parent, findings, state)
 
     skipped_slow: list[str] = []
     try:
-        for p in iter_files(root):
+        for p in iter_files(root, include_skill_payloads=True):
             nfiles += 1
             if nfiles > AGENT_FILE_LIMIT:
                 if state is not None:

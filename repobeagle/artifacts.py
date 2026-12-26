@@ -20,6 +20,7 @@ import tarfile
 import tempfile
 import unicodedata
 import zipfile
+import zlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -295,6 +296,8 @@ def extract_archive(
         "bytes": 0,
         "truncated": False,
         "skipped": [],
+        "skipped_truncated": False,
+        "skill_dirs_hint": [],
         "gaps": [],
         "nested": [],
         "unmaterialized": [],
@@ -334,8 +337,16 @@ def extract_archive(
         return result
 
     def skip(name, reason):
+        norm = _normalize_member_name(name)
+        if norm.rsplit("/", 1)[-1].lower() == "skill.md":
+            parent = norm.rsplit("/", 1)[0] if "/" in norm else ""
+            hint = _normalize_member_name(prefix + parent).strip("/")
+            if hint not in result["skill_dirs_hint"]:
+                result["skill_dirs_hint"].append(hint)
         if len(result["skipped"]) < 50:
             result["skipped"].append({"name": prefix + name, "reason": reason})
+        else:
+            result["skipped_truncated"] = True
 
     if fmt in ("zip", "jar", "wheel", "keras"):
         try:
@@ -498,7 +509,7 @@ def extract_archive(
                     depth,
                     approved_origins,
                 )
-            except (OSError, EOFError) as ex:
+            except (OSError, EOFError, zlib.error, lzma.LZMAError) as ex:
                 result["gaps"].append({"code": "compressed_stream_error", "reason": str(ex)})
             return result
         try:
@@ -507,7 +518,11 @@ def extract_archive(
             result["gaps"].append({"code": "bad_tar", "reason": str(ex)})
             return result
         with tf:
-            members = tf.getmembers()
+            try:
+                members = tf.getmembers()
+            except (tarfile.TarError, OSError, EOFError) as ex:
+                result["gaps"].append({"code": "bad_tar", "reason": str(ex)})
+                return result
             result["entries"] = len(members)
             names = [m.name for m in members]
             bad, conflict_gaps = _check_conflicts(names, {m.name for m in members if m.isdir()})
@@ -568,21 +583,37 @@ def extract_archive(
                         {"path": logical, "reason": "expanded byte budget"}
                     )
                     continue
-                tar_src = tf.extractfile(m)
+                try:
+                    tar_src = tf.extractfile(m)
+                except (tarfile.TarError, OSError, EOFError) as ex:
+                    skip(name, f"unreadable member: {ex}")
+                    result["gaps"].append(
+                        {"code": "unreadable", "name": logical, "reason": str(ex)}
+                    )
+                    result["unmaterialized"].append({"path": logical, "reason": "unreadable"})
+                    continue
                 if tar_src is None:
                     skip(name, "unreadable member")
                     continue
                 out_path = dest / relp
                 out_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-                with tar_src:
-                    written, complete = _copy_member(
-                        tar_src,
-                        out_path,
-                        min(entry_limit, m.size),
-                        remaining_total,
-                        budget,
-                        logical,
+                try:
+                    with tar_src:
+                        written, complete = _copy_member(
+                            tar_src,
+                            out_path,
+                            min(entry_limit, m.size),
+                            remaining_total,
+                            budget,
+                            logical,
+                        )
+                except (OSError, EOFError, tarfile.TarError) as ex:
+                    skip(name, f"unreadable member: {ex}")
+                    result["gaps"].append(
+                        {"code": "unreadable", "name": logical, "reason": str(ex)}
                     )
+                    result["unmaterialized"].append({"path": logical, "reason": "unreadable"})
+                    continue
                 result["bytes"] += written
                 if budget is not None:
                     budget.charge("expanded_bytes", written, logical)
@@ -603,6 +634,57 @@ def extract_archive(
                     out_path, logical, result, budget, max_depth, depth, approved_origins
                 )
     return result
+
+
+def _normalize_member_name(name: str) -> str:
+    """Normalize a member path for skill matching (backslashes, drive prefix, leading / or ./)."""
+    n = str(name).replace("\\", "/")
+    if len(n) >= 2 and n[1] == ":":
+        n = n[2:]
+    while n.startswith("/") or n.startswith("./"):
+        n = n[1:] if n.startswith("/") else n[2:]
+    return n
+
+
+def archive_skill_summary(result: dict[str, Any]) -> dict[str, Any]:
+    """Compact, recursion-aware skill/truncation summary for an extraction result.
+
+    Never returns raw member lists: only the directories that contain a SKILL.md, the
+    merged skipped list (bounded), and truncation flags across nested archives.
+    """
+    skill_dirs: set[str] = set()
+    skipped: list[dict[str, Any]] = []
+    truncated = False
+    skipped_truncated = False
+    encrypted = False
+
+    def walk(res: dict[str, Any]) -> None:
+        nonlocal truncated, skipped_truncated, encrypted
+        truncated = truncated or bool(res.get("truncated"))
+        skipped_truncated = skipped_truncated or bool(res.get("skipped_truncated"))
+        encrypted = encrypted or bool(res.get("encrypted"))
+        for item in res.get("skipped") or []:
+            if len(skipped) < 50:
+                skipped.append(item)
+            else:
+                skipped_truncated = True
+        for item in list(res.get("members") or []) + list(res.get("skipped") or []):
+            name = _normalize_member_name(item.get("path") or item.get("name") or "")
+            if Path(name).name in ("SKILL.md", "skill.md"):
+                skill_dirs.add(str(Path(name).parent))
+        for hint in res.get("skill_dirs_hint") or []:
+            skill_dirs.add(_normalize_member_name(hint))
+        for sub in res.get("nested") or []:
+            walk(sub)
+
+    walk(result)
+    return {
+        "skill_dirs": sorted(skill_dirs),
+        "skipped": skipped,
+        "truncated": truncated,
+        "skipped_truncated": skipped_truncated,
+        "encrypted": encrypted,
+    }
 
 
 def _maybe_recurse(

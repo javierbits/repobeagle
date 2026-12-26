@@ -137,6 +137,9 @@ SKIP_DIRS = {
 # Generated-output names that are skipped by default, but a skill directory may use any
 # of them as its name or keep supporting files there; never hide a SKILL.md tree.
 GENERATED_DIRS = {"dist", "build", "target"}
+# Skipped by default, but inside a skill tree they are part of the skill's payload and must
+# be scanned/hashed like any other file (a malicious skill can hide code in them).
+SKILL_EXTRA_DIRS = {".venv", "venv", ".tox", "__pycache__", ".mypy_cache"}
 GENERATED_SCAN_DEPTH = 6
 GENERATED_SCAN_ENTRIES = 2000
 
@@ -238,7 +241,41 @@ def _generated_contains_skill(directory, has_skill_md, cache):
     return status
 
 
-def iter_files(root, gaps=None):
+def _skipped_contains_skill(directory, limit=200000):
+    """Walk under a skipped directory looking for SKILL.md/skill.md.
+
+    Returns "found", "absent", "exhausted" (entry limit) or "unreadable". The limit is high
+    enough that ordinary node_modules trees are fully searched; exhaustion and unreadable
+    directories are reported so callers fail closed instead of silently missing a skill.
+    """
+    directory = Path(directory)
+    if directory.is_symlink():
+        return "absent"
+    seen = 0
+    stack = [directory]
+    while stack:
+        cur = stack.pop()
+        if _has_skill_md(cur):
+            return "found"
+        try:
+            with os.scandir(cur) as it:
+                entries = sorted(it, key=lambda e: e.name)
+        except OSError:
+            return "unreadable"
+        for e in entries:
+            seen += 1
+            if seen > limit:
+                return "exhausted"
+            try:
+                if e.name == ".git" or e.is_symlink() or not e.is_dir(follow_symlinks=False):
+                    continue
+            except OSError:
+                return "unreadable"
+            stack.append(Path(e.path))
+    return "absent"
+
+
+def iter_files(root, gaps=None, include_skill_payloads=False):
     """Walk the tree in a stable (sorted) order: findings that aggregate per rule/key keep the
     same first file:line and snippet regardless of the filesystem's readdir order."""
     root = Path(root)
@@ -285,7 +322,39 @@ def iter_files(root, gaps=None):
                         except ValueError:
                             relpath = str(generated_path)
                         gaps.append({"kind": "generated_dir_discovery_limit", "path": relpath})
+            elif d in SKILL_EXTRA_DIRS:
+                generated_path = dp_path / d
+                if generated_path.is_symlink():
+                    continue
+                if has_skill_md(generated_path) or inside_skill_root(dp_path):
+                    kept.append(d)
+            elif d == "node_modules" and include_skill_payloads:
+                generated_path = dp_path / d
+                if generated_path.is_symlink():
+                    continue
+                if has_skill_md(generated_path) or inside_skill_root(dp_path):
+                    kept.append(d)
+        skipped_dirs = [d for d in sorted(dns) if d in SKIP_DIRS and d not in kept]
         dns[:] = kept
+        if gaps is not None:
+            for d in skipped_dirs:
+                if d == ".git":
+                    continue
+                cand = dp_path / d
+                if cand.is_symlink():
+                    continue
+                status = _skipped_contains_skill(cand)
+                if status != "absent":
+                    try:
+                        relpath = cand.relative_to(root).as_posix()
+                    except ValueError:
+                        relpath = str(cand)
+                    kind = {
+                        "found": "skill_in_skipped_dir",
+                        "exhausted": "skipped_dir_discovery_limit",
+                        "unreadable": "skipped_dir_unreadable",
+                    }[status]
+                    gaps.append({"kind": kind, "path": relpath})
         for fn in sorted(fns):
             p = dp_path / fn
             if p.is_symlink():
@@ -316,6 +385,123 @@ def read_text(p):
 
 def rel(root, p):
     return str(Path(p).relative_to(root))
+
+
+def skill_payload_digest(root):
+    """Digest of skill roots, their node_modules payloads and symlinks inside skill trees.
+
+    Covers everything the analysis cache and the per-file fact cache must not ignore when
+    deciding whether a cached result is still valid: which directories are skills (a new
+    SKILL.md changes skill membership), node_modules bytes (including nested ones), and
+    symlink paths/targets (which are never followed). Empty when no skill tree exists.
+    """
+    root = Path(root)
+    h = hashlib.sha256()
+    found = False
+    for dp, dns, fns in os.walk(root, followlinks=False):
+        cur = Path(dp)
+        if cur.name == ".git":
+            dns[:] = []
+            continue
+        dns[:] = sorted(d for d in dns if not (cur / d).is_symlink())
+        if not ("SKILL.md" in fns or "skill.md" in fns):
+            continue
+        found = True
+        h.update(b"skillroot\0" + os.fsencode(rel(root, cur)) + b"\0")
+        for sdp, sdns, sfns in os.walk(cur, followlinks=False):
+            sdir = Path(sdp)
+            keep = []
+            for d in sorted(sdns):
+                p = sdir / d
+                if d == ".git":
+                    continue
+                if p.is_symlink():
+                    try:
+                        tgt = os.readlink(p)
+                    except OSError:
+                        tgt = ""
+                    h.update(
+                        b"link\0" + os.fsencode(rel(root, p)) + b"\0" + os.fsencode(tgt) + b"\0"
+                    )
+                    continue
+                keep.append(d)
+            sdns[:] = keep
+            for fn in sorted(sfns):
+                p = sdir / fn
+                if p.is_symlink():
+                    try:
+                        tgt = os.readlink(p)
+                    except OSError:
+                        tgt = ""
+                    h.update(
+                        b"link\0" + os.fsencode(rel(root, p)) + b"\0" + os.fsencode(tgt) + b"\0"
+                    )
+                    continue
+                try:
+                    rp = p.relative_to(cur)
+                except ValueError:
+                    continue
+                if "node_modules" not in rp.parts:
+                    continue
+                try:
+                    st = p.stat()
+                    if not stat.S_ISREG(st.st_mode):
+                        continue
+                except OSError:
+                    continue
+                h.update(os.fsencode(rel(root, p)) + b"\0")
+                h.update(str(st.st_size).encode() + b"\0")
+                try:
+                    with open(p, "rb") as fh:
+                        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                            h.update(chunk)
+                except OSError:
+                    h.update(b"<unreadable>")
+                h.update(b"\0")
+    return h.hexdigest() if found else ""
+
+
+def skill_symlinks(root):
+    """Relative paths of symlinks inside skill trees (never followed), sorted."""
+    root = Path(root)
+    out: list[str] = []
+    cache: dict[Path, bool] = {}
+
+    def in_skill(directory):
+        cur = directory
+        chain = []
+        while True:
+            if cur in cache:
+                v = cache[cur]
+                break
+            chain.append(cur)
+            if _has_skill_md(cur):
+                v = True
+                break
+            if cur == root or cur.parent == cur:
+                v = False
+                break
+            cur = cur.parent
+        for c in chain:
+            cache[c] = v
+        return v
+
+    for dp, dns, fns in os.walk(root, followlinks=False):
+        cur = Path(dp)
+        if cur.name == ".git":
+            dns[:] = []
+            continue
+        for d in list(dns):
+            p = cur / d
+            if p.is_symlink():
+                if in_skill(cur):
+                    out.append(rel(root, p))
+                dns.remove(d)
+        for fn in fns:
+            p = cur / fn
+            if p.is_symlink() and in_skill(cur):
+                out.append(rel(root, p))
+    return sorted(out)
 
 
 _COMMENT_C_EXT = {

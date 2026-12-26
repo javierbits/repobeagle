@@ -163,8 +163,11 @@ LFS_SIZE_RE = re.compile(rb"(?m)^size (\d+)\s*$")
 
 def lfs_pointer(data):
     """(oid, size) when `data` is a Git LFS pointer text, else None."""
-    head = data[:1024]
-    if not head.startswith(b"version https://git-lfs.github.com/spec/v1"):
+    head = data[:1024].lstrip()
+    if not (
+        head.startswith(b"version https://git-lfs.github.com/spec/v1")
+        or head.startswith(b"version https://hawser.github.com/spec/v1")
+    ):
         return None
     oid = LFS_OID_RE.search(head)
     size = LFS_SIZE_RE.search(head)
