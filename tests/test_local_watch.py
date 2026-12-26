@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 from repobeagle.intelligence import build_snapshot, sign_snapshot
 from repobeagle.local_inventory import LocalInventory
 from repobeagle.local_watch import LocalWatch, render_scheduler_setup, validate_notification_config
+from repobeagle.observations import record_observation
 from repobeagle.receipts import LocalKeySigner, TrustStore
 
 fail = 0
@@ -481,6 +482,87 @@ with tempfile.TemporaryDirectory() as td:
     check(
         "CLI local-watch state persists next run",
         json.loads(state_file.read_text())["next_run_at"] == doc["state"]["next_run_at"],
+    )
+
+# observations section and --rehash-observations pass-through
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    inv, aid, digest, p, snapshot = setup(td)
+    pkg_dir = td / "pkg"
+    pkg_dir.mkdir()
+    mod = pkg_dir / "mod.py"
+    mod.write_bytes(b"content")
+    st = mod.stat()
+    record_observation(
+        inv,
+        kind="package",
+        locator="npm:watch-pkg@1.0.0",
+        root=str(pkg_dir),
+        root_kind="npm",
+        digest="sha256:" + "0" * 64,
+        digest_kind="package-tree",
+        verdict="YELLOW",
+        outcome="INSUFFICIENT",
+        complete=True,
+        claims={"ecosystem": "npm", "name": "watch-pkg", "version": "1.0.0"},
+        coverage={"ecosystem": "npm", "skipped_dirs": ["__pycache__"]},
+        members=[
+            {
+                "path": "mod.py",
+                "role": "file",
+                "digest": "sha256:" + "f" * 64,
+                "size": st.st_size,
+                "stat": {
+                    "dev": st.st_dev,
+                    "ino": st.st_ino,
+                    "size": st.st_size,
+                    "mtime_ns": st.st_mtime_ns,
+                    "ctime_ns": st.st_ctime_ns,
+                },
+            }
+        ],
+        now=BASE,
+    )
+    watch = LocalWatch(
+        inv,
+        snapshot=snapshot,
+        trust=trust,
+        state_path=td / "state" / "watch-obs.json",
+        clock=lambda: BASE,
+    )
+    res = watch.run(once=True)
+    obs_rows = res.get("observations") or []
+    row = obs_rows[0] if obs_rows else {}
+    check(
+        "local-watch includes observations section and does not rehash by default",
+        res.get("rehash_observations") is False
+        and row.get("locator") == "npm:watch-pkg@1.0.0"
+        and row.get("rehash_requested") is False
+        and row.get("rehash_changed") is False
+        and row.get("outcome") == "INSUFFICIENT",
+        (res.get("observations"), res.get("rehash_observations")),
+    )
+    watch_rehash = LocalWatch(
+        inv,
+        snapshot=snapshot,
+        trust=trust,
+        state_path=td / "state" / "watch-obs2.json",
+        clock=lambda: BASE,
+        rehash_observations=True,
+    )
+    res2 = watch_rehash.run(once=True)
+    rows2 = res2.get("observations") or []
+    row2 = rows2[0] if rows2 else {}
+    check(
+        "local-watch passes rehash_observations through to recheck",
+        res2.get("rehash_observations") is True
+        and row2.get("rehash_requested") is True
+        and row2.get("rehash_changed") is True
+        and any(
+            c.get("reason") in ("digest_changed", "tree_digest_changed")
+            for c in row2.get("rehash_changes") or []
+        ),
+        (res2.get("observations"), res2.get("rehash_observations")),
     )
 
 sys.exit(fail)

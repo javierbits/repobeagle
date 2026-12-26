@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """audit --skills / audit-skills: discovery, static scan, digest state, change/regression."""
 
+import contextlib
+import io
 import json
 import os
 import pathlib
@@ -9,9 +11,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from repobeagle import product
+from repobeagle.local_inventory import LocalInventory
+from repobeagle.observations import get_observation, list_observations, observation_members
 
 fail = 0
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -36,6 +42,7 @@ def run(args, env=None):
     e = dict(
         os.environ,
         XDG_CACHE_HOME=tempfile.mkdtemp(),
+        XDG_STATE_HOME=tempfile.mkdtemp(),
         BEAGLE_NO_UPDATE_CHECK="1",
     )
     e.update(env or {})
@@ -1204,6 +1211,189 @@ def test_skill_under_skipped_directory_nested_node_modules():
         )
 
 
+def test_observation_mirror():
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        skills = make_skills(td)
+        db = td / "state" / "inventory.sqlite3"
+        state = td / "state" / "skills-state.json"
+        out = td / "out.json"
+        baseline = run(
+            [
+                "audit-skills",
+                "--skills-root",
+                str(skills),
+                "--state",
+                str(state),
+                "--json",
+                str(out),
+                "--no-color",
+            ]
+        )
+        out2 = td / "out2.json"
+        mirrored = run(
+            [
+                "audit-skills",
+                "--skills-root",
+                str(skills),
+                "--state",
+                str(state),
+                "--db",
+                str(db),
+                "--json",
+                str(out2),
+                "--no-color",
+            ]
+        )
+        doc = json.loads(out2.read_text(encoding="utf-8")) if out2.is_file() else {}
+        by = by_name(doc)
+        inv = LocalInventory(db)
+        rows = {r["locator"]: r for r in list_observations(inv, kind="skill")}
+        clean = by.get("clean-helper") or {}
+        malicious = by.get("pdf-helper") or {}
+        clean_obs = rows.get(clean.get("path", ""), {})
+        mal_obs = rows.get(malicious.get("path", ""), {})
+        clean_members = observation_members(inv, clean_obs["id"]) if clean_obs else []
+        check(
+            "audit-skills mirrors skills into observations without changing exit code",
+            baseline.returncode == mirrored.returncode
+            and len(rows) == len(doc.get("skills") or [])
+            and clean_obs.get("digest") == "sha256:" + str(clean.get("digest"))
+            and clean_obs.get("digest_kind") == "skill-tree"
+            and clean_obs.get("verdict") == "GREEN"
+            and clean_obs.get("outcome") == "ALLOW"
+            and clean_obs.get("complete") is True
+            and bool(clean_obs.get("ruleset_version"))
+            and bool(clean_members),
+            (baseline.returncode, mirrored.returncode, clean, clean_obs, list(rows)),
+        )
+        check(
+            "RED skill maps to BLOCK observation",
+            mal_obs.get("verdict") == "RED"
+            and mal_obs.get("outcome") == "BLOCK"
+            and bool(mal_obs.get("reasons")),
+            (malicious, mal_obs),
+        )
+
+        # Corrupt/unwritable inventory is a note only; exits unchanged.
+        bad_db = td / "bad-db"
+        bad_db.mkdir()
+        out3 = td / "out3.json"
+        corrupt = run(
+            [
+                "audit-skills",
+                "--skills-root",
+                str(skills),
+                "--state",
+                str(state),
+                "--db",
+                str(bad_db),
+                "--json",
+                str(out3),
+                "--no-color",
+            ]
+        )
+        d3 = json.loads(out3.read_text(encoding="utf-8")) if out3.is_file() else {}
+        check(
+            "corrupt/unwritable inventory is only a note in audit-skills",
+            corrupt.returncode == baseline.returncode
+            and any("inventory mirror" in n for n in d3.get("notes") or []),
+            (corrupt.returncode, baseline.returncode, d3.get("notes")),
+        )
+
+        # --no-state disables inventory mirroring (no DB created).
+        skip_db = td / "skip" / "inventory.sqlite3"
+        out4 = td / "out4.json"
+        skipped = run(
+            [
+                "audit-skills",
+                "--skills-root",
+                str(skills),
+                "--no-state",
+                "--db",
+                str(skip_db),
+                "--json",
+                str(out4),
+                "--no-color",
+            ]
+        )
+        check(
+            "--no-state skips inventory mirroring",
+            skipped.returncode == baseline.returncode and not skip_db.exists(),
+            (skipped.returncode, baseline.returncode, skip_db.exists(), skipped.stderr),
+        )
+        check(
+            "clean skill observation lookup matches recorded locator",
+            get_observation(inv, "skill", str(clean.get("path", ""))) is not None,
+        )
+
+
+def test_skill_approval_clears_attention():
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        root = td / "skills"
+        skill = root / "clean"
+        skill.mkdir(parents=True)
+        md = skill / "SKILL.md"
+        md.write_text(CLEAN_SKILL, encoding="utf-8")
+        db = td / "state" / "inventory.sqlite3"
+        state = td / "state" / "skills-state.json"
+        out = td / "out.json"
+        args = [
+            "audit-skills",
+            "--skills-root",
+            str(root),
+            "--state",
+            str(state),
+            "--db",
+            str(db),
+            "--json",
+            str(out),
+            "--no-color",
+        ]
+        first_run = run(args)
+        md.write_text(CLEAN_SKILL + "\nChanged.\n", encoding="utf-8")
+        second_run = run(args)
+        inv = LocalInventory(db)
+        locator = str(skill.resolve())
+        obs = get_observation(inv, "skill", locator) or {}
+        before = product.status(inv)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_before = product.cmd_status(SimpleNamespace(db=str(db), check=False, json=False))
+        approve = run(["inventory", "--db", str(db), "approve", "skill", locator])
+        after_obs = get_observation(inv, "skill", locator) or {}
+        after = product.status(inv)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_after = product.cmd_status(SimpleNamespace(db=str(db), check=False, json=False))
+        check(
+            "inventory approve clears a changed skill observation and status exit",
+            first_run.returncode == second_run.returncode
+            and obs.get("change_state") == "changed"
+            and any(
+                row.get("locator") == locator for row in before.get("observation_attention") or []
+            )
+            and rc_before == 1
+            and approve.returncode == 0
+            and after_obs.get("change_state") == "unchanged"
+            and after_obs.get("approved_digest") == obs.get("digest")
+            and after_obs.get("change_pending") is False
+            and after.get("observation_attention") == []
+            and rc_after == 0,
+            (
+                first_run.returncode,
+                second_run.returncode,
+                obs,
+                before.get("observation_attention"),
+                rc_before,
+                approve.returncode,
+                approve.stderr,
+                after_obs,
+                after.get("observation_attention"),
+                rc_after,
+            ),
+        )
+
+
 if __name__ == "__main__":
     test_discovery_and_json()
     test_alias()
@@ -1225,5 +1415,7 @@ if __name__ == "__main__":
     test_skill_under_skipped_directory_is_discovered()
     test_skill_under_skipped_directory_symlink_fails_closed()
     test_skill_under_skipped_directory_nested_node_modules()
+    test_observation_mirror()
+    test_skill_approval_clears_attention()
     print("audit-skills tests passed" if not fail else "audit-skills tests FAILED")
     sys.exit(fail)

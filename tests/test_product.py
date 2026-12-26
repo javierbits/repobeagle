@@ -62,6 +62,135 @@ class Product(unittest.TestCase):
             all(x["next"].startswith("repobeagle inventory show") for x in doc["attention"])
         )
 
+    def test_status_observations(self):
+        from repobeagle import observations as obsmod
+
+        def exit_code(db):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = product.cmd_status(SimpleNamespace(db=str(db), check=False, json=False))
+            return rc, out.getvalue()
+
+        inv = LocalInventory(self.root / "state" / "obs1.sqlite3")
+        obsmod.record_observation(
+            inv,
+            kind="package",
+            locator="npm:demo@1.0.0",
+            digest="sha256:" + "a" * 64,
+            digest_kind="package-tree",
+            verdict="YELLOW",
+            outcome="INSUFFICIENT",
+            complete=True,
+            now=100.0,
+        )
+        doc = product.status(inv)
+        rc, text = exit_code(inv.path)
+        self.assertEqual(doc["observations"]["total"], 1)
+        self.assertEqual(doc["observations"]["by_kind"], {"package": 1})
+        self.assertEqual(doc["observation_attention"], [])
+        self.assertEqual(rc, 0)
+        self.assertIn("Observations · 1", text)
+
+        # A new digest for the same locator is changed attention.
+        obsmod.record_observation(
+            inv,
+            kind="package",
+            locator="npm:demo@1.0.0",
+            digest="sha256:" + "b" * 64,
+            digest_kind="package-tree",
+            verdict="YELLOW",
+            outcome="INSUFFICIENT",
+            complete=True,
+            now=200.0,
+        )
+        doc = product.status(inv)
+        rc, _ = exit_code(inv.path)
+        self.assertEqual(rc, 1)
+        self.assertTrue(
+            any(
+                row["locator"] == "npm:demo@1.0.0" and "changed" in row["reasons"]
+                for row in doc["observation_attention"]
+            )
+        )
+
+        # Approving the current digest resolves the attention and status exit.
+        obsmod.record_approval(
+            inv,
+            kind="package",
+            locator="npm:demo@1.0.0",
+            digest="sha256:" + "b" * 64,
+            basis="operator",
+        )
+        approved = obsmod.get_observation(inv, "package", "npm:demo@1.0.0") or {}
+        doc = product.status(inv)
+        rc, _ = exit_code(inv.path)
+        self.assertEqual(approved.get("change_state"), "unchanged")
+        self.assertEqual(doc["observation_attention"], [])
+        self.assertEqual(rc, 0)
+
+        # Missing after approval is attention; missing without approval is not.
+        inv2 = LocalInventory(self.root / "state" / "obs2.sqlite3")
+        obsmod.record_observation(
+            inv2,
+            kind="weight",
+            locator="/tmp/model.gguf",
+            digest="sha256:" + "c" * 64,
+            digest_kind="file",
+            verdict="YELLOW",
+            outcome="INSUFFICIENT",
+            complete=True,
+            now=100.0,
+        )
+        obsmod.record_approval(
+            inv2,
+            kind="weight",
+            locator="/tmp/model.gguf",
+            digest="sha256:" + "c" * 64,
+            basis="pin",
+            now=110.0,
+        )
+        obsmod.mark_missing(inv2, kind="weight", locator="/tmp/model.gguf")
+        doc2 = product.status(inv2)
+        rc2, _ = exit_code(inv2.path)
+        self.assertEqual(rc2, 1)
+        self.assertEqual(doc2["observation_attention"][0]["reasons"], ["missing after approval"])
+
+        inv_missing = LocalInventory(self.root / "state" / "obs4.sqlite3")
+        obsmod.record_observation(
+            inv_missing,
+            kind="weight",
+            locator="/tmp/unapproved.gguf",
+            digest="sha256:" + "e" * 64,
+            digest_kind="file",
+            verdict="YELLOW",
+            outcome="INSUFFICIENT",
+            complete=True,
+            now=100.0,
+        )
+        obsmod.mark_missing(inv_missing, kind="weight", locator="/tmp/unapproved.gguf")
+        doc_missing = product.status(inv_missing)
+        rc_missing, _ = exit_code(inv_missing.path)
+        self.assertEqual(doc_missing["observation_attention"], [])
+        self.assertEqual(rc_missing, 0)
+
+        # BLOCK outcome is attention.
+        inv3 = LocalInventory(self.root / "state" / "obs3.sqlite3")
+        obsmod.record_observation(
+            inv3,
+            kind="skill",
+            locator="/tmp/skill",
+            digest="sha256:" + "d" * 64,
+            digest_kind="skill-tree",
+            verdict="RED",
+            outcome="BLOCK",
+            complete=True,
+            now=100.0,
+        )
+        doc3 = product.status(inv3)
+        rc3, _ = exit_code(inv3.path)
+        self.assertEqual(rc3, 1)
+        self.assertIn("blocked", doc3["observation_attention"][0]["reasons"])
+
     def test_guard(self):
         for command in [
             "npx foo",

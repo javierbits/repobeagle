@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 import repobeagle.recheck as recheck_mod
 from repobeagle.intelligence import IntelligenceStore, build_snapshot, sign_snapshot
 from repobeagle.local_inventory import MIGRATIONS, InventoryError, LocalInventory
+from repobeagle.observations import record_observation, record_revocation
 from repobeagle.receipts import LocalKeySigner, TrustStore
 
 fail = 0
@@ -717,4 +718,283 @@ for version in (2, 3):
             and len(reopened.active_restrictions(aid)) == 1,
         )
 
+
+def test_observations_section():
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        inv = LocalInventory(td / "state" / "inventory.sqlite3")
+        pkg_dir = td / "pkg"
+        pkg_dir.mkdir()
+        mod = pkg_dir / "mod.py"
+        mod.write_bytes(b"bbbb")
+        st = mod.stat()
+        member_stat = {
+            "dev": st.st_dev,
+            "ino": st.st_ino,
+            "size": st.st_size,
+            "mtime_ns": st.st_mtime_ns,
+            "ctime_ns": st.st_ctime_ns,
+        }
+        old_digest = "sha256:" + "0" * 64
+        record_observation(
+            inv,
+            kind="package",
+            locator="npm:pkg@1.0.0",
+            root=str(pkg_dir),
+            root_kind="npm",
+            digest=old_digest,
+            digest_kind="package-tree",
+            verdict="YELLOW",
+            outcome="INSUFFICIENT",
+            complete=True,
+            reasons=["old"],
+            claims={"ecosystem": "npm", "name": "pkg", "version": "1.0.0"},
+            coverage={"ecosystem": "npm", "skipped_dirs": ["__pycache__"]},
+            members=[
+                {
+                    "path": "mod.py",
+                    "role": "file",
+                    "digest": sha(b"aaaa"),
+                    "size": 4,
+                    "stat": member_stat,
+                }
+            ],
+            now=NOW,
+        )
+        revoked_digest = "sha256:" + "1" * 64
+        record_observation(
+            inv,
+            kind="skill",
+            locator="/tmp/revoked-skill",
+            digest=revoked_digest,
+            digest_kind="skill-tree",
+            verdict="YELLOW",
+            outcome="INSUFFICIENT",
+            complete=False,
+            now=NOW,
+        )
+        record_revocation(inv, digest=revoked_digest, reason="malicious skill", now=NOW)
+
+        skill_dir = td / "skill"
+        skill_dir.mkdir()
+        skill_md = skill_dir / "SKILL.md"
+        skill_md.write_text("hello\n", encoding="utf-8")
+        from repobeagle.audit_skills import (
+            DEFAULT_MAX_SKILL_BYTES,
+            DEFAULT_MAX_SKILL_FILES,
+            _skill_digest,
+        )
+
+        skill_hex = _skill_digest(skill_dir, DEFAULT_MAX_SKILL_BYTES, DEFAULT_MAX_SKILL_FILES)
+        sst = skill_md.stat()
+        record_observation(
+            inv,
+            kind="skill",
+            locator=str(skill_dir),
+            root=str(td),
+            root_kind="skill",
+            digest="sha256:" + str(skill_hex),
+            digest_kind="skill-tree",
+            verdict="GREEN",
+            outcome="ALLOW",
+            complete=True,
+            members=[
+                {
+                    "path": "SKILL.md",
+                    "role": "file",
+                    "digest": "",
+                    "size": sst.st_size,
+                    "stat": {
+                        "dev": sst.st_dev,
+                        "ino": sst.st_ino,
+                        "size": sst.st_size,
+                        "mtime_ns": sst.st_mtime_ns,
+                        "ctime_ns": sst.st_ctime_ns,
+                    },
+                }
+            ],
+            now=NOW,
+        )
+
+        res = recheck_mod.recheck(inv, now=NOW, snapshot=None, snapshot_store=None)
+        rows = {r["locator"]: r for r in res.get("observations") or []}
+        pkg_row = rows.get("npm:pkg@1.0.0") or {}
+        rev_row = rows.get("/tmp/revoked-skill") or {}
+        check(
+            "recheck includes an observations section with stat comparison",
+            len(res.get("observations") or []) == 3
+            and pkg_row.get("stat_changed") is False
+            and pkg_row.get("rehash_requested") is False
+            and pkg_row.get("rehash_changed") is False
+            and pkg_row.get("outcome") == "INSUFFICIENT"
+            and pkg_row.get("verdict") == "YELLOW",
+            (res.get("observations"),),
+        )
+        check(
+            "missing intelligence is a note on observation rows, not a demotion",
+            "no_intelligence" in (pkg_row.get("notes") or [])
+            and pkg_row.get("outcome") == "INSUFFICIENT"
+            and pkg_row.get("verdict") == "YELLOW"
+            and rev_row.get("outcome") == "INSUFFICIENT",
+            (pkg_row.get("notes"), pkg_row.get("outcome")),
+        )
+        check(
+            "active digest revocation is reported on the observation row",
+            rev_row.get("revoked") is True
+            and "malicious skill" in (rev_row.get("revocation_reasons") or [])
+            and rev_row.get("outcome") == "INSUFFICIENT",
+            rev_row,
+        )
+
+        # Default recheck does not rehash even when a member digest is stale.
+        res_rehash = recheck_mod.recheck(
+            inv, now=NOW, snapshot=None, snapshot_store=None, rehash_observations=True
+        )
+        rows_rehash = {r["locator"]: r for r in res_rehash.get("observations") or []}
+        pkg_rh = rows_rehash.get("npm:pkg@1.0.0") or {}
+        check(
+            "rehash_observations detects stale member/tree digests",
+            pkg_rh.get("rehash_requested") is True
+            and pkg_rh.get("rehash_changed") is True
+            and any(
+                c.get("reason") in ("digest_changed", "tree_digest_changed")
+                for c in pkg_rh.get("rehash_changes") or []
+            ),
+            pkg_rh.get("rehash_changes"),
+        )
+
+        # Stat change is detected without rehashing.
+        mod.write_bytes(b"bbbbbb")
+        res_stat = recheck_mod.recheck(inv, now=NOW, snapshot=None, snapshot_store=None)
+        pkg_stat = {r["locator"]: r for r in res_stat.get("observations") or []}.get(
+            "npm:pkg@1.0.0"
+        ) or {}
+        check(
+            "cheap stat compare flags size/mtime/ctime changes without rehash",
+            pkg_stat.get("stat_changed") is True
+            and pkg_stat.get("rehash_changed") is False
+            and any(c.get("reason") == "stat_changed" for c in pkg_stat.get("stat_changes") or []),
+            pkg_stat.get("stat_changes"),
+        )
+
+        # Missing member is reported.
+        mod.unlink()
+        res_missing = recheck_mod.recheck(inv, now=NOW, snapshot=None, snapshot_store=None)
+        pkg_missing = {r["locator"]: r for r in res_missing.get("observations") or []}.get(
+            "npm:pkg@1.0.0"
+        ) or {}
+        check(
+            "missing observation member is reported in stat_changes",
+            any(c.get("reason") == "missing" for c in pkg_missing.get("stat_changes") or []),
+            pkg_missing.get("stat_changes"),
+        )
+
+        # Skill tree rehash detects content changes even when the member has no digest.
+        skill_md.write_text("hello world\n", encoding="utf-8")
+        res_skill = recheck_mod.recheck(
+            inv, now=NOW, snapshot=None, snapshot_store=None, rehash_observations=True
+        )
+        skill_row = {r["locator"]: r for r in res_skill.get("observations") or []}.get(
+            str(skill_dir)
+        ) or {}
+        check(
+            "rehash_observations recomputes a skill tree digest",
+            skill_row.get("rehash_changed") is True
+            and any(
+                c.get("reason") == "tree_digest_changed"
+                for c in skill_row.get("rehash_changes") or []
+            ),
+            skill_row.get("rehash_changes"),
+        )
+
+
+def test_symlinked_hf_snapshot_member_unchanged():
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        inv = LocalInventory(td / "state" / "inventory.sqlite3")
+        blob = td / "models--org--model" / "blobs" / "abc123"
+        blob.parent.mkdir(parents=True)
+        blob.write_bytes(b"weight bytes")
+        snapshot = td / "models--org--model" / "snapshots" / ("a" * 40)
+        snapshot.mkdir(parents=True)
+        link = snapshot / "model.safetensors"
+        link.symlink_to(blob)
+        st = blob.stat()
+        digest = sha(b"weight bytes")
+        record_observation(
+            inv,
+            kind="weight",
+            locator=str(snapshot),
+            root=str(snapshot),
+            root_kind="hf",
+            digest=digest,
+            digest_kind="weight-set",
+            verdict="YELLOW",
+            outcome="INSUFFICIENT",
+            complete=True,
+            claims={"repo": "org/model", "commit": "a" * 40},
+            members=[
+                {
+                    "path": "model.safetensors",
+                    "role": "weights",
+                    "digest": digest,
+                    "size": st.st_size,
+                    "stat": {
+                        "dev": st.st_dev,
+                        "ino": st.st_ino,
+                        "size": st.st_size,
+                        "mtime_ns": st.st_mtime_ns,
+                        "ctime_ns": st.st_ctime_ns,
+                    },
+                }
+            ],
+            now=NOW,
+        )
+        res = recheck_mod.recheck(inv, now=NOW, snapshot=None, snapshot_store=None)
+        row = (res.get("observations") or [{}])[0]
+        check(
+            "symlinked HF snapshot member follows the symlink and is reported unchanged",
+            row.get("stat_changed") is False
+            and row.get("stat_changes") == []
+            and row.get("rehash_changed") is False,
+            row,
+        )
+
+
+def test_member_revocation_marks_observation_revoked():
+    with tempfile.TemporaryDirectory() as td:
+        inv = LocalInventory(Path(td) / "inventory.sqlite3")
+        member_digest = "sha256:" + "c" * 64
+        set_digest = "sha256:" + "d" * 64
+        record_observation(
+            inv,
+            kind="weight",
+            locator="/models/m",
+            digest=set_digest,
+            digest_kind="weight-set",
+            members=[
+                {
+                    "path": "model.safetensors",
+                    "role": "weights",
+                    "digest": member_digest,
+                    "size": 1,
+                    "stat": {},
+                }
+            ],
+            now=NOW,
+        )
+        record_revocation(inv, digest=member_digest, reason="member revoked", now=NOW)
+        res = recheck_mod.recheck(inv, now=NOW, snapshot=None, snapshot_store=None)
+        row = (res.get("observations") or [{}])[0]
+        check(
+            "member revocation marks the observation revoked",
+            row.get("revoked") is True
+            and "member revoked" in (row.get("revocation_reasons") or []),
+            row,
+        )
+
+
+test_observations_section()
+test_symlinked_hf_snapshot_member_unchanged()
+test_member_revocation_marks_observation_revoked()
 sys.exit(fail)
