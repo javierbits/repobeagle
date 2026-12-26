@@ -24,6 +24,10 @@ storage/privacy/network reference and troubleshooting guide.
   (`INSUFFICIENT`, `POLICY_MISSING`).
 - Receipts are a distinct schema and separate signature bundle from signed reports/badges.
   Unsigned local history is informational and never verifies as authentic.
+- `repobeagle on` adds an explicit default-on shim gate: generated `PATH` shims, marked shell
+  startup blocks and native client hooks that defer to the shims. It is a guardrail, not a
+  sandbox, and fails open unless `--strict` is set. `repobeagle off` removes our blocks and
+  shims and rolls back hooks; drifted blocks are preserved with exit 1.
 
 ## Migration guide
 
@@ -35,10 +39,12 @@ storage/privacy/network reference and troubleshooting guide.
    `--org-policy-cache`, `--org-tenant`, `--org-audience`, `--org-project`,
    `--org-platform` (or `BEAGLE_ORG_*` environment variables). Add `--org-require-policy` to
    hold actions when the policy is missing or expired.
-3. **Runner interception**: run package runners through `repobeagle run -- <command>` or the
-   opt-in shell wrappers below. Direct CLI invocations outside RepoBeagle cannot be
-   intercepted without an opt-in wrapper/alias; RepoBeagle never claims control of direct
-   external loaders.
+3. **Runner interception**: run package runners through `repobeagle run -- <command>`, enable
+   the default-on shim gate with `repobeagle on`, or use the exported `shell.sh` wrappers
+   below. `on` is the recommended path: shims classify, assess and exec the real tool, and
+   the exported `shell.sh` wrappers (which refuse ordinary runs) should be removed first.
+   Absolute paths, reset `PATH`s and direct external loaders remain outside interception;
+   RepoBeagle never claims control of them.
 4. **Receipts**: issue with `repobeagle receipt issue --key <ed25519-key> --report ... --out
    receipt.json --bundle receipt.bundle.json`; verify offline with `repobeagle receipt verify
    --offline --trust trust.json --bundle ...`. Publish the trust store out-of-band.
@@ -95,8 +101,10 @@ prohibited capability and policy denial.
 
 - **Private state** (`$XDG_STATE_HOME/repobeagle`, fallback `~/.local/state/repobeagle`):
   acquisition `Store`, `local_inventory.py` SQLite database, `intelligence/` snapshots,
-  `org-policy/<tenant>/policy.json`, `local-watch-state.json`. Directories `0700`; database,
-  WAL/SHM, lock, snapshot, policy, receipt and watch-state files `0600`.
+  `org-policy/<tenant>/policy.json`, `local-watch-state.json`, and `shims/` (manifest with
+  paths only, capped `log.ndjson` of non-ALLOW decisions with redacted subjects, and
+  pending verification records). Directories `0700`; database, WAL/SHM, lock, snapshot,
+  policy, receipt, watch-state and shim files `0600`.
 - **Disposable cache** (`$XDG_CACHE_HOME/repobeagle`): whole-tree scan results and
   `incremental/facts.sqlite3`. Safe to delete; never contains raw credential material beyond
   what the scan report already holds.
@@ -110,7 +118,8 @@ prohibited capability and policy denial.
   JSON files; back up the state directory.
 - **Privacy**: no telemetry; no automatic home-directory crawl; inventory is local-only and
   never uploaded. `export_redacted` omits private paths. Public reports stay redacted and
-  external notifications are off by default.
+  external notifications are off by default. The shim gate logs only non-ALLOW decisions
+  locally, never sends them, and reads `BEAGLE_APPROVE` from the local environment only.
 
 ## Network destinations
 
@@ -142,10 +151,23 @@ prohibited capability and policy denial.
 - `repobeagle receipt verify --offline` never falls back to online verification; use pinned
   trust and reissue receipts before expiry.
 
-## Opt-in shell wrappers and CI templates
+## Shell edits, opt-in wrappers and CI templates
+
+`repobeagle on` is the explicit way RepoBeagle edits shells. It appends one marker block
+(`# >>> repobeagle shims >>>` / `# <<< repobeagle shims <<<`) to bash (`~/.bashrc` plus
+`~/.bash_profile` if present, else `~/.profile`), zsh (`~/.zshrc`, `~/.zprofile`) and fish
+(`~/.config/fish/conf.d/repobeagle.fish`). The block sources `env.sh` only when readable.
+Symlinked dotfiles are refused, and no rc files are edited when `CI` is set. `repobeagle off`
+removes only our block (preserving later user edits), tells open shells to run `hash -r`, and
+preserves a drifted block with exit 1. Manual removal is deleting that block and
+`<state>/shims/`; see `docs/protection.md`.
+
+Exported `protect --out` `shell.sh` wrappers remain available, but they route runners through
+consumer mode and refuse ordinary runs when the sealed path is not bound. Prefer `on` for
+shimmed tools and remove exported wrappers before enabling it.
 
 ```sh
-# Opt-in shell aliases (the user must install these explicitly; RepoBeagle does not edit shells)
+# Opt-in shell aliases (install explicitly; prefer `repobeagle on` over these)
 alias npx='repobeagle run -- npx'
 alias pipx='repobeagle run -- pipx'
 alias uvx='repobeagle run -- uvx'

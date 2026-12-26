@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,6 +26,15 @@ class Product(unittest.TestCase):
         td = tempfile.TemporaryDirectory()
         self.addCleanup(td.cleanup)
         self.root = Path(td.name)
+        home = self.root / "home"
+        home.mkdir()
+        # Never let a developer's own `repobeagle on` state or home config leak into tests.
+        env = patch.dict(
+            os.environ,
+            {"BEAGLE_STATE_HOME": str(self.root / "beagle-state"), "HOME": str(home)},
+        )
+        env.start()
+        self.addCleanup(env.stop)
 
     def test_inventory(self):
         inv = LocalInventory(self.root / "state" / "db")
@@ -82,6 +92,236 @@ class Product(unittest.TestCase):
             self.assertEqual(product.cmd_protect(a), 0)
             self.assertEqual(product.cmd_protect(a), 1)
         self.assertIn("'/trusted path/bin'", (out / "codex.json").read_text())
+
+    def _fake_shims(self, **attrs):
+        module = types.ModuleType("repobeagle.shims")
+        for key, value in attrs.items():
+            setattr(module, key, value)
+        return module
+
+    def test_on_off_parsers(self):
+        parser = cli.build_parser()
+        args = parser.parse_args(
+            [
+                "on",
+                "--dry-run",
+                "--no-shell",
+                "--no-hooks",
+                "--client",
+                "claude",
+                "--client",
+                "all",
+                "--strict",
+                "--json",
+            ]
+        )
+        self.assertIs(args.product_command, product.cmd_on)
+        on_opts = {
+            "dry_run": True,
+            "no_shell": True,
+            "no_hooks": True,
+            "client": ["claude", "all"],
+            "strict": True,
+            "json": True,
+        }
+        self.assertEqual(product._shim_opts(args), on_opts)
+        calls = []
+        fake = self._fake_shims(
+            turn_on=lambda opts: calls.append(("on", opts)) or 1,
+            turn_off=lambda opts: calls.append(("off", opts)) or 0,
+        )
+        with patch.dict(sys.modules, {"repobeagle.shims": fake}):
+            self.assertEqual(args.product_command(args), 1)
+            off = parser.parse_args(["off", "--json"])
+            self.assertIs(off.product_command, product.cmd_off)
+            self.assertEqual(off.product_command(off), 0)
+        self.assertEqual(
+            calls,
+            [
+                ("on", on_opts),
+                (
+                    "off",
+                    {
+                        "dry_run": False,
+                        "no_shell": False,
+                        "no_hooks": False,
+                        "client": [],
+                        "strict": False,
+                        "json": True,
+                    },
+                ),
+            ],
+        )
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            parser.parse_args(["on", "--client", "bogus"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            parser.parse_args(["off", "--strict"])
+
+    def test_status_protection(self):
+        coverage = {
+            "schema": "repobeagle-protection",
+            "schema_version": 1,
+            "active": True,
+            "shims": [],
+        }
+        fake = self._fake_shims(
+            coverage=lambda: coverage,
+            render_coverage=lambda doc: f"Protection · active={doc['active']} (fake)",
+        )
+        args = SimpleNamespace(db=None, check=False, json=True)
+        out = io.StringIO()
+        with patch.dict(sys.modules, {"repobeagle.shims": fake}):
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(product.cmd_status(args), 0)
+        doc = json.loads(out.getvalue())
+        self.assertEqual(doc["protection"], coverage)
+        self.assertEqual(doc["total"], 0)
+        args = SimpleNamespace(db=None, check=False, json=False)
+        out = io.StringIO()
+        with patch.dict(sys.modules, {"repobeagle.shims": fake}):
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(product.cmd_status(args), 0)
+        self.assertIn("Protection · active=True (fake)", out.getvalue())
+
+    def test_status_protection_on_inventory_failure(self):
+        coverage = {"schema": "repobeagle-protection", "schema_version": 1, "active": False}
+        fake = self._fake_shims(
+            coverage=lambda: coverage,
+            render_coverage=lambda doc: f"Protection · active={doc['active']} (fake)",
+        )
+        for json_mode in (False, True):
+            args = SimpleNamespace(db=None, check=False, json=json_mode)
+            out, err = io.StringIO(), io.StringIO()
+            with (
+                patch.dict(sys.modules, {"repobeagle.shims": fake}),
+                patch.object(
+                    product, "LocalInventory", side_effect=RuntimeError("inventory exploded")
+                ),
+                contextlib.redirect_stdout(out),
+                contextlib.redirect_stderr(err),
+            ):
+                self.assertEqual(product.cmd_status(args), 2)
+            self.assertIn("inventory exploded", err.getvalue())
+            if json_mode:
+                doc = json.loads(out.getvalue())
+                self.assertEqual(doc["protection"], coverage)
+                self.assertIn("inventory exploded", doc["error"])
+            else:
+                self.assertIn("Protection · active=False (fake)", out.getvalue())
+
+    def test_status_protection_error(self):
+        def broken():
+            raise RuntimeError("coverage broke")
+
+        fake = self._fake_shims(
+            coverage=broken, render_coverage=lambda doc: f"error={doc['error']}"
+        )
+        args = SimpleNamespace(db=None, check=False, json=True)
+        out = io.StringIO()
+        with patch.dict(sys.modules, {"repobeagle.shims": fake}):
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(product.cmd_status(args), 0)
+        doc = json.loads(out.getvalue())
+        self.assertEqual(doc["protection"], {"active": False, "error": "coverage broke"})
+
+    def _activate_manifest(self):
+        from repobeagle import shim_contracts
+
+        shim_contracts.save_manifest(
+            shim_contracts.ShimManifest(
+                shim_dir=str(shim_contracts.shim_bin_dir()),
+                shims={
+                    "npx": "/usr/bin/npx",
+                    "npm": "/usr/bin/npm",
+                    "pip": "/usr/bin/pip",
+                    "git": "/usr/bin/git",
+                },
+            )
+        )
+        shim_dir = str(shim_contracts.shim_bin_dir())
+        old_path = os.environ.get("PATH", "")
+        self._path_without_shim = old_path
+        if shim_dir not in old_path.split(os.pathsep):
+            os.environ["PATH"] = shim_dir + os.pathsep + old_path
+            self.addCleanup(os.environ.__setitem__, "PATH", old_path)
+        return shim_contracts
+
+    def test_hook_deferral_with_manifest(self):
+        from repobeagle import shim_contracts
+
+        self._activate_manifest()
+
+        def claude(command):
+            return product.hook_response("claude", {"tool_input": {"command": command}})
+
+        def denied(res):
+            return res.get("hookSpecificOutput", {}).get("permissionDecision") == "deny"
+
+        for command in (
+            "npx foo",
+            "ls && npx foo",
+            "docker pull alpine",
+            "git status",
+            "repobeagle run --consumer -- npx foo",
+        ):
+            self.assertEqual(claude(command), {}, command)
+        self.assertEqual(
+            product.hook_response("cursor", {"command": "npx foo"}), {"permission": "allow"}
+        )
+        self.assertEqual(
+            product.hook_response(
+                "gemini",
+                {"tool_name": "run_shell_command", "tool_input": {"command": "npx foo"}},
+            ),
+            {"decision": "allow"},
+        )
+        self.assertEqual(product.hook_response("openclaw", {"command": "npx foo"}), {})
+        self.assertEqual(
+            product.hook_response(
+                "omp", {"tool_name": "bash", "tool_input": {"command": "npx foo"}}
+            ),
+            {},
+        )
+        for command in (
+            "/usr/bin/npx foo",
+            "PATH=/x npx foo",
+            "env PATH=/usr/bin npx foo",
+            "export PATH=/usr/bin; npx foo",
+            "PATH=/usr/bin; npx foo",
+            "unset PATH; npx foo",
+            "env -i npx foo",
+            "env -vi npx foo",
+            "exec -c npx foo",
+            "command -p npx foo",
+            "bash -c 'npx foo'",
+            "docker pull x; /usr/bin/npx foo",
+            'npx "unterminated',
+            "",
+        ):
+            res = claude(command)
+            self.assertTrue(denied(res), (command, res))
+        evasion = claude("/usr/bin/npx foo")["hookSpecificOutput"]["permissionDecisionReason"]
+        self.assertIn("Direct acquisition held", evasion)
+        self.assertIn(str(shim_contracts.shim_bin_dir()), evasion)
+        gemini_evasion = product.hook_response(
+            "gemini",
+            {"tool_name": "run_shell_command", "tool_input": {"command": "/usr/bin/npx foo"}},
+        )
+        self.assertEqual(gemini_evasion.get("decision"), "deny")
+        self.assertIn(str(shim_contracts.shim_bin_dir()), gemini_evasion.get("reason", ""))
+        # Without the shim directory first on PATH, bare commands are denied again.
+        saved_path = os.environ.get("PATH", "")
+        try:
+            os.environ["PATH"] = self._path_without_shim
+            self.assertTrue(denied(claude("npx foo")))
+        finally:
+            os.environ["PATH"] = saved_path
+        # Removing the manifest restores the original unconditional denial.
+        shim_contracts.manifest_path().unlink()
+        self.assertTrue(denied(claude("npx foo")))
+        self.assertNotIn(
+            "Shim directory", claude("npx foo")["hookSpecificOutput"]["permissionDecisionReason"]
+        )
 
     def test_github_template(self):
         try:

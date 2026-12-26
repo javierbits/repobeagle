@@ -72,3 +72,31 @@ credentials, transient URLs, personal paths and raw snippets. `local-watch` noti
 off by default and require explicit configuration, an allowlisted public HTTPS destination and
 explicit authorization. Recheck and offline receipt verification send no inventory or data to
 any provider. See `docs/safety-release-notes.md` for retention, backup/restore and cleanup.
+
+## Default-on shim gate (`repobeagle on`)
+
+The shim gate is local-only and adds no telemetry. Its state lives under
+`<state>/shims/` (`0700` directories, `0600` files):
+
+- `manifest.json` contains paths and names only: the shim directory, `env.sh`, state root,
+  tool-to-real-binary paths, edited shell file paths, detected client names and whether
+  strict mode is set. It stores no command history, arguments or findings.
+- `log.ndjson` records only non-ALLOW shim decisions: tool, redacted subject (URL
+  credentials, query strings and fragments removed), subject digest, outcome, binding,
+  reason codes and token kind or hold code. The full argv is never logged. It is capped
+  (256 KiB, trimmed to the last 200 lines), `0600`, and never sent anywhere. ALLOW
+  decisions are not logged, and there is no full request logging in v1.
+- `pending/` holds short-lived post-verification records (for example clone `HEAD`
+  checks); they are `0600` and removed after verification. The loop guard uses the
+  inherited `BEAGLE_SHIM_SEEN` environment variable (real path plus working-directory
+  and argument hashes, inherited by child processes of the command) and is never
+  persisted or uploaded.
+
+`BEAGLE_APPROVE` is read from the local environment for the current invocation only. It
+releases `REVIEW` (and `INSUFFICIENT` with `REVIEW_REQUIRED`) for the exact subject digest,
+is logged locally, and is never persisted or transmitted. There is no remote approval
+channel and no override for `BLOCK`.
+
+When a shim assesses a fetch it invokes local RepoBeagle commands (`get`, `scan`) that use
+the network only as documented elsewhere in this file. Shell configuration edits write
+only the marked RepoBeagle block; existing lines are left untouched.

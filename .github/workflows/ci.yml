@@ -20,7 +20,7 @@ concurrency:
 jobs:
   offline:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -67,6 +67,8 @@ jobs:
         run: python3 -m repobeagle judge-bench --json judge-benchmark.json
       - name: Offline index-first latency benchmark
         run: python3 tools/bench_index.py > index-benchmark.json
+      - name: Offline shim latency benchmark
+        run: python3 tools/bench_shims.py > shim-benchmark.json
       - name: Keep the coverage database
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
@@ -77,6 +79,7 @@ jobs:
             benchmark.json
             judge-benchmark.json
             index-benchmark.json
+            shim-benchmark.json
             .coverage
             .coverage.*
           include-hidden-files: true
@@ -247,3 +250,18 @@ jobs:
           code=$?
           set -e
           python3 -c "import json,sys; d=json.load(open('/tmp/report.json')); v=open(sys.argv[1]).read().strip().lstrip('v'); assert sys.argv[2] in ('0','1','2'), sys.argv[2]; assert d['version']==v, (d['version'], v); print('PASS macOS light-mode scan', d['verdict'], d['counts'], 'exit', sys.argv[2])" "$GITHUB_WORKSPACE/VERSION" "$code"
+      - name: "Smoke: repobeagle on, status and off"
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          tmp_home="$(mktemp -d)"
+          export HOME="$tmp_home"
+          export BEAGLE_STATE_HOME="$tmp_home/state"
+          export BEAGLE_NO_UPDATE_CHECK=1
+          unset CI
+          repobeagle on --no-shell --no-hooks --json > /tmp/on.json
+          repobeagle status --json > /tmp/status.json
+          python3 -c 'import json; d=json.load(open("/tmp/status.json")); p=d.get("protection") or {}; assert p.get("active") is True, p; assert p.get("shims"), p; print("PASS macOS protection active", len(p["shims"]), "shims")'
+          repobeagle off --json > /tmp/off.json
+          repobeagle status --json > /tmp/status-off.json
+          python3 -c 'import json; p=(json.load(open("/tmp/status-off.json")) or {}).get("protection") or {}; assert p.get("active") is False, p; print("PASS macOS protection off")'
