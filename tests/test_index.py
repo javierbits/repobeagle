@@ -19,6 +19,7 @@ fail = 0
 
 sys.path.insert(0, str(ROOT))
 from repobeagle import index
+from repobeagle.cli import build_parser
 from repobeagle.core import VERSION
 from repobeagle.fetch import VERIFY_IDENTITY
 from repobeagle.rules.privacy import RULESET
@@ -96,6 +97,57 @@ def workflow_step_run(workflow, name):
 
 signer = "https://github.com/javierbits/repobeagle/.github/workflows/index.yml@refs/heads/main"
 check("historical index publisher is trusted", re.fullmatch(VERIFY_IDENTITY, signer))
+
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+readme_index = re.search(r"(?ms)^## Signed index reports and reuse\n.*?(?=^## )", readme)
+check("README has a dedicated signed index reports and reuse section", readme_index is not None)
+if readme_index:
+    section = readme_index.group(0)
+    check(
+        "README index section covers reuse inputs, verification, drift and model load limits",
+        all(
+            marker in section
+            for marker in (
+                "_index_report_current",
+                "meta.complete",
+                "VERSION",
+                "meta.ruleset",
+                "meta.ruleset_version",
+                "meta.profile",
+                ".sigstore.json",
+                "verify --report report.json --bundle report.sigstore.json",
+                "--expect-sha",
+                "STALE",
+                "authenticity",
+                "get hf:owner/model --action load --loader safetensors",
+                "scan ./local-model --consumer --action load",
+            )
+        )
+        and "05:43" not in section
+        and "Mondays" not in section,
+    )
+    parser = build_parser()
+    subparsers = next(
+        a.choices
+        for a in parser._actions
+        if hasattr(a, "choices") and isinstance(a.choices, dict)
+    )
+    for subcmd, flags in (
+        (
+            "verify",
+            ("--report", "--bundle", "--expect-sha", "--key", "--identity-regexp", "--max-age"),
+        ),
+        ("index", ("--sign", "--key")),
+        ("get", ("--action", "--loader", "--dest")),
+        ("scan", ("--consumer", "--action", "--no-docker", "--no-osv", "--no-trust")),
+    ):
+        help_text = subparsers[subcmd].format_help()
+        check(
+            f"README index examples match `{subcmd} --help`",
+            all(flag in help_text for flag in flags),
+            help_text,
+        )
+
 for other in (
     signer.replace("/javierbits/", "/other/"),
     signer.replace("index.yml", "other.yml"),

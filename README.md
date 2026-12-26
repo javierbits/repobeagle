@@ -136,12 +136,61 @@ On these fixtures, the first scan exits 2, the second exits 1, `diff` exits 1 (a
 - Agent skills: `repobeagle run --dry-run -- npx skills add <source>` scans the resolved skill source (GitHub repo, git URL, local path, or well-known endpoint) and reports `would_execute: false` with `SKILLS_HANDOFF_REQUIRED`; `run` never executes skills installs, emits a structured refusal for every verdict, and refuses unsupported skills subcommands. It recognizes `npx`, `pnpm dlx`, `yarn dlx`, `bunx`, `bun x`, `npm exec`, bare `skills` and `env`-prefixed forms. `skills install` without a source, `update`/`sync`, direct download URLs and skills.sh packs are refused. `protect` hooks hold bare `skills add`/`bun x skills add`.
 - Get targets (`get`): `npm:pkg@version`, `pypi:pkg==version`, `hf:owner/model`, `docker:registry/repo:tag`, `oci:registry/repo:tag` or `github:owner/repo`. Bare ambiguous names, option-like targets, control characters and traversal segments are rejected.
 - Output: the default console view is compact and width-aware (`WHAT HAPPENS`, `RISK`, `RECOMMENDATION`, coverage and provenance); `--verbose` restores the full ledger, all action decisions, detailed findings, confidence and `What to do`; `--json FILE` keeps all findings; `--progress FILE` writes NDJSON events (`start`, `fetched`, `analysis`, `decision`, `report`; `-` for stderr) and resets each scan.
-- Index-first: report-only `scan` of a public GitHub repository or public non-gated Hugging Face model repository confirms visibility anonymously (no tokens, cookies or redirects), resolves the canonical identity and exact immutable SHA, prefers a cosign-reverified local cache segregated by provider, then the official signed per-SHA index report; otherwise it falls back to a normal scan pinned to that SHA. Hugging Face datasets/spaces, private/gated/disabled models, credential-bearing or non-canonical/ambiguous targets, branch/tag refs and consumer/maintainer/policy contexts never query the index. `--fresh` skips cache and index, `--no-index` (or `BEAGLE_NO_INDEX=1` / `BEAGLE_OFFLINE=1`) skips the index, `--no-osv --no-trust` skips network-side stages, and `--verbose` shows verification details. Provenance is printed and stored in `meta.provenance` (`index`, `local-cache` or `live`). See [index-first lookup](REFERENCE.md#index-first-lookup-and-provenance).
+- Index-first: report-only `scan` of a public GitHub repository or public non-gated Hugging Face model repository confirms visibility anonymously (no tokens, cookies or redirects), resolves the canonical identity and exact immutable SHA, prefers a cosign-reverified local cache segregated by provider, then the official signed per-SHA index report; otherwise it falls back to a normal scan pinned to that SHA. Hugging Face datasets/spaces, private/gated/disabled models, credential-bearing or non-canonical/ambiguous targets, branch/tag refs and consumer/maintainer/policy contexts never query the index. `--fresh` skips cache and index, `--no-index` (or `BEAGLE_NO_INDEX=1` / `BEAGLE_OFFLINE=1`) skips the index, `--no-osv --no-trust` skips network-side stages, and `--verbose` shows verification details. Provenance is printed and stored in `meta.provenance` (`index`, `local-cache` or `live`). See [Signed index reports and reuse](#signed-index-reports-and-reuse) and [index-first lookup](REFERENCE.md#index-first-lookup-and-provenance).
 - Skills firewall: `repobeagle audit --skills` (alias `repobeagle audit-skills`) statically audits installed agent skills (`SKILL.md`/`skill.md` trees) under project roots (`.claude/skills`, `.agents/skills`, `.cursor/skills`, `.codex/skills`, `.gemini/skills`, `.openclaw/skills`, `.omp/skills`) and user roots (`~/.claude/skills`, `~/.agents/skills`, `~/.cursor/skills`, `~/.codex/skills`, `~/.gemini/skills`, `~/.openclaw/skills`, `~/.omp/skills`, `~/.config/opencode/skills`) unless `--no-home`. It never executes skill code and ignores the skill's own `.repobeagleignore`/`.repobeagle.yml` (the scan runs in consumer mode). Exit 0 GREEN, 1 YELLOW, 2 RED; an oversized or unscannable skill (`skipped`), incomplete discovery (depth cap, unreadable directory, symlinked `SKILL.md`, `--max-skills` cap) or an incomplete scan (oversize/unreadable files, skill-payload scan gaps) fails closed to YELLOW. Digest state (default `~/.cache/repobeagle/skills-audit.json`) flags `changed`, `new` and `regression` (a changed skill whose verdict worsened, e.g. a clean skill turning malicious). `repobeagle index --skills` builds a SHA-pinned skills index from skills.sh URLs or local skill directories under `<out>/skills/` (`index.json`, `index.html`, `results/<owner>/<name>@<sha>.json`; add `--sign` to sign the reports with Sigstore); exit 0 if anything published, 1 otherwise. `scan`/`run --dry-run -- npx skills add <source>` continue to resolve skills.sh and skills CLI sources. See [skills firewall reference](REFERENCE.md#skills-firewall-installed-skills-and-index) and [rules](FEATURES.md#skills-firewall-rules-and-commands).
 - `explain` shows thresholds, contributors, confidence, coverage and remediation without re-scanning; `--accept RULE...`, `--target green|yellow` and `--write` plan/write ignore entries; `explain RULE` teaches a rule. See [REFERENCE.md](REFERENCE.md).
 - `supply-chain` summarizes provenance, OSV/offline state, dependency manifests, coverage and decision (invalid input exits 2). `diff` matches rule + file and exits 1 on added findings at/above `--min-severity` (default `medium`); the sample compares unrelated fixtures to show syntax, so diff snapshots of the same target for real use. Version review: `diff <git-url>@<refA> <git-url>@<refB> --min-severity high`.
 - `fix` rewrites only mechanical findings (unpinned `uses:` to a SHA, top-level `permissions: write-all` to `contents: read`). The fixture command shows the permissions diff without external pins and leaves the checkout untouched (only the patch file is written). It never clones or runs code; `--pins FILE` resolves action pins airgapped; scope-level writes stay manual.
 - `qualify` checks a stored report without re-scanning (exit 0 qualified, 1 unqualified, 2 bad input). It never upgrades claims: observation qualification requires stronger isolation (gVisor `runsc` or Kata VM), matching full sha256 image pins, explicit `network: none`, confirmed execution/observation/cleanup, and rejects fallback. See [REFERENCE.md](REFERENCE.md) for limits.
+
+## Signed index reports and reuse
+
+`repobeagle index` publishes immutable per-revision reports at `results/<owner>/<name>@<sha>.json` alongside optional Sigstore bundles (`<name>@<sha>.sigstore.json`), and index-first `repobeagle scan` reuses a signed report only when its revision and analysis inputs match.
+
+### When an unchanged revision still needs a rescan
+
+Matching `sha` (`meta.scanned_sha` and `meta.commit`) is necessary but not sufficient. Both `repobeagle index` (`_index_report_current`) and index-first `scan` discard a stored result and rescan the same commit when any of the following fail:
+
+- **Completeness**: `meta.complete` is not `true` (partial or truncated scans are never reused) or `verdict` / `meta.scan_options` is missing.
+- **Scanner version and image**: `meta.index.version` (or `version`) differs from the running RepoBeagle `VERSION`, or a non-local report lacks `meta.image_ref` / a full `sha256:` `meta.image_digest` (or disagrees with a digest-pinned `BEAGLE_IMAGE` / local scanner mode).
+- **Ruleset**: `meta.ruleset` or `meta.ruleset_version` differs from the installed ruleset.
+- **Profile and target mode**: `meta.profile` differs from the requested profile (`strict`, `balanced`, `relaxed`), `meta.index.mode` differs from the target source (`github`, `huggingface`, `modelscope`, `local`), or analysis options in `meta.scan_options` differ.
+- **Signature bundle availability**: `--sign` (or verified index lookup) is active and the sibling `<name>@<sha>.sigstore.json` bundle is missing.
+- **Evidence freshness**: for GitHub and Hugging Face entries (which include time-sensitive host-side OSV/trust checks), `meta.scanned_at` exceeds `BEAGLE_INDEX_MAX_AGE_SECONDS` regardless of how or when index builds are run.
+
+### Checking the revision and verifying a report bundle
+
+Read the report's recorded commit (`meta.scanned_sha` and `meta.commit`), resolve the current upstream commit (for example with `git ls-remote`, or the Hugging Face `/api/models/<owner>/<model>` `sha` field), and verify the report bytes with its sibling bundle:
+
+```bash
+sha=$(git ls-remote https://github.com/owner/repo.git HEAD | awk '{print $1}')
+jq -r '.meta.scanned_sha' report.json
+python3 -m repobeagle verify --report report.json --bundle report.sigstore.json \
+  --expect-sha "$sha"
+```
+
+For a locally signed index (`repobeagle index --sign --key cosign.key`), pass `--key cosign.pub` instead of relying on the default workflow `--identity-regexp`; add `--max-age 7d` to fail with exit 2 when `meta.scanned_at` is older than your freshness window.
+
+When the upstream repository or model advances to a new commit:
+
+- Existing `<name>@<old-sha>.json` and `<name>@<old-sha>.sigstore.json` files stay valid for `<old-sha>` and are never overwritten in place; `repobeagle index` writes a separate `<name>@<new-sha>.json` (and bundle) on the next scan and preserves revision history.
+- Verification against the new commit (`--expect-sha <new-sha>`, or `repobeagle verify owner/repo` when the published report still covers `<old-sha>`) exits 2 (`STALE`) even though the signature on the `<old-sha>` bytes remains valid; a tampered report or wrong bundle exits 1.
+- Index-first `repobeagle scan` resolves the new upstream `HEAD` SHA first, ignores reports for `<old-sha>`, and falls back to a live scan pinned to `<new-sha>` until a matching signed report exists.
+
+### What a signed report covers vs. local model safety
+
+A passing `repobeagle verify` proves **report authenticity and integrity**: the exact `report.json` bytes were produced and signed by the expected identity for that immutable revision, ruleset, profile and static inspection scope, and internal report consistency checks passed.
+
+It does **not** prove that a local model checkout or cache is safe to load:
+
+- Index scans are static (repository files, manifests and bounded remote weight headers only); they never execute code or load tensors and cannot rule out runtime-only behavior (`GREEN` is evidence, not proof).
+- A signature over `report.json` authenticates the report bytes, not the files on your disk—local weight shards, chat templates or custom Python loaders may come from another revision, be modified after download, or include uninspected payloads.
+- Safe model loading depends on verified local artifact digests and a data-only loader path (such as `safetensors` rather than arbitrary pickle or `trust_remote_code` execution). Verify and stage bytes with `get` (or rehash tracked copies with `repobeagle status --check`) and assess local directories in consumer mode:
+
+```bash
+python3 -m repobeagle get hf:owner/model --action load --loader safetensors --dest ./local-model
+python3 -m repobeagle scan ./local-model --consumer --action load --no-docker --no-osv --no-trust
+```
 
 ## Operate and automate
 
