@@ -194,6 +194,9 @@ jobs:
   python-compat:
     # pyproject declares >=3.11 (3.10 is past security support and two behaviours are
     # 3.11-only), so the oldest supported interpreter runs the same suite as 3.12.
+    # Not a required status check; run on main/merge queue/manual to keep the 3.11 safety
+    # net without duplicating the full offline suite on every PR (offline already runs 3.12).
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

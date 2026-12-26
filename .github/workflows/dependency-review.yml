@@ -1,9 +1,17 @@
-# Dependency review on every PR: a new or changed dependency that carries a known
-# vulnerability at/above `moderate` fails the job. Complements the nightly OSV scan,
-# which looks at the scanner's toolchain, not at what this change adds.
+# Dependency review on PRs that can change dependencies: a new or changed dependency that
+# carries a known vulnerability at/above `moderate` fails the job. Complements the nightly
+# OSV scan, which looks at the scanner's toolchain, not at what this change adds.
 name: dependency-review
 on:
   pull_request:
+    paths:
+      - requirements*.txt
+      - requirements.lock
+      - pyproject.toml
+      - constraints.txt
+      - checksums.txt
+      - Dockerfile
+      - .github/workflows/dependency-review.yml
 permissions:
   contents: read
 jobs:
