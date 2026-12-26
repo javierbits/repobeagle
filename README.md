@@ -12,7 +12,7 @@ shows the decision for your requested action, the evidence behind it and any gap
 Default scans are static; optional execution and tracing require separate consideration.
 README tracks `main`; check `repobeagle --help` and `--version` for what your installed
 release supports. Examples use `python3 -m repobeagle` from this checkout; replace it
-with `repobeagle` when installed. If you installed with `./install.sh`, use
+with `repobeagle` when installed. If you installed with `install.sh`, use
 `repobeagle update`; for other installations, use the original installation method.
 
 ## Quick start
@@ -52,7 +52,13 @@ For consumer scans, **ALLOW** (0) applies only to the requested action and its c
 
 ## Install
 
-Use `./install.sh` for the Docker scanner on Linux or macOS. Light mode uses `pipx install .` and host tools; offline builds use `tools/build_binary.sh` (CI checks `packaging-macos`). See the [installation guide](REFERENCE.md#install-dgx-spark--any-linux-arm64-or-x86_64).
+```bash
+curl -fsSL https://github.com/javierbits/repobeagle/raw/HEAD/install.sh | bash
+```
+
+The installer pulls the signed Docker scanner image and writes the `repobeagle` wrapper on Linux or macOS. From a checkout, `./install.sh` installs the same way. Light mode uses `pipx install .` and host tools; offline builds use `tools/build_binary.sh` (CI checks `packaging-macos`). See the [installation guide](REFERENCE.md#install-dgx-spark--any-linux-arm64-or-x86_64).
+
+Agent setup prompt: `Set up RepoBeagle from https://github.com/javierbits/repobeagle and read its skill.`
 
 ## Task shortcuts
 

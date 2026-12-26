@@ -10725,7 +10725,46 @@ def cmd_update(a):
     disk_version = _disk_version(repo)
     disk = _parse_ver(disk_version)
     stale = bool(new and cur and new > cur)
-    if installer.is_file():
+    if installer.is_file() and (repo / ".repobeagle-tarball").is_file():
+        # Standalone curl install: install.sh re-downloads the release source.
+        inherited = os.environ.get("BEAGLE_IMAGE", "")
+        managed = _wrapper_pin(repo, inherited)
+        if stale or (managed and image_problem()) or (not new and not disk):
+            env = os.environ.copy()
+            if managed:
+                env.pop("BEAGLE_IMAGE", None)
+            target = latest or (f"v{disk_version}" if disk_version else "latest")
+            print(f"[repobeagle] installing {target}")
+            script = None
+            try:
+                script, _ = _web_get(
+                    "https://github.com/javierbits/repobeagle/raw/HEAD/install.sh",
+                    20,
+                    accept="text/plain",
+                    cap=1 << 20,
+                )
+            except Exception:
+                script = None
+            if script:
+                rc = subprocess.run(["bash"], input=script, env=env).returncode
+            else:
+                rc = subprocess.call(["bash", str(installer)], env=env)
+            if rc:
+                print(
+                    "[repobeagle] installation failed. Re-run the curl installer from "
+                    "https://github.com/javierbits/repobeagle.",
+                    file=sys.stderr,
+                )
+                return rc
+            installed = _disk_version(repo)
+            tag = f"v{installed}" if installed else target
+            if (not inherited or managed) and docker_available():
+                _cleanup_old_images({f"ghcr.io/javierbits/repobeagle:{tag}"}, tag)
+            print(
+                f"[repobeagle] installed {tag}. Run repobeagle --version to confirm the active image."
+            )
+            return 0
+    elif installer.is_file():
         if not disk or not cur or disk < cur or (new and disk < new):
             print(
                 "[repobeagle] checkout is missing a current VERSION. Check your branch before reinstalling.",
