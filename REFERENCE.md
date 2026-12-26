@@ -3,7 +3,11 @@
 [Quick start](README.md) · [Consumer decisions and integrations](docs/protection.md)
 
 ## Install (DGX Spark / any Linux, arm64 or x86_64)
-The scanners ship as a prebuilt **public** multi-arch image (no login needed), `ghcr.io/javierbits/repobeagle` (linux/amd64 + linux/arm64). It's built by `.github/workflows/image.yml` on every push to main, on `v*` release tags, weekly, and on manual dispatch. Release tags get `v1.166.0`-style and `stable` tags; main also gets `latest`, `sha-<commit>` and the ISO week (e.g. `2026-W42`). `install.sh` and `repobeagle` default to the image matching the `VERSION` file in the checkout; run `repobeagle --version` to see the installed CLI and image tag.
+The scanners ship as a prebuilt **public** multi-arch image (no login needed), `ghcr.io/javierbits/repobeagle` (linux/amd64 + linux/arm64). It's built by `.github/workflows/image.yml` on every push to main, on `v*` release tags, weekly, and on manual dispatch. Release tags get `v1.166.0`-style and `stable` tags; main also gets `latest`, `sha-<commit>` and the ISO week (e.g. `2026-W42`). `install.sh` and `repobeagle` default to the image matching the `VERSION` file in the installed source; run `repobeagle --version` to see the installed CLI and image tag.
+```bash
+curl -fsSL https://github.com/javierbits/repobeagle/raw/HEAD/install.sh | bash
+```
+The standalone installer downloads the release source into `$BEAGLE_HOME/src` (default `~/.local/share/repobeagle/src`) and writes `~/.local/bin/repobeagle` pointing at it. From a git checkout, run the same options directly:
 ```bash
 git clone https://github.com/javierbits/repobeagle && cd repobeagle
 ./install.sh                   # docker pull ghcr.io/javierbits/repobeagle:<VERSION tag> + install the repobeagle wrapper
@@ -49,14 +53,14 @@ They do not verify signatures, credentials or runtime isolation.
 when an upgrade is available, 0 when current and 1 when the answer is unknown.
 The last case includes GitHub rate limiting.
 
-For an installation made with `./install.sh`, run `repobeagle update`, then
-`repobeagle --version`. The updater fast-forwards the checkout and installs its
-new VERSION, even if the release lookup failed. A stale branch or missing VERSION
-cannot advance the wrapper to an incompatible image. If the wrapper still points
-to an older release after a previous update, run `./install.sh` from the updated
-checkout. Check any explicit `BEAGLE_IMAGE` override first. A successful image
-refresh can remove older version tags from the official repository. Custom images,
-newer tags and the active image are excluded from cleanup.
+For an installation made with `install.sh`, run `repobeagle update`, then
+`repobeagle --version`. A checkout install fast-forwards the checkout and installs
+its new VERSION; a curl install re-downloads the release source. A stale branch or
+missing VERSION cannot advance the wrapper to an incompatible image. If the wrapper
+still points to an older release after a previous update, re-run the installer.
+Check any explicit `BEAGLE_IMAGE` override first. A successful image refresh can
+remove older version tags from the official repository. Custom images, newer tags
+and the active image are excluded from cleanup.
 
 For pipx, pip or standalone binaries, update the package or replace the binary
 through the original installation method.
@@ -65,7 +69,8 @@ through the original installation method.
 The image stays the recommended, hardened path. For hosts that cannot run Docker (CI runners, macOS laptops, airgapped analysis boxes) the scanner is also a normal Python package (stdlib only):
 
 ```bash
-pipx install .                 # or: python3 -m venv .venv && .venv/bin/pip install .
+pipx install .                                              # from a checkout
+pipx install git+https://github.com/javierbits/repobeagle   # without a checkout
 repobeagle scan tests/fixtures/trap-npm --no-docker
 ```
 

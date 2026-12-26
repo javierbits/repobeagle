@@ -77,7 +77,7 @@ guardrail, not a sandbox: absolute paths, reset `PATH`, activated virtualenv `pi
 
 ## Install and setup
 
-- Hardened image (recommended): `./install.sh`; light mode: `pipx install .` (see the project README). Pin the same release tag as this skill.
+- Hardened image (recommended): `curl -fsSL https://github.com/javierbits/repobeagle/raw/HEAD/install.sh | bash` (or `./install.sh` from a checkout); light mode: `pipx install .` (see the project README). Pin the same release tag as this skill.
 - Diagnose with `repobeagle doctor --json`; check for updates with `repobeagle update --check`; browse help without executing anything with `repobeagle navigate --list`.
 - MCP host: `skill/mcp.json` registers `repobeagle mcp` (stdio JSON-RPC: `scan_repo`, `verify_badge`, `explain_report`, read-only `evaluate` returning decision/exact digest/scope/remediation, and `request_state_change` which requires independent caller authorization and never executes target code). Optional signed verdict reuse uses `--verdict-cache DIR --verdict-key FILE`.
 - Organization policy (optional): pass signed `--org-policy`/`--org-trust` plus `--org-policy-cache`, `--org-tenant`, `--org-audience`, `--org-project`, `--org-platform`, `--org-require-policy` and `--org-offline-grace` (or `BEAGLE_ORG_*`) to `scan/get/head/gate/batch/org/audit/serve/app/index/mcp`; missing mandatory policy holds actions (`INSUFFICIENT`, `POLICY_MISSING`).
