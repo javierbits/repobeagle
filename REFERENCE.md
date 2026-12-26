@@ -1058,13 +1058,14 @@ python3 tests/test_fuzz.py                      # bounded Hypothesis targets (10
 python3 tests/test_rule_fixtures.py             # every declared rule fires on its trap and stays silent on control-clean
 ```
 
-CI enforces all of it. `main` is protected by a ruleset: a pull request and the checks
-below are required, direct and force pushes are refused, and history stays linear.
+CI enforces all of it. `main` is protected by a ruleset: a pull request and the required
+checks (`offline`, `packaging-macos`, `workflow-lint`, `shellcheck`, `self-scan`,
+`gate / gate`) are required, direct and force pushes are refused, and history stays linear.
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
-| `ci.yml` | every push / PR | `py_compile`, full `ruff` lint + `ruff format --check`, `mypy`, `actionlint`, `zizmor`, `shellcheck`, a self-scan of this repository, `tests/run_tests.sh --offline` with a 70% coverage floor, and the 3.11 matrix (hermetic: no image, no network scanners) |
-| `dependency-review.yml` | PR | fails when the PR adds a dependency with a known vulnerability |
+| `ci.yml` | every push / PR | `py_compile`, full `ruff` lint + `ruff format --check`, `mypy`, `actionlint`, `zizmor`, `shellcheck`, a self-scan of this repository, `tests/run_tests.sh --offline` with a 70% coverage floor, and the 3.11 matrix on push to `main`, merge-queue entries and manual dispatch only (hermetic: no image, no network scanners) |
+| `dependency-review.yml` | PR touching dependency manifests or workflows | fails when the PR adds a dependency with a known vulnerability |
 | `toolchain.yml` | Dockerfile/constraints/lock/scanner changes | builds the image and asserts the pinned toolchain and identical `meta.tools` across runs |
 | `arch.yml` | scanner, Dockerfile, rule or fixture changes | builds the image for amd64 and arm64 (QEMU), scans the same fixture on both and fails unless the normalized core and `meta.tools` are equal |
 | `sarif.yml` | scanner or fixture changes | exports a fixture report as SARIF, uploads it to code scanning twice and fails if the second upload duplicates alerts |

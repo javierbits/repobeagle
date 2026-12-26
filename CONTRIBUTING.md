@@ -151,7 +151,8 @@ self-scan of this repository, and `actionlint` and `zizmor` over `.github/workfl
 Those PR jobs (`offline`, `packaging-macos`, `workflow-lint`, `shellcheck`, `self-scan`,
 `gate / gate`) are required status checks on `main`: a PR that does not go green cannot
 merge. The Python 3.11 compatibility matrix (3.10 is past support and two behaviours are
-3.11-only) is not required and runs on push to `main` and manual dispatch, not on PRs.
+3.11-only) is not required and runs on push to `main`, merge-queue entries and manual
+dispatch, not on PRs.
 `dependency-review.yml` fails a PR that adds a dependency with a known vulnerability and
 runs when dependency manifests or workflows change (pinned action SHAs are dependencies
 too). Dependabot keeps the pinned actions and dev tools current.

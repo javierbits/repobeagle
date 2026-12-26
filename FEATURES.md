@@ -1501,9 +1501,10 @@ clean environment exits 0 with the scanned count.
   `to leave RED`, and exit 1 for a missing report. The triage planner (`--accept`) remains.
 - **R3 (offline half) — done.** `.github/workflows/ci.yml` runs `py_compile`, full `ruff`
   lint and formatting, `mypy`, `actionlint`, `zizmor`, `shellcheck`, a self-scan of this
-  repository and `tests/run_tests.sh --offline` under a 70% coverage floor on every push,
-  PR and the 3.11 matrix; the job names are required status checks on `main`. Fuzzing and
-  per-rule positive/negative fixture enforcement remain.
+  repository and `tests/run_tests.sh --offline` under a 70% coverage floor on every push
+  and PR (the 3.11 matrix runs on push to `main`, merge-queue entries and manual dispatch
+  only); the PR job names are required status checks on `main`. Fuzzing and per-rule
+  positive/negative fixture enforcement remain.
 - **R20 (same-host half) — done.** The suite now scans one fixture twice and asserts
   identical findings. The amd64/arm64 comparison still needs an ARM runner.
 - **R2 — done.** `install.sh` pins gitleaks 8.30.1, osv-scanner 2.7.0 and cosign 3.1.3 and
