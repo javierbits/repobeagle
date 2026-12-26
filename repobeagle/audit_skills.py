@@ -534,6 +534,115 @@ def _skill_digest(root, max_bytes, max_files):
     return h.hexdigest()
 
 
+def _skill_members(root):
+    """Cheap stat metadata for a skill tree, stored for recheck's stat comparison."""
+    members = []
+    for relpath, p in _iter_skill_files(root):
+        try:
+            st = p.lstat()
+        except OSError:
+            continue
+        if stat.S_ISLNK(st.st_mode):
+            role = "link"
+        elif stat.S_ISREG(st.st_mode):
+            role = "file"
+        else:
+            continue
+        members.append(
+            {
+                "path": relpath,
+                "role": role,
+                "digest": "",
+                "size": int(st.st_size),
+                "stat": {
+                    "dev": int(st.st_dev),
+                    "ino": int(st.st_ino),
+                    "size": int(st.st_size),
+                    "mtime_ns": int(st.st_mtime_ns),
+                    "ctime_ns": int(st.st_ctime_ns),
+                },
+            }
+        )
+    return members
+
+
+def _mirror_skill_observations(a, out_skills, members_by_path, notes):
+    """Mirror audited skills into the local inventory; failures are notes only."""
+    if getattr(a, "no_state", False):
+        return
+    try:
+        from .local_inventory import LocalInventory
+        from .observations import record_observation
+    except Exception as ex:
+        notes.append(
+            f"inventory mirror unavailable ({type(ex).__name__}); observations not recorded"
+        )
+        return
+    try:
+        inv = LocalInventory(getattr(a, "db", None) or None)
+    except Exception as ex:
+        notes.append(
+            f"inventory mirror unavailable ({type(ex).__name__}); observations not recorded"
+        )
+        return
+    try:
+        from .rules.version import RULESET_VERSION
+    except Exception:
+        RULESET_VERSION = ""
+    for s in out_skills:
+        raw_verdict = s.get("verdict")
+        if raw_verdict == "RED":
+            verdict, outcome = "RED", "BLOCK"
+        elif raw_verdict == "GREEN":
+            verdict, outcome = "GREEN", "ALLOW"
+        else:
+            verdict, outcome = "YELLOW", "INSUFFICIENT"
+        reasons = []
+        for f in s.get("findings") or []:
+            if isinstance(f, dict):
+                rule = str(f.get("rule") or "")
+                title = str(f.get("title") or "")
+                text = f"{rule}: {title}".strip(": ") or "finding"
+                if text not in reasons:
+                    reasons.append(text)
+        if s.get("reason"):
+            reasons.append(str(s["reason"]))
+        if s.get("error"):
+            reasons.append(str(s["error"]))
+        complete = not (
+            s.get("incomplete") or s.get("skipped") or s.get("error") or raw_verdict not in RANK
+        )
+        digest = "sha256:" + str(s["digest"]) if s.get("digest") else ""
+        locator = str(s.get("path") or "")
+        if not locator:
+            continue
+        try:
+            record_observation(
+                inv,
+                kind="skill",
+                locator=locator,
+                root=str(s.get("root") or ""),
+                root_kind="skill",
+                digest=digest,
+                digest_kind="skill-tree",
+                verdict=verdict,
+                outcome=outcome,
+                complete=complete,
+                reasons=reasons[:100],
+                claims={"name": str(s.get("name") or "")},
+                coverage={
+                    "incomplete": bool(s.get("incomplete")),
+                    "skipped": bool(s.get("skipped")),
+                    "error": bool(s.get("error")),
+                },
+                ruleset_version=str(RULESET_VERSION),
+                members=members_by_path.get(locator) or [],
+            )
+        except Exception as ex:
+            notes.append(f"inventory mirror failed ({type(ex).__name__}); observations incomplete")
+            return
+
+
 def _scan_incompleteness(d):
     """Reason the scan report is incomplete, or "" when coverage is complete."""
     meta = d.get("meta")
@@ -653,26 +762,29 @@ def cmd_audit_skills(a):
                 f"({total} bytes, {files} files)"
             )
             if over:
-                return skill, None, {"skipped": True, "reason": reason}
+                return skill, None, {"skipped": True, "reason": reason}, []
             digest = _skill_digest(skill["dir"], max_skill_bytes, max_skill_files)
             if digest is None:
-                return skill, None, {"skipped": True, "reason": reason}
+                return skill, None, {"skipped": True, "reason": reason}, []
             res = _scan_skill(skill["dir"], a)
-            return skill, digest, res
+            members = _skill_members(skill["dir"])
+            return skill, digest, res, members
         except Exception as ex:
-            return skill, None, {"error": _safe_text(f"{type(ex).__name__}: {ex}", 200)}
+            return skill, None, {"error": _safe_text(f"{type(ex).__name__}: {ex}", 200)}, []
 
     results = []
     if skills:
         with ThreadPoolExecutor(max_workers=jobs) as pool:
-            for skill, digest, res in pool.map(work, skills):
-                results.append((skill, digest, res))
+            for skill, digest, res, members in pool.map(work, skills):
+                results.append((skill, digest, res, members))
 
     scanned_at = _now()
     out_skills = []
     new_state_skills = {}
-    for skill, digest, res in results:
+    members_by_path = {}
+    for skill, digest, res, members in results:
         abs_path = skill["path"]
+        members_by_path[abs_path] = members
         if res.get("skipped"):
             reason = res["reason"]
             out_skills.append(
@@ -748,6 +860,8 @@ def cmd_audit_skills(a):
         merged = dict(previous_skills)
         merged.update(new_state_skills)
         _write_state(state_path, {"version": STATE_VERSION, "skills": merged}, notes)
+
+    _mirror_skill_observations(a, out_skills, members_by_path, notes)
 
     known = [s["verdict"] for s in out_skills if s["verdict"] in RANK]
     if "RED" in known:

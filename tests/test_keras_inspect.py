@@ -155,4 +155,105 @@ with tempfile.TemporaryDirectory() as td:
     mis.write_bytes(b"not hdf5")
     check("misnamed HDF5 rejected", not h5.inspect_path(mis)["ok"])
 
+# Review regressions: Lambda/TFSMLayer are unsafe and depth truncation is a gap
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    lambda_config = {
+        "class_name": "Sequential",
+        "keras_version": "3.1.0",
+        "config": [
+            {"class_name": "InputLayer", "config": {}},
+            {"class_name": "Lambda", "config": {"function": "x * 2"}},
+        ],
+    }
+    p_lambda = td / "lambda.keras"
+    p_lambda.write_bytes(keras_zip(lambda_config))
+    res = keras.inspect_path(p_lambda)
+    check(
+        "list-form Lambda is treated as unsafe custom code",
+        not res["ok"]
+        and any(
+            g["code"] == "custom_objects" and "Lambda" in g.get("classes", []) for g in res["gaps"]
+        ),
+        res,
+    )
+
+    tfsm_config = {
+        "class_name": "Sequential",
+        "keras_version": "3.1.0",
+        "config": [{"class_name": "TFSMLayer", "config": {"filepath": "/tmp/model"}}],
+    }
+    p_tfsm = td / "tfsm.keras"
+    p_tfsm.write_bytes(keras_zip(tfsm_config))
+    res = keras.inspect_path(p_tfsm)
+    check(
+        "TFSMLayer is treated as unsafe custom code",
+        not res["ok"]
+        and any(
+            g["code"] == "custom_objects" and "TFSMLayer" in g.get("classes", [])
+            for g in res["gaps"]
+        ),
+        res,
+    )
+
+    nested = {"class_name": "__lambda__", "config": {}}
+    for _ in range(70):
+        nested = {"config": [nested]}
+    deep_config = {
+        "class_name": "Sequential",
+        "keras_version": "3.1.0",
+        "config": nested,
+    }
+    p_deep = td / "deep.keras"
+    p_deep.write_bytes(keras_zip(deep_config))
+    res = keras.inspect_path(p_deep)
+    check(
+        "deeply nested __lambda__ hits the depth limit and reports a gap",
+        not res["ok"] and any(g["code"] == "config_depth_limit" for g in res["gaps"]),
+        res,
+    )
+
+    # a decoy assets/config.json must not stand in for the real root config.json
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("assets/config.json", json.dumps(benign_config))
+        z.writestr(
+            "config.json",
+            json.dumps(
+                {
+                    "class_name": "Sequential",
+                    "keras_version": "3.1.0",
+                    "config": {
+                        "class_name": "Sequential",
+                        "config": [{"class_name": "Lambda", "config": {}}],
+                    },
+                }
+            ),
+        )
+        z.writestr("model.weights.h5", HDF5 + b"\x00" * 100)
+    p_decoy = td / "decoy.keras"
+    p_decoy.write_bytes(buf.getvalue())
+    res = keras.inspect_path(p_decoy)
+    check(
+        "decoy assets/config.json cannot hide the root Lambda config",
+        not res["ok"]
+        and any(
+            g["code"] == "custom_objects" and "Lambda" in g.get("classes", []) for g in res["gaps"]
+        ),
+        res,
+    )
+
+    buf2 = io.BytesIO()
+    with zipfile.ZipFile(buf2, "w") as z:
+        z.writestr("assets/config.json", json.dumps(benign_config))
+        z.writestr("model.weights.h5", HDF5 + b"\x00" * 100)
+    p_no_root = td / "no-root-config.keras"
+    p_no_root.write_bytes(buf2.getvalue())
+    res = keras.inspect_path(p_no_root)
+    check(
+        "nested config.json without a root config.json is config_missing",
+        not res["ok"] and any(g["code"] == "config_missing" for g in res["gaps"]),
+        res,
+    )
+
 sys.exit(fail)

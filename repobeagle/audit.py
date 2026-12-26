@@ -156,6 +156,7 @@ def _cargo_packages(text, notes):
                     "version": str(pkg["version"]),
                     "repository": normalize_repo(pkg.get("repository")),
                     "source": "cargo metadata",
+                    "manifest_path": str(pkg.get("manifest_path") or ""),
                 }
             )
     return out
@@ -413,6 +414,12 @@ def cmd_audit(a):
     for p in packages:
         if p.get("repository") in scans:
             p["repo_scan"] = scans[p["repository"]]
+    tracked = None
+    if getattr(a, "track", False):
+        from .package_track import track_installed_packages
+
+        tracked = track_installed_packages(a)
+        notes.extend(tracked.get("notes") or [])
     vulns = sum(1 for p in packages if p.get("vulnerabilities"))
     stale = sum(1 for p in packages if p.get("stale"))
     scan_verdicts = [s.get("verdict") or "unknown" for s in scans.values() if s.get("verdict")]
@@ -443,6 +450,8 @@ def cmd_audit(a):
             "repo_scans": not a.no_scan,
         },
     }
+    if tracked is not None:
+        summary["tracked"] = tracked
     if getattr(a, "json", None):
         Path(a.json).write_text(json.dumps(summary, indent=2), encoding="utf-8")
     use_color = not getattr(a, "no_color", False)
@@ -455,6 +464,11 @@ def cmd_audit(a):
     print(
         f"  {C(vc, verdict)}  vulnerable {vulns}, stale {stale}, source repos scanned {len(scans)}"
     )
+    if tracked is not None:
+        print(
+            f"  tracked {tracked['count']} package(s), {tracked['incomplete']} incomplete "
+            f"({sum(1 for p in tracked['packages'] if p.get('recorded'))} recorded)"
+        )
     for p in packages:
         if p.get("vulnerabilities"):
             ids = ", ".join(v["id"] for v in p["vulnerabilities"][:4])

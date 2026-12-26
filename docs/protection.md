@@ -357,6 +357,28 @@ pages, cookies or history. It accepts only explicit loopback URLs and opens them
 after a click; remote report URLs and automatic page scanning stay gated. Load it
 unpacked only if you want that shortcut; see `extension/README.md`.
 
+## Gate local model weights
+
+A downloaded weight file is not safe just because it has the right name. Before loading a
+local weight or model directory in a runtime, call the offline gate:
+
+```sh
+repobeagle verify-weight ~/.cache/huggingface/hub/models--owner--name/snapshots/<sha> --json
+```
+
+Exit 0 ALLOW, 1 REVIEW (e.g. custom code), 2 BLOCK (revocation, malicious finding, identity
+mismatch), 3 INSUFFICIENT (no trusted evidence or incomplete coverage) and 4 for an
+operational error. `audit --weights` hashes and inspects what is already on disk; a local
+digest proves identity, not safety, so clean weights without a signed feed entry, receipt,
+publisher match or managed `get --action load` approval remain INSUFFICIENT. Run
+`audit --weights --verify-source` once to resolve Hugging Face snapshots at their commit and
+record `publisher_match` evidence, or build a signed feed with
+`index --weights-feed --feed-key FILE` and pass `--feed FILE --feed-key FILE`. `--pin`
+records your acceptance of an exact digest (pass `--allow-pinned` to let a pin-only file
+pass). The gate never creates or migrates the inventory and never executes or loads the
+model; a file can still change after the check, so loaders should compare the returned
+file identities with the descriptor they load or use a read-only mount.
+
 ## Local history
 
 Use `repobeagle get npm://is-number@7.0.0 --inventory` to record a verified

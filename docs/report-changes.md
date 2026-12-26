@@ -65,3 +65,12 @@ fields so existing readers keep working.
   JSON outputs; receipt/inventory/recheck never alter existing report v1 fields.
 - MCP adds read-only `evaluate` (decision, exact digest, scope, policy digest, remediation) and
   authorized-only `request_state_change`; existing tool payloads include a `contract` summary.
+- Artifact firewall additions: `audit --weights` emits `schema: "repobeagle-weight-audit"` JSON
+  (`verdict`, `counts`, `roots`, `observations`, `notes`); `audit --all-local` emits one
+  `schema: "repobeagle-all-local"` document; `verify-weight` emits
+  `schema: "repobeagle-weight-gate"` (`outcome`, `state`, `hold`, `reasons`, `digest`,
+  `digest_source`, `basis`, `verdict`, `change_state`, `locator`, `files`); `status` JSON
+  gains `observations` and `observation_attention`; `recheck`/`local-watch` JSON gain an
+  `observations` section; `inventory observations` emits `schema: "repobeagle-observations"`.
+  Existing v1 report fields are unchanged and the ruleset stays 1.3.0 (gate reason codes are
+  not registry rules).

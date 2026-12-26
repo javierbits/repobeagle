@@ -10,6 +10,7 @@ from typing import Any
 
 MAX_MEMBERS = 5000
 MAX_MEMBER_BYTES = 16 * 1024 * 1024
+MAX_CONFIG_DEPTH = 64
 KNOWN_KERAS_CLASSES = frozenset(
     {
         "Sequential",
@@ -50,8 +51,6 @@ KNOWN_KERAS_CLASSES = frozenset(
         "GlobalMaxPooling2D",
         "ZeroPadding2D",
         "UpSampling2D",
-        "Lambda",
-        "TFSMLayer",
         "TextVectorization",
         "Normalization",
         "StringLookup",
@@ -65,9 +64,15 @@ KNOWN_KERAS_CLASSES = frozenset(
 
 
 def _walk_config(
-    obj: Any, custom: list[dict[str, Any]], unknown_modules: list[str], depth: int = 0
+    obj: Any,
+    custom: list[dict[str, Any]],
+    unknown_modules: list[str],
+    depth: int = 0,
+    depth_limited: list[bool] | None = None,
 ) -> None:
-    if depth > 64:
+    if depth > MAX_CONFIG_DEPTH:
+        if depth_limited is not None and not depth_limited:
+            depth_limited.append(True)
         return
     if isinstance(obj, dict):
         cls = obj.get("class_name")
@@ -83,10 +88,10 @@ def _walk_config(
             if module not in unknown_modules:
                 unknown_modules.append(module)
         for v in obj.values():
-            _walk_config(v, custom, unknown_modules, depth + 1)
+            _walk_config(v, custom, unknown_modules, depth + 1, depth_limited)
     elif isinstance(obj, list):
         for v in obj:
-            _walk_config(v, custom, unknown_modules, depth + 1)
+            _walk_config(v, custom, unknown_modules, depth + 1, depth_limited)
 
 
 def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -115,12 +120,13 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
             if any(i.flag_bits & 1 for i in infos):
                 gaps.append({"code": "encrypted_member"})
             assets = [n for n in names if n.startswith("assets/")]
-            config_name = next(
-                (n for n in names if n.endswith("config.json") or n == "config.json"), None
-            )
-            manifest_name = next((n for n in names if n.endswith("model_manifest.json")), None)
+            # Keras 3 archives put these at the root. Nested decoys (e.g. assets/config.json)
+            # must never stand in for the real root config or weights member.
+            config_name = "config.json" if "config.json" in names else None
+            manifest_name = "model_manifest.json" if "model_manifest.json" in names else None
             weights_name = next(
-                (n for n in names if n.endswith(".weights.h5") or n.endswith(".h5")), None
+                (n for n in ("model.weights.h5", "model.h5") if n in names),
+                None,
             )
             config: Any = None
             keras_version = None
@@ -147,7 +153,10 @@ def inspect_path(path: str | Path, options: Mapping[str, Any] | None = None) -> 
                 gaps.append({"code": "weights_missing"})
             custom: list[dict[str, Any]] = []
             unknown_modules: list[str] = []
-            _walk_config(config, custom, unknown_modules)
+            depth_limited: list[bool] = []
+            _walk_config(config, custom, unknown_modules, 0, depth_limited)
+            if depth_limited:
+                gaps.append({"code": "config_depth_limit", "limit": MAX_CONFIG_DEPTH})
             if custom:
                 gaps.append(
                     {
