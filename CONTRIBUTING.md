@@ -147,11 +147,14 @@ shellcheck -x --severity=warning install.sh tests/run_tests.sh tests/test_cleanu
 
 `.github/workflows/ci.yml` runs the same compile/lint/format/mypy/offline steps on push,
 PRs and merge-queue entries, together with a coverage floor (`.coveragerc`, 70%), a
-self-scan of this repository, `actionlint` and `zizmor` over `.github/workflows/`, and
-the Python 3.11 compatibility matrix (3.10 is past support and two behaviours are 3.11-only). Those job names are required status checks on
-`main`: a PR that does not go green cannot merge. `dependency-review.yml` fails a PR that
-adds a dependency with a known vulnerability; Dependabot keeps the pinned actions and dev
-tools current.
+self-scan of this repository, and `actionlint` and `zizmor` over `.github/workflows/`.
+Those PR jobs (`offline`, `packaging-macos`, `workflow-lint`, `shellcheck`, `self-scan`,
+`gate / gate`) are required status checks on `main`: a PR that does not go green cannot
+merge. The Python 3.11 compatibility matrix (3.10 is past support and two behaviours are
+3.11-only) is not required and runs on push to `main` and manual dispatch, not on PRs.
+`dependency-review.yml` fails a PR that adds a dependency with a known vulnerability and
+runs when dependency manifests or workflows change (pinned action SHAs are dependencies
+too). Dependabot keeps the pinned actions and dev tools current.
 `tests/run_tests.sh --offline` also runs `tests/test_rule_fixtures.py` (every declared rule
 must fire on its trap fixture and stay silent on `control-clean`) and the bounded
 `tests/test_fuzz.py` targets (skipped with a note when hypothesis is not installed).

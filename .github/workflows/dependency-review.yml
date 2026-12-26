@@ -1,6 +1,8 @@
 # Dependency review on PRs that can change dependencies: a new or changed dependency that
 # carries a known vulnerability at/above `moderate` fails the job. Complements the nightly
 # OSV scan, which looks at the scanner's toolchain, not at what this change adds.
+# Workflow files are included because their pinned action SHAs are dependencies too
+# (github-actions ecosystem); Dependabot bumps them weekly.
 name: dependency-review
 on:
   pull_request:
@@ -11,7 +13,7 @@ on:
       - constraints.txt
       - checksums.txt
       - Dockerfile
-      - .github/workflows/dependency-review.yml
+      - .github/workflows/*.yml
 permissions:
   contents: read
 jobs:
