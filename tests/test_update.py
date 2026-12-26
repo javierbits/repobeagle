@@ -128,6 +128,26 @@ class Update(unittest.TestCase):
             self.assertEqual(self.update("v1.205.1"), 1)
         self.assertNotIn("up to date", self.output.getvalue())
 
+    def test_standalone_install_refreshes_from_upstream_installer(self):
+        (self.root / ".git").rmdir()
+        (self.root / ".repobeagle-tarball").write_text("")
+        stub = (
+            b'#!/usr/bin/env bash\nprintf "%s" "${BEAGLE_IMAGE-unset}" > "$BEAGLE_BIN/installed"\n'
+        )
+        with patch.object(cli, "_web_get", return_value=(stub, "install.sh")):
+            self.assertEqual(self.update(), 0)
+        self.assertEqual((self.root / "installed").read_text(), "unset")
+        cli._cleanup_old_images.assert_called_once_with(
+            {"ghcr.io/javierbits/repobeagle:v1.206.0"}, "v1.206.0"
+        )
+
+    def test_standalone_install_falls_back_to_local_installer(self):
+        (self.root / ".git").rmdir()
+        (self.root / ".repobeagle-tarball").write_text("")
+        with patch.object(cli, "_web_get", side_effect=OSError("offline")):
+            self.assertEqual(self.update(), 0)
+        self.assertEqual((self.root / "installed").read_text(), "unset")
+
     def test_real_installer_migrates_generated_wrapper(self):
         # Exercise the actual shell installer with local inert replacements for all network tools.
         script = self.root / "install.sh"

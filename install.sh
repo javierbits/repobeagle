@@ -1,18 +1,65 @@
 #!/usr/bin/env bash
 # repobeagle installer (idempotent). The Docker image is the hardened path; this script
 # also supports macOS (host tools via Homebrew) and the light mode (`pipx install .`).
-#   ./install.sh                 pull prebuilt image ghcr.io/javierbits/repobeagle:<VERSION> + install wrapper
+#   curl -fsSL https://github.com/javierbits/repobeagle/raw/HEAD/install.sh | bash
+#   ./install.sh                 from a checkout: pull prebuilt image ghcr.io/javierbits/repobeagle:<VERSION> + install wrapper
 #   ./install.sh --build-local   build the image locally from this folder instead of pulling
 #   ./install.sh --local-tools   also install gitleaks/semgrep/guarddog/bandit on the host (for --no-docker fallback)
 # Every Linux artifact is pinned and SHA-256 verified against checksums.txt, and the pulled
 # image's keyless signature is checked when cosign is available. On macOS the host tools
 # come from Homebrew (which verifies its own bottles); Docker Desktop is used when present.
+# Run directly from a checkout, or piped from curl: the standalone path downloads the
+# release source into $BEAGLE_HOME/src (default ~/.local/share/repobeagle/src).
 set -euo pipefail
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="$(tr -d '[:space:]' < "$HERE/VERSION" 2>/dev/null || true)"; VERSION="${VERSION:-v1.0.0}"
-IMAGE="${BEAGLE_IMAGE:-ghcr.io/javierbits/repobeagle:$VERSION}"
+BUILD_LOCAL=0; LOCAL_TOOLS=0
+for a in "$@"; do case "$a" in --build-local) BUILD_LOCAL=1;; --local-tools) LOCAL_TOOLS=1;; *) echo "unknown option $a"; exit 1;; esac; done
+say(){ printf '\033[1;36m[repobeagle]\033[0m %s\n' "$*"; }
+die(){ echo "$*" >&2; exit 1; }
 PREFIX="${BEAGLE_HOME:-$HOME/.local/share/repobeagle}"
 BIN="${BEAGLE_BIN:-$HOME/.local/bin}"
+REPO_URL="${BEAGLE_REPO:-https://github.com/javierbits/repobeagle}"
+SELF="${BASH_SOURCE[0]:-}"
+HERE=""
+if [[ -n $SELF && -f $SELF ]]; then HERE="$(cd "$(dirname "$SELF")" && pwd)"; fi
+if [[ -n $HERE && -f "$HERE/VERSION" && ! -f "$HERE/.repobeagle-tarball" ]]; then
+  : # running from a git checkout
+else
+  # Standalone install (curl | bash): fetch the release source into $PREFIX/src.
+  command -v curl >/dev/null 2>&1 || die "curl is required to download RepoBeagle"
+  command -v tar >/dev/null 2>&1 || die "tar is required to unpack RepoBeagle"
+  mkdir -p "$PREFIX"
+  if [[ -n ${BEAGLE_VERSION:-} ]]; then
+    REQ="${BEAGLE_VERSION#v}"
+  else
+    REQ="$(curl -fsSL "$REPO_URL/raw/HEAD/VERSION" 2>/dev/null | tr -d '[:space:]')" || REQ=""
+    REQ="${REQ#v}"
+  fi
+  if [[ "$REQ" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    say "downloading RepoBeagle v$REQ"
+    ARCHIVE="$REPO_URL/archive/refs/tags/v$REQ.tar.gz"
+  else
+    say "downloading RepoBeagle main"
+    ARCHIVE="$REPO_URL/archive/refs/heads/main.tar.gz"
+  fi
+  TMP="$(mktemp -d "$PREFIX/src.XXXXXX")"
+  trap 'rm -rf "$TMP"' EXIT
+  if ! curl -fsSL "$ARCHIVE" -o "$TMP/src.tar.gz" 2>/dev/null; then
+    say "release tag unavailable; downloading main"
+    curl -fsSL "$REPO_URL/archive/refs/heads/main.tar.gz" -o "$TMP/src.tar.gz"
+  fi
+  mkdir "$TMP/src"
+  tar -xzf "$TMP/src.tar.gz" -C "$TMP/src" --strip-components=1
+  [[ -f "$TMP/src/repobeagle.py" && -f "$TMP/src/VERSION" ]] || die "downloaded archive is missing the RepoBeagle runtime"
+  touch "$TMP/src/.repobeagle-tarball"
+  rm -rf "$PREFIX/src.old"
+  if [[ -e "$PREFIX/src" ]]; then mv "$PREFIX/src" "$PREFIX/src.old"; fi
+  mv "$TMP/src" "$PREFIX/src"
+  rm -rf "$PREFIX/src.old" "$TMP"
+  trap - EXIT
+  HERE="$PREFIX/src"
+fi
+VERSION="$(tr -d '[:space:]' < "$HERE/VERSION" 2>/dev/null || true)"; VERSION="${VERSION:-v1.0.0}"
+IMAGE="${BEAGLE_IMAGE:-ghcr.io/javierbits/repobeagle:$VERSION}"
 # v1.206.0 and older wrappers export the old default even while updating.
 # Only migrate a matching version pin from the wrapper for this checkout.
 if [[ "$IMAGE" =~ ^ghcr\.io/(javierbits|jvr0x)/repobeagle:v[0-9]+\.[0-9]+\.[0-9]+$ ]] &&
@@ -21,9 +68,6 @@ if [[ "$IMAGE" =~ ^ghcr\.io/(javierbits|jvr0x)/repobeagle:v[0-9]+\.[0-9]+\.[0-9]
    grep -Fqx "exec python3 \"$HERE/repobeagle.py\" \"\$@\"" "$BIN/repobeagle"; then
   IMAGE="ghcr.io/javierbits/repobeagle:$VERSION"
 fi
-BUILD_LOCAL=0; LOCAL_TOOLS=0
-for a in "$@"; do case "$a" in --build-local) BUILD_LOCAL=1;; --local-tools) LOCAL_TOOLS=1;; *) echo "unknown option $a"; exit 1;; esac; done
-say(){ printf '\033[1;36m[repobeagle]\033[0m %s\n' "$*"; }
 mkdir -p "$BIN" "$PREFIX"
 OS="$(uname -s)"
 case "$OS" in
@@ -156,6 +200,7 @@ cat > "$BIN/repobeagle" <<WRAP
 #!/usr/bin/env bash
 export BEAGLE_IMAGE="\${BEAGLE_IMAGE:-$IMAGE}"
 export BEAGLE_BIN="\${BEAGLE_BIN:-$BIN}"
+export BEAGLE_HOME="\${BEAGLE_HOME:-$PREFIX}"
 export PATH="$BIN:\$PATH"
 exec python3 "$HERE/repobeagle.py" "\$@"
 WRAP
