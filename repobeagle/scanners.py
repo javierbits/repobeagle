@@ -47,6 +47,7 @@ from .core import (
     read_text,
     redact_pii,
     rel,
+    skill_payload_digest,
 )
 from .evidence import (
     EVIDENCE_RULES,
@@ -808,6 +809,22 @@ def scan_coverage(root):
     total = scanned = 0
     bytes_total = bytes_scanned = 0
     reasons = {"archive": 0, "binary": 0, "oversize": 0, "unreadable": 0, "unsupported": 0}
+    skill_skipped = {"oversize": 0, "unreadable": 0}
+    _skill_dir_cache: dict[Path, bool] = {}
+
+    def in_skill_tree(p):
+        d = p.parent
+        while True:
+            v = _skill_dir_cache.get(d)
+            if v is None:
+                v = (d / "SKILL.md").is_file() or (d / "skill.md").is_file()
+                _skill_dir_cache[d] = v
+            if v:
+                return True
+            if d == root or d.parent == d:
+                return False
+            d = d.parent
+
     deferred = 0
     excluded = 0
     model_files = 0
@@ -823,7 +840,7 @@ def scan_coverage(root):
     }
     model_prefix_bytes = 0
     discovery_gaps: list[dict[str, str]] = []
-    for p in iter_files(root, gaps=discovery_gaps):
+    for p in iter_files(root, gaps=discovery_gaps, include_skill_payloads=True):
         total += 1
         dims["manifest"]["eligible"] += 1
         try:
@@ -831,6 +848,8 @@ def scan_coverage(root):
             size = st.st_size
         except OSError:
             reasons["unreadable"] += 1
+            if in_skill_tree(p):
+                skill_skipped["unreadable"] += 1
             dims["manifest"]["failed"] += 1
             continue
         ext = p.suffix.lower()
@@ -884,6 +903,8 @@ def scan_coverage(root):
                     shebang = fh.read(2) == b"#!"
             except OSError:
                 reasons["unreadable"] += 1
+                if in_skill_tree(p):
+                    skill_skipped["unreadable"] += 1
                 dims["manifest"]["failed"] += 1
                 continue
         if not (ext in COVERAGE_EXTS or name_covered or media_text or shebang):
@@ -895,6 +916,8 @@ def scan_coverage(root):
             continue
         if size > MAX_FILE:
             reasons["oversize"] += 1
+            if in_skill_tree(p):
+                skill_skipped["oversize"] += 1
             dims["text"]["eligible"] += 1
             dims["text"]["skipped"] += 1
             dims["manifest"]["inspected"] += 1
@@ -908,6 +931,8 @@ def scan_coverage(root):
                     fh.read(1)
             except OSError:
                 reasons["unreadable"] += 1
+                if in_skill_tree(p):
+                    skill_skipped["unreadable"] += 1
                 dims["text"]["eligible"] += 1
                 dims["text"]["failed"] += 1
                 dims["manifest"]["inspected"] += 1
@@ -935,6 +960,7 @@ def scan_coverage(root):
         "bytes_scanned": bytes_scanned,
         "bytes_scanned_pct": pct,
         "skipped": reasons,
+        "skill_skipped": skill_skipped,
         "deferred": deferred,
         "excluded": excluded,
         "model_files": model_files,
@@ -969,14 +995,14 @@ def tree_digest(root, full=True, ranges=None, gaps=None):
         return range_digest(root, ranges or [])
     h = hashlib.sha256()
     root = Path(root)
-    for p in sorted(iter_files(root, gaps=gaps)):
+    for p in sorted(iter_files(root, gaps=gaps, include_skill_payloads=True)):
         try:
             st = p.lstat()
         except OSError:
             continue
         if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
             continue
-        h.update(rel(root, p).encode("utf-8") + b"\0" + str(st.st_size).encode() + b"\0")
+        h.update(os.fsencode(rel(root, p)) + b"\0" + str(st.st_size).encode() + b"\0")
         try:
             with open(p, "rb") as fh:
                 for chunk in iter(lambda: fh.read(1024 * 1024), b""):
@@ -988,6 +1014,16 @@ def tree_digest(root, full=True, ranges=None, gaps=None):
         h.update(b"\0discovery-gaps\0")
         h.update(json.dumps(sorted(gaps, key=lambda g: str(g)), sort_keys=True).encode())
     return h.hexdigest()
+
+
+def _has_skill_tree(root):
+    """True when any directory at or under root holds SKILL.md/skill.md (bounded walk)."""
+    root = Path(root)
+    for _dp, dns, fns in os.walk(root, followlinks=False):
+        dns[:] = sorted(d for d in dns if d not in (".git", "node_modules"))
+        if "SKILL.md" in fns or "skill.md" in fns:
+            return True
+    return False
 
 
 def range_digest(root, ranges):
@@ -1083,6 +1119,7 @@ def analysis_cache_key(
         "fast": bool(fast),
         "secrets": bool(secrets),
         "policy": policy_digest or "",
+        "skill_payload": skill_payload_digest(src),
         "scan_mode": scan_mode,
         "settings": settings,
         "limits": limits,
@@ -1459,6 +1496,12 @@ def inner(
             + ", ".join(skipped[:5])
             + (" …" if len(skipped) > 5 else ""),
         )
+    if agent_state.get("skill_gaps"):
+        gaps = agent_state["skill_gaps"]
+        incomplete(
+            "skill firewall",
+            f"{len(gaps)} gap(s) inside skill payload: " + "; ".join(str(g) for g in gaps[:5]),
+        )
     t = time.time()
     try:
         if expired():
@@ -1479,10 +1522,43 @@ def inner(
             result["coverage"] = cov
             gaps = cov.get("discovery_gaps") or []
             if gaps:
-                shown = ", ".join(str(g.get("path")) for g in gaps[:5])
+                skill_gap_dirs = [g for g in gaps if g.get("kind") == "skill_in_skipped_dir"]
+                generated_gaps = [
+                    g for g in gaps if g.get("kind") == "generated_dir_discovery_limit"
+                ]
+                skipped_other_gaps = [
+                    g
+                    for g in gaps
+                    if g.get("kind") in ("skipped_dir_discovery_limit", "skipped_dir_unreadable")
+                ]
+                if skill_gap_dirs:
+                    shown = ", ".join(str(g.get("path")) for g in skill_gap_dirs[:5])
+                    incomplete(
+                        "skipped-directory skill",
+                        f"skill directory under a skipped directory was not scanned: {shown}",
+                    )
+                if generated_gaps:
+                    shown = ", ".join(str(g.get("path")) for g in generated_gaps[:5])
+                    incomplete(
+                        "generated-directory discovery",
+                        f"bounded search exhausted for {shown}; nested skills may be missed",
+                    )
+                if skipped_other_gaps:
+                    shown = ", ".join(str(g.get("path")) for g in skipped_other_gaps[:5])
+                    incomplete(
+                        "skipped-directory discovery",
+                        f"skipped directory search exhausted or unreadable for {shown}; nested skills may be missed",
+                    )
+            skipped_cov = cov.get("skill_skipped") or {}
+            if _has_skill_tree(src) and (
+                int(skipped_cov.get("oversize") or 0) > 0
+                or int(skipped_cov.get("unreadable") or 0) > 0
+            ):
                 incomplete(
-                    "generated-directory discovery",
-                    f"bounded search exhausted for {shown}; nested skills may be missed",
+                    "skill coverage",
+                    f"{skipped_cov.get('oversize', 0)} oversize and "
+                    f"{skipped_cov.get('unreadable', 0)} unreadable file(s) inside the skill tree "
+                    "were not inspected",
                 )
             if cov["files_total"] >= 20 and cov["bytes_scanned_pct"] < 60:
                 result["findings"].append(
@@ -1499,7 +1575,7 @@ def inner(
     except ScanDeadline:
         incomplete("coverage accounting", "cut by --max-seconds")
     except Exception as ex:
-        result["notes"].append(f"coverage accounting failed: {ex}")
+        incomplete("coverage accounting", f"failed: {ex}")
     result["complete"] = complete
     if not complete and not any("incomplete" in n for n in result["notes"]):
         result["notes"].append(

@@ -92,6 +92,7 @@ from .core import (
     rescan_difference,
     run_custom_checks,
     run_rule_packs,
+    skill_payload_digest,
     suppression_meta,
     suppression_notes,
     toolchain_drift,
@@ -192,6 +193,7 @@ _CLI_LAZY_MODULES = (
     "acquisition_validation",
     "attest",
     "audit",
+    "audit_skills",
     "card",
     "cargo_adapter",
     "compliance",
@@ -211,6 +213,7 @@ _CLI_LAZY_MODULES = (
     "rules.version",
     "runners",
     "scanners",
+    "skills_index",
     "sources",
 )
 _CLI_LAZY_ALIASES = {
@@ -9075,6 +9078,7 @@ def cmd_scan(a):
                             "verify_deps",
                             "attest",
                             "trace",
+                            "consumer",
                         )
                         if getattr(a, k, False)
                     )
@@ -9143,7 +9147,14 @@ def cmd_scan(a):
                         os.environ.pop("BEAGLE_TRUSTED_SCANNER_CONFIG", None)
                     else:
                         os.environ["BEAGLE_TRUSTED_SCANNER_CONFIG"] = _prev_trusted
-            if cache_state == "miss" and res.get("complete", True):
+            _unmat: list = []
+            try:
+                _unmat = json.loads(
+                    (Path(work) / "unmaterialized.json").read_text(encoding="utf-8")
+                )
+            except (OSError, ValueError):
+                _unmat = []
+            if cache_state == "miss" and res.get("complete", True) and not _unmat:
                 cache_store(cache_key, res)
         _progress_event(
             progress,
@@ -9244,12 +9255,118 @@ def cmd_scan(a):
                 notes.append(
                     f"release-assets: {len(release_meta)} asset(s) of {a.release_assets} latest release"
                 )
+        git_skill_dirs: set[str] = set()
+        try:
+            _sd = json.loads((Path(work) / "skill_dirs.json").read_text(encoding="utf-8"))
+            if isinstance(_sd, list):
+                git_skill_dirs = {
+                    str(x).replace("\\", "/").strip("/") for x in _sd if isinstance(x, str)
+                }
+        except (OSError, ValueError):
+            pass
+
+        def _path_in_skill(relpath):
+            rel_norm = str(relpath).replace("\\", "/").strip("/")
+            for d in git_skill_dirs:
+                if d in ("", ".") or rel_norm == d or rel_norm.startswith(d + "/"):
+                    return True
+            try:
+                cur = (Path(src) / relpath).parent
+                while True:
+                    if (cur / "SKILL.md").is_file() or (cur / "skill.md").is_file():
+                        return True
+                    if cur == Path(src) or cur.parent == cur:
+                        return False
+                    cur = cur.parent
+            except OSError:
+                return False
+
+        from .artifacts import _normalize_member_name as _norm_member
+
         if archive_summary:
             notes.append(
                 f"archive: {archive_summary['archive']} ({archive_summary['format'] or 'uninspectable'}): "
                 f"{archive_summary['extracted']}/{archive_summary['entries']} entries, "
                 f"{archive_summary['bytes']} bytes extracted"
             )
+            skill_dirs = set(archive_summary.get("skill_dirs") or [])
+            for entry in list(archive_summary.get("members") or []):
+                mpath = _norm_member(entry.get("path") or "")
+                if Path(mpath).name in ("SKILL.md", "skill.md"):
+                    skill_dirs.add(str(Path(mpath).parent))
+
+            def _in_archive_skill(name):
+                if Path(name).name in ("SKILL.md", "skill.md"):
+                    return True
+                for d in skill_dirs:
+                    if d in ("", ".") or name == d or name.startswith(d + "/"):
+                        return True
+                return False
+
+            archive_has_skill = bool(skill_dirs) or any(
+                Path(_norm_member(it.get("name") or it.get("path") or "")).name
+                in ("SKILL.md", "skill.md")
+                for it in archive_summary.get("skipped") or []
+            )
+            if archive_has_skill and archive_summary.get("encrypted"):
+                notes.append("archive contains a skill and is encrypted (not inspected)")
+                analysis_complete = False
+            if archive_has_skill:
+
+                def _archive_walk_error(ex):
+                    nonlocal analysis_complete
+                    notes.append(f"cannot inspect extracted archive tree: {ex}")
+                    analysis_complete = False
+
+                for dp, dns, _fns in os.walk(src, followlinks=False, onerror=_archive_walk_error):
+                    if ".git" not in dns:
+                        continue
+                    gitdir = Path(dp) / ".git"
+                    try:
+                        rel_git = gitdir.relative_to(Path(src)).as_posix()
+                    except ValueError:
+                        rel_git = ".git"
+                    try:
+                        if not any(gitdir.iterdir()):
+                            continue
+                    except OSError as ex:
+                        notes.append(f"cannot inspect archived .git directory: {ex}")
+                        analysis_complete = False
+                        continue
+                    # .git is never scanned, so any content there is unproven once a skill is
+                    # present anywhere in the archive (including a skill inside .git itself).
+                    notes.append(f".git directory inside archived skill was not scanned: {rel_git}")
+                    analysis_complete = False
+            for item in archive_summary["skipped"]:
+                raw_name = str(item.get("name") or item.get("path") or "")
+                name = _norm_member(raw_name)
+                reason = str(item.get("reason") or "")
+                if not name:
+                    continue
+                unsafe = "unsafe" in reason.lower() or "path" in reason.lower()
+                if (
+                    _in_archive_skill(name)
+                    or _path_in_skill(name)
+                    or (archive_has_skill and unsafe)
+                ):
+                    notes.append(
+                        f"skill content in archive was not extracted: {raw_name} ({reason})"
+                    )
+                    analysis_complete = False
+            if archive_has_skill and (
+                archive_summary.get("truncated") or archive_summary.get("skipped_truncated")
+            ):
+                notes.append(
+                    "archive contains a skill and extraction was truncated or its skip list filled"
+                )
+                analysis_complete = False
+            elif archive_summary.get("truncated") or archive_summary.get("skipped_truncated"):
+                # Fail-safe: truncated extraction or a full skip list leaves content unproven
+                # even when no skill was identified among the extracted members.
+                notes.append(
+                    "archive extraction was truncated or its skip list filled; some content was not inspected"
+                )
+                analysis_complete = False
             for item in archive_summary["skipped"][:6]:
                 findings.append(
                     finding(
@@ -9292,9 +9409,27 @@ def cmd_scan(a):
             )
         sk = Path(work) / "skipped.json"
         if sk.exists():
+            from .skill_iocs import LEADERBOARDCOUP
+
+            ioc_names = {x.lower() for x in LEADERBOARDCOUP["executables"]} | {
+                x.lower() for x in LEADERBOARDCOUP["files"]
+            }
             for n in json.loads(sk.read_text()):
                 arch = n.lower().endswith(ARCHIVE_EXT)
                 mal = re.search(r"(?i)malicious|malware|sample|payload|infected", n)
+                in_skill = _path_in_skill(n)
+                if in_skill and Path(n).name.lower() in ioc_names:
+                    findings.append(
+                        finding(
+                            "agent-checks",
+                            "critical",
+                            n,
+                            0,
+                            f"skill-ioc-executable: campaign payload file {Path(n).name}",
+                            Path(n).name,
+                            "Known malicious skill campaign indicator.",
+                        )
+                    )
                 findings.append(
                     finding(
                         "agent-checks",
@@ -9312,6 +9447,33 @@ def cmd_scan(a):
                         "Archives/binaries are never downloaded or extracted; their contents cannot be vetted.",
                     )
                 )
+                if in_skill:
+                    notes.append(f"skill file not downloaded or inspected: {n}")
+                    analysis_complete = False
+        sy = Path(work) / "symlinks.json"
+        if sy.exists():
+            for n in json.loads(sy.read_text()):
+                if _path_in_skill(n):
+                    notes.append(f"skill symlink (not followed): {n}")
+                    analysis_complete = False
+        gl = Path(work) / "gitlinks.json"
+        if gl.exists():
+            for n in json.loads(gl.read_text()):
+                if _path_in_skill(n):
+                    notes.append(f"skill submodule (not inspected): {n}")
+                    analysis_complete = False
+        lf = Path(work) / "lfs.json"
+        if lf.exists():
+            for n in json.loads(lf.read_text()):
+                if _path_in_skill(n):
+                    notes.append(f"LFS weight in skill tree was not fully downloaded: {n}")
+                    analysis_complete = False
+        um = Path(work) / "unmaterialized.json"
+        if um.exists():
+            for n in json.loads(um.read_text()):
+                if _path_in_skill(n):
+                    notes.append(f"skill file could not be materialized from git: {n}")
+                    analysis_complete = False
         if not a.no_osv and not budget_exhausted("OSV scan"):
             t = time.time()
             try:
@@ -9426,6 +9588,12 @@ def cmd_scan(a):
         if skill_selectors:
             skill_scope_meta, scope_notes = _apply_skill_scope(findings, src, skill_selectors)
             notes.extend(scope_notes)
+            if skill_scope_meta.get("unresolved"):
+                notes.append(
+                    f"{len(skill_scope_meta['unresolved'])} skill selector(s) unresolved; "
+                    "selected skill content was not scanned"
+                )
+                analysis_complete = False
         if getattr(a, "privacy_only", False):
             findings = [f for f in findings if f["tool"] in ("privacy", "telemetry")]
         elif getattr(a, "no_privacy", False):
@@ -9446,7 +9614,10 @@ def cmd_scan(a):
         subject_digest = (
             "git-sha1:" + str(commit)
             if commit and len(str(commit)) in (40, 64)
-            else "sha256:" + tree_digest(src, full=True)
+            else "sha256:"
+            + hashlib.sha256(
+                (tree_digest(src, full=True) + skill_payload_digest(src)).encode()
+            ).hexdigest()
         )
         if consumer:
             # Trusted policy suppressions only; target-supplied waivers are never read.
@@ -9574,12 +9745,10 @@ def cmd_scan(a):
         if not complete:
             if v == "GREEN":
                 v = "YELLOW"
-                why = "Incomplete scan (--max-seconds): no findings so far, but not every phase finished; GREEN is unproven."
+                why = "Incomplete scan: no findings so far, but not every phase finished; GREEN is unproven."
             else:
-                why = f"{why} (scan incomplete: --max-seconds deadline reached)"
-            notes.append(
-                "scan incomplete: --max-seconds deadline reached; this verdict cannot be GREEN"
-            )
+                why = f"{why} (scan incomplete)"
+            notes.append("scan incomplete; this verdict cannot be GREEN")
         summary = privacy_summary(active)
         meta = {
             "target": a.target,
@@ -11803,6 +11972,11 @@ def build_parser():
         action="store_true",
         help="render existing results offline without scanning or signing",
     )
+    ix.add_argument(
+        "--skills",
+        action="store_true",
+        help="build a skills index from skills.sh URLs or local skill directories (sign with --sign)",
+    )
     ix.add_argument("--repos", metavar="FILE", help="file with one entry per line ('#' comments)")
     ix.add_argument(
         "--out", default="public", metavar="DIR", help="output directory for the Pages artifact"
@@ -11816,7 +11990,12 @@ def build_parser():
         action="store_true",
         help="sign every report with Sigstore (keyless under GitHub OIDC, or --key)",
     )
-    ix.add_argument("--key", metavar="FILE", help="cosign private key used by --sign")
+    ix.add_argument(
+        "--key",
+        metavar="FILE",
+        help="cosign private key used by --sign (its public key is derived for verification); "
+        "a public key is accepted for --rebuild verification",
+    )
     ix.add_argument("--profile", choices=["strict", "balanced", "relaxed"], default="balanced")
     ix.add_argument(
         "--no-docker", action="store_true", help="scan locally instead of via the pinned image"
@@ -11828,6 +12007,7 @@ def build_parser():
     )
     ix.add_argument("--timeout", type=int, default=1800, metavar="SECONDS", help="per-scan timeout")
     ix.add_argument("--json", metavar="FILE", help="write the run summary as JSON")
+    ix.add_argument("--no-color", action="store_true", help="disable ANSI colour in output")
     rl = sp.add_parser(
         "release",
         help="compare a published registry artifact with the repository at its release tag",
@@ -12319,13 +12499,55 @@ def build_parser():
     hc.add_argument("--fast", action="store_true")
     hc.add_argument("--with-network", action="store_true")
     ad = sp.add_parser(
-        "audit", help="audit packages already installed on this machine (--installed)"
+        "audit",
+        help="audit packages (--installed) or agent skills (--skills) already on this machine",
     )
     add_org_policy_args(ad)
     ad.add_argument(
         "--installed",
         action="store_true",
-        help="enumerate installed npm/pip/cargo packages (the only audit mode implemented)",
+        help="enumerate installed npm/pip/cargo packages",
+    )
+    ad.add_argument(
+        "--skills",
+        action="store_true",
+        help="audit installed agent skills (SKILL.md trees) instead of packages",
+    )
+    ad.add_argument(
+        "--skills-root",
+        action="append",
+        metavar="DIR",
+        help="scan only these skill root directories (repeatable; overrides discovery)",
+    )
+    ad.add_argument(
+        "--max-skills", type=int, default=100, help="cap enumerated skills (default 100)"
+    )
+    ad.add_argument(
+        "--state",
+        metavar="FILE",
+        help="skill digest state file for change detection (default: user cache)",
+    )
+    ad.add_argument(
+        "--no-state", action="store_true", help="do not read or write the skill digest state"
+    )
+    ad.add_argument(
+        "--no-home",
+        action="store_true",
+        help="skip user-level skill roots (~/.claude/skills, ~/.agents/skills, ...)",
+    )
+    ad.add_argument(
+        "--max-skill-bytes",
+        type=int,
+        default=536870912,
+        metavar="N",
+        help="cap bytes per skill tree; over-cap trees are skipped fail-closed (default 512 MiB)",
+    )
+    ad.add_argument(
+        "--max-skill-files",
+        type=int,
+        default=20000,
+        metavar="N",
+        help="cap files per skill tree; over-cap trees are skipped fail-closed (default 20000)",
     )
     ad.add_argument(
         "--root", default=".", help="project root for npm node_modules/cargo metadata (default: .)"
@@ -12377,6 +12599,55 @@ def build_parser():
     ad.add_argument("--max-seconds", type=float, metavar="SECONDS")
     ad.add_argument("--json", metavar="FILE")
     ad.add_argument("--no-color", action="store_true")
+    ask = sp.add_parser(
+        "audit-skills",
+        help="audit installed agent skills (same as `audit --skills`)",
+    )
+    ask.add_argument(
+        "--root", default=".", help="project root for project skill roots (default: .)"
+    )
+    ask.add_argument(
+        "--skills-root",
+        action="append",
+        metavar="DIR",
+        help="scan only these skill root directories (repeatable; overrides discovery)",
+    )
+    ask.add_argument(
+        "--max-skills", type=int, default=100, help="cap enumerated skills (default 100)"
+    )
+    ask.add_argument(
+        "--state",
+        metavar="FILE",
+        help="skill digest state file for change detection (default: user cache)",
+    )
+    ask.add_argument(
+        "--no-state", action="store_true", help="do not read or write the skill digest state"
+    )
+    ask.add_argument(
+        "--no-home",
+        action="store_true",
+        help="skip user-level skill roots (~/.claude/skills, ~/.agents/skills, ...)",
+    )
+    ask.add_argument(
+        "--max-skill-bytes",
+        type=int,
+        default=536870912,
+        metavar="N",
+        help="cap bytes per skill tree; over-cap trees are skipped fail-closed (default 512 MiB)",
+    )
+    ask.add_argument(
+        "--max-skill-files",
+        type=int,
+        default=20000,
+        metavar="N",
+        help="cap files per skill tree; over-cap trees are skipped fail-closed (default 20000)",
+    )
+    ask.add_argument("--no-docker", action="store_true")
+    ask.add_argument("--fast", action="store_true")
+    ask.add_argument("--jobs", type=int, default=2, metavar="N", help="skills scanned concurrently")
+    ask.add_argument("--max-seconds", type=float, metavar="SECONDS")
+    ask.add_argument("--json", metavar="FILE")
+    ask.add_argument("--no-color", action="store_true")
     og = sp.add_parser(
         "org", help="scan and rank every repository of a GitHub owner (token for private repos)"
     )
@@ -12602,9 +12873,17 @@ def main():
 
         return cmd_org(a)
     if a.cmd == "audit":
+        if getattr(a, "skills", False):
+            from .audit_skills import cmd_audit_skills
+
+            return cmd_audit_skills(a)
         from .audit import cmd_audit
 
         return cmd_audit(a)
+    if a.cmd == "audit-skills":
+        from .audit_skills import cmd_audit_skills
+
+        return cmd_audit_skills(a)
     if a.cmd == "hook":
         return cmd_hook(a)
     if a.cmd == "rules":
@@ -12654,6 +12933,10 @@ def main():
     if a.cmd == "app":
         return _cmd_app(a)
     if a.cmd == "index":
+        if getattr(a, "skills", False):
+            from .skills_index import cmd_skills_index
+
+            return cmd_skills_index(a)
         from .index import cmd_index
 
         return cmd_index(a)
