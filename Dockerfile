@@ -7,7 +7,7 @@
 # Two stages: pygit2 and yara-python publish no wheels yet for every Python release,
 # so the build stage carries the compilers and only the resulting wheels reach the
 # final image.
-FROM python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58 AS build
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS build
 RUN apt-get update && apt-get install -y --no-install-recommends \
       gcc g++ make pkg-config libgit2-dev libssl-dev \
  && rm -rf /var/lib/apt/lists/*
@@ -19,7 +19,7 @@ RUN pip wheel --no-cache-dir --require-hashes --wheel-dir /wheels -r /opt/repobe
 # published artifacts hashed in the lock; the hashes were verified when building them.
 RUN grep -E '^[^#[:space:]]' /opt/repobeagle/requirements.lock | sed 's/[[:space:]]*\\$//' > /reqs.txt
 
-FROM python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 ARG GITLEAKS_VERSION=8.30.1
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates git strace nodejs libgit2-1.9 \
  && rm -rf /var/lib/apt/lists/*
