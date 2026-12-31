@@ -9,8 +9,10 @@ import subprocess
 import sys
 import tempfile
 import time
+from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SCANNER = ROOT / "repobeagle.py"
@@ -63,6 +65,33 @@ def build(out, *entries, summary=None, extra=()):
 
 def result_files(out):
     return sorted((Path(out) / "results").glob("*/*@*.json"))
+
+
+def local_links(page):
+    """Resolved targets of the page's relative links. External links are skipped, never requested."""
+    hrefs = []
+    parser = HTMLParser()
+    parser.handle_starttag = lambda _tag, attrs: hrefs.extend(
+        value for key, value in attrs if key in ("href", "src") and value
+    )
+    parser.feed(Path(page).read_text(encoding="utf-8"))
+    parts = [urlsplit(href) for href in hrefs]
+    return {
+        (Path(page).parent / unquote(part.path)).resolve()
+        for part in parts
+        if part.path and not part.scheme and not part.netloc
+    }
+
+
+def broken_links(root):
+    """Local links on any generated page that leave the output root or have no file."""
+    root = Path(root).resolve()
+    return sorted(
+        f"{page.relative_to(root)} -> {target}"
+        for page in root.rglob("*.html")
+        for target in local_links(page)
+        if not target.is_relative_to(root) or not target.is_file()
+    )
 
 
 def workflow_step_run(workflow, name):
@@ -416,6 +445,32 @@ with tempfile.TemporaryDirectory() as td:
         and all(s[:12] in page3 for s in clean_shas)
         and len(clean_shas) == 2,
         page3[-500:],
+    )
+
+    # Follow the generated links offline, across both revisions of the changed repository.
+    clean_reports = {p.resolve() for p in result_files(out1) if "clean@" in p.name}
+    clean_page = out1 / "repo" / "local" / "clean.html"
+    links = local_links(clean_page)
+    check(
+        "a repository page links the report of both revisions and the index",
+        len(clean_reports) == 2
+        and clean_reports <= links
+        and (out1 / "index.html").resolve() in links
+        and clean_page.resolve() in local_links(out1 / "index.html"),
+        str(sorted(map(str, links))),
+    )
+    broken = broken_links(out1)
+    check("every local link stays in the output and has a file", not broken, str(broken))
+    historical = next(
+        out1 / r["report"] for r in revisions if not r["latest"] and "clean@" in r["report"]
+    )
+    moved = historical.rename(tdp / "missing-report.json")
+    broken = broken_links(out1)
+    moved.rename(historical)
+    check(
+        "a missing historical report is caught as a broken link",
+        any(b.startswith("repo/local/clean.html") and historical.name in b for b in broken),
+        str(broken),
     )
 
     # A result produced by an older ruleset/tool is not reusable: the same SHA is rescanned.
