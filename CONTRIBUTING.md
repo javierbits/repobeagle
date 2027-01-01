@@ -190,6 +190,7 @@ Coverage spans the scanner subprocesses the suite spawns (`tests/sitecustomize.p
 `coverage report` after `tests/run_tests.sh --offline` prints the per-module split.
 Run `tests/run_tests.sh --offline --jobs 2` locally to mirror a shard, or `--shard K/4` to
 select a shard.
+Add every new `tests/test_*.py` to `tests/test_manifest.txt`; the suite fails when one is missing.
 
 ## Commit messages: Conventional Commits are required
 

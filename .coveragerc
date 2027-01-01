@@ -1,6 +1,6 @@
 # Coverage is collected across subprocesses: the suite drives the scanner through
 # `python3 repobeagle.py ...`, so tests/sitecustomize.py starts coverage in every child
-# when COVERAGE_PROCESS_START points here (see the coverage step in ci.yml).
+# when COVERAGE_PROCESS_START points here (see .github/workflows/coverage.yml).
 [run]
 source = repobeagle
 parallel = true

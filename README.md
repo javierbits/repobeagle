@@ -340,7 +340,7 @@ Lifecycle: an entry with `@date` stops suppressing after that date. The finding 
 ```bash
 repobeagle policy                          # list waivers, status, digest and signature state
 repobeagle policy --sign                   # keyless cosign sign-blob under GitHub OIDC
-repobeagle policy --sign --key cosign.key  # local key; writes .repobeagle-policy.sigstore.json
+repobeagle policy --sign --key cosign.key  # local key, no Rekor entry; writes .repobeagle-policy.sigstore.json
 repobeagle policy --verify --key cosign.pub
 ```
 

@@ -4,12 +4,15 @@ import json
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import repobeagle as rb
+from repobeagle import cli
 
 FLAGS = ["--no-docker", "--no-osv", "--no-trust", "--no-color", "--no-cache"]
 TARGETS = ["tests/fixtures/trap-privacy", "tests/fixtures/trap-gha", "tests/fixtures/trap-supply"]
@@ -49,7 +52,7 @@ def run(args, cwd=ROOT):
     )
 
 
-def test_batch_matches_sequential_and_parallelises():
+def test_batch_matches_sequential():
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         listing = td / "targets.txt"
@@ -82,13 +85,11 @@ def test_batch_matches_sequential_and_parallelises():
             assert strip_seconds(json.loads(per.read_text())) == strip_seconds(
                 json.loads(seq_out.read_text())
             ), f"batch report for {target} differs from a sequential scan (minus timings)"
-        ratio = batch_wall / seq_wall
+        # Informational only: cold bytecode and runner load dominate sub-second scans. Concurrency is
+        # proven by test_batch_targets_overlap.
         print(
-            f"PASS batch == sequential reports minus seconds; wall {batch_wall:.2f}s vs {seq_wall:.2f}s ({ratio:.0%})"
+            f"PASS batch == sequential reports minus seconds; wall {batch_wall:.2f}s vs {seq_wall:.2f}s"
         )
-        # process startup dominates sub-second scans on loaded CI runners; the deterministic concurrency proof
-        # is the sleeping-scanner test below. Here: a batch must not be slower than sequential.
-        assert ratio < 1.1, f"batch was slower than sequential ({ratio:.0%})"
         # a target that cannot be scanned becomes unknown, the batch continues and the exit code is 1
         listing.write_text(f"{TARGETS[0]}\ntests/fixtures/gate/does-not-exist\n", encoding="utf-8")
         r = run(["batch", str(listing), "--jobs", "2", "--json", str(td / "mixed"), *FLAGS])
@@ -98,6 +99,28 @@ def test_batch_matches_sequential_and_parallelises():
         unknown = [e for e in mixed["entries"] if e["verdict"] == "unknown"]
         assert unknown and unknown[0]["error"], unknown
     print("PASS batch unknown target does not abort the run")
+
+
+def test_batch_targets_overlap():
+    """Two target scans must be in flight at once: each blocks until the other has started."""
+    barrier = threading.Barrier(2)
+    met = []
+
+    def fake_scan(argv, **_kwargs):
+        barrier.wait(timeout=30)
+        met.append(argv)
+        return subprocess.CompletedProcess(argv, 1, "", "")
+
+    with tempfile.TemporaryDirectory() as td:
+        listing = Path(td, "targets.txt")
+        listing.write_text("\n".join(TARGETS[:2]) + "\n", encoding="utf-8")
+        args = cli.build_parser().parse_args(
+            ["batch", str(listing), "--jobs", "2", "--json", str(Path(td, "out")), *FLAGS]
+        )
+        with mock.patch.object(cli.subprocess, "run", fake_scan):
+            cli.cmd_batch(args)
+    assert len(met) == 2, f"batch targets did not run concurrently ({len(met)} overlapped)"
+    print("PASS batch scans targets concurrently")
 
 
 def test_scanner_concurrency_deterministic():
@@ -153,7 +176,8 @@ def test_batch_input_errors():
 
 
 if __name__ == "__main__":
-    test_batch_matches_sequential_and_parallelises()
+    test_batch_matches_sequential()
+    test_batch_targets_overlap()
     test_scanner_concurrency_deterministic()
     test_batch_input_errors()
     print("batch tests passed")

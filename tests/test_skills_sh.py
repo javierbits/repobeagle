@@ -931,6 +931,7 @@ def test_run_skills_cli():
             call = parse_skills_cli(argv)
             assert call is not None and call.action == "install", (argv, call)
             assert call.source is not None and call.source.kind == "local", (argv, call)
+            assert call.source.target == str(skill.resolve()), (argv, call)
 
         proc = run_cli(
             "run",

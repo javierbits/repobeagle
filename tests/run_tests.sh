@@ -42,10 +42,15 @@ check(){ # target expected-verdicts(regex) [extra args]; RULES="a b" = rule name
 run_python_tests(){
   local -a tests=() selected=()
   local t i k n
-  while IFS= read -r t; do
+  while IFS= read -r t || [[ -n "$t" ]]; do
     [[ -z "$t" || "$t" == \#* ]] && continue
     tests+=("$t")
   done < tests/test_manifest.txt
+  # Fail closed: a missing manifest, or a test file absent from it, must not pass unrun.
+  if ! diff <(printf '%s\n' tests/test_*.py | LC_ALL=C sort) \
+            <(printf '%s\n' "${tests[@]}" | LC_ALL=C sort); then
+    echo "FAIL tests/test_manifest.txt must list every tests/test_*.py exactly once"; fail=1
+  fi
   if [[ -n "$SHARD" ]]; then
     k=${SHARD%/*}; n=${SHARD#*/}
     for ((i=0; i<${#tests[@]}; i++)); do

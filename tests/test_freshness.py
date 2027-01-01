@@ -9,10 +9,12 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import repobeagle as rb
+from repobeagle import fetch
 
 fail = 0
 
@@ -40,6 +42,24 @@ for bad in ("3x", "", "d", "-1d", "1.5d"):
     else:
         ok = False
     check(f"invalid duration rejected: {bad!r}", ok)
+
+# Only a local key skips the transparency log; a keyless signature must always be logged.
+for key, skips_log in (("cosign.key", True), (None, False)):
+    with (
+        mock.patch.object(fetch, "_ensure_cosign", return_value="cosign"),
+        mock.patch.object(
+            fetch.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", "")
+        ) as signer,
+    ):
+        fetch.cosign_sign_blob("report.json", "report.sigstore.json", key)
+    argv = signer.call_args.args[0]
+    check(
+        f"{'key-based' if key else 'keyless'} signing transparency-log flags",
+        all(
+            (f in argv) is skips_log for f in ("--use-signing-config=false", "--tlog-upload=false")
+        ),
+        argv,
+    )
 
 now = 1_800_000_000
 old = {"scanned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 40 * 86400))}

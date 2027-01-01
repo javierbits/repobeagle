@@ -478,16 +478,6 @@ with tempfile.TemporaryDirectory() as td:
             gen.returncode == 0 and (keys / "cosign.key").is_file(),
             gen.stderr[-300:],
         )
-        # Ephemeral test signatures never need a public transparency log.
-        os.environ["TEST_COSIGN"] = shutil.which("cosign")
-        wrapper = keys / "cosign"
-        wrapper.write_text(
-            '#!/bin/sh\nif [ "$1" = sign-blob ]; then\n'
-            '  set -- "$@" --use-signing-config=false --tlog-upload=false\nfi\n'
-            'exec "$TEST_COSIGN" "$@"\n'
-        )
-        wrapper.chmod(0o700)
-        os.environ["PATH"] = str(keys) + os.pathsep + os.environ["PATH"]
         out4 = tdp / "public4"
         r6, doc6 = build(
             out4, clean, "--sign", "--key", keys / "cosign.key", summary=tdp / "summary6.json"

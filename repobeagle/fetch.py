@@ -1304,7 +1304,11 @@ def rescan_image(meta):
 
 
 def cosign_sign_blob(report_path, bundle_path, key=None, timeout=180):
-    """Sign exactly the report file's bytes -> Sigstore bundle. (ok, detail); installs cosign on first use."""
+    """Sign exactly the report file's bytes -> Sigstore bundle. (ok, detail); installs cosign on first use.
+
+    A local `key` signs without a transparency-log entry (verification skips that check); keyless
+    signatures are always logged.
+    """
     cosign = _ensure_cosign()
     if not cosign:
         return False, "cosign unavailable (install cosign or run ./install.sh)"
