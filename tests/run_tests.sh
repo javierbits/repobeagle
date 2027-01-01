@@ -22,6 +22,9 @@ if [[ -n "$SHARD" ]]; then
   if (( shard_k > shard_n )); then echo "--shard K/N needs K <= N" >&2; exit 2; fi
 fi
 SHARD_IS_FIRST=1
+# Shard 1 also runs the serial fixture checks below: about 16s of wall time, during which
+# both CI jobs (--jobs 2) are unavailable, hence 32s of test weight.
+FIRST_SHARD_LOAD=32
 if [[ -n "$SHARD" && "${SHARD%/*}" != "1" ]]; then SHARD_IS_FIRST=0; fi
 export BEAGLE_NO_UPDATE_CHECK=1   # offline suite: no GitHub release API calls
 L="--no-osv --no-trust"
@@ -53,7 +56,8 @@ run_python_tests(){
   fi
   if [[ -n "$SHARD" ]]; then
     if ! shard_out=$(python3 tools/shard_tests.py --manifest tests/test_manifest.txt \
-        --weights tests/shard_weights.txt --shard "$SHARD"); then
+        --weights tests/shard_weights.txt --first-shard-load "$FIRST_SHARD_LOAD" \
+        --shard "$SHARD"); then
       echo "FAIL could not select shard $SHARD"; fail=1; return
     fi
     while IFS= read -r t; do

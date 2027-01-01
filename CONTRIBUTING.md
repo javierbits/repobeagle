@@ -193,7 +193,9 @@ select a shard.
 Add every new `tests/test_*.py` to `tests/test_manifest.txt`; the suite fails when one is missing.
 Shards are assigned by `tools/shard_tests.py` using the measured durations in
 `tests/shard_weights.txt` (longest-processing-time balance); refresh those weights when
-heavy tests change materially.
+heavy tests change materially. Shard 1 also runs the serial fixture checks, accounted for by
+`FIRST_SHARD_LOAD` in `tests/run_tests.sh`.
+When you rename or delete a test, update its weight entry too; the suite rejects stale entries.
 
 ## Commit messages: Conventional Commits are required
 
