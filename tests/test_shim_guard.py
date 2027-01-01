@@ -100,6 +100,34 @@ def check_argv(tool, *args, real="/bin/true", pid="1", tty=False, strict=False, 
     return argv
 
 
+def allow_clone(args, timeout):
+    write_json_arg(args, report_decision("ALLOW", digest="9" * 64))
+    return subprocess.CompletedProcess(args, 0, "", "")
+
+
+def run_loop_guard(seen, *, real="/usr/bin/git", key="/usr/bin/git#111:222", allow=False):
+    """Run a git clone check with a pre-seeded loop-guard environment."""
+    os.environ["BEAGLE_SHIM_SEEN"] = seen
+    try:
+        if allow:
+            with (
+                patch.object(G, "_resolve_git", lambda origin, ref=None: COMMIT),
+                patch.object(G, "_run_repobeagle", allow_clone),
+            ):
+                return capture(
+                    lambda: G.shim_main(
+                        check_argv("git", "clone", "https://x/y.git", real=real, pid="77", key=key)
+                    )
+                )
+        return capture(
+            lambda: G.shim_main(
+                check_argv("git", "clone", "https://x/y.git", real=real, pid="77", key=key)
+            )
+        )
+    finally:
+        os.environ.pop("BEAGLE_SHIM_SEEN", None)
+
+
 with tempfile.TemporaryDirectory() as raw:
     td = Path(raw)
 
@@ -258,142 +286,38 @@ with tempfile.TemporaryDirectory() as raw:
     # --- loop guard: BEAGLE_SHIM_SEEN keys on real path + cwd + argv hash --------
     with State(td / "s3") as st:
         key = "/usr/bin/git#111:222"
-        os.environ["BEAGLE_SHIM_SEEN"] = key + ";"
-        try:
-            rc, out, err = capture(
-                lambda: G.shim_main(
-                    check_argv(
-                        "git",
-                        "clone",
-                        "https://x/y.git",
-                        real="/usr/bin/git",
-                        pid="77",
-                        key=key,
-                    )
-                )
-            )
-        finally:
-            os.environ.pop("BEAGLE_SHIM_SEEN", None)
+        rc, out, err = run_loop_guard(key + ";")
         check(
             "loop guard emits skip for a seen real+cwd+argv key",
             rc == 0 and out.strip() == "skip\t/usr/bin/git",
             repr((rc, out, err)),
         )
-        os.environ["BEAGLE_SHIM_SEEN"] = "/usr/bin/other-git#111:222;"
-        try:
-            with (
-                patch.object(G, "_resolve_git", lambda origin, ref=None: COMMIT),
-                patch.object(
-                    G,
-                    "_run_repobeagle",
-                    lambda args, timeout: (
-                        write_json_arg(args, report_decision("ALLOW", digest="9" * 64)),
-                        subprocess.CompletedProcess(args, 0, "", ""),
-                    )[1],
-                ),
-            ):
-                rc, out, err = capture(
-                    lambda: G.shim_main(
-                        check_argv(
-                            "git",
-                            "clone",
-                            "https://x/y.git",
-                            real="/usr/bin/git",
-                            pid="77",
-                            key=key,
-                        )
-                    )
-                )
-        finally:
-            os.environ.pop("BEAGLE_SHIM_SEEN", None)
+        rc, out, err = run_loop_guard("/usr/bin/other-git#111:222;", allow=True)
         check(
             "loop guard does not skip a different real path",
             out.strip().startswith("verify\t"),
             repr((rc, out, err)),
         )
         # Same real path and cwd with different arguments is not skipped.
-        os.environ["BEAGLE_SHIM_SEEN"] = "/usr/bin/git#111:999;"
-        try:
-            with (
-                patch.object(G, "_resolve_git", lambda origin, ref=None: COMMIT),
-                patch.object(
-                    G,
-                    "_run_repobeagle",
-                    lambda args, timeout: (
-                        write_json_arg(args, report_decision("ALLOW", digest="9" * 64)),
-                        subprocess.CompletedProcess(args, 0, "", ""),
-                    )[1],
-                ),
-            ):
-                rc, out, err = capture(
-                    lambda: G.shim_main(
-                        check_argv(
-                            "git",
-                            "clone",
-                            "https://x/y.git",
-                            real="/usr/bin/git",
-                            pid="77",
-                            key=key,
-                        )
-                    )
-                )
-        finally:
-            os.environ.pop("BEAGLE_SHIM_SEEN", None)
+        rc, out, err = run_loop_guard("/usr/bin/git#111:999;", allow=True)
         check(
             "loop guard allows the same real path with different arguments",
             out.strip().startswith("verify\t"),
             repr((rc, out, err)),
         )
         # Same args in a different working directory are not skipped.
-        os.environ["BEAGLE_SHIM_SEEN"] = "/usr/bin/git#111:222;"
-        try:
-            with (
-                patch.object(G, "_resolve_git", lambda origin, ref=None: COMMIT),
-                patch.object(
-                    G,
-                    "_run_repobeagle",
-                    lambda args, timeout: (
-                        write_json_arg(args, report_decision("ALLOW", digest="9" * 64)),
-                        subprocess.CompletedProcess(args, 0, "", ""),
-                    )[1],
-                ),
-            ):
-                rc, out, err = capture(
-                    lambda: G.shim_main(
-                        check_argv(
-                            "git",
-                            "clone",
-                            "https://x/y.git",
-                            real="/usr/bin/git",
-                            pid="77",
-                            key="/usr/bin/git#333:222",
-                        )
-                    )
-                )
-        finally:
-            os.environ.pop("BEAGLE_SHIM_SEEN", None)
+        rc, out, err = run_loop_guard(
+            "/usr/bin/git#111:222;", key="/usr/bin/git#333:222", allow=True
+        )
         check(
             "loop guard allows the same real+args in a different directory",
             out.strip().startswith("verify\t"),
             repr((rc, out, err)),
         )
         # Re-entry cap: 32 entries for the same real+cwd triggers a skip.
-        os.environ["BEAGLE_SHIM_SEEN"] = "".join(f"/usr/bin/git#111:{i};" for i in range(32))
-        try:
-            rc, out, err = capture(
-                lambda: G.shim_main(
-                    check_argv(
-                        "git",
-                        "clone",
-                        "https://x/y.git",
-                        real="/usr/bin/git",
-                        pid="77",
-                        key="/usr/bin/git#111:999",
-                    )
-                )
-            )
-        finally:
-            os.environ.pop("BEAGLE_SHIM_SEEN", None)
+        rc, out, err = run_loop_guard(
+            "".join(f"/usr/bin/git#111:{i};" for i in range(32)), key="/usr/bin/git#111:999"
+        )
         check(
             "loop guard caps re-entries for one real+cwd",
             rc == 0 and out.strip() == "skip\t/usr/bin/git",

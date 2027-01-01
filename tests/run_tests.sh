@@ -41,7 +41,7 @@ check(){ # target expected-verdicts(regex) [extra args]; RULES="a b" = rule name
 }
 run_python_tests(){
   local -a tests=() selected=()
-  local t i k n
+  local t shard_out
   while IFS= read -r t || [[ -n "$t" ]]; do
     [[ -z "$t" || "$t" == \#* ]] && continue
     tests+=("$t")
@@ -52,10 +52,13 @@ run_python_tests(){
     echo "FAIL tests/test_manifest.txt must list every tests/test_*.py exactly once"; fail=1
   fi
   if [[ -n "$SHARD" ]]; then
-    k=${SHARD%/*}; n=${SHARD#*/}
-    for ((i=0; i<${#tests[@]}; i++)); do
-      if (( i % n == k - 1 )); then selected+=("${tests[$i]}"); fi
-    done
+    if ! shard_out=$(python3 tools/shard_tests.py --manifest tests/test_manifest.txt \
+        --weights tests/shard_weights.txt --shard "$SHARD"); then
+      echo "FAIL could not select shard $SHARD"; fail=1; return
+    fi
+    while IFS= read -r t; do
+      [[ -n "$t" ]] && selected+=("$t")
+    done <<< "$shard_out"
     tests=("${selected[@]}")
   fi
   if (( ${#tests[@]} == 0 )); then return 0; fi
