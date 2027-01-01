@@ -46,6 +46,10 @@ SUFFIX_LANG = {
     ".cpp": "cpp",
     ".cxx": "cpp",
     ".hpp": "cpp",
+    ".hh": "cpp",
+    ".cu": "cpp",
+    ".cuh": "cpp",
+    ".blood": "blood",
     ".java": "java",
     ".kt": "java",
     ".cs": "csharp",
@@ -251,7 +255,13 @@ def _last_word(text: str, i: int) -> str:
     return text[j:end]
 
 
-def _scan_clike(text: str, *, template: bool = False, regex_literals: bool = False) -> SourceViews:
+def _scan_clike(
+    text: str,
+    *,
+    template: bool = False,
+    regex_literals: bool = False,
+    block_comments: bool = True,
+) -> SourceViews:
     nc = list(text)
     co = list(text)
     n = len(text)
@@ -267,7 +277,7 @@ def _scan_clike(text: str, *, template: bool = False, regex_literals: bool = Fal
             _blank(co, i, end)
             i = end
             continue
-        if c == "/" and nxt == "*":
+        if block_comments and c == "/" and nxt == "*":
             end = text.find("*/", i + 2)
             if end == -1:
                 complete = False
@@ -448,6 +458,8 @@ def source_views(text: str, lang: str | None) -> SourceViews:
         return _scan_clike(text, template=True, regex_literals=True)
     if lang in ("c", "cpp", "java", "csharp", "go", "rust", "php"):
         return _scan_clike(text)
+    if lang == "blood":
+        return _scan_clike(text, block_comments=False)
     if lang in ("ruby", "perl"):
         return _scan_clike(text, template=True, regex_literals=True)
     if lang == "shell":

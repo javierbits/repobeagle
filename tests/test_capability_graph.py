@@ -523,4 +523,53 @@ with tempfile.TemporaryDirectory() as td:
         events,
     )
 
+# CUDA and Blood map to their language and interpreter without crashing.
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    tree(
+        td,
+        {
+            "kernel.cu": '#include "k.cuh"\nsystem("echo hi");\n',
+            "k.cuh": "// helper header\n",
+            "main.blood": 'popen("echo hi");\n',
+        },
+    )
+    d = cg.build_capability_graph(td).to_dict()
+    nodes = {n["id"]: n for n in d["nodes"]}
+    check(
+        "CUDA source and header are cpp artifacts",
+        nodes.get("artifact:kernel.cu", {}).get("attrs", {}).get("lang") == "cpp"
+        and nodes.get("artifact:k.cuh", {}).get("attrs", {}).get("lang") == "cpp",
+    )
+    check(
+        "Blood source is a blood artifact",
+        nodes.get("artifact:main.blood", {}).get("attrs", {}).get("lang") == "blood",
+    )
+    check(
+        "CUDA and Blood interpreter nodes exist",
+        "interpreter:c++" in nodes and "interpreter:blood" in nodes,
+    )
+    check(
+        "CUDA and Blood artifacts invoke their interpreters",
+        any(
+            e["src"] == "artifact:kernel.cu"
+            and e["dst"] == "interpreter:c++"
+            and e["type"] == "invokes"
+            for e in d["edges"]
+        )
+        and any(
+            e["src"] == "artifact:main.blood"
+            and e["dst"] == "interpreter:blood"
+            and e["type"] == "invokes"
+            for e in d["edges"]
+        ),
+    )
+    check(
+        "CUDA include is recorded as an import edge",
+        any(
+            e["src"] == "artifact:kernel.cu" and e["type"] == "imports" and "k.cuh" in e["dst"]
+            for e in d["edges"]
+        ),
+    )
+
 sys.exit(fail)

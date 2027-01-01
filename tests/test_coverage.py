@@ -236,4 +236,56 @@ with tempfile.TemporaryDirectory() as td:
         cov["files_scanned"] == 1 and cov["skipped"]["binary"] == 1,
     )
 
+# CUDA and Blood are inspected like any other source language.
+with tempfile.TemporaryDirectory() as td:
+    tree(
+        td,
+        {
+            "README.md": "# demo\n",
+            "kernels/add.cu": "__global__ void add() {}\n",
+            "kernels/add.cuh": "int add(int a);\n",
+            "src/main.blood": "int main() { return 0; }\n",
+        },
+    )
+    report, printed = scan(td)
+    cov = report["meta"]["coverage"]
+    check(
+        "CUDA and Blood files are inspected, not unsupported",
+        cov["bytes_scanned_pct"] == 100.0
+        and cov["skipped"]["unsupported"] == 0
+        and cov["unscanned_extensions"] == [],
+    )
+    check(
+        "CUDA and Blood are counted under their language names",
+        cov["languages"]["inspected"].get("CUDA") == 2
+        and cov["languages"]["inspected"].get("Blood") == 1,
+    )
+    check(
+        "printed report does not call CUDA or Blood unsupported",
+        "unsupported extension(s)" not in printed.stdout
+        and "no language rules for:" not in printed.stdout,
+    )
+
+# C and C++ sources are inspected and named.
+with tempfile.TemporaryDirectory() as td:
+    tree(
+        td,
+        {
+            "a.c": "int main(void) { return 0; }\n",
+            "b.h": "#pragma once\n",
+            "c.cpp": "int main() { return 0; }\n",
+            "d.hpp": "#pragma once\n",
+        },
+    )
+    report, _ = scan(td)
+    cov = report["meta"]["coverage"]
+    check(
+        "C and C++ files are inspected and named",
+        cov["languages"]["inspected"].get("C") == 1
+        and cov["languages"]["inspected"].get("C/C++ header") == 1
+        and cov["languages"]["inspected"].get("C++") == 2
+        and cov["languages"]["no_rules"] == {}
+        and cov["bytes_scanned_pct"] == 100.0,
+    )
+
 sys.exit(fail)

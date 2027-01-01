@@ -379,7 +379,7 @@ skipped{oversize,binary,archive,symlink}, unscanned_extensions}` plus a
 `coverage-low` finding below 60 % of source bytes.
 
 **Why.** GREEN implies "inspected", but `MAX_FILE`, `SKIP_DIRS`, symlink skipping,
-archives/binaries and unsupported languages are silent blind spots.
+archives/binaries and languages with no rules (Elixir, Zig) are silent blind spots.
 
 **Design.** Derive from `iter_files`/`read_text` outcomes and `skipped.json`; print a
 `Coverage:` line next to `Privacy profile:`.
@@ -1477,10 +1477,11 @@ clean environment exits 0 with the scanned count.
   `psf/requests@v2.32.3` → commit `0e322af…`, suite covers both paths. Remaining:
   `verify --rescan` (re-run the report's image on its commit and diff) and a `--ref` pass-through
   for `map`.
-- **R8 — done.** `meta.coverage` in every report (source bytes inspected, skipped reasons,
-  unscanned extensions), a printed `Coverage:` line, and a `coverage-low` finding below 60%
-  on repos with ≥20 files. Tests assert the accounting arithmetic and that the finding fires
-  for a tree dominated by an oversize file.
+- **R8 — done.** `meta.coverage` in every report (source bytes inspected — Lua/Luau, CSS,
+  C/C++ `.c`…`.hh`, CUDA `.cu`/`.cuh` and Blood `.blood`, while Elixir/Zig remain `no_rules`
+  — skipped reasons, unscanned extensions), a printed `Coverage:` line, and a `coverage-low`
+  finding below 60% on repos with ≥20 files. Tests assert the accounting arithmetic and that
+  the finding fires for a tree dominated by an oversize file.
 - **T7 — done.** `repobeagle web <url>` fetches a page once (http/https/file, 2 MB cap,
   optional same-origin assets), treats its own host as first-party via a synthetic CNAME in
   the temp tree, and runs the existing privacy rules through the normal scan path, so

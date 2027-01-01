@@ -118,6 +118,10 @@ LANG_BY_EXT = {
     ".cpp": "cpp",
     ".cxx": "cpp",
     ".hpp": "cpp",
+    ".hh": "cpp",
+    ".cu": "cpp",
+    ".cuh": "cpp",
+    ".blood": "blood",
     ".zig": "zig",
     ".lua": "lua",
     ".luau": "lua",
@@ -873,6 +877,7 @@ def build_capability_graph(
                 "zig": "zig",
                 "c": "cc",
                 "cpp": "c++",
+                "blood": "blood",
             }[lang]
             iid = f"interpreter:{interp}"
             graph.add_node(iid, "interpreter", interp)
