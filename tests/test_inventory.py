@@ -180,4 +180,11 @@ with tempfile.TemporaryDirectory() as td:
         inv3.items[0].full_digest is None and inv3.items[0].materialized_ranges,
     )
 
+# The scanner and the inventory keep separate extension tables; a code extension missing
+# here would be inventoried as an unknown format.
+from repobeagle.core import C_FAMILY_EXT
+
+missing = sorted(ext for ext in C_FAMILY_EXT if ext not in inv.EXT_FORMATS)
+check("every C-family, CUDA and Blood extension has an inventory format", not missing, missing)
+
 sys.exit(fail)

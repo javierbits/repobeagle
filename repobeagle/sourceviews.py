@@ -16,6 +16,7 @@ silently hiding code.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 SUFFIX_LANG = {
@@ -255,12 +256,18 @@ def _last_word(text: str, i: int) -> str:
     return text[j:end]
 
 
+# A C++ number may hold digit separators (1'000) and a raw string has no escapes; read as
+# ordinary quotes, either one would flip string state and mask the code that follows.
+_CPP_NUMBER_RE = re.compile(r"\d(?:'?\w|\.)*")
+_CPP_RAW_OPEN_RE = re.compile(r'(?:u8|[uUL])?R"([^\s()\\"]{0,16})\(')
+
+
 def _scan_clike(
     text: str,
     *,
     template: bool = False,
     regex_literals: bool = False,
-    block_comments: bool = True,
+    cpp_literals: bool = False,
 ) -> SourceViews:
     nc = list(text)
     co = list(text)
@@ -277,7 +284,7 @@ def _scan_clike(
             _blank(co, i, end)
             i = end
             continue
-        if block_comments and c == "/" and nxt == "*":
+        if c == "/" and nxt == "*":
             end = text.find("*/", i + 2)
             if end == -1:
                 complete = False
@@ -288,6 +295,20 @@ def _scan_clike(
             _blank(co, i, end)
             i = end
             continue
+        if cpp_literals and (c.isdigit() or c in "uULR"):
+            if i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_"):
+                if number := _CPP_NUMBER_RE.match(text, i):
+                    i = number.end()
+                    continue
+                if raw := _CPP_RAW_OPEN_RE.match(text, i):
+                    close = f'){raw.group(1)}"'
+                    end = text.find(close, raw.end())
+                    if end == -1:
+                        return _fallback(text, False)
+                    end += len(close)
+                    _blank(co, i, end)
+                    i = end
+                    continue
         if c in ("'", '"'):
             q = c
             j = i + 1
@@ -398,6 +419,89 @@ def _scan_clike(
     return SourceViews(text, "".join(nc), "".join(co), True)
 
 
+_BLOOD_RAW_OPEN_RE = re.compile(r'r(#*)"')
+# b"..." and c"..." take escapes but no holes: a `${` inside them is plain text.
+_BLOOD_BYTES_RE = re.compile(r'[bc]"(?:[^"\\]|\\.)*"', re.DOTALL)
+_BLOOD_EOL_RE = re.compile(r"[\r\n]|\Z")
+_BLOOD_CHAR_RE = re.compile(r"'(?:\\(?:u\{[^}\n]*\}|x\w\w|.)|[^\\'\n])'")
+_BLOOD_STRING_TOKEN_RE = re.compile(r'\\.|\$\$|\$\{|"', re.DOTALL)
+
+
+def _scan_blood(text: str) -> SourceViews:
+    """Blood: // and /// comments only; strings may span lines and hold ${code} holes."""
+    nc = list(text)
+    co = list(text)
+    n = len(text)
+    i = 0
+    quote = ""  # delimiter of the string being read, empty while reading code
+    holes: list[tuple[str, int]] = []  # enclosing string delimiter and open braces per hole
+    while i < n:
+        if quote:
+            token = _BLOOD_STRING_TOKEN_RE.search(text, i)
+            if token is None:
+                return _fallback(text, False)
+            end = token.end()
+            if token.group() == "${":
+                holes.append((quote, 0))
+                quote = ""
+            elif text.startswith(quote, token.start()):
+                end = token.start() + len(quote)
+                quote = ""
+            _blank(co, i, end)
+            i = end
+            continue
+        c = text[i]
+        if text.startswith("//", i) or (i == 0 and text.startswith("#!")):
+            eol = _BLOOD_EOL_RE.search(text, i)
+            end = eol.start() if eol else n
+            _blank(nc, i, end)
+            _blank(co, i, end)
+            i = end
+            continue
+        if c == '"':
+            quote = '"""' if text.startswith('"""', i) else '"'
+            _blank(co, i, i + len(quote))
+            i += len(quote)
+            continue
+        if c == "'":
+            char = _BLOOD_CHAR_RE.match(text, i)
+            if char is None:
+                return _fallback(text, False)
+            _blank(co, i, char.end())
+            i = char.end()
+            continue
+        if c in "bcr" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+            if c != "r" and text.startswith('"', i + 1):
+                literal = _BLOOD_BYTES_RE.match(text, i)
+                if literal is None:
+                    return _fallback(text, False)
+                _blank(co, i, literal.end())
+                i = literal.end()
+                continue
+            if raw := _BLOOD_RAW_OPEN_RE.match(text, i):
+                close = '"' + raw.group(1)
+                end = text.find(close, raw.end())
+                if end == -1:
+                    return _fallback(text, False)
+                end += len(close)
+                _blank(co, i, end)
+                i = end
+                continue
+        if holes and c in "{}":
+            outer, depth = holes.pop()
+            if c == "{":
+                holes.append((outer, depth + 1))
+            elif depth:
+                holes.append((outer, depth - 1))
+            else:
+                quote = outer
+                _blank(co, i, i + 1)
+        i += 1
+    if quote or holes:
+        return _fallback(text, False)
+    return SourceViews(text, "".join(nc), "".join(co), True)
+
+
 def _scan_shell(text: str) -> SourceViews:
     nc = list(text)
     co = list(text)
@@ -456,10 +560,12 @@ def source_views(text: str, lang: str | None) -> SourceViews:
         return _scan_python(text)
     if lang in ("javascript", "typescript"):
         return _scan_clike(text, template=True, regex_literals=True)
-    if lang in ("c", "cpp", "java", "csharp", "go", "rust", "php"):
+    if lang in ("c", "cpp"):
+        return _scan_clike(text, cpp_literals=True)
+    if lang in ("java", "csharp", "go", "rust", "php"):
         return _scan_clike(text)
     if lang == "blood":
-        return _scan_clike(text, block_comments=False)
+        return _scan_blood(text)
     if lang in ("ruby", "perl"):
         return _scan_clike(text, template=True, regex_literals=True)
     if lang == "shell":

@@ -244,7 +244,7 @@ with tempfile.TemporaryDirectory() as td:
             "README.md": "# demo\n",
             "kernels/add.cu": "__global__ void add() {}\n",
             "kernels/add.cuh": "int add(int a);\n",
-            "src/main.blood": "int main() { return 0; }\n",
+            "src/main.blood": "fn main() {}\n",
         },
     )
     report, printed = scan(td)

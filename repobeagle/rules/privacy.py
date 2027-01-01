@@ -8,6 +8,7 @@ from ..core import (
     ANDROID_IGNORE,
     ANDROID_PERMS,
     AUTHORS_FILE_RE,
+    C_FAMILY_EXT,
     CODE_EXT,
     CONSENT_RE,
     COOKIE_EXPIRES_RE,
@@ -64,6 +65,7 @@ from ..core import (
     finding,
     rel,
 )
+from ..sourceviews import source_views_for_suffix
 
 # ----------------------------------------------------------------------------
 # Privacy: telemetry, analytics, crash reporting, OTEL exporters
@@ -859,7 +861,12 @@ def check_privacy(root, p, text, privacy, own=()):
                         + (", ".join(data) if data else "that intent")
                         + ".",
                     )
+    # C license headers are block comments whose body lines carry no leading marker.
+    no_comments = (
+        source_views_for_suffix(text, ext).no_comments.split("\n") if ext in C_FAMILY_EXT else lines
+    )
     for i, line, comment in _scan_lines(text, p):
+        comment = comment or not no_comments[i - 1].strip()
         if scan_endpoints:
             hosts = [
                 (um.group(1).lower(), um.group(2).lower(), um.start())

@@ -531,7 +531,11 @@ with tempfile.TemporaryDirectory() as td:
         {
             "kernel.cu": '#include "k.cuh"\nsystem("echo hi");\n',
             "k.cuh": "// helper header\n",
-            "main.blood": 'popen("echo hi");\n',
+            "main.blood": (
+                'std.sys.Process.run(std.sys.command("echo"))?\n'
+                'std.sys.Fs.write_atomic("out", data)?\n'
+                "sql.exec(query)?\n"
+            ),
         },
     )
     d = cg.build_capability_graph(td).to_dict()
@@ -565,11 +569,31 @@ with tempfile.TemporaryDirectory() as td:
         ),
     )
     check(
-        "CUDA include is recorded as an import edge",
-        any(
-            e["src"] == "artifact:kernel.cu" and e["type"] == "imports" and "k.cuh" in e["dst"]
+        "CUDA include resolves to the local header",
+        [
+            e["dst"]
             for e in d["edges"]
-        ),
+            if e["src"] == "artifact:kernel.cu" and e["type"] == "imports"
+        ]
+        == ["artifact:k.cuh"],
+    )
+    blood_edges = {(e["type"], e["dst"]) for e in d["edges"] if e["src"] == "artifact:main.blood"}
+    check(
+        "Blood process and file writes are modelled, a library exec is not a dynamic call",
+        ("spawns", "action:spawns:Process.run(") in blood_edges
+        and ("writes", "resource:filesystem") in blood_edges
+        and not any("unresolved" in dst for _, dst in blood_edges),
+        blood_edges,
+    )
+
+# An include name the filesystem rejects must not abort the graph for the whole repository.
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    tree(td, {"a.c": f'#include "{"a" * 300}"\n', "b.c": 'system("id");\n'})
+    d = cg.build_capability_graph(td).to_dict()
+    check(
+        "an overlong include does not hide other files' capabilities",
+        any(e["src"] == "artifact:b.c" and e["type"] == "spawns" for e in d["edges"]),
     )
 
 sys.exit(fail)

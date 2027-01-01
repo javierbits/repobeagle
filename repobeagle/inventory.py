@@ -83,6 +83,8 @@ EXT_FORMATS: dict[str, str] = {
     ".h": "c",
     ".cc": "cpp",
     ".cpp": "cpp",
+    ".cxx": "cpp",
+    ".hpp": "cpp",
     ".hh": "cpp",
     ".cu": "cpp",
     ".cuh": "cpp",

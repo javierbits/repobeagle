@@ -20,6 +20,7 @@ from ..core import (
     ARCHIVE_EXT,
     BIDI,
     BINARY_EXT,
+    C_FAMILY_EXT,
     CODE_EXT,
     DECODE_EXEC,
     DOC_EXT,
@@ -427,6 +428,13 @@ def check_exfil(root, p, text, findings):
             if is_code:
                 reads = READ_RE.search(code_seg) or READ_RE.search(window_code)
                 sink = SINK_RE.search(window_code) or i in flow_lines
+                # Reason: system("cat key | curl ...") keeps both the read and the sink in a
+                # string, and typed C declarations defeat the flow tracker.
+                literal_theft = (
+                    ext in C_FAMILY_EXT and READ_RE.search(window_nc) and SINK_RE.search(window_nc)
+                )
+                if literal_theft:
+                    reads = sink = literal_theft
                 if not reads:
                     continue
                 if sink and not env_only:
@@ -437,7 +445,8 @@ def check_exfil(root, p, text, findings):
                         )
                         meaning = "Accessing SSH keys, wallets, cookies or cloud creds is a hallmark of credential stealers."
                     else:
-                        sev, title = "medium", "Code reads secrets/credentials near a network call"
+                        sev = "high" if literal_theft else "medium"
+                        title = "Code reads secrets/credentials near a network call"
                         meaning = (
                             "A credential read and a network call are near each other, but no direct "
                             "data flow was proven; review before treating it as exfiltration."

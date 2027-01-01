@@ -72,6 +72,13 @@ SPAWN_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     ),
     "c": (re.compile(r"\b(?:system|popen|execv|execl|execve|execvp|execlp)\s*\("),),
     "cpp": (re.compile(r"\b(?:system|popen|execv|execl|execve|execvp|execlp)\s*\("),),
+    # Blood runs children through std.sys; the C names are reachable through `extern service`.
+    "blood": (
+        re.compile(r"\bsys\.command\s*\("),
+        re.compile(r"\bProcess\.run(?:_status)?\s*\("),
+        re.compile(r"\bRawCommand\.new\s*\("),
+        re.compile(r"\b(?:system|popen|execv|execl|execve|execvp|execlp)\s*\("),
+    ),
     "java": (
         re.compile(r"Runtime\.getRuntime\(\)\.exec"),
         re.compile(r"\bProcessBuilder\b"),
@@ -145,6 +152,14 @@ WRITE_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
         re.compile(r"""\bfopen\s*\([^)]*['"][wa]"""),
         re.compile(r"\bofstream\b"),
     ),
+    "blood": (
+        re.compile(r"\bsys\.write_text\s*\("),
+        re.compile(
+            r"\bFs\.(?:write|remove|rename|copy_file|create_dir|make_dir|truncate|link|symlink)"
+            r"(?:_\w+)?\s*\("
+        ),
+        re.compile(r"\bAtomicFile\.create(?:_os)?\s*\("),
+    ),
     "ruby": (re.compile(r"\bFile\.write\b"),),
     "perl": (re.compile(r"\bopen\s*\([^)]*['\"]>"),),
     "php": (
@@ -181,6 +196,8 @@ DYNAMIC_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
         re.compile(r"\bloadstring\s*\("),
         re.compile(r"\bload\s*\("),
     ),
+    # Blood compiles ahead of time and has no eval; `sql.exec(` is a library call.
+    "blood": (),
 }
 _DYNAMIC_UNKNOWN = (
     re.compile(r"\beval\s*\("),
