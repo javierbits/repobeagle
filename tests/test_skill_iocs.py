@@ -464,6 +464,22 @@ def _scan_args(target, out, extra=()):
     ]
 
 
+def _scan_extra(target, extra=("--fast", "--no-index"), env=None):
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as fh:
+        out = Path(fh.name)
+    try:
+        subprocess.run(
+            _scan_args(str(target), out, list(extra)),
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            timeout=300,
+        )
+        return json.loads(out.read_text()) if out.is_file() and out.stat().st_size else {}
+    finally:
+        out.unlink(missing_ok=True)
+
+
 def test_skill_coverage_and_node_modules():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td) / "nul-skill"
@@ -981,18 +997,7 @@ def test_archive_skill_edge_cases():
     import zipfile
 
     def scan_archive(arc):
-        with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as fh:
-            out = Path(fh.name)
-        try:
-            subprocess.run(
-                _scan_args(str(arc), out, ["--fast", "--no-index"]),
-                cwd=ROOT,
-                capture_output=True,
-                timeout=300,
-            )
-            return json.loads(out.read_text()) if out.is_file() and out.stat().st_size else {}
-        finally:
-            out.unlink(missing_ok=True)
+        return _scan_extra(arc)
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -1634,19 +1639,7 @@ def test_archive_full_skiplist_and_entry_limit_hide_skill():
     import zipfile
 
     def scan_arc(arc, env=None):
-        with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as fh:
-            out = Path(fh.name)
-        try:
-            subprocess.run(
-                _scan_args(str(arc), out, ["--fast", "--no-index"]),
-                cwd=ROOT,
-                env=env,
-                capture_output=True,
-                timeout=300,
-            )
-            return json.loads(out.read_text()) if out.is_file() and out.stat().st_size else {}
-        finally:
-            out.unlink(missing_ok=True)
+        return _scan_extra(arc, env=env)
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")

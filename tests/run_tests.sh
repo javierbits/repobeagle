@@ -1,13 +1,36 @@
 #!/usr/bin/env bash
 # Regression tests. Shallow clone only; nothing is executed or extracted.
-# Usage: tests/run_tests.sh [--offline]   (offline = local fixtures only)
+# Usage: tests/run_tests.sh [--offline] [--jobs N] [--shard K/N]
+#   --offline = local fixtures only
+#   --jobs N  = run independent Python test files concurrently (default 1)
+#   --shard K/N = run only shard K of N over tests/test_manifest.txt (1-based)
 cd "$(dirname "$0")/.." || exit 1
 RG='python3 repobeagle.py'; fail=0
+OFFLINE=0; JOBS=1; SHARD=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --offline) OFFLINE=1; shift ;;
+    --jobs) JOBS=${2:?--jobs needs a value}; shift 2 ;;
+    --shard) SHARD=${2:?--shard needs K/N}; shift 2 ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+if ! [[ "$JOBS" =~ ^[1-9][0-9]*$ ]]; then echo "--jobs must be a positive integer" >&2; exit 2; fi
+if [[ -n "$SHARD" ]] && ! [[ "$SHARD" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then echo "--shard must be K/N" >&2; exit 2; fi
+if [[ -n "$SHARD" ]]; then
+  shard_k=${SHARD%/*}; shard_n=${SHARD#*/}
+  if (( shard_k > shard_n )); then echo "--shard K/N needs K <= N" >&2; exit 2; fi
+fi
+SHARD_IS_FIRST=1
+if [[ -n "$SHARD" && "${SHARD%/*}" != "1" ]]; then SHARD_IS_FIRST=0; fi
 export BEAGLE_NO_UPDATE_CHECK=1   # offline suite: no GitHub release API calls
+L="--no-osv --no-trust"
+OFFLINE_ARG=""
+if (( OFFLINE )); then L="--no-docker $L"; OFFLINE_ARG="--no-docker"; fi
 check(){ # target expected-verdicts(regex) [extra args]; RULES="a b" = rule names that must appear
   local t=$1 exp=$2; shift 2
   local j; j=$(mktemp)
-  $RG scan "$t" --no-color --json "$j" "$@" >/dev/null 2>&1
+  $RG scan "$t" --no-color --json "$j" "$@" $OFFLINE_ARG >/dev/null 2>&1
   local v; v=$(python3 -c "import json;print(json.load(open('$j'))['verdict'])" 2>/dev/null || echo ERROR)
   if [[ $v =~ ^($exp)$ ]]; then echo "PASS $v  $t"; else echo "FAIL $v (want $exp)  $t"; fail=1; fi
   if [[ -n "${RULES:-}" ]]; then
@@ -16,9 +39,40 @@ check(){ # target expected-verdicts(regex) [extra args]; RULES="a b" = rule name
   fi
   rm -f "$j"
 }
+run_python_tests(){
+  local -a tests=() selected=()
+  local t i k n
+  while IFS= read -r t; do
+    [[ -z "$t" || "$t" == \#* ]] && continue
+    tests+=("$t")
+  done < tests/test_manifest.txt
+  if [[ -n "$SHARD" ]]; then
+    k=${SHARD%/*}; n=${SHARD#*/}
+    for ((i=0; i<${#tests[@]}; i++)); do
+      if (( i % n == k - 1 )); then selected+=("${tests[$i]}"); fi
+    done
+    tests=("${selected[@]}")
+  fi
+  if (( ${#tests[@]} == 0 )); then return 0; fi
+  if (( JOBS > 1 )); then
+    printf '%s\n' "${tests[@]}" | xargs -P "$JOBS" -I{} bash -c '
+      t=$1
+      out=$(mktemp)
+      python3 "$t" >"$out" 2>&1
+      rc=$?
+      cat "$out"
+      rm -f "$out"
+      if [ "$rc" -ne 0 ]; then echo "FAIL $t"; exit 1; fi
+    ' _ {} || fail=1
+  else
+    for t in "${tests[@]}"; do
+      if ! python3 "$t"; then echo "FAIL $t"; fail=1; fi
+    done
+  fi
+}
+if (( SHARD_IS_FIRST )); then
 check tests/fixtures/trap-npm   RED
 check tests/fixtures/trap-skill RED
-L="--no-osv --no-trust"
 RULES="gha-pwn-request gha-secret-echo gha-curl-pipe-shell gha-privileged-trigger gha-write-permissions gha-unpinned-action" \
   check tests/fixtures/trap-gha "YELLOW|RED" $L
 RULES="md-comment-instruction md-details-instruction md-alt-title-instruction md-css-hidden md-padded-line" \
@@ -57,37 +111,9 @@ RULES="gguf-chat-template-command gguf-chat-template-forced-tool gguf-chat-templ
 RULES="modelfile-command modelfile-forced-tool" \
   check tests/fixtures/trap-model-modelfile-bash RED $L
 check tests/fixtures/control-model-templates GREEN $L
-python3 tests/test_supply_chain.py || fail=1
-python3 tests/test_dependency_graph.py || fail=1
-python3 tests/test_batch.py || fail=1
-python3 tests/test_cache.py || fail=1
-python3 tests/test_trend.py || fail=1
-python3 tests/test_serve.py || fail=1
-python3 tests/test_watch.py || fail=1
-python3 tests/test_app.py || fail=1
-python3 tests/test_index.py || fail=1
-python3 tests/test_index_first.py || fail=1
-python3 tests/test_snapshots.py || fail=1
-python3 tests/test_registry.py || fail=1
-python3 tests/test_scoreboard.py || fail=1
-python3 tests/test_release.py || fail=1
-python3 tests/test_evidence.py || fail=1
-python3 tests/test_freshness.py || fail=1
-python3 tests/test_explain_rule.py || fail=1
-python3 tests/test_diff_refs.py || fail=1
-python3 tests/test_config.py || fail=1
-python3 tests/test_personas.py || fail=1
-python3 tests/test_rule_packs.py || fail=1
-python3 tests/test_run.py || fail=1
-python3 tests/test_archives.py || fail=1
-python3 tests/test_modelmeta.py || fail=1
-python3 tests/test_weightpayload.py || fail=1
-python3 tests/test_gitleaks.py || fail=1
-python3 tests/test_mcp_launchers.py || fail=1
-python3 tests/test_workspace.py || fail=1
-python3 tests/test_fix_availability.py || fail=1
-python3 tests/test_trace.py || fail=1
-python3 tests/test_skill.py || fail=1   # pinned actions, dist bundle, normal README, real deps
+fi
+run_python_tests
+if (( SHARD_IS_FIRST )); then
 check tests/fixtures/ignore-suppressed GREEN $L   # .repobeagleignore suppresses the curl|sh finding
 j=$(mktemp); $RG scan tests/fixtures/ignore-suppressed --no-color --json "$j" $L >/dev/null 2>&1
 python3 -c "import json,sys;d=json.load(open('$j'));s=[f for f in d['findings'] if f.get('suppressed')];print('PASS suppressed findings kept in JSON' if s else 'FAIL suppressed findings missing');sys.exit(0 if s else 1)" || fail=1
@@ -106,113 +132,6 @@ rm -f "$j" "$j.badge"
 j=$(mktemp); $RG privacy tests/fixtures/trap-privacy --no-color --json "$j" --no-docker >/dev/null 2>&1
 python3 -c "import json,sys;d=json.load(open('$j'));ok=any('privacy-only: skipped' in n for n in d.get('notes') or []);print('PASS privacy-only skips OSV/trust' if ok else 'FAIL privacy-only skip note');sys.exit(0 if ok else 1)" || fail=1
 rm -f "$j"
-python3 tests/test_trust.py || fail=1
-python3 tests/test_banner.py || fail=1
-python3 tests/test_privacy.py || fail=1
-python3 tests/test_sourceviews.py || fail=1
-python3 tests/test_update.py || fail=1
-python3 tests/test_toolchain.py || fail=1
-python3 tests/test_explain.py || fail=1
-python3 tests/test_rule_fixtures.py || fail=1
-python3 tests/test_fuzz.py || fail=1
-python3 tests/test_determinism.py || fail=1
-python3 tests/test_markdown_snapshot.py || fail=1
-python3 tests/test_sarif_schema.py || fail=1
-python3 tests/test_sbom.py || fail=1
-python3 tests/test_feedback.py || fail=1
-python3 tests/test_gate.py || fail=1
-python3 tests/test_deadline.py || fail=1
-python3 tests/test_ai_triage.py || fail=1
-python3 tests/test_attest.py || fail=1
-python3 tests/test_audit.py || fail=1
-python3 tests/test_audit_skills.py || fail=1
-python3 tests/test_skill_iocs.py || fail=1
-python3 tests/test_skills_index.py || fail=1
-python3 tests/test_compliance.py || fail=1
-python3 tests/test_evidence_tiers.py || fail=1
-python3 tests/test_ruleset_version.py || fail=1
-python3 tests/test_fast.py || fail=1
-python3 tests/test_gha_flow.py || fail=1
-python3 tests/test_hook.py || fail=1
-python3 tests/test_org.py || fail=1
-python3 tests/test_owners.py || fail=1
-python3 tests/test_mcp_interop.py || fail=1
-python3 tests/test_capabilities.py || fail=1
-python3 tests/test_coverage.py || fail=1
-python3 tests/test_web.py || fail=1
-python3 tests/test_sec_scan_yml.py || fail=1
-python3 tests/test_sec_glob.py || fail=1
-python3 tests/test_sec_rev.py || fail=1
-python3 tests/test_sec_lfs.py || fail=1
-python3 tests/test_sec_entry.py || fail=1
-python3 tests/test_refs.py || fail=1
-python3 tests/test_scope.py || fail=1
-python3 tests/test_remediation.py || fail=1
-python3 tests/test_osv.py || fail=1
-python3 tests/test_packaging.py || fail=1
-python3 tests/test_fix.py || fail=1
-python3 tests/test_head.py || fail=1
-python3 tests/test_suppressions.py || fail=1
-python3 tests/test_policy.py || fail=1
-python3 tests/test_init_html.py || fail=1
-python3 tests/test_card.py || fail=1
-python3 tests/test_safety_fixtures.py || fail=1
-python3 tests/test_safety_contracts.py || fail=1
-python3 tests/test_policy_context.py || fail=1
-python3 tests/test_decisions.py || fail=1
-python3 tests/test_safety_surfaces.py || fail=1
-python3 tests/test_product.py || fail=1
-python3 tests/test_targets.py || fail=1
-python3 tests/test_skills_sh.py || fail=1
-python3 tests/test_latency_cache.py || fail=1
-python3 tests/test_shim_contracts.py || fail=1
-python3 tests/test_shim_classify.py || fail=1
-python3 tests/test_shim_guard.py || fail=1
-python3 tests/test_shims.py || fail=1
-python3 tests/test_on_e2e.py || fail=1
-python3 tests/test_protect.py || fail=1
-python3 tests/test_protect_clients.py || fail=1
-python3 tests/test_adapter_paths.py || fail=1
-python3 tests/test_monitoring.py || fail=1
-python3 tests/test_qualification.py || fail=1
-python3 tests/test_ux_extension.py || fail=1
-python3 tests/test_judge.py || fail=1
-python3 tests/test_judge_bench.py || fail=1
-python3 tests/test_telemetry_parity.py || fail=1
-python3 tests/test_inventory.py || fail=1
-python3 tests/test_workers.py || fail=1
-python3 tests/test_acquire.py || fail=1
-python3 tests/test_model_sources.py || fail=1
-python3 tests/test_serialization.py || fail=1
-python3 tests/test_onnx_inspect.py || fail=1
-python3 tests/test_keras_inspect.py || fail=1
-python3 tests/test_savedmodel.py || fail=1
-python3 tests/test_opaque_models.py || fail=1
-python3 tests/test_get_model.py || fail=1
-python3 tests/test_artifacts.py || fail=1
-python3 tests/test_capability_graph.py || fail=1
-python3 tests/test_sources_dependencies.py || fail=1
-python3 tests/test_npm_acquire.py || fail=1
-python3 tests/test_pypi_acquire.py || fail=1
-python3 tests/test_cargo_acquire.py || fail=1
-python3 tests/test_oci_acquire.py || fail=1
-python3 tests/test_runner_binding.py || fail=1
-python3 tests/test_incremental.py || fail=1
-python3 tests/test_scan_facts.py || fail=1
-python3 tests/test_release_assurance.py || fail=1
-python3 tests/test_release_live.py || fail=1
-python3 tests/test_receipts.py || fail=1
-python3 tests/test_local_inventory.py || fail=1
-python3 tests/test_observations.py || fail=1
-python3 tests/test_weight_audit.py || fail=1
-python3 tests/test_weight_gate.py || fail=1
-python3 tests/test_weight_feed.py || fail=1
-python3 tests/test_package_track.py || fail=1
-python3 tests/test_recheck.py || fail=1
-python3 tests/test_local_watch.py || fail=1
-python3 tests/test_org_policy.py || fail=1
-python3 tests/test_review_regressions.py || fail=1
-python3 tests/test_review_regressions_2.py || fail=1
 tests/test_cleanup.sh || fail=1
 # Determinism: the same fixture must produce identical findings (timings excluded).
 d1=$(mktemp); d2=$(mktemp)
@@ -420,7 +339,7 @@ rm -f "$rm2" /tmp/rb-rem.txt
 # offline OSV: status is offline-safe, and scans record the database provenance
 if dbout=$($RG db 2>/dev/null) && grep -q "OSV offline database:" <<<"$dbout"; then echo "PASS db status"; else echo "FAIL db status"; fail=1; fi
 oj=$(mktemp)
-$RG scan tests/fixtures/trap-privacy --no-color --json "$oj" --offline-vulnerabilities --no-trust >/dev/null 2>&1 || true
+$RG scan tests/fixtures/trap-privacy --no-color --json "$oj" --offline-vulnerabilities --no-docker --no-trust >/dev/null 2>&1 || true
 python3 - "$oj" <<'PY' || fail=1
 import json, sys
 d = json.load(open(sys.argv[1])); m = d.get("meta") or {}
@@ -430,7 +349,7 @@ print("PASS offline OSV wiring" if ok else "FAIL offline OSV wiring")
 sys.exit(0 if ok else 1)
 PY
 rm -f "$oj"
-if [[ "${1:-}" != "--offline" ]]; then
+if (( OFFLINE == 0 )); then
   check https://github.com/psf/requests                              "GREEN|YELLOW"
   check https://github.com/tj/commander.js                           "GREEN|YELLOW"
   check https://github.com/invariantlabs-ai/mcp-injection-experiments RED      # MCP tool poisoning
@@ -466,5 +385,6 @@ print("PASS --since scope" if ok else "FAIL --since scope")
 sys.exit(0 if ok else 1)
 PY
   rm -f "$s"
+fi
 fi
 exit $fail

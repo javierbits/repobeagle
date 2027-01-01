@@ -194,7 +194,6 @@ with tempfile.TemporaryDirectory() as td:
     dest = td / "dest"
     dest.mkdir()
     (dest / "config.json").write_text("original")
-    decision = acq.decide if False else None
     policy = PolicyContext(consumer=True, enforcement="enforced")
     facts = {
         "checks": {

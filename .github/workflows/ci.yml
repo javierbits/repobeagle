@@ -18,9 +18,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  offline:
+  static:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -46,21 +46,50 @@ jobs:
         run: ruff format --check .
       - name: Type-check the scanner and tools (mypy.ini)
         run: mypy
-      - name: Validate the SARIF export against the vendored 2.1.0 schema
-        run: python3 tests/test_sarif_schema.py
-      # Coverage spans the scanner subprocesses the suite spawns: tests/sitecustomize.py
-      # starts coverage in each child when COVERAGE_PROCESS_START points at .coveragerc.
-      - name: Offline regression suite with coverage (fixtures only)
-        env:
-          COVERAGE_PROCESS_START: ${{ github.workspace }}/.coveragerc
-          PYTHONPATH: ${{ github.workspace }}/tests
+      - name: Reject always-true test assertions
         run: |
           set -euo pipefail
-          coverage erase
-          tests/run_tests.sh --offline
-          coverage combine
-          coverage report --precision=1 --fail-under=70
-          coverage json -o coverage.json
+          if grep -rnE 'or True|if False else (True|None)' tests/test_*.py; then
+            echo "always-true test assertion found" >&2
+            exit 1
+          fi
+
+  offline_shard:
+    name: offline shard ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install the pinned development tools
+        run: python3 -m pip install --quiet -r requirements-dev.txt
+      - name: Offline regression suite shard ${{ matrix.shard }}/4 (fixtures only)
+        run: tests/run_tests.sh --offline --jobs 2 --shard ${{ matrix.shard }}/4
+
+  offline_extras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install the pinned development tools
+        run: python3 -m pip install --quiet -r requirements-dev.txt
       - name: Benchmark offline consumer decisions and cache parity
         run: python3 tools/bench.py > benchmark.json
       - name: Offline balanced action-judge benchmark
@@ -69,20 +98,16 @@ jobs:
         run: python3 tools/bench_index.py > index-benchmark.json
       - name: Offline shim latency benchmark
         run: python3 tools/bench_shims.py > shim-benchmark.json
-      - name: Keep the coverage database
+      - name: Keep the benchmark reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
-          name: coverage
+          name: benchmarks
           path: |
-            coverage.json
             benchmark.json
             judge-benchmark.json
             index-benchmark.json
             shim-benchmark.json
-            .coverage
-            .coverage.*
-          include-hidden-files: true
           retention-days: 14
           if-no-files-found: ignore
       - name: Build and install the wheel (non-Docker light mode)
@@ -110,7 +135,7 @@ jobs:
         env:
           XDG_CACHE_HOME: ${{ github.workspace }}/.osv-cache
         run: |
-          python3 repobeagle.py scan tests/fixtures/control-vuln --offline-vulnerabilities --no-trust \
+          python3 repobeagle.py scan tests/fixtures/control-vuln --offline-vulnerabilities --no-docker --no-trust \
             --json /tmp/osv.json --no-color || true
           python3 - <<'PY'
           import json
@@ -125,6 +150,24 @@ jobs:
       - name: Offline OSV database not cached yet
         if: steps.osvcache.outputs.cache-hit != 'true'
         run: echo "no cached OSV database yet (the nightly job populates it); deterministic vulnerability findings skipped"
+
+  offline:
+    name: offline
+    if: always()
+    needs: [static, offline_shard, offline_extras]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every offline component
+        env:
+          STATIC: ${{ needs.static.result }}
+          SHARDS: ${{ needs.offline_shard.result }}
+          EXTRAS: ${{ needs.offline_extras.result }}
+        run: |
+          set -euo pipefail
+          test "$STATIC" = "success"
+          test "$SHARDS" = "success"
+          test "$EXTRAS" = "success"
 
   workflow-lint:
     runs-on: ubuntu-latest

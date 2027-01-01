@@ -1310,7 +1310,7 @@ def cosign_sign_blob(report_path, bundle_path, key=None, timeout=180):
         return False, "cosign unavailable (install cosign or run ./install.sh)"
     cmd = [cosign, "sign-blob", "--yes", "--bundle", str(bundle_path), str(report_path)]
     if key:
-        cmd.extend(["--key", key])
+        cmd.extend(["--key", key, "--use-signing-config=false", "--tlog-upload=false"])
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     except Exception as ex:

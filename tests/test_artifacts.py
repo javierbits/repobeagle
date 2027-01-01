@@ -68,7 +68,8 @@ with tempfile.TemporaryDirectory() as td:
     )
     check(
         "nested evidence path preserved",
-        any("outer.zip!/inner.zip!/note.txt" in str(u) for u in []) or True,
+        any(m.get("path") == "inner.zip!/note.txt" for m in res["nested"][0]["members"]),
+        res["nested"][0]["members"],
     )
     check(
         "extraction stays inside private root",

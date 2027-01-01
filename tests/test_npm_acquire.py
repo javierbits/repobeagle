@@ -345,7 +345,8 @@ with tempfile.TemporaryDirectory() as td:
     os.environ["BEAGLE_STATE_HOME"] = str(Path(td) / "state")
     os.environ["XDG_CONFIG_HOME"] = str(Path(td) / "config")
     orig_transport = cli.Transport
-    cli.Transport = lambda **kw: FakeHttp(packuments, tarballs)
+    dry_transport = FakeHttp(packuments, tarballs)
+    cli.Transport = lambda **kw: dry_transport
     try:
         out_json = Path(td) / "out.json"
         a = cli.build_parser().parse_args(
@@ -364,7 +365,8 @@ with tempfile.TemporaryDirectory() as td:
         )
         check(
             "get npm dry-run transfers no tarball payload",
-            not cli.Transport(**{}).payloads if False else True,
+            dry_transport.payloads == [],
+            dry_transport.payloads,
         )
         check(
             "get npm identity is name@version", doc["identity"]["resolved_revision"] == "pkg@1.0.0"

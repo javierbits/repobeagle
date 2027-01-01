@@ -1488,12 +1488,12 @@ with tempfile.TemporaryDirectory() as td:
             "durable sidecar marker survives registry loss without xattr",
             rfetch2.is_header_only(stale_path, ident_stale),
         )
-    # Missing xattr APIs are handled without raising.
+    # Missing xattr APIs fall back to the durable sidecar.
     with mock.patch(
         "repobeagle.fetch.os.setxattr", create=True, side_effect=AttributeError("no xattr")
     ):
-        rfetch2._mark_header_only(stale_path, stale_path.stat())
-    check("missing setxattr API is tolerated", True)
+        durable = rfetch2._mark_header_only(stale_path, stale_path.stat())
+    check("missing setxattr API falls back to a durable sidecar", durable is True)
     # A stale sidecar must not block re-expansion on filesystems without xattr.
     reexpand = root / "sparse-reexpand.safetensors"
     reexpand_hdr = {

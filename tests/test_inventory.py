@@ -62,13 +62,20 @@ with tempfile.TemporaryDirectory() as td:
         "snapshot seals a deterministic digest",
         snap.digest == snap.sealed_digest() and snap.digest.startswith("sha256:"),
     )
-    check("snapshot digest changes with bytes", True)
     # Snapshot hash matches source bytes
     entry = next(e for e in snap.entries if e["path"] == "app.py")
     check(
         "snapshot digest matches copied bytes",
         entry["digest"] == "sha256:" + hashlib.sha256((src / "app.py").read_bytes()).hexdigest(),
     )
+    changed_src = td / "src-changed"
+    changed_src.mkdir()
+    for path in src.iterdir():
+        if path.is_file() and not path.is_symlink():
+            (changed_src / path.name).write_bytes(path.read_bytes())
+    (changed_src / "app.py").write_text("#!/usr/bin/env python3\nprint('changed')\n")
+    snap_changed = inv.take_snapshot(changed_src, td / "snap-changed", budget=budget)
+    check("snapshot digest changes with bytes", snap_changed.digest != snap.digest)
     check("snapshot destination is private 0700", oct(dest.stat().st_mode & 0o777) == "0o700")
 
     invd = inv.enumerate_items(snap)

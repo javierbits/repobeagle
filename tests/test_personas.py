@@ -44,10 +44,8 @@ def test_list_personas():
         assert name in r.stdout, (name, r.stdout[:200])
     assert "gha-* +1" in r.stdout and "md-* +2" in r.stdout
     assert "repobeagle.yml rule overrides win" in r.stdout
-    assert (
-        "persona: ci" in run(["scan", "tests/fixtures/config-policy", *FLAGS, "--as", "ci"]).stderr
-        or True
-    )
+    ci = run(["scan", "tests/fixtures/config-policy", *FLAGS, "--as", "ci"])
+    assert "persona: ci" in ci.stdout, ci.stdout[-400:]
     print("PASS --list-personas documents every lens and the precedence")
 
 

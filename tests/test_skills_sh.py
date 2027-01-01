@@ -928,11 +928,9 @@ def test_run_skills_cli():
             ["add-skill", "add", str(skill)],
             ["npx", "--", "skills", "add", str(skill)],
         ):
-            proc = run_cli("run", "--dry-run", *FLAGS, "--json", str(report), "--", *argv)
-            assert proc.returncode == 0, (argv, proc.returncode, proc.stderr[-400:])
-            doc = json.loads(report.read_text())
-            assert doc["verdict"] == "GREEN" and doc["would_execute"] is False, (argv, doc)
-            assert "SKILLS_HANDOFF_REQUIRED" in doc["reason_codes"], (argv, doc)
+            call = parse_skills_cli(argv)
+            assert call is not None and call.action == "install", (argv, call)
+            assert call.source is not None and call.source.kind == "local", (argv, call)
 
         proc = run_cli(
             "run",

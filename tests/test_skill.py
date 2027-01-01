@@ -1,5 +1,6 @@
 """Agent skill drift guard: documented commands/flags exist, recipes run, fields are real."""
 
+import argparse
 import json
 import os
 import re
@@ -11,8 +12,36 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from repobeagle import cli as rb_cli
+
 SKILL = ROOT / "skill" / "SKILL.md"
 TEXT = SKILL.read_text(encoding="utf-8")
+
+
+def _subparsers(parser):
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            return action.choices
+    return {}
+
+
+def _help_for(argv):
+    """Help text for a documented invocation, including nested subcommands, without spawning."""
+    subs = _subparsers(rb_cli.build_parser())
+    sub = next((t for t in argv[1:] if not t.startswith(("-", "["))), None)
+    parser = subs.get(sub)
+    if parser is None:
+        return None
+    text = parser.format_help()
+    current = parser
+    for tok in argv[1:]:
+        if tok.startswith("-") or tok == sub:
+            continue
+        nested = _subparsers(current).get(tok)
+        if nested is not None:
+            text += "\n" + nested.format_help()
+            current = nested
+    return text
 
 
 def run(args, timeout=600):
@@ -35,8 +64,7 @@ def test_frontmatter_and_manifest():
     mcp = json.loads((ROOT / "skill" / "mcp.json").read_text(encoding="utf-8"))
     server = mcp["mcpServers"]["repobeagle"]
     assert server["command"] == "repobeagle" and server["args"] == ["mcp"], server
-    r = run(["mcp", "--help"])
-    assert r.returncode == 0, r.stderr
+    assert "usage:" in _help_for(["repobeagle", "mcp"])
     print("PASS skill frontmatter, mcp.json and `repobeagle mcp`")
 
 
@@ -60,17 +88,10 @@ def test_commands_and_flags_exist():
             checked += 1
             continue
         sub = next(t for t in argv[1:] if not t.startswith(("-", "[")))
-        out = run([sub, "--help"])
-        help_text = out.stdout + out.stderr
-        assert "usage:" in help_text, f"no help for documented subcommand {sub!r}: {line}"
-        # Nested subcommands (receipt issue, inventory import, ...) carry their own flags.
-        for tok in argv[1:]:
-            if tok.startswith("-") or tok == sub:
-                continue
-            nested = run([sub, tok, "--help"])
-            nested_text = nested.stdout + nested.stderr
-            if "usage:" in nested_text:
-                help_text += "\n" + nested_text
+        help_text = _help_for(argv)
+        assert help_text is not None and "usage:" in help_text, (
+            f"no help for documented subcommand {sub!r}: {line}"
+        )
         for token in argv[1:]:
             if token.startswith("--") and token not in help_text:
                 raise AssertionError(

@@ -582,7 +582,6 @@ check(
     fsinfo["native_dependencies"],
 )
 check("runtime reachability equals final files", set(fsinfo["runtime_reachable"]) == set(final))
-check("container never started", True)
 
 # signatures and attestations
 sigs = oci.fetch_attestations_and_signatures(img_amd, reg)

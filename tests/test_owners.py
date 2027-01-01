@@ -184,33 +184,34 @@ def test_group_and_filter():
 
 
 def test_no_and_broken_codeowners():
-    subprocess.run(
-        [
-            sys.executable,
-            "repobeagle.py",
-            "scan",
-            "tests/fixtures/trap-npm",
-            "--no-docker",
-            "--no-osv",
-            "--no-trust",
-            "--no-cache",
-            "--no-color",
-            "--json",
-            "/tmp/owners-no.json",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=300,
-    )
-    d = json.loads(Path("/tmp/owners-no.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "owners-no.json"
+        subprocess.run(
+            [
+                sys.executable,
+                "repobeagle.py",
+                "scan",
+                "tests/fixtures/trap-npm",
+                "--no-docker",
+                "--no-osv",
+                "--no-trust",
+                "--no-cache",
+                "--no-color",
+                "--json",
+                str(out),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        d = json.loads(out.read_text(encoding="utf-8"))
     check(
         "no CODEOWNERS means every finding is unowned with a note",
         all(f.get("owner") == "unowned" for f in d["findings"])
         and any("no CODEOWNERS" in n for n in d.get("notes") or []),
         d.get("notes"),
     )
-    Path("/tmp/owners-no.json").unlink(missing_ok=True)
 
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "CODEOWNERS"

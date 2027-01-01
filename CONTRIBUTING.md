@@ -146,8 +146,12 @@ shellcheck -x --severity=warning install.sh tests/run_tests.sh tests/test_cleanu
 ```
 
 `.github/workflows/ci.yml` runs the same compile/lint/format/mypy/offline steps on push,
-PRs and merge-queue entries, together with a coverage floor (`.coveragerc`, 70%), a
-self-scan of this repository, and `actionlint` and `zizmor` over `.github/workflows/`.
+PRs and merge-queue entries. The offline suite is split across four shards
+(`tests/run_tests.sh --offline --jobs 2 --shard K/4`) behind the required `offline`
+aggregator job. Coverage (`.coveragerc`, 70% floor) runs on push to `main` and the nightly
+schedule in `.github/workflows/coverage.yml`, not on every PR, because tracing every
+scanner subprocess made the PR job ~5x slower. The workflow also runs a self-scan of this
+repository, and `actionlint` and `zizmor` over `.github/workflows/`.
 Those PR jobs (`offline`, `packaging-macos`, `workflow-lint`, `shellcheck`, `self-scan`,
 `gate / gate`) are required status checks on `main`: a PR that does not go green cannot
 merge. The Python 3.11 compatibility matrix (3.10 is past support and two behaviours are
@@ -184,6 +188,8 @@ severity.
 
 Coverage spans the scanner subprocesses the suite spawns (`tests/sitecustomize.py`);
 `coverage report` after `tests/run_tests.sh --offline` prints the per-module split.
+Run `tests/run_tests.sh --offline --jobs 2` locally to mirror a shard, or `--shard K/4` to
+select a shard.
 
 ## Commit messages: Conventional Commits are required
 

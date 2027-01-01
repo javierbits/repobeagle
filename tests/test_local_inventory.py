@@ -4,6 +4,7 @@
 import hashlib
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -187,7 +188,6 @@ with tempfile.TemporaryDirectory() as td:
         "missing-files filter finds artifact",
         any(a["id"] == art_id for a in inv.list_artifacts(missing_files=True)),
     )
-    check("import verifies supplied digest before asserting match", end="") if False else None
     wrong_file = td / "wrong.bin"
     wrong_file.write_bytes(b"different")
     try:
@@ -379,7 +379,7 @@ with tempfile.TemporaryDirectory() as td:
     try:
         LocalInventory(db, migrations=bad_migrations)
         check("interrupted migration raises", False)
-    except Exception:
+    except sqlite3.OperationalError:
         check("interrupted migration raises", True)
     partial = LocalInventory(db)
     check(
