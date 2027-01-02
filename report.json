@@ -14,47 +14,47 @@
     "ref": null,
     "commit": null,
     "origin": "local://.",
-    "resolved_revision": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
-    "artifact_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
-    "manifest_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+    "resolved_revision": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
+    "artifact_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
+    "manifest_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
     "fetched_via": "local path (copied)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
-    "files": 508,
-    "seconds": 173.1,
-    "scanned_at": "2027-01-02T10:39:48Z",
+    "files": 509,
+    "seconds": 185.6,
+    "scanned_at": "2027-01-02T10:56:25Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 6.7,
+        "seconds": 5.3,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
       },
       "guarddog": {
         "findings": 44,
-        "seconds": 2.6,
+        "seconds": 3.5,
         "ok": true,
         "status": "completed",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 1416,
-        "seconds": 14.3,
+        "seconds": 16.3,
         "ok": true,
         "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 628,
-        "seconds": 41.3,
+        "seconds": 45.7,
         "ok": true,
-        "files": 508,
+        "files": 509,
         "status": "completed"
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 13.9,
+        "seconds": 6.1,
         "ok": true,
         "version": "2.7.0"
       }
@@ -243,8 +243,8 @@
       }
     },
     "capabilities": {
-      "files": 507,
-      "eligible_files": 451,
+      "files": 508,
+      "eligible_files": 452,
       "truncated": false,
       "network": [
         {
@@ -428,6 +428,16 @@
           "source": "static"
         },
         {
+          "value": "git-lfs.github.com",
+          "file": "repobeagle/artifacts.py",
+          "line": 135,
+          "count": 11,
+          "doc": false,
+          "test": false,
+          "verified": false,
+          "source": "static"
+        },
+        {
           "value": "schemas.agentskills.io",
           "file": "repobeagle/skills_wellknown.py",
           "line": 24,
@@ -464,16 +474,6 @@
           "count": 10,
           "doc": false,
           "test": true,
-          "verified": false,
-          "source": "static"
-        },
-        {
-          "value": "git-lfs.github.com",
-          "file": "repobeagle/artifacts.py",
-          "line": 135,
-          "count": 10,
-          "doc": false,
-          "test": false,
           "verified": false,
           "source": "static"
         },
@@ -6428,6 +6428,16 @@
             "label": "tests/test_sourceviews.py",
             "attrs": {
               "path": "tests/test_sourceviews.py",
+              "scope": "test",
+              "lang": "python"
+            }
+          },
+          {
+            "id": "artifact:tests/test_structural_inspection.py",
+            "type": "artifact",
+            "label": "tests/test_structural_inspection.py",
+            "attrs": {
+              "path": "tests/test_structural_inspection.py",
               "scope": "test",
               "lang": "python"
             }
@@ -34346,7 +34356,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/safety_report.py",
-              "line": 195
+              "line": 197
             },
             "confidence": "high",
             "scope": "code",
@@ -34360,7 +34370,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/safety_report.py",
-              "line": 214
+              "line": 216
             },
             "confidence": "high",
             "scope": "code",
@@ -34374,7 +34384,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/safety_report.py",
-              "line": 278
+              "line": 280
             },
             "confidence": "high",
             "scope": "code",
@@ -34430,7 +34440,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/safety_report.py",
-              "line": 172
+              "line": 174
             },
             "confidence": "high",
             "scope": "code",
@@ -41724,7 +41734,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/workers.py",
-              "line": 161
+              "line": 180
             },
             "confidence": "high",
             "scope": "code",
@@ -41738,7 +41748,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/workers.py",
-              "line": 175
+              "line": 204
             },
             "confidence": "high",
             "scope": "code",
@@ -41816,6 +41826,20 @@
           },
           {
             "src": "artifact:repobeagle/workers.py",
+            "dst": "package:external:math",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "repobeagle/workers.py",
+              "line": 162
+            },
+            "confidence": "high",
+            "scope": "code",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:repobeagle/workers.py",
             "dst": "package:external:os",
             "type": "imports",
             "evidence": "inferred",
@@ -41878,7 +41902,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/workers.py",
-              "line": 182
+              "line": 211
             },
             "confidence": "high",
             "scope": "code",
@@ -41920,7 +41944,7 @@
             "rule_id": "cap-import",
             "span": {
               "file": "repobeagle/workers.py",
-              "line": 183
+              "line": 212
             },
             "confidence": "high",
             "scope": "code",
@@ -41948,7 +41972,7 @@
             "rule_id": "cap-unresolved-call",
             "span": {
               "file": "repobeagle/workers.py",
-              "line": 415
+              "line": 444
             },
             "confidence": "low",
             "scope": "code",
@@ -41962,7 +41986,7 @@
             "rule_id": "cap-unresolved-call",
             "span": {
               "file": "repobeagle/workers.py",
-              "line": 416
+              "line": 445
             },
             "confidence": "low",
             "scope": "code",
@@ -41976,7 +42000,7 @@
             "rule_id": "cap-unresolved-call",
             "span": {
               "file": "repobeagle/workers.py",
-              "line": 417
+              "line": 446
             },
             "confidence": "low",
             "scope": "code",
@@ -83213,6 +83237,132 @@
             "resolution": "resolved"
           },
           {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "artifact:repobeagle/modelmeta.py",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 12
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "artifact:repobeagle/safety_report.py",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 13
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "artifact:repobeagle/workers.py",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 11
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "package:external:pathlib",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 7
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "package:external:struct",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 4
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "package:external:sys",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 5
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "package:external:tempfile",
+            "type": "imports",
+            "evidence": "inferred",
+            "rule_id": "cap-import",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 6
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "external"
+          },
+          {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "interpreter:python",
+            "type": "invokes",
+            "evidence": "declared",
+            "rule_id": "cap-interpreter",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 1
+            },
+            "confidence": "high",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
+            "src": "artifact:tests/test_structural_inspection.py",
+            "dst": "resource:filesystem",
+            "type": "writes",
+            "evidence": "inferred",
+            "rule_id": "cap-write",
+            "span": {
+              "file": "tests/test_structural_inspection.py",
+              "line": 86
+            },
+            "confidence": "low",
+            "scope": "test",
+            "resolution": "resolved"
+          },
+          {
             "src": "artifact:tests/test_supply_chain.py",
             "dst": "package:external:collections",
             "type": "imports",
@@ -98808,7 +98958,7 @@
             "edge": "invokes",
             "target": "action:unresolved:getattr(",
             "file": "repobeagle/workers.py",
-            "line": 415,
+            "line": 444,
             "reason": "unresolved dynamic target"
           },
           {
@@ -98816,7 +98966,7 @@
             "edge": "invokes",
             "target": "action:unresolved:getattr(",
             "file": "repobeagle/workers.py",
-            "line": 416,
+            "line": 445,
             "reason": "unresolved dynamic target"
           },
           {
@@ -98824,7 +98974,7 @@
             "edge": "invokes",
             "target": "action:unresolved:getattr(",
             "file": "repobeagle/workers.py",
-            "line": 417,
+            "line": 446,
             "reason": "unresolved dynamic target"
           },
           {
@@ -101852,8 +102002,8 @@
         },
         "gaps": [],
         "totals": {
-          "nodes": 726,
-          "edges": 6027,
+          "nodes": 727,
+          "edges": 6037,
           "cycles": 14
         }
       },
@@ -104599,10 +104749,10 @@
       }
     },
     "coverage": {
-      "files_total": 508,
-      "files_scanned": 459,
-      "bytes_total": 10736243,
-      "bytes_scanned": 8480345,
+      "files_total": 509,
+      "files_scanned": 460,
+      "bytes_total": 10747095,
+      "bytes_scanned": 8491197,
       "bytes_scanned_pct": 79.0,
       "skipped": {
         "archive": 3,
@@ -104621,15 +104771,15 @@
       "model_prefix_bytes": 0,
       "dimensions": {
         "manifest": {
-          "eligible": 508,
-          "inspected": 508,
+          "eligible": 509,
+          "inspected": 509,
           "partial": 0,
           "skipped": 0,
           "failed": 0
         },
         "text": {
-          "eligible": 460,
-          "inspected": 459,
+          "eligible": 461,
+          "inspected": 460,
           "partial": 0,
           "skipped": 1,
           "failed": 0
@@ -104703,7 +104853,7 @@
       ],
       "languages": {
         "inspected": {
-          "Python": 252,
+          "Python": 253,
           "JavaScript": 16,
           "Shell": 7,
           "CSS": 3,
@@ -105127,14 +105277,14 @@
     "checks": {
       "gha-curl-pipe-shell": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 1,
         "suppressed": 0,
         "negative": "no workflow pipes a downloaded script into a shell",
         "family": "agent",
         "documented": false,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105149,14 +105299,14 @@
       },
       "gha-unpinned-action": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 3,
         "suppressed": 0,
         "negative": "no action is referenced by a moving tag/branch instead of a commit SHA",
         "family": "agent",
         "documented": false,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105171,14 +105321,14 @@
       },
       "gha-pwn-request": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 1,
         "suppressed": 0,
         "negative": "no pull_request_target/workflow_run workflow checks out the PR head with secrets",
         "family": "agent",
         "documented": false,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105213,14 +105363,14 @@
       },
       "Download-and-execute": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 96,
         "suppressed": 0,
         "negative": "no installer/script is downloaded and executed",
         "family": "agent",
         "documented": false,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105255,14 +105405,14 @@
       },
       "Code reads secrets/credentials near a network call": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 2,
         "suppressed": 0,
         "negative": "no credential file is read next to a network sink",
         "family": "agent",
         "documented": false,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105277,14 +105427,14 @@
       },
       "import-time-network": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 0,
         "suppressed": 0,
         "negative": "no network call runs at module scope",
         "family": "privacy",
         "documented": true,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105299,14 +105449,14 @@
       },
       "third-party-script": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 12,
         "suppressed": 0,
         "negative": "no script is loaded from a third-party host",
         "family": "privacy",
         "documented": true,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105321,14 +105471,14 @@
       },
       "cookie-flags": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 8,
         "suppressed": 0,
         "negative": "no cookie is written without Secure/SameSite where it matters",
         "family": "privacy",
         "documented": true,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105343,14 +105493,14 @@
       },
       "pii-in-url": {
         "evaluated": false,
-        "files": 506,
+        "files": 507,
         "hits": 4,
         "suppressed": 0,
         "negative": "no PII is placed in URL query parameters",
         "family": "privacy",
         "documented": true,
-        "applicable": 506,
-        "completed": 505,
+        "applicable": 507,
+        "completed": 506,
         "partial": 1,
         "skipped": 0,
         "unavailable": 0,
@@ -105365,14 +105515,14 @@
       },
       "semgrep": {
         "evaluated": true,
-        "files": 441,
+        "files": 442,
         "hits": 0,
         "suppressed": 0,
         "negative": "",
         "family": "other",
         "documented": false,
-        "applicable": 441,
-        "completed": 441,
+        "applicable": 442,
+        "completed": 442,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -105405,14 +105555,14 @@
       },
       "bandit": {
         "evaluated": true,
-        "files": 252,
+        "files": 253,
         "hits": 1416,
         "suppressed": 0,
         "negative": "",
         "family": "other",
         "documented": false,
-        "applicable": 252,
-        "completed": 252,
+        "applicable": 253,
+        "completed": 253,
         "partial": 0,
         "skipped": 0,
         "unavailable": 0,
@@ -105447,11 +105597,11 @@
     "evidence_events": {
       "checks": {
         "gha-curl-pipe-shell": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105466,11 +105616,11 @@
           "status": "partial"
         },
         "gha-unpinned-action": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105485,11 +105635,11 @@
           "status": "partial"
         },
         "gha-pwn-request": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105521,11 +105671,11 @@
           "status": "complete"
         },
         "Download-and-execute": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105557,11 +105707,11 @@
           "status": "complete"
         },
         "Code reads secrets/credentials near a network call": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105576,11 +105726,11 @@
           "status": "partial"
         },
         "import-time-network": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105595,11 +105745,11 @@
           "status": "partial"
         },
         "third-party-script": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105614,11 +105764,11 @@
           "status": "partial"
         },
         "cookie-flags": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105633,11 +105783,11 @@
           "status": "partial"
         },
         "pii-in-url": {
-          "eligible": 506,
-          "items": 506,
-          "files": 506,
+          "eligible": 507,
+          "items": 507,
+          "files": 507,
           "started": 0,
-          "completed": 505,
+          "completed": 506,
           "partial": 1,
           "skipped": 0,
           "unavailable": 0,
@@ -105652,11 +105802,11 @@
           "status": "partial"
         },
         "semgrep": {
-          "eligible": 441,
-          "items": 441,
-          "files": 441,
+          "eligible": 442,
+          "items": 442,
+          "files": 442,
           "started": 0,
-          "completed": 441,
+          "completed": 442,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -105686,11 +105836,11 @@
           "status": "complete"
         },
         "bandit": {
-          "eligible": 252,
-          "items": 252,
-          "files": 252,
+          "eligible": 253,
+          "items": 253,
+          "files": 253,
           "started": 0,
-          "completed": 252,
+          "completed": 253,
           "partial": 0,
           "skipped": 0,
           "unavailable": 0,
@@ -107242,20 +107392,20 @@
         }
       ],
       "omitted_detail_counts": {
-        "Code reads secrets/credentials near a network call": 506,
-        "Download-and-execute": 506,
-        "bandit": 252,
-        "cookie-flags": 506,
+        "Code reads secrets/credentials near a network call": 507,
+        "Download-and-execute": 507,
+        "bandit": 253,
+        "cookie-flags": 507,
         "gguf-chat-template-command": 1,
-        "gha-curl-pipe-shell": 506,
-        "gha-pwn-request": 506,
-        "gha-unpinned-action": 506,
+        "gha-curl-pipe-shell": 507,
+        "gha-pwn-request": 507,
+        "gha-unpinned-action": 507,
         "guarddog": 22,
-        "import-time-network": 506,
+        "import-time-network": 507,
         "npm lifecycle script 'postinstall' runs automatically on install": 13,
-        "pii-in-url": 506,
-        "semgrep": 185,
-        "third-party-script": 506
+        "pii-in-url": 507,
+        "semgrep": 186,
+        "third-party-script": 507
       },
       "detail_limit": 256
     },
@@ -107288,31 +107438,31 @@
         "target": ".",
         "ref": null,
         "commit": null,
-        "subject_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3"
+        "subject_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb"
       },
       "coverage": {
         "schema": "coverage",
         "schema_version": 1,
-        "bytes_inspected": 8480345,
-        "bytes_eligible": 10736243,
+        "bytes_inspected": 8491197,
+        "bytes_eligible": 10747095,
         "ranges": [
           {
             "start": 0,
-            "end": 8480345
+            "end": 8491197
           }
         ],
         "omitted_detail_counts": {},
         "unknown_totals": [],
         "manifest": {
-          "eligible": 508,
-          "inspected": 508,
+          "eligible": 509,
+          "inspected": 509,
           "partial": 0,
           "skipped": 0,
           "failed": 0
         },
         "text": {
-          "eligible": 460,
-          "inspected": 459,
+          "eligible": 461,
+          "inspected": 460,
           "partial": 0,
           "skipped": 1,
           "failed": 0
@@ -107662,7 +107812,7 @@
           "missing_checks": [],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+          "subject_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
           "required_environment": {
             "quarantine_only": true,
             "network": "restricted",
@@ -107673,7 +107823,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T10:39:48Z",
+            "evaluated_at": "2027-01-02T10:56:25Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -107897,7 +108047,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+          "subject_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
           "required_environment": {
             "constrained_handoff": true,
             "target_platform": {
@@ -107907,7 +108057,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T10:39:48Z",
+            "evaluated_at": "2027-01-02T10:56:25Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -108140,7 +108290,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+          "subject_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
           "required_environment": {
             "private_root": true,
             "target_platform": {
@@ -108150,7 +108300,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T10:39:48Z",
+            "evaluated_at": "2027-01-02T10:56:25Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -108398,7 +108548,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+          "subject_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
           "required_environment": {
             "sandbox": "required",
             "network": "denied",
@@ -108410,7 +108560,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T10:39:48Z",
+            "evaluated_at": "2027-01-02T10:56:25Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -108671,7 +108821,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+          "subject_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
           "required_environment": {
             "offline_consumption": true,
             "fresh_resolution": false,
@@ -108682,7 +108832,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T10:39:48Z",
+            "evaluated_at": "2027-01-02T10:56:25Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -108916,7 +109066,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+          "subject_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
           "required_environment": {
             "loader": null,
             "data_only": true,
@@ -108927,7 +109077,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T10:39:48Z",
+            "evaluated_at": "2027-01-02T10:56:25Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -109173,7 +109323,7 @@
           "missing_checks": [],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+          "subject_digest": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
           "required_environment": {
             "editor_checks": true,
             "target_platform": {
@@ -109183,7 +109333,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T10:39:48Z",
+            "evaluated_at": "2027-01-02T10:56:25Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -109292,13 +109442,13 @@
       "issuer": null,
       "index_url": null,
       "report_sha256": null,
-      "scanned_at": "2027-01-02T10:39:48Z",
+      "scanned_at": "2027-01-02T10:56:25Z",
       "age_seconds": 0.0,
-      "revision": "sha256:3c5760eccbbc7c86ca0deac368b4f1d40f05b522ff6eda49dd213c91b5788ef3",
+      "revision": "sha256:6eba0f7913388e58829f4d553756d9ca3b6a1f814d73e692cd6c05e47935c3eb",
       "revision_kind": "tree",
       "lookup_seconds": 0.0,
-      "scan_seconds": 173.1,
-      "elapsed_seconds": 173.1414,
+      "scan_seconds": 185.6,
+      "elapsed_seconds": 185.599,
       "cache": "miss",
       "analysis_cache": "miss",
       "fresh": false,
@@ -109309,9 +109459,9 @@
       }
     },
     "toolchain_ref": "v1.208.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/53285514010",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/53287075785",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "426c5d7673ef07ba82fe9fa3b63f6ce3fbc1bc83"
+    "scanned_sha": "4beb0ffb9397aba116c73fe33674f1462da1936f"
   },
   "privacy_summary": {
     "trackers": {
@@ -112401,9 +112551,9 @@
       "severity": "medium",
       "rule": "Bandit B108",
       "file": "repobeagle/workers.py",
-      "line": 361,
+      "line": 390,
       "title": "Bandit B108: hardcoded_tmp_directory",
-      "snippet": "360 \"--tmpfs\", 361 \"/tmp:rw,noexec,nosuid,size=64m\", 362 \"-v\", 363 f\"{input_path}:/input/target:ro\", 364 \"--entrypoint\", 365 \"python3\", 366 image, 367 \"-m\", 368",
+      "snippet": "389 \"--tmpfs\", 390 \"/tmp:rw,noexec,nosuid,size=64m\", 391 \"-v\", 392 f\"{input_path}:/input/target:ro\", 393 \"--entrypoint\", 394 \"python3\", 395 image, 396 \"-m\", 397",
       "meaning": "Probable insecure usage of temp file/directory.",
       "evidence": "static",
       "remediation": "read the bandit rule documentation for the flagged call and fix the call site",
@@ -132542,7 +132692,7 @@
       "line": 135,
       "title": "external-endpoint: git-lfs.github.com",
       "snippet": "if head.startswith(b\"version https://git-lfs.github.com/spec/v1\"):",
-      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks. Seen 10 times.",
+      "meaning": "Unknown third-party host git-lfs.github.com: verify what it receives and whether it sets cookies/tracks. Seen 11 times.",
       "evidence": "static",
       "owner": "@javierbits"
     },
