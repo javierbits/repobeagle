@@ -28,10 +28,11 @@ updates:
     groups:
       # Dev tool pins in requirements-dev.txt. semgrep stays separate: its bump also
       # needs constraints.txt, requirements.lock hashes and tests/test_toolchain.py
-      # updated by hand, so it must not block the routine group.
+      # updated by hand, so it must not block the routine group. mypy stays separate
+      # too: a mypy release can add type errors the code must fix first.
       python-dev:
         patterns: ["*"]
-        exclude-patterns: ["semgrep"]
+        exclude-patterns: ["semgrep", "mypy"]
         update-types: ["minor", "patch"]
   - package-ecosystem: docker
     directory: "/"
