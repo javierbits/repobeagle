@@ -149,7 +149,7 @@ def _parser_gguf(path: str, options: Mapping[str, Any]) -> dict[str, Any]:
         buf = fh.read(limit)
     info, consumed, complete, error = parse_header(buf, limit)
     return {
-        "info": info,
+        "info": _json_safe(info),
         "consumed": consumed,
         "complete": complete,
         "error": error,
@@ -157,16 +157,45 @@ def _parser_gguf(path: str, options: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _json_safe(value: Any) -> Any:
+    """Make a parser result safe for strict JSON and UTF-8 output."""
+    import math
+
+    if isinstance(value, float):
+        if math.isnan(value):
+            return "NaN"
+        if math.isinf(value):
+            return "Infinity" if value > 0 else "-Infinity"
+        return value
+    if isinstance(value, dict):
+        return {_json_safe(str(k)): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, str):
+        return value.encode("utf-8", "replace").decode("utf-8")
+    return value
+
+
 def _parser_safetensors(path: str, options: Mapping[str, Any]) -> dict[str, Any]:
     from .modelmeta import GGUF_MAX_BYTES, parse_safetensors
 
     limit = min(int(options.get("max_bytes", GGUF_MAX_BYTES)), GGUF_MAX_BYTES)
     with open(path, "rb") as fh:
-        buf = fh.read(limit)
-    info, diagnostics = parse_safetensors(buf, limit)
+        head = fh.read(8)
+        n = int.from_bytes(head, "little") if len(head) == 8 else 0
+        buf = head + fh.read(min(n, limit))
+    diagnostics: dict[str, Any] = {
+        "duplicates": [],
+        "nonstandard": [],
+        "starts_with_brace": True,
+    }
+    header, consumed, complete, error = parse_safetensors(buf, limit, diagnostics)
     return {
-        "info": info,
-        "diagnostics": diagnostics,
+        "header": _json_safe(header),
+        "consumed": consumed,
+        "complete": complete,
+        "error": error,
+        "diagnostics": _json_safe(diagnostics),
         "bytes_examined": len(buf),
     }
 
@@ -288,10 +317,10 @@ def validate_worker_output(raw: str | bytes, parser_id: str) -> WorkerResult:
         return _gap_result(parser_id, "malformed_output", "output must be an object")
     # Bound nesting and size of the validated result.
     try:
-        canonical_json(output)
-    except ContractError as ex:
+        encoded = canonical_json(output).encode()
+    except (ContractError, UnicodeEncodeError) as ex:
         return _gap_result(parser_id, "malformed_output", str(ex))
-    if len(canonical_json(output).encode()) > WORKER_RESULT_MAX_BYTES:
+    if len(encoded) > WORKER_RESULT_MAX_BYTES:
         return _gap_result(parser_id, "oversized_result", "worker output exceeds limit")
     return WorkerResult(
         parser_id=parser_id,
@@ -521,7 +550,7 @@ def run_parser(
         return _gap_result(parser_id, "malformed_output", "parser output must be an object")
     try:
         encoded = canonical_json(out).encode()
-    except ContractError as ex:
+    except (ContractError, UnicodeEncodeError) as ex:
         return _gap_result(parser_id, "malformed_output", str(ex))
     if len(encoded) > WORKER_RESULT_MAX_BYTES:
         return _gap_result(parser_id, "oversized_result", "parser output exceeds limit")
