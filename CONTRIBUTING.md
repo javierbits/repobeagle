@@ -159,7 +159,12 @@ merge. The Python 3.11 compatibility matrix (3.10 is past support and two behavi
 dispatch, not on PRs.
 `dependency-review.yml` fails a PR that adds a dependency with a known vulnerability and
 runs when dependency manifests or workflows change (pinned action SHAs are dependencies
-too). Dependabot keeps the pinned actions and dev tools current.
+too). Dependabot keeps the pinned actions and dev tools current. Dependabot PRs that touch
+only `requirements-dev.txt` or `.github/workflows/` are auto-merged once the required
+checks pass (`.github/workflows/dependabot-auto-merge.yml`, secret
+`DEPENDABOT_AUTO_MERGE_TOKEN`); `Dockerfile`, `constraints.txt` and `requirements.lock`
+bumps stay open for a deliberate review because they need lock hashes or version pins
+updated by hand.
 `tests/run_tests.sh --offline` also runs `tests/test_rule_fixtures.py` (every declared rule
 must fire on its trap fixture and stay silent on `control-clean`) and the bounded
 `tests/test_fuzz.py` targets (skipped with a note when hypothesis is not installed).

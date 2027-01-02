@@ -165,16 +165,18 @@ def _inspect_model_headers(files: list[Path]) -> tuple[str, str, list[str]]:
             if ext == ".safetensors":
                 from .modelmeta import read_safetensors
 
-                info, _diags = read_safetensors(p)
-                if info is None:
+                header, info = read_safetensors(p)
+                if header is None:
                     return "failed", f"{p.name}: safetensors header unreadable", formats
+                if not info.get("complete"):
+                    return "partial", f"{p.name}: safetensors header incomplete", formats
             elif ext == ".gguf":
                 from .modelmeta import read_header
 
-                info, _, complete, err = read_header(p)
-                if info is None and err:
+                metadata, info = read_header(p)
+                if metadata is None and info.get("error"):
                     return "failed", f"{p.name}: gguf header unreadable", formats
-                if not complete and info is None:
+                if not info.get("complete"):
                     return "partial", f"{p.name}: gguf header incomplete", formats
             else:
                 return (

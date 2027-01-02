@@ -568,14 +568,18 @@ with tempfile.TemporaryDirectory() as td:
         )
 
 
-def pii_log(line):
+def log_findings(line, rule):
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "app.js"
         p.write_text(line + "\n")
         privacy = {}
         rb.check_privacy(Path(td), p, line + "\n", privacy)
         rb.check_privacy_signals(Path(td), p, line + "\n", privacy, set())
-        return [f for f in rb.privacy_findings(privacy) if f["rule"] == "pii-log"]
+        return [f for f in rb.privacy_findings(privacy) if f["rule"] == rule]
+
+
+def pii_log(line):
+    return log_findings(line, "pii-log")
 
 
 check(
@@ -620,6 +624,13 @@ f = pii_log("logger.warning(mask(user))\nlogger.info(user)")
 check(
     "a masked logged object does not hide a later unmasked one",
     sorted((x["line"], x["severity"]) for x in f) == [(1, "info"), (2, "low")],
+)
+f = log_findings(
+    'logger.info("login %s", mask(req.ip))\n\n\nlogger.info("login %s", req.ip)', "ip-logging"
+)
+check(
+    "a masked IP address does not hide a later unmasked one",
+    sorted((x["line"], x["severity"]) for x in f) == [(1, "info"), (4, "low")],
 )
 
 from repobeagle.rules import agent as agent_rules
