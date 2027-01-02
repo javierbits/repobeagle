@@ -1406,7 +1406,7 @@ def check_privacy(root, p, text, privacy, own=()):
                 privacy,
                 "ip-logging",
                 "info" if masked else "low",
-                "IP address in logs/data",
+                "masked IP address in logs/data" if masked else "IP address in logs/data",
                 r,
                 i,
                 line,

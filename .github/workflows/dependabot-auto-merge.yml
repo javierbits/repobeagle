@@ -1,0 +1,42 @@
+# Dependabot triage for the strict main ruleset: enable auto-merge on updates whose
+# contents the required checks verify end to end (dev tool pins in requirements-dev.txt,
+# action SHA pins in .github/workflows/) and rebase those PRs onto main once the required
+# checks are green, so strict required checks can pass. Dockerfile, constraints.txt and
+# requirements.lock bumps stay open for a deliberate review (base image digest, lock
+# hashes, test pins).
+#
+# DEPENDABOT_AUTO_MERGE_TOKEN is a fine-grained PAT for this repository with
+# Contents: read/write and Pull requests: read/write. GITHUB_TOKEN cannot be used: a
+# merge performed on behalf of github-actions[bot] does not trigger the push workflows
+# (image, sarif, self-scan, toolchain, ...).
+name: dependabot-auto-merge
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  schedule:
+    - cron: "41 * * * *"   # hourly safety net for branches left behind by a busy main
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Enable auto-merge and rebase behind branches
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_AUTO_MERGE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::DEPENDABOT_AUTO_MERGE_TOKEN is not set (fine-grained PAT with Contents and Pull requests read/write)"
+            exit 1
+          fi
+          python3 tools/dependabot_automerge.py
