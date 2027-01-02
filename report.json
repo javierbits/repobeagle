@@ -14,47 +14,47 @@
     "ref": null,
     "commit": null,
     "origin": "local://.",
-    "resolved_revision": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
-    "artifact_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
-    "manifest_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+    "resolved_revision": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
+    "artifact_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
+    "manifest_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
     "fetched_via": "local path (copied)",
     "mode": "docker (--network none, read-only)",
     "profile": "balanced",
     "files": 512,
-    "seconds": 228.2,
-    "scanned_at": "2027-01-02T15:51:28Z",
+    "seconds": 157.1,
+    "scanned_at": "2027-01-02T16:04:56Z",
     "tools": {
       "semgrep": {
         "findings": 0,
-        "seconds": 5.3,
+        "seconds": 4.7,
         "ok": true,
         "status": "completed",
         "version": "1.189.0"
       },
       "guarddog": {
         "findings": 44,
-        "seconds": 3.4,
+        "seconds": 2.5,
         "ok": true,
         "status": "completed",
         "version": "3.2.0"
       },
       "bandit": {
         "findings": 1420,
-        "seconds": 17.9,
+        "seconds": 13.0,
         "ok": true,
         "status": "completed",
         "version": "1.9.4"
       },
       "agent-checks": {
         "findings": 629,
-        "seconds": 53.9,
+        "seconds": 38.3,
         "ok": true,
         "files": 512,
         "status": "completed"
       },
       "osv-scanner": {
         "findings": 12,
-        "seconds": 5.2,
+        "seconds": 4.4,
         "ok": true,
         "version": "2.7.0"
       }
@@ -7467,9 +7467,9 @@
             }
           },
           {
-            "id": "package:external:action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "id": "package:external:action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "type": "package",
-            "label": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "label": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "attrs": {
               "external": true
             }
@@ -91734,7 +91734,7 @@
           },
           {
             "src": "entry:workflow:.github/workflows/binary.yml",
-            "dst": "package:external:action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "dst": "package:external:action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "type": "depends_on",
             "evidence": "declared",
             "rule_id": "cap-workflow-action",
@@ -92000,7 +92000,7 @@
           },
           {
             "src": "entry:workflow:.github/workflows/ci.yml",
-            "dst": "package:external:action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "dst": "package:external:action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "type": "depends_on",
             "evidence": "declared",
             "rule_id": "cap-workflow-action",
@@ -92322,7 +92322,7 @@
           },
           {
             "src": "entry:workflow:.github/workflows/corpus.yml",
-            "dst": "package:external:action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "dst": "package:external:action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "type": "depends_on",
             "evidence": "declared",
             "rule_id": "cap-workflow-action",
@@ -92364,7 +92364,7 @@
           },
           {
             "src": "entry:workflow:.github/workflows/coverage.yml",
-            "dst": "package:external:action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "dst": "package:external:action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "type": "depends_on",
             "evidence": "declared",
             "rule_id": "cap-workflow-action",
@@ -92476,7 +92476,7 @@
           },
           {
             "src": "entry:workflow:.github/workflows/gate.yml",
-            "dst": "package:external:action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "dst": "package:external:action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "type": "depends_on",
             "evidence": "declared",
             "rule_id": "cap-workflow-action",
@@ -92966,7 +92966,7 @@
           },
           {
             "src": "entry:workflow:.github/workflows/sarif.yml",
-            "dst": "package:external:action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "dst": "package:external:action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
             "type": "depends_on",
             "evidence": "declared",
             "rule_id": "cap-workflow-action",
@@ -105005,8 +105005,8 @@
     "coverage": {
       "files_total": 512,
       "files_scanned": 463,
-      "bytes_total": 10760803,
-      "bytes_scanned": 8504905,
+      "bytes_total": 10760827,
+      "bytes_scanned": 8504929,
       "bytes_scanned_pct": 79.0,
       "skipped": {
         "archive": 3,
@@ -107692,17 +107692,17 @@
         "target": ".",
         "ref": null,
         "commit": null,
-        "subject_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30"
+        "subject_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8"
       },
       "coverage": {
         "schema": "coverage",
         "schema_version": 1,
-        "bytes_inspected": 8504905,
-        "bytes_eligible": 10760803,
+        "bytes_inspected": 8504929,
+        "bytes_eligible": 10760827,
         "ranges": [
           {
             "start": 0,
-            "end": 8504905
+            "end": 8504929
           }
         ],
         "omitted_detail_counts": {},
@@ -108066,7 +108066,7 @@
           "missing_checks": [],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+          "subject_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
           "required_environment": {
             "quarantine_only": true,
             "network": "restricted",
@@ -108077,7 +108077,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T15:51:28Z",
+            "evaluated_at": "2027-01-02T16:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -108301,7 +108301,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+          "subject_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
           "required_environment": {
             "constrained_handoff": true,
             "target_platform": {
@@ -108311,7 +108311,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T15:51:28Z",
+            "evaluated_at": "2027-01-02T16:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -108544,7 +108544,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+          "subject_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
           "required_environment": {
             "private_root": true,
             "target_platform": {
@@ -108554,7 +108554,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T15:51:28Z",
+            "evaluated_at": "2027-01-02T16:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -108802,7 +108802,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+          "subject_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
           "required_environment": {
             "sandbox": "required",
             "network": "denied",
@@ -108814,7 +108814,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T15:51:28Z",
+            "evaluated_at": "2027-01-02T16:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -109075,7 +109075,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+          "subject_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
           "required_environment": {
             "offline_consumption": true,
             "fresh_resolution": false,
@@ -109086,7 +109086,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T15:51:28Z",
+            "evaluated_at": "2027-01-02T16:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -109320,7 +109320,7 @@
           ],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+          "subject_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
           "required_environment": {
             "loader": null,
             "data_only": true,
@@ -109331,7 +109331,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T15:51:28Z",
+            "evaluated_at": "2027-01-02T16:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -109577,7 +109577,7 @@
           "missing_checks": [],
           "next_step": "Resolve the blocking finding(s) or change the requested action; mandatory integrity and policy failures cannot be waived.",
           "policy_digest": "sha256:1b6516768aff435f12666cebd99daa4a1eed50796ee646a288c073f481361b69",
-          "subject_digest": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+          "subject_digest": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
           "required_environment": {
             "editor_checks": true,
             "target_platform": {
@@ -109587,7 +109587,7 @@
             "selected_paths": []
           },
           "validity": {
-            "evaluated_at": "2027-01-02T15:51:28Z",
+            "evaluated_at": "2027-01-02T16:04:56Z",
             "not_after": null
           },
           "enforcement": "advisory",
@@ -109696,13 +109696,13 @@
       "issuer": null,
       "index_url": null,
       "report_sha256": null,
-      "scanned_at": "2027-01-02T15:51:28Z",
+      "scanned_at": "2027-01-02T16:04:56Z",
       "age_seconds": 0.0,
-      "revision": "sha256:69ca41096d32d90cc39d1ac3ff059ee6fb9d33c71a7d3f867e687767ff52bc30",
+      "revision": "sha256:df9b7c9b7c1422fa3352aca0a23322f48998a17e2a88fa58e03a998f172995e8",
       "revision_kind": "tree",
       "lookup_seconds": 0.0,
-      "scan_seconds": 228.2,
-      "elapsed_seconds": 228.2122,
+      "scan_seconds": 157.1,
+      "elapsed_seconds": 157.1612,
       "cache": "miss",
       "analysis_cache": "miss",
       "fresh": false,
@@ -109713,9 +109713,9 @@
       }
     },
     "toolchain_ref": "v1.208.0",
-    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/53319800060",
+    "run_url": "https://github.com/javierbits/repobeagle/actions/runs/53321483158",
     "scanned_repo": "javierbits/repobeagle",
-    "scanned_sha": "7bb0d14d1c1e6acf5f0c48bcdff4176e52a9fc88"
+    "scanned_sha": "cdc4124230c06cf080f4156e47bf3bc4383a99b6"
   },
   "privacy_summary": {
     "trackers": {
