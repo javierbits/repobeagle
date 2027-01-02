@@ -7,12 +7,18 @@
 # PRs touching only requirements-dev.txt and .github/workflows/ auto-merge once the
 # required checks pass (.github/workflows/dependabot-auto-merge.yml); Dockerfile,
 # constraints.txt and requirements.lock bumps stay open for a deliberate review.
+# cooldown: a version is not proposed until it has been published for 8 days, so a
+# freshly compromised release cannot reach main through auto-merge. Daily checks keep
+# the PR appearing ~8 days after release instead of up to a week later. Security
+# updates are exempt from cooldown by GitHub's design and are proposed immediately.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
+      interval: daily
+    cooldown:
+      default-days: 8
     labels: ["dependencies", "ci"]
     groups:
       # Routine action bumps in one PR; majors stay separate so a breaking bump does
@@ -23,7 +29,9 @@ updates:
   - package-ecosystem: pip
     directory: "/"
     schedule:
-      interval: weekly
+      interval: daily
+    cooldown:
+      default-days: 8
     labels: ["dependencies"]
     groups:
       # Dev tool pins in requirements-dev.txt. semgrep stays separate: its bump also
@@ -37,5 +45,7 @@ updates:
   - package-ecosystem: docker
     directory: "/"
     schedule:
-      interval: weekly
+      interval: daily
+    cooldown:
+      default-days: 8
     labels: ["dependencies"]
